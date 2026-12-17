@@ -155,6 +155,7 @@ bool8 HorizonM5_ValidContinue(const u8 *chunk);
 bool8 HorizonM5_MapExists(u8 group, u8 number);
 void HorizonM5_SetEscapeApproach(s16 x, s16 y, u8 behavior);
 void HorizonM5_RepairEscapeWarp(void);
+const u8 *HorizonM5_DifficultyName(void);
 void HorizonM5_FormatCareerBadges(u8 *line);
 void HorizonM5_FormatCareerSummary(u8 lines[HORIZON_M5_CAREER_LINE_COUNT][HORIZON_M5_CAREER_LINE_LENGTH]);
 u16 HorizonM5_ProfessorTitleTier(void);

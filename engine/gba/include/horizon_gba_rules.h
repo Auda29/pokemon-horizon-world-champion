@@ -86,6 +86,7 @@ void HorizonRules_PrepareTrainerMon(struct TrainerMon *mon, u16 trainerId, u8 pa
 void HorizonRules_ResetTrainerMovesForLevel(struct Pokemon *mon);
 void HorizonRules_SetTrainerAceMove(struct Pokemon *mon, u16 trainerId);
 #ifdef HORIZON_M5_WORLD
+bool8 HorizonRules_HasExpShare(void);
 void HorizonRules_FinishBossMoves(struct Pokemon *mon, u16 trainerId, bool8 ace);
 void HorizonRules_PreparePartner(struct TrainerMon *mon, u16 partner, u8 slot, u8 size);
 #endif

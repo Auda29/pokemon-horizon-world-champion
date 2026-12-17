@@ -2,6 +2,7 @@
 #ifdef HORIZON_M5_WORLD
 #include "horizon_gba_kanto_story.h"
 #include "horizon_gba_m5.h"
+#include "horizon_gba_save.h"
 #endif
 #ifdef HORIZON_M4_JOHTO_MAPS
 #include "horizon_gba_m4.h"
@@ -52,12 +53,37 @@ static const u8 sTarget[33] =
 #endif
 };
 
+#ifdef HORIZON_M5_WORLD
+// The standalone balance probe links just this file, without a live save.
+#ifdef HORIZON_HOST_TEST
+__attribute__((weak)) u8 HorizonSave_GetDifficulty(void)
+{
+    return HORIZON_DIFFICULTY_NORMAL;
+}
+#endif
+
+static u32 AdjustLevel(u32 level, bool8 isCap)
+{
+    switch (HorizonSave_GetDifficulty())
+    {
+    case HORIZON_DIFFICULTY_STORY:
+        return isCap ? level : level > 8 ? level - 3 : 5;
+    case HORIZON_DIFFICULTY_HARD:
+        return level > 96 ? 100 : level + 4;
+    case HORIZON_DIFFICULTY_EXPERT:
+        return level > 92 ? 100 : level + 8;
+    default:
+        return level;
+    }
+}
+#endif
+
 u32 HorizonRules_Target(u32 badges, u32 qualifications)
 {
     if (badges > 32 || qualifications > 3)
         return HORIZON_RULES_INVALID;
 #ifdef HORIZON_M5_WORLD
-    return qualifications == 3 ? 78 : sTarget[badges] + qualifications * 4;
+    return AdjustLevel(qualifications == 3 ? 78 : sTarget[badges] + qualifications * 4, 0);
 #else
     return qualifications == 3 ? 78 : sTarget[badges] + qualifications * 2;
 #endif
@@ -94,13 +120,13 @@ u32 HorizonRules_OpponentLevel(u32 badges, u32 qualifications, u32 role, bool8 p
     {
     case HORIZON_OPPONENT_GYM:
 #ifdef HORIZON_M5_WORLD
-        if (!prospective)
         {
-            level = level + 3 > 76 ? 76 : level + 3;
-            break;
+            u32 cap = AdjustLevel(prospective ? 60 : 76, 1);
+            level = level + 3 > cap ? cap : level + 3;
         }
-#endif
+#else
         level = level + 3 > 60 ? 60 : level + 3;
+#endif
         break;
     case HORIZON_OPPONENT_ELITE:
         level += 7;
@@ -108,18 +134,32 @@ u32 HorizonRules_OpponentLevel(u32 badges, u32 qualifications, u32 role, bool8 p
     case HORIZON_OPPONENT_CHAMPION:
         level += 11;
 #ifdef HORIZON_M5_WORLD
-        if (level > 85)
-            level = 85;
+        {
+            u32 cap = AdjustLevel(85, 1);
+            if (level > cap)
+                level = cap;
+        }
 #endif
         break;
     case HORIZON_OPPONENT_RED:
+#ifdef HORIZON_M5_WORLD
+        {
+            u32 cap = AdjustLevel(80, 1);
+            level = level + 15 > cap ? cap : level + 15;
+        }
+#else
         level = level + 15 > 80 ? 80 : level + 15;
+#endif
         break;
     case HORIZON_OPPONENT_BOSS:
         level += 2;
         break;
     case HORIZON_OPPONENT_WORLD:
+#ifdef HORIZON_M5_WORLD
+        level = AdjustLevel(90, 0);
+#else
         level = 90;
+#endif
         break;
     }
     return level > distanceFromAce ? level - distanceFromAce : 1;
@@ -793,8 +833,18 @@ void HorizonRules_PreparePartner(struct TrainerMon *mon, u16 partner, u8 slot, u
 
 bool8 HorizonRules_IsExpShareActive(void)
 {
+#ifdef HORIZON_M5_WORLD
+    return HorizonSave_GetExpShareEnabled() && HorizonRules_HasExpShare();
+}
+
+bool8 HorizonRules_HasExpShare(void)
+{
+    if (FlagGet(FLAG_RECEIVED_EXP_SHARE))
+        return TRUE;
+#else
     if (!HorizonSave_GetExpShareEnabled())
         return FALSE;
+#endif
     if (CheckBagHasItem(ITEM_EXP_SHARE, 1))
         return TRUE;
     for (u8 i = 0; i < PARTY_SIZE; i++)

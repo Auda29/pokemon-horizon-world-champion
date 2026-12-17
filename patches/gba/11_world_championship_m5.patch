@@ -6182,3 +6182,286 @@ diff --git a/src/save.c b/src/save.c
 +        return SAVE_STATUS_CORRUPT;
 +#endif
      return result == HORIZON_SAVE_OK ? SAVE_STATUS_OK : SAVE_STATUS_CORRUPT;
+diff --git a/src/battle_ai_main.c b/src/battle_ai_main.c
+--- a/src/battle_ai_main.c
++++ b/src/battle_ai_main.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M5_WORLD
++#include "horizon_gba_save.h"
++#endif
+ #include "main.h"
+ #include "malloc.h"
+ #include "battle.h"
+@@ -283,7 +286,15 @@
+         else if (gBattleTypeFlags & (BATTLE_TYPE_FRONTIER | BATTLE_TYPE_EREADER_TRAINER | BATTLE_TYPE_TRAINER_HILL | BATTLE_TYPE_SECRET_BASE))
+             flags = AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT;
+         else
++        {
+             flags = GetTrainerAIFlagsFromId(trainerId);
++#ifdef HORIZON_M5_WORLD
++            if ((battler == B_BATTLER_1 || battler == B_BATTLER_3)
++             && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && !(gBattleTypeFlags & BATTLE_TYPE_LINK)
++             && HorizonSave_GetDifficulty() == HORIZON_DIFFICULTY_EXPERT)
++                flags |= AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_TRY_TO_FAINT | AI_FLAG_CHECK_VIABILITY;
++#endif
++        }
+     }
+ 
+     if (IsDoubleBattle() && flags != 0)
+diff --git a/src/event_object_movement.c b/src/event_object_movement.c
+--- a/src/event_object_movement.c
++++ b/src/event_object_movement.c
+@@ -24,6 +24,7 @@
+ #include "graphics.h"
+ #ifdef HORIZON_M5_WORLD
+ #include "horizon_gba_m5.h"
++#include "horizon_gba_save.h"
+ #endif
+ #include "item.h"
+ #include "mauville_old_man.h"
+@@ -2357,6 +2358,9 @@
+     if (OW_POKEMON_OBJECT_EVENTS == FALSE
+      || OW_FOLLOWERS_ENABLED == FALSE
+      || FlagGet(B_FLAG_FOLLOWERS_DISABLED)
++#ifdef HORIZON_M5_WORLD
++     || HorizonSave_GetFollowerHidden()
++#endif
+      || !GetFollowerInfo(&species, &shiny, &female)
+      || SpeciesToGraphicsInfo(species, shiny, female) == NULL
+      || (gMapHeader.mapType == MAP_TYPE_INDOOR && SpeciesToGraphicsInfo(species, shiny, female)->oam->size > ST_OAM_SIZE_2)
+diff --git a/src/option_menu.c b/src/option_menu.c
+--- a/src/option_menu.c
++++ b/src/option_menu.c
+@@ -1,5 +1,11 @@
+ #include "global.h"
+ #include "option_menu.h"
++#ifdef HORIZON_M5_WORLD
++#include "horizon_gba_m5.h"
++#include "horizon_gba_save.h"
++#include "overworld.h"
++#define tCareerPage data[7]
++#endif
+ #include "bg.h"
+ #include "gpu_regs.h"
+ #include "international_string_util.h"
+@@ -277,8 +283,125 @@
+         gTasks[taskId].func = Task_OptionMenuProcessInput;
+ }
+ 
++#ifdef HORIZON_M5_WORLD
++enum
++{
++    CAREER_DIFFICULTY,
++    CAREER_SHARE,
++    CAREER_FOLLOWER,
++    CAREER_CANCEL,
++};
++
++static void DrawCareerOptions(u8 row)
++{
++    static const u8 *const labels[] = {
++        COMPOUND_STRING("DIFFICULTY"), COMPOUND_STRING("EXP. SHARE"),
++        COMPOUND_STRING("FOLLOWER"), COMPOUND_STRING("CANCEL"),
++    };
++    static const u8 *const hints[] = {
++        COMPOUND_STRING("Change the target level for battles."),
++        COMPOUND_STRING("Give Exp. to the rest of your team."),
++        COMPOUND_STRING("Let your lead Pokémon follow you."),
++        COMPOUND_STRING("Return to the field menu."),
++    };
++    static const u8 *const deltas[] = {
++        [HORIZON_DIFFICULTY_NORMAL] = COMPOUND_STRING("T +0"),
++        [HORIZON_DIFFICULTY_STORY] = COMPOUND_STRING("T -3"),
++        [HORIZON_DIFFICULTY_HARD] = COMPOUND_STRING("T +4"),
++        [HORIZON_DIFFICULTY_EXPERT] = COMPOUND_STRING("T +8"),
++    };
++    static const u8 red[] = {TEXT_COLOR_WHITE, TEXT_COLOR_RED, TEXT_COLOR_LIGHT_RED};
++    const u8 *on = COMPOUND_STRING("ON");
++    const u8 *off = COMPOUND_STRING("OFF");
++    bool8 unlocked = HorizonRules_HasExpShare();
++
++    FillWindowPixelBuffer(WIN_OPTIONS, PIXEL_FILL(1));
++    for (u8 i = 0; i < ARRAY_COUNT(labels); i++)
++        AddTextPrinterParameterized(WIN_OPTIONS, FONT_NORMAL, labels[i], 8, i * 16 + 1, TEXT_SKIP_DRAW, NULL);
++    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_NORMAL, 104, 1, red, TEXT_SKIP_DRAW, HorizonM5_DifficultyName());
++    AddTextPrinterParameterized(WIN_OPTIONS, FONT_SMALL, deltas[HorizonSave_GetDifficulty()], 164, 2, TEXT_SKIP_DRAW, NULL);
++    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_NORMAL, 104, 17, red, TEXT_SKIP_DRAW,
++                                 !unlocked ? COMPOUND_STRING("LOCKED") : HorizonSave_GetExpShareEnabled() ? on : off);
++    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_NORMAL, 104, 33, red, TEXT_SKIP_DRAW,
++                                 HorizonSave_GetFollowerHidden() ? off : on);
++    AddTextPrinterParameterized(WIN_OPTIONS, FONT_SMALL,
++        row == CAREER_SHARE && !unlocked ? COMPOUND_STRING("Find the Exp. Share to unlock this.") : hints[row],
++        8, 78, TEXT_SKIP_DRAW, NULL);
++    AddTextPrinterParameterized(WIN_OPTIONS, FONT_SMALL, COMPOUND_STRING("LEFT/RIGHT: Change     B: Exit"),
++                                8, 94, TEXT_SKIP_DRAW, NULL);
++    CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
++}
++
++static void ProcessCareerOptions(u8 taskId)
++{
++    static const u8 order[] = {HORIZON_DIFFICULTY_STORY, HORIZON_DIFFICULTY_NORMAL,
++                               HORIZON_DIFFICULTY_HARD, HORIZON_DIFFICULTY_EXPERT};
++    u8 row = gTasks[taskId].tMenuSelection;
++    if (JOY_NEW(B_BUTTON) || (row == CAREER_CANCEL && JOY_NEW(A_BUTTON)))
++    {
++        gTasks[taskId].func = Task_OptionMenuSave;
++        return;
++    }
++    if (JOY_NEW(DPAD_UP | DPAD_DOWN))
++        row = (row + (JOY_NEW(DPAD_UP) ? 3 : 1)) % 4;
++    else if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT))
++    {
++        if (row == CAREER_DIFFICULTY)
++        {
++            u8 mode = HorizonSave_GetDifficulty();
++            for (u8 i = 0; i < ARRAY_COUNT(order); i++)
++                if (order[i] == mode)
++                    HorizonSave_SetDifficulty(order[(i + (JOY_NEW(DPAD_RIGHT) ? 1 : 3)) % 4]);
++        }
++        else if (row == CAREER_SHARE && HorizonRules_HasExpShare())
++            HorizonSave_SetExpShareEnabled(!HorizonSave_GetExpShareEnabled());
++        else if (row == CAREER_FOLLOWER)
++            HorizonSave_SetFollowerHidden(!HorizonSave_GetFollowerHidden());
++    }
++    else
++        return;
++    gTasks[taskId].tMenuSelection = row;
++    HighlightOptionMenuItem(row);
++    DrawCareerOptions(row);
++}
++
++static void SwitchOptionsPage(u8 taskId)
++{
++    gTasks[taskId].tCareerPage ^= 1;
++    gTasks[taskId].tMenuSelection = 0;
++    HighlightOptionMenuItem(0);
++    if (gTasks[taskId].tCareerPage)
++    {
++        FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(1));
++        AddTextPrinterParameterized(WIN_HEADER, FONT_NORMAL, COMPOUND_STRING("CAREER"), 8, 1, TEXT_SKIP_DRAW, NULL);
++        AddTextPrinterParameterized(WIN_HEADER, FONT_SMALL, COMPOUND_STRING("SELECT: SYSTEM"), 113, 2, TEXT_SKIP_DRAW, NULL);
++        CopyWindowToVram(WIN_HEADER, COPYWIN_GFX);
++        DrawCareerOptions(0);
++    }
++    else
++    {
++        DrawHeaderText();
++        DrawOptionMenuTexts();
++        TextSpeed_DrawChoices(gTasks[taskId].tTextSpeed);
++        BattleScene_DrawChoices(gTasks[taskId].tBattleSceneOff);
++        BattleStyle_DrawChoices(gTasks[taskId].tBattleStyle);
++        Sound_DrawChoices(gTasks[taskId].tSound);
++        ButtonMode_DrawChoices(gTasks[taskId].tButtonMode);
++        FrameType_DrawChoices(gTasks[taskId].tWindowFrameType);
++        CopyWindowToVram(WIN_OPTIONS, COPYWIN_GFX);
++    }
++}
++#endif
++
+ static void Task_OptionMenuProcessInput(u8 taskId)
+ {
++#ifdef HORIZON_M5_WORLD
++    // Title-screen Options has no active career.
++    if (JOY_NEW(SELECT_BUTTON) && gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu)
++        return SwitchOptionsPage(taskId);
++    if (gTasks[taskId].tCareerPage)
++        return ProcessCareerOptions(taskId);
++#endif
+     if (JOY_NEW(A_BUTTON))
+     {
+         if (gTasks[taskId].tMenuSelection == MENUITEM_CANCEL)
+@@ -635,6 +758,10 @@
+ {
+     FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(1));
+     AddTextPrinterParameterized(WIN_HEADER, FONT_NORMAL, gText_Option, 8, 1, TEXT_SKIP_DRAW, NULL);
++#ifdef HORIZON_M5_WORLD
++    if (gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu)
++        AddTextPrinterParameterized(WIN_HEADER, FONT_SMALL, COMPOUND_STRING("SELECT: CAREER"), 113, 2, TEXT_SKIP_DRAW, NULL);
++#endif
+     CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);
+ }
+ 
+diff --git a/src/trainer_card.c b/src/trainer_card.c
+--- a/src/trainer_card.c
++++ b/src/trainer_card.c
+@@ -55,6 +55,9 @@
+     u8 timeColonBlinkTimer;
+     bool8 timeColonInvisible;
+     bool8 onBack;
++#ifdef HORIZON_M5_WORLD
++    bool8 careerHelp;
++#endif
+     bool8 allowDMACopy;
+     bool8 hasPokedex;
+     bool8 hasHofResult;
+@@ -474,6 +477,18 @@
+         }
+         break;
+     case STATE_HANDLE_INPUT_BACK:
++#ifdef HORIZON_M5_WORLD
++        if (!sData->isLink && JOY_NEW(SELECT_BUTTON))
++        {
++            sData->careerHelp ^= 1;
++            FillWindowPixelBuffer(WIN_CARD_TEXT, PIXEL_FILL(0));
++            PrintAllOnCardBack();
++            DrawTrainerCardWindow(WIN_CARD_TEXT);
++            break;
++        }
++        if (JOY_NEW(A_BUTTON | B_BUTTON))
++            sData->careerHelp = FALSE;
++#endif
+         if (JOY_NEW(B_BUTTON))
+         {
+             if (gReceivedRemoteLinkPlayers && sData->isLink && InUnionRoom() == TRUE)
+@@ -1002,14 +1017,33 @@
+ #ifdef HORIZON_M5_WORLD
+ static void PrintHorizonCareerSummary(void)
+ {
+-    static const u8 heading[] = _("HORIZON CAREER SUMMARY");
++    static const u8 heading[] = _("HORIZON CAREER");
+     static const u8 y[HORIZON_M5_CAREER_LINE_COUNT] = {31, 45, 57, 70, 83, 97, 113, 113};
+     u8 lines[HORIZON_M5_CAREER_LINE_COUNT][HORIZON_M5_CAREER_LINE_LENGTH];
+ 
++    if (sData->careerHelp)
++    {
++        static const u8 *const help[] = {
++            COMPOUND_STRING("CAREER GUIDE     SELECT: BACK"),
++            COMPOUND_STRING("T sets trainer levels and Exp. gains."),
++            COMPOUND_STRING("Earn three seals to enter the Stadium."),
++            COMPOUND_STRING("Beat Red, Wallace and Cynthia."),
++            COMPOUND_STRING("Harbor OK means you visited the port."),
++            COMPOUND_STRING("Change difficulty in Options (SELECT)."),
++        };
++        for (u8 i = 0; i < ARRAY_COUNT(help); i++)
++            AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 19, 10 + 20 * i,
++                                         sTrainerCardTextColors, TEXT_SKIP_DRAW, help[i]);
++        return;
++    }
+     HorizonM5_FormatCareerSummary(lines);
+     AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL,
+-                                 GetStringCenterAlignXOffset(FONT_NORMAL, heading, 224), 9,
++                                 19, 9,
+                                  sTrainerCardTextColors, TEXT_SKIP_DRAW, heading);
++    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 134, 10, sTrainerCardTextColors,
++                                 TEXT_SKIP_DRAW, COMPOUND_STRING("SELECT: HELP"));
++    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 154, 70, sTrainerCardTextColors,
++                                 TEXT_SKIP_DRAW, HorizonM5_DifficultyName());
+     for (u8 i = 0; i < ARRAY_COUNT(lines); i++)
+     {
+         bool8 detail = i == HORIZON_M5_CAREER_JOHTO_KANTO || i == HORIZON_M5_CAREER_HOENN_SINNOH
+diff --git a/data/maps/RustboroCity_DevonCorp_3F/scripts.inc b/data/maps/RustboroCity_DevonCorp_3F/scripts.inc
+--- a/data/maps/RustboroCity_DevonCorp_3F/scripts.inc
++++ b/data/maps/RustboroCity_DevonCorp_3F/scripts.inc
+@@ -163,7 +163,11 @@
+ 	giveitem ITEM_EXP_SHARE
+ 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_EXP_SHARE
++	.ifdef HorizonM5Enabled
++	msgbox HorizonM161_Tip_EXP_SHARE, MSGBOX_DEFAULT
++	.else
+ 	msgbox RustboroCity_DevonCorp_3F_Text_ExplainExpShare, MSGBOX_DEFAULT
++	.endif
+ 	closemessage
+ 	applymovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
+ 	waitmovement 0

@@ -253,7 +253,7 @@ u8 HorizonM5_WorldTrainerLevel(u16 trainerId, u8 partyIdx, u8 partySize)
     u8 offset = sWorldLevelOffsets[trainerId - TRAINER_HORIZON_WORLD_FIRST][partyIdx];
     u32 level = HorizonRules_OpponentLevel(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount(),
                                          HORIZON_OPPONENT_WORLD, 0, offset);
-    return level >= 80 && level <= 90 ? level : 0;
+    return level == HORIZON_RULES_INVALID ? 0 : level;
 }
 
 const struct HorizonTrainerRoster *HorizonM5_GetHoennRoster(u16 trainerId)
@@ -1305,6 +1305,7 @@ static struct HorizonM5WorldMapStatus sWorldMapStatus;
 enum
 {
     WORLD_MAP_STAY,
+    WORLD_MAP_HELP,
     WORLD_MAP_DETAIL,
     WORLD_MAP_BACK
 };
@@ -1312,10 +1313,10 @@ enum
 static void DrawWorldMapStatus(void)
 {
     const struct WorldMapPoint *point = &sWorldMapPoints[sWorldMapLandmark];
-    const u8 gold[] = {0, 5, 3, 0};
-    const u8 cream[] = {0, 2, 3, 0};
-    const u8 mint[] = {0, 4, 3, 0};
-    const u8 *cycle = COMPOUND_STRING("L/R: SELECT");
+    static const u8 gold[] = {0, 5, 3, 0};
+    static const u8 cream[] = {0, 2, 3, 0};
+    static const u8 mint[] = {0, 4, 3, 0};
+    const u8 *cycle = COMPOUND_STRING("L/R   START: HELP");
     const u8 *controls = sWorldMapLandmark == HORIZON_M5_LANDMARK_STADIUM
                        ? COMPOUND_STRING("B: BACK") : COMPOUND_STRING("A: MAP   B: BACK");
 
@@ -1326,6 +1327,15 @@ static void DrawWorldMapStatus(void)
     }
     HorizonM5_FormatWorldMapStatus(sWorldMapLandmark, &sWorldMapStatus);
     FillWindowPixelBuffer(0, PIXEL_FILL(0));
+    if (sWorldMapAction == WORLD_MAP_HELP)
+    {
+        AddTextPrinterParameterized3(0, FONT_SMALL, 3, 3, gold, TEXT_SKIP_DRAW,
+                                     COMPOUND_STRING("Port OK = visited. Badges count Gym wins."));
+        AddTextPrinterParameterized3(0, FONT_SMALL, 3, 17, cream, TEXT_SKIP_DRAW,
+                                     COMPOUND_STRING("Red or region OK = Stadium seal.  START: back"));
+        CopyWindowToVram(0, COPYWIN_GFX);
+        return;
+    }
     AddTextPrinterParameterized3(0, FONT_NORMAL, 3, 3, gold, TEXT_SKIP_DRAW, sWorldMapStatus.title);
     AddTextPrinterParameterized3(0, FONT_SMALL, 224 - 3 - GetStringWidth(FONT_SMALL, cycle, 0),
                                  4, mint, TEXT_SKIP_DRAW, cycle);
@@ -1376,7 +1386,7 @@ static void CB2_WorldMap(void)
 
     if (!UpdatePaletteFade())
     {
-        if (sWorldMapAction != WORLD_MAP_STAY)
+        if (sWorldMapAction == WORLD_MAP_DETAIL || sWorldMapAction == WORLD_MAP_BACK)
         {
             FreeAllWindowBuffers();
             SetVBlankCallback(NULL);
@@ -1396,6 +1406,11 @@ static void CB2_WorldMap(void)
 
         if (JOY_NEW(B_BUTTON | SELECT_BUTTON))
             sWorldMapAction = WORLD_MAP_BACK;
+        else if (JOY_NEW(START_BUTTON))
+        {
+            sWorldMapAction = sWorldMapAction == WORLD_MAP_HELP ? WORLD_MAP_STAY : WORLD_MAP_HELP;
+            DrawWorldMapStatus();
+        }
         else if (gMain.newKeysRaw & L_BUTTON)
             next = WorldMapCycle(-1);
         else if (gMain.newKeysRaw & R_BUTTON)
@@ -1411,7 +1426,7 @@ static void CB2_WorldMap(void)
         else if (JOY_REPEAT(DPAD_DOWN))
             next = WorldMapNeighbor(0, 1);
 
-        if (sWorldMapAction != WORLD_MAP_STAY)
+        if (sWorldMapAction == WORLD_MAP_DETAIL || sWorldMapAction == WORLD_MAP_BACK)
         {
             PlaySE(SE_SELECT);
             BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
@@ -1420,6 +1435,7 @@ static void CB2_WorldMap(void)
         {
             PlaySE(SE_SELECT);
             sWorldMapLandmark = next;
+            sWorldMapAction = WORLD_MAP_STAY;
             DrawWorldMapStatus();
         }
     }
@@ -1464,12 +1480,12 @@ static void CB2_InitWorldMap(void)
         HorizonM5_CreateWorldPlayerIcon(point->x, max(point->y - 15, 8));
     }
 
+    sWorldMapAction = WORLD_MAP_STAY;
     DrawWorldMapStatus();
     CopyWindowToVram(0, COPYWIN_MAP);
     SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON);
     ShowBg(0);
     ShowBg(1);
-    sWorldMapAction = WORLD_MAP_STAY;
     BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
     SetVBlankCallback(VBlankCB_WorldMap);
     SetMainCallback2(CB2_WorldMap);
@@ -1487,6 +1503,17 @@ void HorizonM5_OpenWorldMap(MainCallback returnTo)
     sWorldMapLandmark = sWorldMapPlayerLandmark < HORIZON_M5_LANDMARK_COUNT
                      ? sWorldMapPlayerLandmark : HORIZON_M5_LANDMARK_JOHTO;
     HorizonM5_ResumeWorldMap();
+}
+
+const u8 *HorizonM5_DifficultyName(void)
+{
+    static const u8 *const names[] = {
+        [HORIZON_DIFFICULTY_NORMAL] = COMPOUND_STRING("NORMAL"),
+        [HORIZON_DIFFICULTY_STORY] = COMPOUND_STRING("STORY"),
+        [HORIZON_DIFFICULTY_HARD] = COMPOUND_STRING("HARD"),
+        [HORIZON_DIFFICULTY_EXPERT] = COMPOUND_STRING("EXPERT"),
+    };
+    return names[HorizonSave_GetDifficulty()];
 }
 
 void HorizonM5_FormatCareerBadges(u8 *line)

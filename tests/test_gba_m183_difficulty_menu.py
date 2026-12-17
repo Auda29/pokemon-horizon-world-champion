@@ -1,0 +1,80 @@
+"""M5 target, party offsets, caps and option independence with a live host HZSV."""
+
+import ctypes
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+GBA = Path(__file__).resolve().parents[1] / "engine/gba"
+BASE = (5, 9, 13, 17, 21, 25, 29, 33, 37, 38, 39, 40, 42, 43, 44, 45, 47,
+        48, 49, 50, 51, 52, 54, 55, 56, 57, 58, 59, 60, 62, 63, 64, 66)
+DELTAS = (0, -3, 4, 8)
+
+
+class Difficulty(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        library = Path(directory.name) / "difficulty.so"
+        subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared",
+                        "-DHORIZON_HOST_TEST", "-DHORIZON_M5_WORLD", "-I", GBA, "-I", GBA / "include",
+                        *(GBA / f"horizon_gba_{name}.c" for name in ("rules", "world", "save", "m5")),
+                        "-o", library], check=True)
+        cls.lib = ctypes.CDLL(str(library))
+        for name in ("HorizonSave_GetDifficulty", "HorizonSave_SetDifficulty", "HorizonSave_GetFollowerHidden",
+                     "HorizonSave_GetExpShareEnabled", "HorizonM5_WorldTrainerLevel"):
+            getattr(cls.lib, name).restype = ctypes.c_uint8
+
+    def setUp(self):
+        self.lib.HorizonSave_InitNewGame(1)
+
+    def test_all_targets_and_parties(self):
+        level = self.lib.HorizonRules_OpponentLevel
+        for mode, delta in enumerate(DELTAS):
+            self.assertTrue(self.lib.HorizonSave_SetDifficulty(mode))
+            bonus = max(0, delta)
+            for b in range(33):
+                for q in range(4):
+                    with self.subTest(mode=mode, badges=b, qualifications=q):
+                        t, preview = (max(5, (78 if q == 3 else BASE[i]+4*q) + delta)
+                                      for i in (b, min(b+1, 32)))
+                        self.assertEqual(self.lib.HorizonRules_Target(b, q), t)
+                        aces = (t, min(76+bonus, t+3), t+7, min(85+bonus, t+11), min(80+bonus, t+15), t+2)
+                        for distance in range(4):
+                            for role, ace in enumerate(aces):
+                                self.assertEqual(level(b, q, role, 0, distance), ace-distance)
+                            self.assertEqual(level(b, q, 1, 1, distance), min(60+bonus, preview+3)-distance)
+                        for distance in range(11):
+                            self.assertEqual(level(b, q, 6, 0, distance), 90+delta-distance)
+                        legendary = self.lib.HorizonRules_LegendaryLevel
+                        self.assertEqual(legendary(b, q, 47, 6, 85), min(85, max(47, t+6)))
+                        self.assertEqual(legendary(b, q, 1, 0xffffffff, 0xffffffff), 100)
+            self.assertEqual(self.lib.HorizonRules_Target(33, 0), -1)
+            self.assertEqual(level(32, 3, 6, 0, 11), -1)
+
+    def test_world_rosters(self):
+        def bracket():
+            return [self.lib.HorizonM5_WorldTrainerLevel(tid, slot, 6)
+                    for tid in range(2927, 2933) for slot in range(6)]
+        normal = bracket()
+        self.assertEqual((min(normal), max(normal)), (80, 90))
+        for mode, delta in enumerate(DELTAS):
+            self.lib.HorizonSave_SetDifficulty(mode)
+            self.assertEqual(bracket(), [level+delta for level in normal])
+
+    def test_legacy_defaults_and_persistence(self):
+        save = self.lib
+        self.assertEqual((save.HorizonSave_GetDifficulty(), save.HorizonSave_GetFollowerHidden()), (0, 0))
+        save.HorizonSave_SetExpShareEnabled(1)
+        for mode in range(4):
+            for hidden in (1, 0):
+                save.HorizonSave_SetFollowerHidden(hidden)
+                self.assertTrue(save.HorizonSave_SetDifficulty(mode))
+                self.assertFalse(save.HorizonSave_SetDifficulty(4))
+                save.HorizonSave_PrepareForCommit()
+                self.assertEqual(save.HorizonSave_ValidateLoaded(), 0)
+                self.assertEqual(save.HorizonSave_GetDifficulty(), mode)
+                self.assertEqual(save.HorizonSave_GetFollowerHidden(), hidden)
+                self.assertEqual(save.HorizonSave_GetExpShareEnabled(), 1)

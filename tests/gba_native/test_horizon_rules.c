@@ -48,6 +48,42 @@ TEST("Horizon rules: progression anchors and prospective Hoenn Gym")
 }
 
 #ifdef HORIZON_M5_WORLD
+TEST("Horizon rules: difficulty follows the saved career without changing follower or sharing")
+{
+    static const s8 delta[] = {0, -3, 4, 8};
+    HorizonSave_InitNewGame(HORIZON_REGION_KANTO);
+    EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_NORMAL);
+    EXPECT(!HorizonSave_GetFollowerHidden());
+    HorizonSave_SetFollowerHidden(TRUE);
+    for (u8 mode = 0; mode < ARRAY_COUNT(delta); mode++)
+    {
+        EXPECT(HorizonSave_SetDifficulty(mode));
+        EXPECT(HorizonSave_GetFollowerHidden());
+        EXPECT(!HorizonSave_GetExpShareEnabled());
+        for (u8 b = 0; b <= 32; b++)
+        {
+            for (u8 q = 0; q <= 3; q++)
+            {
+                EXPECT(HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_NORMAL));
+                s32 base = HorizonRules_Target(b, q);
+                EXPECT(HorizonSave_SetDifficulty(mode));
+                u32 target = max(5, base + delta[mode]);
+                u32 bonus = max(0, delta[mode]);
+                EXPECT_EQ(HorizonRules_Target(b, q), target);
+                EXPECT_EQ(HorizonRules_OpponentLevel(b, q, HORIZON_OPPONENT_GYM, FALSE, 0),
+                          min(76 + bonus, target + 3));
+                EXPECT_EQ(HorizonRules_OpponentLevel(b, q, HORIZON_OPPONENT_CHAMPION, FALSE, 0),
+                          min(85 + bonus, target + 11));
+            }
+        }
+        EXPECT_EQ(HorizonRules_LegendaryLevel(32, 3, 1, 100, 120), MAX_LEVEL);
+        for (u8 offset = 0; offset <= 10; offset++)
+            EXPECT_EQ(HorizonRules_OpponentLevel(32, 3, HORIZON_OPPONENT_WORLD, FALSE, offset),
+                      90 + delta[mode] - offset);
+    }
+    HorizonSave_InitNewGame(HORIZON_REGION_KANTO);
+}
+
 TEST("Horizon rules: M5 regional tiers, badge previews and rematches")
 {
     static const u8 base[] = {

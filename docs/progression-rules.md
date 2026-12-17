@@ -22,6 +22,33 @@ save each time. It rejects counts outside 0–32 badges or 0–3 qualifications.
 Regional story and field actions keep their own requirements. Traveling preserves
 the levels of the player's team. Ordinary wild encounters keep local levels.
 
+## Difficulty in M18.3 development builds
+
+During a career, open **START → OPTION → SELECT**. Left and Right cycle
+through Story, Normal, Hard and Expert. The next battle uses the new setting.
+Use the normal in-game Save command to keep it. The base curve above and
+the examples below describe **Normal**, including saves from alpha-2.2.0
+and earlier.
+
+| Mode | Effective T | New Gym cap | Rematch cap | Champion cap | Red cap | World Stadium |
+| --- | --- | --- | --- | --- | --- | --- |
+| Story | base − 3 | 60 | 76 | 85 | 80 | 77–87 |
+| Normal | base | 60 | 76 | 85 | 80 | 80–90 |
+| Hard | base + 4 | 64 | 80 | 89 | 84 | 84–94 |
+| Expert | base + 8 | 68 | 84 | 93 | 88 | 88–98 |
+
+Apply the modifier after qualifications and clamp T to 5–100. A first Gym
+battle previews the next badge before applying that modifier. Support offsets
+still apply after the ace cap. The Stadium shifts every team member by the
+listed modifier. Expert also enables checks for ineffective moves, potential
+knockouts and move viability for opposing campaign trainers.
+
+The Trainer Card, Envoy, trainer levels, legendary scaling, Exp. damping,
+Day Care catch-up and shops that use T all read the same adjusted target.
+Legendary encounters retain their individual floors and caps. The Follower
+switch hides the lead Pokémon while leaving story companions and normal
+indoor restrictions intact.
+
 ## Teams at Battle Setup
 
 Regular trainer teams keep their original species/form and size, then apply T and
@@ -113,7 +140,9 @@ The normally acquired **Exp. Share** item has a new bag **Use** action. It toggl
 party sharing and reports ON/OFF without consuming the item. Sharing defaults to
 OFF and requires ownership in the bag or as a party-held item. The setting lives
 in byte 400 of the **1,024-byte GBA HZSV v3** record. Moving every copy out
-of the Bag and party suspends sharing but preserves the preference.
+of the Bag and party suspends sharing but preserves the preference in the public alpha.
+In M18.3 the Career page uses the same switch as the Bag. It shows LOCKED
+until the Bag, a party-held item or the shared gift receipt confirms ownership.
 
 The global progression fields use zero-based offsets from the start of HZSV.
 
@@ -123,6 +152,7 @@ The global progression fields use zero-based offsets from the start of HZSV.
 | 401–402 | Day Care walking credit, one byte per slot |
 | 403 | Breeding phase in the 256-step cycle |
 | 404–405 | Field action mask, 11 actions in a little-endian word |
+| 406 | M18.3 bits 0–1 store Normal (0), Story (1), Hard (2) or Expert (3). Bit 2 hides the follower. Zero means Normal and follower ON. |
 
 Guest professors explain the Bag switch and point trainers without the gift to
 Route 15's west gate upstairs, Mr. Pokémon on Route 30 after the Lake of Rage

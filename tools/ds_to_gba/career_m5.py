@@ -59,7 +59,7 @@ TIPS = {
     "OLD_ROD": "Cast from the bank. When you get a bite, press A!",
     "GOOD_ROD": "Try this rod in deeper water. Watch the line!",
     "SUPER_ROD": "This rod can land a real giant. Keep a steady hand!",
-    "EXP_SHARE": "Use this in your Bag to turn party Exp. sharing on or off.",
+    "EXP_SHARE": "Turn party Exp. sharing on or off in your Bag or in Options (SELECT).",
     "AMULET_COIN": "Let the holder join a battle to earn more prize money.",
     "SOOTHE_BELL": "That soft chime helps a partner grow closer to you.",
     "CLEANSE_TAG": "Have your lead partner hold this to keep wild Pokémon away.",

@@ -6,6 +6,8 @@
 >
 > **M18.2** completed M5 Continue and party bounds checks, [HZSV v3 allocation](save-compatibility.md#m182-development-build-and-hzsv-v3-allocation), runtime stack measurement, streamed patch limits and filename-independent official HZMP verification. These changes are for the development build. The published alpha-2.2.0 ROM and patch are unchanged.
 >
+> **M18.3 · M5 development build.** The [Career page](player-guide.md#career-options-in-the-m183-development-build) adds Story, Normal, Hard and Expert, the shared Bag and Options Exp. Share switch, and follower visibility. The [level rules](progression-rules.md#difficulty-in-m183-development-builds) keep Normal as the legacy default. The Trainer Card shows difficulty and offers SELECT help. START opens the World Map legend.
+>
 > **M0 (Feasibility & Budget Spike)** passed with reproducible builds at **15.79 MiB / 32 MiB ROM**, **2,752 B free in `SaveBlock1`** before `HZSV` v3, and **493/493 Gen 1–4 species**. [M0 Feasibility Evidence](gba-m0-evidence.md)
 >
 > **M1 (Horizon Core on GBA)** is complete and verified. Two clean builds produced byte-identical ROMs with **15.81 MiB / 32 MiB** used and **1,728 B of `SaveBlock1` headroom** after the 1,024-byte `HZSV` v3 record. All 21 host and contract tests and all three targeted native mGBA suites passed. [M1 Core Evidence](gba-m1-evidence.md)

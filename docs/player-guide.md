@@ -19,6 +19,22 @@ Both starts lead to the same four-region career.
 - **Johto.** Start upstairs in New Bark Town. Visit Professor Elm to choose Chikorita, Cyndaquil, or Totodile and begin the Mystery Egg errand. Falkner in Violet City is your first Gym challenge.
 - **Kanto.** Start upstairs in the third house in Pallet Town. Visit Professor Oak to choose Bulbasaur, Charmander, or Squirtle and get your Pokédex. Brock in Pewter City is your first Gym challenge.
 
+## Career options in the M18.3 development build
+
+After starting or continuing a game, open **START → OPTION** and press
+**SELECT** for Career. Use Up and Down to pick a row and Left and Right to
+change it. Press SELECT again for system settings or B to leave. Changes
+take effect immediately. Save in-game to keep them.
+
+- **Difficulty** changes the target level (T) used for trainer battles and experience. Story lowers T by 3 with a minimum of 5. Normal keeps the public alpha balance. Hard adds 4 and Expert adds 8. Expert opponents also choose moves more carefully. Stadium teams range from 77–87, 80–90, 84–94 and 88–98 respectively.
+- **Exp. Share** shows LOCKED until you obtain the item. Switching it here or using it in the Bag changes the same setting.
+- **Follower** hides or shows your lead Pokémon. When you switch it back on, take a step in an open area to see it follow you.
+
+Older saves start on Normal with the follower on. Your Exp. Share setting
+carries over. Flip the Trainer Card with A, then press SELECT for a guide to
+T, the three Stadium seals and harbor discovery. Press START on the World
+Map to see what the markers mean.
+
 ## Travel and maps
 
 After earning **four total badges**, speak to your home professor for the Travel Pass. Ferries run from Olivine Harbor in Johto, Vermilion Harbor in Kanto, Slateport Harbor in Hoenn, and Canalave Harbor in Sinnoh. Your first crossing takes you into the destination's opening story. Talk to the harbor attendant once you reach the harbor so later ferries can drop you there. A guest-house host can help you return to a region you have already reached while a local route is still closed.
