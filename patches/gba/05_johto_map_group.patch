@@ -1,0 +1,12 @@
+diff --git a/tools/mapjson/mapjson.cpp b/tools/mapjson/mapjson.cpp
+--- a/tools/mapjson/mapjson.cpp
++++ b/tools/mapjson/mapjson.cpp
+@@ -750,7 +750,7 @@ void process_groups(string groups_filepath, vector<string> &map_filepaths, string
+         }
+         string map_name = json_to_string(map_data, "name");
+ 
+-        if ((version == "emerald" && region != "REGION_HOENN")
++        if ((version == "emerald" && region != "REGION_HOENN" && region != "REGION_JOHTO")
+          || (version == "firered" && region != "REGION_KANTO")) {
+             invalid_maps.push_back(map_name);
+         }

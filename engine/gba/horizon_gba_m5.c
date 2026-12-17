@@ -1,0 +1,2532 @@
+#include "horizon_gba_m5.h"
+
+#ifdef HORIZON_M5_WORLD
+
+#include "horizon_gba_save.h"
+#include "horizon_gba_m5_data.h"
+
+#ifdef HORIZON_GBA_NATIVE
+#include "battle.h"
+#include "battle_setup.h"
+#include "bg.h"
+#include "constants/event_objects.h"
+#include "constants/metatile_behaviors.h"
+#include "constants/region_map_sections.h"
+#include "../data/map_group_count.h"
+#include "constants/flags.h"
+#include "constants/heal_locations.h"
+#include "constants/maps.h"
+#include "constants/opponents.h"
+#include "constants/trainer_types.h"
+#include "clock.h"
+#include "credits.h"
+#include "dma3.h"
+#include "event_data.h"
+#include "event_object_movement.h"
+#include "field_camera.h"
+#include "field_player_avatar.h"
+#include "field_screen_effect.h"
+#include "fieldmap.h"
+#include "hall_of_fame.h"
+#include "horizon_gba_m3.h"
+#include "horizon_gba_m4.h"
+#include "horizon_gba_entry.h"
+#include "horizon_gba_field_actions.h"
+#include "horizon_gba_m5_windworks.h"
+#include "horizon_gba_sinnoh_story.h"
+#include "gpu_regs.h"
+#include "heal_location.h"
+#include "item.h"
+#include "horizon_gba_kanto_story.h"
+#include "constants/game_stat.h"
+#include "constants/pokedex.h"
+#include "pokedex.h"
+#include "roamer.h"
+#include "load_save.h"
+#include "main.h"
+#include "menu.h"
+#include "metatile_behavior.h"
+#include "overworld.h"
+#include "pokemon.h"
+#include "pokemon_storage_system.h"
+#include "palette.h"
+#include "script_pokemon_util.h"
+#include "sound.h"
+#include "sprite.h"
+#include "string_util.h"
+#include "constants/rgb.h"
+#include "constants/songs.h"
+#include "random.h"
+#include "horizon_m165_flags.h"
+
+_Static_assert(TRAINER_HORIZON_WORLD_FIRST == TRAINER_HORIZON_SINNOH_LAST + 1,
+               "World trainers must follow the Sinnoh ID range");
+_Static_assert(TRAINERS_COUNT == TRAINER_HORIZON_M14_JOHTO_LAST + 1 && TRAINERS_COUNT == MAX_TRAINERS_COUNT,
+               "M5 trainers must fit before the partner IDs");
+_Static_assert(TRAINER_FLAGS_END == 0x85F, "native trainer and system flags must keep their IDs");
+_Static_assert(MAP_HORIZON_WORLD_STADIUM_LOBBY == HORIZON_M5_STADIUM_GROUP * 256,
+               "World Stadium group moved");
+_Static_assert(MAP_HORIZON_WORLD_STADIUM_HALL_OF_CHAMPIONS == MAP_HORIZON_WORLD_STADIUM_LOBBY + HORIZON_M5_HALL_PENDING,
+               "World Stadium rooms must follow the bracket state order");
+_Static_assert(MAP_HORIZON_WORLD_STADIUM_PLAZA == MAP_HORIZON_WORLD_STADIUM_LOBBY + HORIZON_M5_PLAZA_MAP_NUM,
+               "World Stadium Plaza must stay at 0x5306");
+#else
+enum
+{
+    TRAINER_ROXANNE_1 = 265,
+    TRAINER_ROXANNE_2 = 770,
+    TRAINER_JUAN_5 = 801,
+};
+
+static u16 sBracketState;
+static u16 sBracketSeed;
+#endif
+
+#define ALL_QUALIFICATIONS 0x7
+
+static const u16 sBracketOpponents[][HORIZON_M5_ROUND_4] =
+{
+    [HORIZON_M5_SEED_CANONICAL] = {
+        TRAINER_HORIZON_WORLD_STEVEN, TRAINER_HORIZON_WORLD_LANCE,
+        TRAINER_HORIZON_WORLD_CYNTHIA, TRAINER_HORIZON_WORLD_RED
+    },
+    [HORIZON_M5_SEED_ALTERNATE] = {
+        TRAINER_HORIZON_WORLD_BLUE, TRAINER_HORIZON_WORLD_WALLACE,
+        TRAINER_HORIZON_WORLD_CYNTHIA, TRAINER_HORIZON_WORLD_RED
+    },
+};
+
+static u16 GetBracketSeed(void)
+{
+#ifdef HORIZON_GBA_NATIVE
+    return VarGet(VAR_HORIZON_WORLD_SEED);
+#else
+    return sBracketSeed;
+#endif
+}
+
+static void SetBracketState(u16 state)
+{
+#ifdef HORIZON_GBA_NATIVE
+    VarSet(VAR_HORIZON_WORLD_STATE, state);
+#else
+    sBracketState = state;
+#endif
+}
+
+static void SetBracketSeed(u16 seed)
+{
+#ifdef HORIZON_GBA_NATIVE
+    VarSet(VAR_HORIZON_WORLD_SEED, seed);
+#else
+    sBracketSeed = seed;
+#endif
+}
+
+bool8 HorizonM5_HasAllQualifications(void)
+{
+    return HorizonSave_GetQualificationMask() == ALL_QUALIFICATIONS;
+}
+
+u8 HorizonM5_GetMissingQualificationMask(void)
+{
+    return ALL_QUALIFICATIONS & ~HorizonSave_GetQualificationMask();
+}
+
+bool8 HorizonM5_CanEnterChampionship(void)
+{
+    return HorizonM5_HasAllQualifications() && HorizonM5_GetBracketState() == HORIZON_M5_IDLE;
+}
+
+bool8 HorizonM5_IsWorldChampion(void)
+{
+    return HorizonSave_GetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION);
+}
+
+u8 HorizonM5_GetTitleCount(void)
+{
+    u8 titles = 0;
+    for (u8 bit = 0; bit < HORIZON_M5_TITLE_COUNT_BITS; bit++)
+        titles |= HorizonSave_GetFlag(HORIZON_REGION_HOENN, HORIZON_M5_TITLE_COUNT_FIRST_BIT + bit) << bit;
+    return titles;
+}
+
+u16 HorizonM5_CareerTitleTier(void)
+{
+    if (HorizonM5_IsWorldChampion())
+        return 2;
+#ifdef HORIZON_GBA_NATIVE
+    if (HorizonM4_HasIndigoVictory())
+        return 1;
+#endif
+    return HorizonSave_GetQualificationCount() != 0;
+}
+
+bool8 HorizonM5_HasClaimedFirstReward(void)
+{
+    return HorizonSave_GetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_FIRST_REWARD);
+}
+
+bool8 HorizonM5_MarkFirstRewardClaimed(void)
+{
+    return HorizonM5_IsWorldChampion() && !HorizonM5_HasClaimedFirstReward()
+        && HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_FIRST_REWARD, 1);
+}
+
+u16 HorizonM5_GetBracketState(void)
+{
+#ifdef HORIZON_GBA_NATIVE
+    return VarGet(VAR_HORIZON_WORLD_STATE);
+#else
+    return sBracketState;
+#endif
+}
+
+bool8 HorizonM5_BeginBracket(u16 seed)
+{
+    if (seed > HORIZON_M5_SEED_AUTO || !HorizonM5_CanEnterChampionship())
+        return 0;
+    if (!HorizonM5_IsWorldChampion())
+        seed = HORIZON_M5_SEED_CANONICAL;
+    else if (seed == HORIZON_M5_SEED_AUTO)
+        seed = (HorizonM5_GetTitleCount() & 1) ^ HorizonSave_GetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_DEFENSE_PARITY);
+    SetBracketSeed(seed);
+    SetBracketState(HORIZON_M5_ROUND_1);
+    return 1;
+}
+
+u16 HorizonM5_CurrentOpponent(void)
+{
+    u16 round = HorizonM5_GetBracketState();
+    u16 seed = GetBracketSeed();
+    if (round < HORIZON_M5_ROUND_1 || round > HORIZON_M5_ROUND_4 || seed > HORIZON_M5_SEED_ALTERNATE)
+        return 0;
+    return sBracketOpponents[seed][round - HORIZON_M5_ROUND_1];
+}
+
+bool8 HorizonM5_RecordRoundWin(u16 trainerId)
+{
+    if (!HorizonM5_IsWorldTrainer(trainerId) || trainerId != HorizonM5_CurrentOpponent())
+        return 0;
+    SetBracketState(HorizonM5_GetBracketState() + 1);
+    return 1;
+}
+
+void HorizonM5_AbortOrLoseBracket(void)
+{
+    SetBracketState(HORIZON_M5_IDLE);
+    SetBracketSeed(HORIZON_M5_SEED_CANONICAL);
+}
+
+bool8 HorizonM5_CompleteChampionship(void)
+{
+    if (HorizonM5_GetBracketState() != HORIZON_M5_HALL_PENDING || !HorizonM5_HasAllQualifications())
+        return 0;
+    u8 titles = HorizonM5_GetTitleCount();
+    if (titles < 255)
+    {
+        titles++;
+        for (u8 bit = 0; bit < HORIZON_M5_TITLE_COUNT_BITS; bit++)
+            HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_TITLE_COUNT_FIRST_BIT + bit, (titles >> bit) & 1);
+    }
+    else
+    {
+        HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_DEFENSE_PARITY,
+            !HorizonSave_GetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_DEFENSE_PARITY));
+    }
+    HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION, 1);
+    HorizonM5_AbortOrLoseBracket();
+    return 1;
+}
+
+bool8 HorizonM5_IsWorldTrainer(u16 trainerId)
+{
+    return trainerId >= TRAINER_HORIZON_WORLD_FIRST && trainerId <= TRAINER_HORIZON_WORLD_LAST;
+}
+
+u8 HorizonM5_WorldTrainerLevel(u16 trainerId, u8 partyIdx, u8 partySize)
+{
+    if (!HorizonM5_IsWorldTrainer(trainerId) || partySize != HORIZON_RULES_PARTY_SIZE || partyIdx >= partySize)
+        return 0;
+    u8 offset = sWorldLevelOffsets[trainerId - TRAINER_HORIZON_WORLD_FIRST][partyIdx];
+    u32 level = HorizonRules_OpponentLevel(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount(),
+                                         HORIZON_OPPONENT_WORLD, 0, offset);
+    return level >= 80 && level <= 90 ? level : 0;
+}
+
+const struct HorizonTrainerRoster *HorizonM5_GetHoennRoster(u16 trainerId)
+{
+    if (trainerId >= TRAINER_ROXANNE_2 && trainerId <= TRAINER_JUAN_5)
+        trainerId = TRAINER_ROXANNE_1 + (trainerId - TRAINER_ROXANNE_2) / 4;
+
+    for (u32 i = 0; i < sizeof(sHoennRosters) / sizeof(sHoennRosters[0]); i++)
+        if (sHoennRosters[i].archetype == trainerId)
+            return &sHoennRosters[i];
+    return 0;
+}
+
+#ifdef HORIZON_GBA_NATIVE
+/* VAR_0x8004: zero checks eligibility, one grooms, two rates the bond.
+ * Return 0 for no non-egg partner, 1 for maximum friendship, 2 for eligible.
+ * Payment stays in the script and occurs only after a successful grooming. */
+u16 HorizonM5_GroomPartner(void)
+{
+    for (u8 i = 0; i < gPartiesCount[B_TRAINER_PLAYER]; i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        if (GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE || GetMonData(mon, MON_DATA_IS_EGG))
+            continue;
+        u8 friendship = GetMonData(mon, MON_DATA_FRIENDSHIP);
+        if (gSpecialVar_0x8004 == 2)
+            return friendship >= 255 ? 4 : friendship >= 200 ? 3 : friendship >= 100 ? 2 : 1;
+        if (friendship == MAX_FRIENDSHIP)
+            return 1;
+        if (gSpecialVar_0x8004 == 1)
+        {
+            friendship = min(friendship + 10, MAX_FRIENDSHIP);
+            SetMonData(mon, MON_DATA_FRIENDSHIP, &friendship);
+        }
+        return 2;
+    }
+    return 0;
+}
+
+struct WorldDeparture
+{
+    u16 map;
+    s8 x, y;
+    u8 region;
+};
+
+static const struct WorldDeparture sWorldDepartures[] =
+{
+    {MAP_JOHTO_OLIVINE_HARBOR, 27, 23, HORIZON_REGION_JOHTO},
+    {MAP_KANTO_VERMILION_CITY_HARBOR_GATE, 5, 6, HORIZON_REGION_KANTO},
+    {MAP_SLATEPORT_CITY_HARBOR, 11, 13, HORIZON_REGION_HOENN},
+    {MAP_SINNOH_CANALAVE_HARBOR, 10, 10, HORIZON_REGION_SINNOH},
+    {MAP_JOHTO_INDIGO_PLATEAU_POKEMON_CENTER_1F, 11, 23, HORIZON_REGION_JOHTO},
+};
+
+static bool8 sShowingWorldHall;
+enum { PLAZA_PIER_X = 14, PLAZA_PIER_Y = 24, LOBBY_ENTRANCE_WARP = 2 };
+
+static u16 CurrentMap(void)
+{
+    return HorizonWorld_PackMapId(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
+}
+
+bool8 HorizonM5_WindworksRotorEnabled(void)
+{
+    return CurrentMap() == MAP_SINNOH_VALLEY_WINDWORKS_OUTSIDE;
+}
+
+const u16 *HorizonM5_WindworksRotorFrame(u16 frame, u16 *firstTile)
+{
+    *firstTile = HORIZON_M5_WINDWORKS_FIRST_TILE;
+    return sWindworksRotorFrames[frame % ARRAY_COUNT(sWindworksRotorFrames)];
+}
+
+u16 HorizonM5_HasHallOfFameRecords(void)
+{
+    return FlagGet(FLAG_SYS_GAME_CLEAR) || HorizonSave_GetFlag(HORIZON_REGION_SINNOH, 203)
+        || HorizonM5_IsWorldChampion() || HorizonM5_GetTitleCount() || GetGameStat(GAME_STAT_ENTERED_HOF);
+}
+
+u8 HorizonM5_GetCareerStars(void)
+{
+    return HorizonSave_GetQualificationCount() + HorizonM5_IsWorldChampion();
+}
+
+u8 HorizonM5_BattleBadgeCount(void)
+{
+    return min(HorizonSave_GetTotalBadges(), 8);
+}
+
+// Return the original 1-based choice only after this region's League.
+u16 HorizonM5_GraduateChoice(void)
+{
+    u16 region = gSpecialVar_0x8004;
+    switch (region)
+    {
+    case HORIZON_REGION_KANTO:
+    case HORIZON_REGION_JOHTO:
+        if (!HorizonM4_HasIndigoVictory() || HorizonSave_GetBadges(region) != 0xFF)
+            return 0;
+        break;
+    case HORIZON_REGION_HOENN:
+        if (!FlagGet(FLAG_SYS_GAME_CLEAR))
+            return 0;
+        break;
+    case HORIZON_REGION_SINNOH:
+        if (!HorizonSave_GetFlag(region, 203))
+            return 0;
+        break;
+    default:
+        return 0;
+    }
+    return HorizonEntry_GetChoice(region);
+}
+
+u16 HorizonM5_GiveKenya(void)
+{
+    struct Pokemon mon;
+    CreateRandomMon(&mon, SPECIES_SPEAROW, 20);
+    SetMonData(&mon, MON_DATA_NICKNAME, COMPOUND_STRING("KENYA"));
+    return GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+}
+
+u16 HorizonM5_NationalComplete(void)
+{
+    for (u16 dex = NATIONAL_DEX_BULBASAUR; dex <= NATIONAL_DEX_ARCEUS; dex++)
+    {
+        switch (dex)
+        {
+        case NATIONAL_DEX_MEW:
+        case NATIONAL_DEX_CELEBI:
+        case NATIONAL_DEX_JIRACHI:
+        case NATIONAL_DEX_DEOXYS:
+        case NATIONAL_DEX_PHIONE:
+        case NATIONAL_DEX_MANAPHY:
+        case NATIONAL_DEX_DARKRAI:
+        case NATIONAL_DEX_SHAYMIN:
+        case NATIONAL_DEX_ARCEUS:
+            continue;
+        }
+        if (!GetSetPokedexFlag(dex, FLAG_GET_CAUGHT))
+            return FALSE;
+    }
+    return TRUE;
+}
+
+u16 HorizonM5_ShopMap(void)
+{
+    return CurrentMap();
+}
+
+u16 HorizonM5_MartTarget(void)
+{
+    return HorizonRules_Target(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount());
+}
+
+const u8 *HorizonM5_RegionName(void)
+{
+    u16 map = CurrentMap();
+    if (HorizonM5_IsStadiumMap(MAP_GROUP(map), MAP_NUM(map)))
+        return COMPOUND_STRING("WORLD STADIUM");
+    switch (HorizonWorld_GetRegionForMap(MAP_GROUP(map), MAP_NUM(map)))
+    {
+    case HORIZON_REGION_JOHTO: return COMPOUND_STRING("JOHTO");
+    case HORIZON_REGION_KANTO: return COMPOUND_STRING("KANTO");
+    case HORIZON_REGION_SINNOH: return COMPOUND_STRING("SINNOH");
+    default: return COMPOUND_STRING("HOENN");
+    }
+}
+
+u16 HorizonM5_AtRoute117DayCare(void)
+{
+    return CurrentMap() == MAP_ROUTE117_POKEMON_DAY_CARE;
+}
+
+// Hide only the current visit's template. The next map load restores its
+// coordinates from ROM. Only a catch uses removeobject and its permanent flag.
+void HorizonM5_WithdrawStatic(void)
+{
+    u8 local = gSpecialVar_LastTalked;
+    u8 id = GetObjectEventIdByLocalId(local);
+    if (id != OBJECT_EVENTS_COUNT)
+    {
+        SetObjEventTemplateCoords(local, -16, -16);
+        RemoveObjectEvent(&gObjectEvents[id]);
+    }
+}
+
+u8 HorizonM5_ObedienceLevel(void)
+{
+    u8 badges = HorizonM5_BattleBadgeCount();
+    return badges == 8 ? MAX_LEVEL : (badges + 1) * 10;
+}
+
+u8 HorizonM5_TrainerAceLevel(u8 trainer)
+{
+    u8 level = 0;
+    for (u8 i = 0; i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &gParties[trainer][i];
+        if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
+            level = max(level, GetMonData(mon, MON_DATA_LEVEL));
+    }
+    return level;
+}
+
+void HorizonM5_TrainDeparture(void)
+{
+    u8 destination = CurrentMap() == MAP_KANTO_SAFFRON_CITY_MAGNET_TRAIN_STATION_1F
+                   ? HORIZON_REGION_JOHTO : HORIZON_REGION_KANTO;
+    u8 origin = destination == HORIZON_REGION_JOHTO ? HORIZON_REGION_KANTO : HORIZON_REGION_JOHTO;
+    HorizonSave_RecordHealLocation(origin, GetHealLocationIndexByWarpData(&gSaveBlock1Ptr->lastHealLocation));
+    HorizonM3_RestoreRegionHeal(destination);
+}
+
+// Item ownership is authoritative, including old saves that own both bikes.
+u16 HorizonM5_BikeOwnership(void)
+{
+    u16 bikes = CheckBagHasItem(ITEM_MACH_BIKE, 1) | (CheckBagHasItem(ITEM_ACRO_BIKE, 1) << 1);
+    if (bikes)
+        FlagSet(FLAG_RECEIVED_BIKE);
+    return bikes;
+}
+
+// WarpIntoMap and LoadMapFromWarp both reload the header. gLastUsedWarp
+// still identifies the actual source even on the second load.
+bool8 HorizonM5_RepeatDungeonSection(void)
+{
+    if (gMapHeader.mapType != MAP_TYPE_UNDERGROUND && gMapHeader.mapType != MAP_TYPE_INDOOR)
+        return FALSE;
+    u8 group = gLastUsedWarp.mapGroup, number = gLastUsedWarp.mapNum;
+    if (!HorizonM5_MapExists(group, number) || HorizonWorld_GetRegionForMap(group, number) == HORIZON_REGION_HOENN)
+        return FALSE;
+    const struct MapHeader *source = Overworld_GetMapHeaderByGroupAndId(group, number);
+    return source->showMapName && source->mapType == gMapHeader.mapType
+        && source->regionMapSectionId == gMapHeader.regionMapSectionId;
+}
+
+// The sentinel delegates to Emerald's normal terrain and trainer handling.
+u8 HorizonM5_BattleEnvironment(u16 behavior)
+{
+    if (gMapHeader.regionMapSectionId == MAPSEC_SINNOH_DISTORTION_WORLD)
+        return BATTLE_ENVIRONMENT_DISTORTION_WORLD;
+    if (gMapHeader.regionMapSectionId == MAPSEC_SINNOH_SPEAR_PILLAR)
+        return BATTLE_ENVIRONMENT_SPACE;
+
+    u16 map = CurrentMap();
+    if (gMapHeader.mapType == MAP_TYPE_UNDERGROUND || gMapHeader.mapType == MAP_TYPE_INDOOR
+     || map == MAP_SINNOH_SENDOFF_SPRING)
+    {
+        if (HorizonWorld_GetRegionForMap(MAP_GROUP(map), MAP_NUM(map)) == HORIZON_REGION_HOENN)
+            return BATTLE_ENVIRONMENT_COUNT;
+        if (MetatileBehavior_IsSurfableWaterOrUnderwater(behavior)
+         || TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
+            return BATTLE_ENVIRONMENT_WATER;
+        // Some converted floors use indoor-encounter tiles for their wild tables.
+        if (gMapHeader.mapType == MAP_TYPE_UNDERGROUND)
+            return BATTLE_ENVIRONMENT_CAVE;
+    }
+    if (map == MAP_JOHTO_MT_SILVER_SUMMIT || map == MAP_JOHTO_MT_SILVER_SNOW)
+        return BATTLE_ENVIRONMENT_SNOW;
+    switch (map)
+    {
+    case MAP_SINNOH_ROUTE_216:
+    case MAP_SINNOH_ROUTE_217:
+    case MAP_SINNOH_SNOWPOINT_CITY:
+    case MAP_SINNOH_ACUITY_LAKEFRONT:
+    case MAP_SINNOH_MT_CORONET_OUTSIDE_NORTH:
+    case MAP_SINNOH_MT_CORONET_OUTSIDE_SOUTH:
+        return BATTLE_ENVIRONMENT_SNOW;
+    }
+    return BATTLE_ENVIRONMENT_COUNT;
+}
+
+// Mount only at the road-facing exits. Route 206 also has a walking
+// path under the bridge, with its own gate and Wayward Cave entrances.
+u8 HorizonM5_CyclingArrival(void)
+{
+    u16 map = CurrentMap();
+    s8 warp = gSaveBlock1Ptr->location.warpId;
+    if (map == MAP_ROUTE16_NORTH_ENTRANCE_1F || map == MAP_ROUTE18_EAST_ENTRANCE_1F
+     || map == MAP_SINNOH_ROUTE_206_CYCLING_ROAD_NORTH_GATE || map == MAP_SINNOH_ROUTE_206_CYCLING_ROAD_SOUTH_GATE)
+    {
+        FlagClear(FLAG_SYS_CYCLING_ROAD);
+        return PLAYER_AVATAR_FLAG_ON_FOOT;
+    }
+    if ((map == MAP_ROUTE16 && warp == 3) || (map == MAP_ROUTE18 && warp == 0)
+     || (map == MAP_SINNOH_ROUTE_206 && warp >= 0 && warp <= 2) || map == MAP_ROUTE17)
+    {
+        u16 bikes = HorizonM5_BikeOwnership();
+        if (bikes)
+        {
+            FlagSet(FLAG_SYS_CYCLING_ROAD);
+            return bikes & 1 ? PLAYER_AVATAR_FLAG_MACH_BIKE : PLAYER_AVATAR_FLAG_ACRO_BIKE;
+        }
+    }
+    return 0;
+}
+
+// Zero means uninitialized. Store one-based indices so every can is eligible.
+u16 HorizonM5_CheckCan(void)
+{
+    u16 can = gSpecialVar_0x8004;
+    if (HorizonSave_HasBadge(HORIZON_REGION_KANTO, 2))
+        HorizonSave_SetFlag(HORIZON_REGION_KANTO, HORIZON_KANTO_SURGE_SWITCH, TRUE);
+    if (HorizonSave_GetFlag(HORIZON_REGION_KANTO, HORIZON_KANTO_SURGE_SWITCH))
+        return 4;
+    if (can < 1 || can > 15)
+        return 0;
+    u16 first = VarGet(VAR_TEMP_C), next = VarGet(VAR_TEMP_D);
+    if (next)
+    {
+        VarSet(VAR_TEMP_C, 0);
+        VarSet(VAR_TEMP_D, 0);
+        return can == next ? 2 : 3;
+    }
+    if (!first)
+    {
+        first = 1 + Random() % 15;
+        VarSet(VAR_TEMP_C, first);
+    }
+    if (can != first)
+        return 0;
+    u8 neighbors[4], count = 0;
+    if (first > 5) neighbors[count++] = first - 5;
+    if (first <= 10) neighbors[count++] = first + 5;
+    if (first % 5 != 1) neighbors[count++] = first - 1;
+    if (first % 5 != 0) neighbors[count++] = first + 1;
+    VarSet(VAR_TEMP_D, neighbors[Random() % count]);
+    return 1;
+}
+
+bool8 HorizonM5_HasBasementKey(void)
+{
+    return FlagGet(HZ_BASEMENT_KEY) || HorizonSave_GetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_ROCKET_CLIMAX);
+}
+
+// A boulder can reach a different hole from the nearest one. The removed
+// object's own flag and the landing site's flag have independent owners.
+bool8 HorizonM5_DropIceBoulder(struct ObjectEvent *object)
+{
+    if (CurrentMap() != MAP_JOHTO_ICE_PATH_B1F)
+        return FALSE;
+    for (u8 i = 0; i < 4; i++)
+    {
+        const struct WarpEvent *hole = &gMapHeader.events->warps[4 + i];
+        s16 x = object->currentCoords.x, y = object->currentCoords.y;
+        if (x != hole->x + MAP_OFFSET || y != hole->y + MAP_OFFSET)
+            continue;
+        FlagSet(HZ_ICE_DROP + i);
+        PlaySE(SE_FALL);
+        RemoveObjectEventByLocalIdAndMap(object->localId, object->mapNum, object->mapGroup);
+        MapGridSetMetatileEntryAt(x, y, 0x3281);
+        DrawWholeMapView();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+u16 HorizonM5_ExchangeBike(void)
+{
+    u16 bikes = HorizonM5_BikeOwnership();
+    if (bikes == 3)
+        return TRUE;
+    enum Item old = bikes == 1 ? ITEM_MACH_BIKE : ITEM_ACRO_BIKE;
+    enum Item next = bikes == 1 ? ITEM_ACRO_BIKE : ITEM_MACH_BIKE;
+    if (bikes && !RemoveBagItem(old, 1))
+        return FALSE;
+    if (!AddBagItem(next, 1))
+    {
+        if (bikes)
+            AddBagItem(old, 1);
+        return FALSE;
+    }
+    if (bikes)
+    {
+        SwapRegisteredBike();
+        IncrementGameStat(GAME_STAT_TRADED_BIKES);
+    }
+    FlagSet(FLAG_RECEIVED_BIKE);
+    return TRUE;
+}
+
+bool8 HorizonM5_CanDeposit(u16 item)
+{
+    // Keep field moves, travel passes and live quest objects on the player.
+    if (item >= ITEM_TM01 && item <= ITEM_TM100)
+        return TRUE;
+    if (gSaveBlock1Ptr->registeredItem == item)
+        return FALSE;
+    switch (item)
+    {
+    case ITEM_OLD_ROD:
+    case ITEM_GOOD_ROD:
+    case ITEM_SUPER_ROD:
+    case ITEM_ITEMFINDER:
+    case ITEM_WAILMER_PAIL:
+    case ITEM_POWDER_JAR:
+    case ITEM_COIN_CASE:
+    case ITEM_POKEBLOCK_CASE:
+        return TRUE;
+    }
+    return FALSE;
+}
+
+u16 HorizonM5_IsFieldActionOnly(void)
+{
+    // Std_ObtainItem saves the requested item and additem result here before
+    // the pocket script reuses the item variable. A failed gift must stay retryable.
+    u16 item = gSpecialVar_0x8006;
+    return gSpecialVar_0x8007 == TRUE && item >= ITEM_HM01 && item <= ITEM_HM08
+        && !CheckBagHasItem(item, 1);
+}
+
+static void RetireKey(u16 item)
+{
+    if (CheckBagHasItem(item, 1))
+        RemoveBagItem(item, 1);
+}
+
+void HorizonM5_RetireKeys(void)
+{
+    // Each gate below permanently switches to checking the story receipt.
+    // Include old saves which have already passed the corresponding scene.
+    static const struct { u8 region, flag; u16 item; } keys[] =
+    {
+        {HORIZON_REGION_SINNOH, 135, ITEM_HORIZON_SINNOH_WORKS_KEY},
+        {HORIZON_REGION_SINNOH, 142, ITEM_HORIZON_SINNOH_SECRET_POTION},
+        {HORIZON_REGION_SINNOH, 146, ITEM_HORIZON_SINNOH_OLD_CHARM},
+        {HORIZON_REGION_SINNOH, 156, ITEM_HORIZON_SINNOH_STORAGE_KEY},
+        {HORIZON_REGION_SINNOH, 157, ITEM_HORIZON_SINNOH_GALACTIC_KEY},
+        {HORIZON_REGION_KANTO, HORIZON_KANTO_HIDEOUT, ITEM_LIFT_KEY},
+        {HORIZON_REGION_KANTO, HORIZON_KANTO_SILPH, ITEM_CARD_KEY},
+    };
+    for (u8 i = 0; i < ARRAY_COUNT(keys); i++)
+        if (HorizonSave_GetFlag(keys[i].region, keys[i].flag))
+            RetireKey(keys[i].item);
+    if (VarGet(VAR_NEW_MAUVILLE_STATE))
+        RetireKey(ITEM_BASEMENT_KEY);
+}
+
+void HorizonM5_MigrateHoennEncounters(void)
+{
+    static const struct { u16 defeated, hidden, dex; } statics[] =
+    {
+        {FLAG_DEFEATED_RAYQUAZA, FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL, NATIONAL_DEX_RAYQUAZA},
+        {FLAG_DEFEATED_KYOGRE, FLAG_HIDE_MARINE_CAVE_KYOGRE, NATIONAL_DEX_KYOGRE},
+        {FLAG_DEFEATED_GROUDON, FLAG_HIDE_TERRA_CAVE_GROUDON, NATIONAL_DEX_GROUDON},
+        {FLAG_DEFEATED_REGIROCK, FLAG_HIDE_REGIROCK, NATIONAL_DEX_REGIROCK},
+        {FLAG_DEFEATED_REGICE, FLAG_HIDE_REGICE, NATIONAL_DEX_REGICE},
+        {FLAG_DEFEATED_REGISTEEL, FLAG_HIDE_REGISTEEL, NATIONAL_DEX_REGISTEEL},
+    };
+    if (HorizonSave_GetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_HOENN_RETRIES))
+        return;
+    bool8 repaired = FALSE;
+    for (u8 i = 0; i < ARRAY_COUNT(statics); i++)
+    {
+        if (FlagGet(statics[i].defeated) && !GetSetPokedexFlag(statics[i].dex, FLAG_GET_CAUGHT))
+        {
+            FlagClear(statics[i].defeated);
+            FlagClear(statics[i].hidden);
+            repaired = TRUE;
+        }
+    }
+    struct Roamer *roamer = &gSaveBlock1Ptr->roamer[0];
+    if (FlagGet(FLAG_LATIOS_OR_LATIAS_ROAMING) && !roamer->active)
+    {
+        enum Species species = roamer->species;
+        if (species != SPECIES_LATIAS && species != SPECIES_LATIOS)
+            species = VarGet(VAR_ROAMER_POKEMON) ? SPECIES_LATIOS : SPECIES_LATIAS;
+        if (!GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT))
+        {
+            if (roamer->species == species)
+            {
+                struct Pokemon mon;
+                roamer->level = HorizonM5_HoennRoamerLevel();
+                CreateMonWithIVsPersonality(&mon, species, roamer->level, roamer->ivs, roamer->personality);
+                HorizonM5_RestoreKnockedOutRoamer(0, &mon);
+                MoveAllRoamersToOtherLocationSets();
+                repaired = TRUE;
+            }
+            else if (TryAddRoamer(species, HorizonM5_HoennRoamerLevel()))
+                repaired = TRUE;
+        }
+    }
+    // An unaffected legacy save must keep its exact HZSV contents and CRC.
+    if (repaired)
+    {
+        HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_HOENN_RETRIES, TRUE);
+        HorizonSave_PrepareForCommit();
+    }
+}
+
+bool8 HorizonM5_MapExists(u8 group, u8 number)
+{
+    // mapjson leaves NULL slots for the retired FRLG maps.
+    return group < MAP_GROUPS_COUNT && number < MAP_GROUP_COUNT[group]
+        && Overworld_GetMapHeaderByGroupAndId(group, number) != NULL;
+}
+
+static bool8 EscapeTile(const struct MapHeader *header, s16 x, s16 y, u8 elevation, bool8 live)
+{
+    const struct MapLayout *layout = header->mapLayout;
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return FALSE;
+    u16 block = layout->map[y * layout->width + x];
+    if (block == MAPGRID_UNDEFINED || UNPACK_COLLISION(block)
+     || !AreElevationsCompatible(elevation, UNPACK_ELEVATION(block)))
+        return FALSE;
+    u16 tile = UNPACK_METATILE(block);
+    u16 primary = GetNumMetatilesInPrimary(layout);
+    const struct Tileset *bank = tile < primary ? layout->primaryTileset : layout->secondaryTileset;
+    if (tile >= primary)
+        tile -= primary;
+    u32 attrs = layout->isFrlg ? ((const u32 *)bank->metatileAttributes)[tile]
+                               : ((const u16 *)bank->metatileAttributes)[tile];
+    u8 behavior = ExtractMetatileAttribute(attrs, METATILE_ATTRIBUTE_BEHAVIOR, layout->isFrlg);
+    if (MetatileBehavior_IsSurfableWaterOrUnderwater(behavior) || UNPACK_ELEVATION(block) == ELEVATION_SURF)
+        return FALSE;
+    const struct MapEvents *events = header->events;
+    for (u8 i = 0; i < events->warpCount; i++)
+        if (events->warps[i].x == x && events->warps[i].y == y)
+            return FALSE;
+    for (u8 i = 0; i < events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *obj = &events->objectEvents[i];
+        if (obj->x == x && obj->y == y && (!obj->flagId || !FlagGet(obj->flagId)))
+            return FALSE;
+    }
+    if (live)
+    {
+        u8 id = GetObjectEventIdByXY(x + MAP_OFFSET, y + MAP_OFFSET);
+        if (id != OBJECT_EVENTS_COUNT && !gObjectEvents[id].isPlayer && gObjectEvents[id].localId != OBJ_EVENT_ID_FOLLOWER)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+void HorizonM5_SetEscapeApproach(s16 x, s16 y, u8 behavior)
+{
+    static const s8 approaches[][2] = {{0, 1}, {0, -1}, {-1, 0}, {1, 0}};
+    u8 first = behavior == MB_SOUTH_ARROW_WARP ? 1 : behavior == MB_EAST_ARROW_WARP ? 2
+             : behavior == MB_WEST_ARROW_WARP ? 3 : 0;
+    u8 elevation = MapGridGetElevationAt(x, y);
+    const struct WarpData *here = &gSaveBlock1Ptr->location;
+    for (u8 i = 0; i < ARRAY_COUNT(approaches); i++)
+    {
+        u8 dir = (first + i) % ARRAY_COUNT(approaches);
+        s16 ax = x - MAP_OFFSET + approaches[dir][0];
+        s16 ay = y - MAP_OFFSET + approaches[dir][1];
+        if (EscapeTile(&gMapHeader, ax, ay, elevation, TRUE))
+        {
+            SetEscapeWarp(here->mapGroup, here->mapNum, WARP_ID_NONE, ax, ay);
+            return;
+        }
+    }
+    // A water-only Hoenn entrance still needs its native Surf/Dive exit.
+    if (GetCurrentMapType() == MAP_TYPE_UNDERWATER || TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
+        SetEscapeWarp(here->mapGroup, here->mapNum, WARP_ID_NONE, x - MAP_OFFSET, y - MAP_OFFSET + 1);
+    else
+        gSaveBlock1Ptr->escapeWarp = gSaveBlock1Ptr->lastHealLocation;
+}
+
+bool8 HorizonM5_CanFlyToSilver(void)
+{
+    return HorizonKanto_CanEnterMtSilver();
+}
+
+void HorizonM5_DiscoverFlyLocations(bool8 continuing)
+{
+    static const struct
+    {
+        u16 outside, flag;
+        u8 center, fly, region;
+    } sites[] =
+    {
+#include "horizon_m161_sites.h"
+    };
+    u32 heal = continuing ? GetHealLocationIndexByWarpData(&gSaveBlock1Ptr->lastHealLocation) : 0;
+    for (u32 i = 0; i < ARRAY_COUNT(sites); i++)
+    {
+        const struct HealLocation *center = GetHealLocation(sites[i].center);
+        bool8 here = CurrentMap() == sites[i].outside;
+        // The shared League exterior also contains the approach south of Victory Road.
+        if (here && CurrentMap() == MAP_SINNOH_POKEMON_LEAGUE)
+            here = gSaveBlock1Ptr->pos.y >= 0 && gSaveBlock1Ptr->pos.y <= 47;
+        u8 saved = continuing ? HorizonSave_GetHealLocation(sites[i].region) : 0;
+        if (here || CurrentMap() == HorizonWorld_PackMapId(center->mapGroup, center->mapNum)
+         || heal == sites[i].center || saved == sites[i].center || heal == sites[i].fly || saved == sites[i].fly)
+            FlagSet(sites[i].flag);
+    }
+}
+
+void HorizonM5_ResumeCareer(void)
+{
+    // Older releases stored level zero on floors that now need Flash.
+    if (gMapHeader.cave && !gSaveBlock1Ptr->flashLevel)
+        SetDefaultFlashLevel();
+    if (!FlagGet(FLAG_SYS_CLOCK_SET))
+        InitTimeBasedEvents();
+    if (HorizonSave_GetStartRegion() == HORIZON_REGION_JOHTO
+     && HorizonSave_GetFlag(HORIZON_REGION_JOHTO, HORIZON_ENTRY_STARTER))
+        FlagSet(FLAG_SYS_B_DASH);
+    HorizonM5_DiscoverFlyLocations(TRUE);
+    HorizonM5_RepairEscapeWarp();
+    // Discovery and recovery can both change HZSV. Leave the live record
+    // valid for consumers immediately after Continue, without writing Flash.
+    HorizonSave_PrepareForCommit();
+}
+
+bool8 HorizonM5_ValidRecovery(u32 id)
+{
+    const struct HealLocation *loc = GetHealLocation(id);
+    if (!loc || !HorizonM5_MapExists(loc->mapGroup, loc->mapNum))
+        return FALSE;
+    const struct MapLayout *layout = Overworld_GetMapHeaderByGroupAndId(loc->mapGroup, loc->mapNum)->mapLayout;
+    return layout && layout->map && loc->x < layout->width && loc->y < layout->height
+        && (HorizonM3_IsRecoveryHouse(id) || HorizonM5_ValidHealer(id));
+}
+
+void HorizonM5_RepairEscapeWarp(void)
+{
+    struct WarpData *warp = &gSaveBlock1Ptr->escapeWarp;
+    struct WarpData *heal = &gSaveBlock1Ptr->lastHealLocation;
+    if (HorizonWorld_PackMapId(heal->mapGroup, heal->mapNum) == MAP_INDIGO_PLATEAU_EXTERIOR)
+        SetLastHealLocationWarp(HEAL_LOCATION_KANTO_VIRIDIAN_CITY);
+    else if (heal->warpId != WARP_ID_NONE || !HorizonM5_ValidRecovery(GetHealLocationIndexByWarpData(heal)))
+    {
+        u8 region = HorizonWorld_GetRegionForMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
+        HorizonM3_RestoreRegionHeal(region < HORIZON_REGION_COUNT ? region : HorizonSave_GetStartRegion());
+    }
+    u16 map = HorizonWorld_PackMapId(warp->mapGroup, warp->mapNum);
+    bool8 mountain = gMapHeader.regionMapSectionId == MAPSEC_JOHTO_MT_SILVER && gMapHeader.allowEscaping;
+    if (warp->warpId == WARP_ID_NONE && HorizonM5_MapExists(warp->mapGroup, warp->mapNum))
+    {
+        const struct MapHeader *header = Overworld_GetMapHeaderByGroupAndId(warp->mapGroup, warp->mapNum);
+        // Old SetWarpData sign-extended both axes. Restore the original
+        // byte only if it resolves to an actual in-bounds approach.
+        s16 x = warp->x < 0 ? (u8)warp->x : warp->x;
+        s16 y = warp->y < 0 ? (u8)warp->y : warp->y;
+        if (header->mapLayout && header->mapLayout->map && header->events
+         && (!mountain || header->regionMapSectionId == MAPSEC_JOHTO_MT_SILVER)
+         && x < header->mapLayout->width && y < header->mapLayout->height)
+        {
+            // Some native Hoenn scripts deliberately return to water.
+            if ((map < MAP_PALLET_TOWN && !UNPACK_COLLISION(header->mapLayout->map[y * header->mapLayout->width + x]))
+             || EscapeTile(header, x, y, ELEVATION_TRANSITION, FALSE))
+            {
+                warp->x = x;
+                warp->y = y;
+                return;
+            }
+            // Legacy south-arrow exits stored one tile south of the warp.
+            for (u8 i = 0; i < header->events->warpCount; i++)
+            {
+                const struct WarpEvent *event = &header->events->warps[i];
+                if (event->x == x && event->y == y - 1 && EscapeTile(header, x, y - 2, event->elevation, FALSE))
+                {
+                    SetEscapeWarp(warp->mapGroup, warp->mapNum, WARP_ID_NONE, x, y - 2);
+                    return;
+                }
+            }
+        }
+    }
+    if (mountain)
+        SetEscapeWarp(MAP_GROUP(MAP_JOHTO_MT_SILVER_OUTSIDE), MAP_NUM(MAP_JOHTO_MT_SILVER_OUTSIDE), WARP_ID_NONE, 17, 8);
+    else
+        *warp = *heal;
+}
+
+bool8 HorizonM5_IsStadiumMap(u8 group, u8 number)
+{
+    return group == HORIZON_M5_STADIUM_GROUP && number <= HORIZON_M5_PLAZA_MAP_NUM;
+}
+
+bool8 HorizonM5_BlocksStadiumEntry(u16 destination)
+{
+    u8 room = MAP_NUM(destination);
+    u16 state = HorizonM5_GetBracketState();
+
+    if (!HorizonM5_HasAllQualifications())
+        return TRUE;
+    if (room == 0 || room == HORIZON_M5_PLAZA_MAP_NUM)
+        return FALSE;
+    if (room == HORIZON_M5_HALL_PENDING)
+        return state != HORIZON_M5_HALL_PENDING;
+    return state < room;
+}
+
+static bool8 MatchesArrivalWarp(u16 source, s16 x, s16 y)
+{
+    const struct WarpData *location = &gSaveBlock1Ptr->location;
+    const struct WarpEvent *warp;
+
+    if (location->warpId < 0 || location->warpId >= gMapHeader.events->warpCount)
+        return FALSE;
+    warp = &gMapHeader.events->warps[location->warpId];
+    return gLastUsedWarp.mapGroup == MAP_GROUP(source) && gLastUsedWarp.mapNum == MAP_NUM(source)
+        && warp->x == x && warp->y == y;
+}
+
+static bool8 ArrivedFromWarp(u16 source, s16 x, s16 y)
+{
+    return gSaveBlock1Ptr->pos.x == x && gSaveBlock1Ptr->pos.y == y
+        && MatchesArrivalWarp(source, x, y);
+}
+
+u8 HorizonM5_WarpArrivalDirection(void)
+{
+    const struct WarpData *location = &gSaveBlock1Ptr->location;
+    u16 map = CurrentMap();
+
+    switch (map)
+    {
+    case MAP_SSANNE_EXTERIOR:
+        if (ArrivedFromWarp(MAP_SSANNE_1F_CORRIDOR, 32, 14)
+            || ArrivedFromWarp(MAP_SSANNE_1F_CORRIDOR, 33, 14))
+            return DIR_NORTH;
+        break;
+    case MAP_SINNOH_CANALAVE_CITY:
+        if (gSaveBlock1Ptr->pos.x == 11 && gSaveBlock1Ptr->pos.y == 47
+            && MatchesArrivalWarp(MAP_SINNOH_CANALAVE_HARBOR, 11, 46))
+            return DIR_WEST;
+        break;
+    case MAP_SINNOH_CANALAVE_HARBOR:
+        if (gSaveBlock1Ptr->pos.x == 10 && gSaveBlock1Ptr->pos.y == 5
+            && MatchesArrivalWarp(MAP_SINNOH_CANALAVE_CITY, 10, 4))
+            return DIR_EAST;
+        break;
+    case MAP_HORIZON_WORLD_STADIUM_PLAZA:
+        if (location->warpId == WARP_ID_NONE && location->x == PLAZA_PIER_X && location->y == PLAZA_PIER_Y)
+            return DIR_NORTH;
+        break;
+    case MAP_HORIZON_WORLD_STADIUM_LOBBY:
+        if (location->warpId == LOBBY_ENTRANCE_WARP
+            && gLastUsedWarp.mapGroup == HORIZON_M5_STADIUM_GROUP
+            && gLastUsedWarp.mapNum == HORIZON_M5_PLAZA_MAP_NUM)
+            return DIR_NORTH;
+        break;
+    // Both floors have a single west-facing walk-off from the stair.
+#define CENTER_STAIRS(town) \
+    case MAP_JOHTO_##town##_POKEMON_CENTER_1F: \
+        return ArrivedFromWarp(MAP_JOHTO_##town##_POKEMON_CENTER_2F, 14, 17) ? DIR_WEST : DIR_NONE; \
+    case MAP_JOHTO_##town##_POKEMON_CENTER_2F: \
+        return ArrivedFromWarp(MAP_JOHTO_##town##_POKEMON_CENTER_1F, 14, 10) ? DIR_WEST : DIR_NONE;
+    CENTER_STAIRS(CHERRYGROVE_CITY)
+    CENTER_STAIRS(VIOLET_CITY)
+    CENTER_STAIRS(AZALEA_TOWN)
+    CENTER_STAIRS(GOLDENROD_CITY)
+    CENTER_STAIRS(ECRUTEAK_CITY)
+    CENTER_STAIRS(OLIVINE_CITY)
+    CENTER_STAIRS(CIANWOOD_CITY)
+    CENTER_STAIRS(MAHOGANY_TOWN)
+    CENTER_STAIRS(BLACKTHORN_CITY)
+    CENTER_STAIRS(ROUTE32)
+#undef CENTER_STAIRS
+    case MAP_JOHTO_RADIO_TOWER_2F:
+        return ArrivedFromWarp(MAP_JOHTO_RADIO_TOWER_3F, 3, 5) ? DIR_EAST : DIR_NONE;
+    case MAP_JOHTO_MAHOGANY_TOWN_MART:
+        return ArrivedFromWarp(MAP_JOHTO_ROCKET_HQ_B1F, 6, 4) ? DIR_SOUTH : DIR_NONE;
+    case MAP_JOHTO_OLIVINE_LIGHTHOUSE_5F:
+        return ArrivedFromWarp(MAP_JOHTO_OLIVINE_LIGHTHOUSE_4F, 4, 4) ? DIR_EAST : DIR_NONE;
+    }
+    return DIR_NONE;
+}
+
+void HorizonM5_FaceAfterNonAnimatedDoor(void)
+{
+    u16 map = CurrentMap();
+
+    if (map == MAP_SINNOH_CANALAVE_CITY || map == MAP_SINNOH_CANALAVE_HARBOR)
+    {
+        u8 direction = HorizonM5_WarpArrivalDirection();
+        if (direction != DIR_NONE)
+            ObjectEventTurn(&gObjectEvents[gPlayerAvatar.objectEventId], direction);
+    }
+}
+
+static void WarpToStadiumRoom(u8 room)
+{
+    u16 map = MAP_HORIZON_WORLD_STADIUM_LOBBY + room;
+
+    SetLastHealLocationWarp(HEAL_LOCATION_HORIZON_WORLD_STADIUM);
+    SetWarpDestination(MAP_GROUP(map), MAP_NUM(map), 0, -1, -1);
+    DoWarp();
+    ResetInitialPlayerAvatarState();
+}
+
+void HorizonM5_PrepareWhiteout(void)
+{
+    if (!HorizonM5_IsStadiumMap(MAP_GROUP(CurrentMap()), MAP_NUM(CurrentMap())))
+        return;
+    HorizonM5_AbortOrLoseBracket();
+    SetLastHealLocationWarp(HEAL_LOCATION_HORIZON_WORLD_STADIUM);
+}
+
+void HorizonM5_SyncArenaObjects(void)
+{
+    static const u16 graphics[] =
+    {
+        [TRAINER_HORIZON_WORLD_STEVEN - TRAINER_HORIZON_WORLD_FIRST] = OBJ_EVENT_GFX_STEVEN,
+        [TRAINER_HORIZON_WORLD_BLUE - TRAINER_HORIZON_WORLD_FIRST] = OBJ_EVENT_GFX_BLUE,
+        [TRAINER_HORIZON_WORLD_LANCE - TRAINER_HORIZON_WORLD_FIRST] = OBJ_EVENT_GFX_LANCE,
+        [TRAINER_HORIZON_WORLD_WALLACE - TRAINER_HORIZON_WORLD_FIRST] = OBJ_EVENT_GFX_WALLACE,
+        [TRAINER_HORIZON_WORLD_CYNTHIA - TRAINER_HORIZON_WORLD_FIRST] = OBJ_EVENT_GFX_HORIZON_CYNTHIA,
+        [TRAINER_HORIZON_WORLD_RED - TRAINER_HORIZON_WORLD_FIRST] = OBJ_EVENT_GFX_RED,
+    };
+    u8 round = MAP_NUM(CurrentMap());
+    u16 seed = GetBracketSeed();
+
+    if (round < HORIZON_M5_ROUND_1 || round > HORIZON_M5_ROUND_4)
+        return;
+    if (seed > HORIZON_M5_SEED_ALTERNATE)
+        seed = HORIZON_M5_SEED_CANONICAL;
+    u16 opponent = sBracketOpponents[seed][round - HORIZON_M5_ROUND_1];
+    VarSet(VAR_OBJ_GFX_ID_F, graphics[opponent - TRAINER_HORIZON_WORLD_FIRST]);
+    if (round == HORIZON_M5_ROUND_4 && HorizonM5_GetBracketState() == HORIZON_M5_HALL_PENDING)
+        SetObjEventTemplateCoords(1, gSaveBlock1Ptr->pos.x == 8 ? 6 : 8, 5);
+}
+
+static const struct WorldDeparture *FindDeparture(u16 map)
+{
+    for (u32 i = 0; i < ARRAY_COUNT(sWorldDepartures); i++)
+        if (sWorldDepartures[i].map == map)
+            return &sWorldDepartures[i];
+    return NULL;
+}
+
+u16 HorizonM5_GetDepartureIndex(void)
+{
+    const struct WorldDeparture *departure = FindDeparture(CurrentMap());
+    return departure == NULL ? ARRAY_COUNT(sWorldDepartures) : departure - sWorldDepartures;
+}
+
+void HorizonM5_SpecialQualificationNumbers(void)
+{
+    u8 badges = HorizonSave_GetTotalBadges();
+    ConvertIntToDecimalStringN(gStringVar1, badges, STR_CONV_MODE_LEFT_ALIGN, 2);
+    ConvertIntToDecimalStringN(gStringVar2, HorizonRules_Target(badges, HorizonSave_GetQualificationCount()),
+                               STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+static u8 *AppendBadgeCount(u8 *line, u8 count, const u8 *limit)
+{
+    line = ConvertIntToDecimalStringN(line, count, STR_CONV_MODE_LEFT_ALIGN, 2);
+    return StringCopy(line, limit);
+}
+
+static const u8 *const sWorldLandmarkNames[] =
+{
+    [HORIZON_M5_LANDMARK_JOHTO] = COMPOUND_STRING("JOHTO"),
+    [HORIZON_M5_LANDMARK_KANTO] = COMPOUND_STRING("KANTO"),
+    [HORIZON_M5_LANDMARK_HOENN] = COMPOUND_STRING("HOENN"),
+    [HORIZON_M5_LANDMARK_SINNOH] = COMPOUND_STRING("SINNOH"),
+    [HORIZON_M5_LANDMARK_INDIGO] = COMPOUND_STRING("INDIGO LEAGUE"),
+    [HORIZON_M5_LANDMARK_STADIUM] = COMPOUND_STRING("WORLD STADIUM"),
+};
+
+const u8 *HorizonM5_WorldLandmarkName(u8 landmark)
+{
+    return sWorldLandmarkNames[landmark];
+}
+
+u8 HorizonM5_WorldPlayerLandmark(u8 group, u8 number)
+{
+    if (HorizonM5_IsStadiumMap(group, number))
+        return HORIZON_M5_LANDMARK_STADIUM;
+
+    switch (HorizonWorld_PackMapId(group, number))
+    {
+    case MAP_JOHTO_INDIGO_PLATEAU:
+    case MAP_JOHTO_INDIGO_PLATEAU_POKEMON_CENTER_1F:
+    case MAP_JOHTO_INDIGO_PLATEAU_WILL_ROOM:
+    case MAP_JOHTO_INDIGO_PLATEAU_KOGA_ROOM:
+    case MAP_JOHTO_INDIGO_PLATEAU_BRUNO_ROOM:
+    case MAP_JOHTO_INDIGO_PLATEAU_KAREN_ROOM:
+    case MAP_JOHTO_INDIGO_PLATEAU_LANCE_ROOM:
+    case MAP_JOHTO_INDIGO_PLATEAU_HALL_OF_FAME:
+    case MAP_INDIGO_PLATEAU_EXTERIOR:
+    case MAP_JOHTO_MT_SILVER_SUMMIT:
+        return HORIZON_M5_LANDMARK_INDIGO;
+    }
+
+    return HorizonWorld_GetRegionForMap(group, number);
+}
+
+bool8 HorizonM5_IsLocalFlyDestination(u16 source, u16 destination)
+{
+    u8 region = HorizonWorld_GetRegionForMap(MAP_GROUP(destination), MAP_NUM(destination));
+    return region < HORIZON_REGION_COUNT
+        && region == HorizonWorld_GetRegionForMap(MAP_GROUP(source), MAP_NUM(source));
+}
+
+void HorizonM5_FormatWorldMapStatus(u8 landmark, struct HorizonM5WorldMapStatus *status)
+{
+    static const u8 *const harborNames[] =
+    {
+        [HORIZON_REGION_JOHTO] = COMPOUND_STRING("OLIVINE"),
+        [HORIZON_REGION_KANTO] = COMPOUND_STRING("VERMILION"),
+        [HORIZON_REGION_HOENN] = COMPOUND_STRING("SLATEPORT"),
+        [HORIZON_REGION_SINNOH] = COMPOUND_STRING("CANALAVE"),
+    };
+    const u8 *ok = COMPOUND_STRING(" OK");
+    const u8 *missing = COMPOUND_STRING(" --");
+    u8 qualifications = HorizonSave_GetQualificationMask();
+    u8 *title = StringCopy(status->title, HorizonM5_WorldLandmarkName(landmark));
+    u8 *detail = status->detail;
+
+    if (landmark == HORIZON_M5_LANDMARK_INDIGO)
+    {
+        u8 badges = __builtin_popcount(HorizonSave_GetBadges(HORIZON_REGION_JOHTO))
+                  + __builtin_popcount(HorizonSave_GetBadges(HORIZON_REGION_KANTO));
+        AppendBadgeCount(StringCopy(title, COMPOUND_STRING("  J+K ")), badges, COMPOUND_STRING("/16"));
+        StringCopy(StringCopy(detail, COMPOUND_STRING("RED")),
+                   qualifications & (1 << HORIZON_QUALIFICATION_RED) ? ok : missing);
+    }
+    else if (landmark == HORIZON_M5_LANDMARK_STADIUM)
+    {
+        StringCopy(title, HorizonM5_HasAllQualifications()
+                          ? COMPOUND_STRING("  OPEN") : COMPOUND_STRING("  LOCKED"));
+        detail = AppendBadgeCount(StringCopy(detail, COMPOUND_STRING("QUALS ")),
+                                  HorizonSave_GetQualificationCount(), COMPOUND_STRING("/3  TITLES "));
+        ConvertIntToDecimalStringN(detail, HorizonM5_GetTitleCount(), STR_CONV_MODE_LEFT_ALIGN, 3);
+    }
+    else
+    {
+        bool8 harbor = HorizonEntry_HasDiscoveredPier(landmark);
+
+        AppendBadgeCount(StringCopy(title, COMPOUND_STRING("  BADGES ")),
+                         __builtin_popcount(HorizonSave_GetBadges(landmark)), COMPOUND_STRING("/8"));
+        if (landmark == HORIZON_M5_LANDMARK_JOHTO && !harbor)
+            detail = StringCopy(detail, COMPOUND_STRING("HARBOR"));
+        else
+            detail = StringCopy(detail, harborNames[landmark]);
+        detail = StringCopy(detail, harbor ? ok : missing);
+        if (landmark == HORIZON_M5_LANDMARK_HOENN || landmark == HORIZON_M5_LANDMARK_SINNOH)
+        {
+            u8 qualification = landmark == HORIZON_M5_LANDMARK_HOENN
+                             ? HORIZON_QUALIFICATION_HOENN : HORIZON_QUALIFICATION_SINNOH;
+            detail = StringCopy(detail, COMPOUND_STRING("  "));
+            detail = StringCopy(detail, HorizonM5_WorldLandmarkName(landmark));
+            StringCopy(detail, qualifications & (1 << qualification) ? ok : missing);
+        }
+    }
+}
+
+struct WorldMapPoint
+{
+    u8 x, y;
+};
+
+#include "horizon_m5_world_map_points.h"
+
+static const u32 sWorldMapTiles[] = INCBIN_U32("graphics/horizon_world_map/tiles.4bpp");
+static const u16 sWorldMapTilemap[] = INCBIN_U16("graphics/horizon_world_map/map.bin");
+static const u16 sWorldMapPalette[] = INCBIN_U16("graphics/horizon_world_map/palette.gbapal");
+static const u16 sWorldMapTextPalette[16] =
+{
+    [0] = RGB(2, 5, 8),
+    [2] = RGB(31, 30, 26),
+    [3] = RGB(5, 13, 16),
+    [4] = RGB(19, 25, 23),
+    [5] = RGB(30, 24, 13),
+};
+
+static const struct BgTemplate sWorldMapBgs[] =
+{
+    {.bg = 0, .charBaseIndex = 2, .mapBaseIndex = 30, .priority = 0},
+    {.bg = 1, .charBaseIndex = 0, .mapBaseIndex = 31, .priority = 3},
+};
+
+static const struct WindowTemplate sWorldMapWindows[] =
+{
+    {.bg = 0, .tilemapLeft = 1, .tilemapTop = 16, .width = 28, .height = 4, .paletteNum = 15, .baseBlock = 1},
+    DUMMY_WIN_TEMPLATE
+};
+
+enum { WORLD_MAP_CURSOR_TAG = 6 };
+
+static const u32 sWorldMapCursorTiles[] =
+{
+    0x00111111, 0x00000021, 0x00000021, 0x00000021, 0x00000021, 0x00000001, 0, 0,
+    0x11111100, 0x12000000, 0x12000000, 0x12000000, 0x12000000, 0x10000000, 0, 0,
+    0, 0, 0x00000001, 0x00000021, 0x00000021, 0x00000021, 0x00000021, 0x00111111,
+    0, 0, 0x10000000, 0x12000000, 0x12000000, 0x12000000, 0x12000000, 0x11111100,
+};
+
+static const u16 sWorldMapCursorColors[16] = {0, RGB(31, 28, 12), RGB(12, 8, 4)};
+static const struct SpriteSheet sWorldMapCursorSheet =
+{
+    sWorldMapCursorTiles, sizeof(sWorldMapCursorTiles), WORLD_MAP_CURSOR_TAG
+};
+static const struct SpritePalette sWorldMapCursorPalette =
+{
+    sWorldMapCursorColors, WORLD_MAP_CURSOR_TAG
+};
+static const struct OamData sWorldMapCursorOam =
+{
+    .shape = SPRITE_SHAPE(16x16),
+    .size = SPRITE_SIZE(16x16),
+    .priority = 1
+};
+static const struct SpriteTemplate sWorldMapCursorTemplate =
+{
+    .tileTag = WORLD_MAP_CURSOR_TAG,
+    .paletteTag = WORLD_MAP_CURSOR_TAG,
+    .oam = &sWorldMapCursorOam,
+    .anims = gDummySpriteAnimTable,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy
+};
+
+static const u8 sWorldMapCycle[] =
+{
+    HORIZON_M5_LANDMARK_JOHTO, HORIZON_M5_LANDMARK_INDIGO, HORIZON_M5_LANDMARK_KANTO,
+    HORIZON_M5_LANDMARK_HOENN, HORIZON_M5_LANDMARK_SINNOH, HORIZON_M5_LANDMARK_STADIUM
+};
+
+static MainCallback sWorldMapReturn;
+static u8 sWorldMapLandmark;
+static u8 sWorldMapPlayerLandmark;
+static u8 sWorldMapCursor;
+static u8 sWorldMapAction;
+static struct HorizonM5WorldMapStatus sWorldMapStatus;
+
+enum
+{
+    WORLD_MAP_STAY,
+    WORLD_MAP_DETAIL,
+    WORLD_MAP_BACK
+};
+
+static void DrawWorldMapStatus(void)
+{
+    const struct WorldMapPoint *point = &sWorldMapPoints[sWorldMapLandmark];
+    const u8 gold[] = {0, 5, 3, 0};
+    const u8 cream[] = {0, 2, 3, 0};
+    const u8 mint[] = {0, 4, 3, 0};
+    const u8 *cycle = COMPOUND_STRING("L/R: SELECT");
+    const u8 *controls = sWorldMapLandmark == HORIZON_M5_LANDMARK_STADIUM
+                       ? COMPOUND_STRING("B: BACK") : COMPOUND_STRING("A: MAP   B: BACK");
+
+    if (sWorldMapCursor < MAX_SPRITES)
+    {
+        gSprites[sWorldMapCursor].x = point->x;
+        gSprites[sWorldMapCursor].y = point->y;
+    }
+    HorizonM5_FormatWorldMapStatus(sWorldMapLandmark, &sWorldMapStatus);
+    FillWindowPixelBuffer(0, PIXEL_FILL(0));
+    AddTextPrinterParameterized3(0, FONT_NORMAL, 3, 3, gold, TEXT_SKIP_DRAW, sWorldMapStatus.title);
+    AddTextPrinterParameterized3(0, FONT_SMALL, 224 - 3 - GetStringWidth(FONT_SMALL, cycle, 0),
+                                 4, mint, TEXT_SKIP_DRAW, cycle);
+    AddTextPrinterParameterized3(0, FONT_SMALL, 3, 17, cream, TEXT_SKIP_DRAW, sWorldMapStatus.detail);
+    AddTextPrinterParameterized3(0, FONT_SMALL, 224 - 3 - GetStringWidth(FONT_SMALL, controls, 0),
+                                 17, mint, TEXT_SKIP_DRAW, controls);
+    CopyWindowToVram(0, COPYWIN_GFX);
+}
+
+static u8 WorldMapCycle(s8 step)
+{
+    for (u8 i = 0; i < ARRAY_COUNT(sWorldMapCycle); i++)
+        if (sWorldMapCycle[i] == sWorldMapLandmark)
+            return sWorldMapCycle[(i + ARRAY_COUNT(sWorldMapCycle) + step) % ARRAY_COUNT(sWorldMapCycle)];
+    return HORIZON_M5_LANDMARK_JOHTO;
+}
+
+static u8 WorldMapNeighbor(s8 dx, s8 dy)
+{
+    u8 nearest = sWorldMapLandmark;
+    u32 best = UINT32_MAX;
+    for (u8 i = 0; i < ARRAY_COUNT(sWorldMapPoints); i++)
+    {
+        s16 x = sWorldMapPoints[i].x - sWorldMapPoints[sWorldMapLandmark].x;
+        s16 y = sWorldMapPoints[i].y - sWorldMapPoints[sWorldMapLandmark].y;
+        s16 forward = x * dx + y * dy;
+        s16 sideways = x * dy + y * dx;
+        u32 distance = forward * forward + 4 * sideways * sideways;
+        if (forward > 0 && distance < best)
+        {
+            nearest = i;
+            best = distance;
+        }
+    }
+    return nearest;
+}
+
+static void VBlankCB_WorldMap(void)
+{
+    LoadOam();
+    ProcessSpriteCopyRequests();
+    TransferPlttBuffer();
+}
+
+static void CB2_WorldMap(void)
+{
+    u8 next = sWorldMapLandmark;
+
+    if (!UpdatePaletteFade())
+    {
+        if (sWorldMapAction != WORLD_MAP_STAY)
+        {
+            FreeAllWindowBuffers();
+            SetVBlankCallback(NULL);
+            if (sWorldMapAction == WORLD_MAP_DETAIL)
+            {
+                bool8 indigo = sWorldMapLandmark == HORIZON_M5_LANDMARK_INDIGO;
+                u8 region = sWorldMapLandmark;
+                if (indigo)
+                    region = HorizonWorld_GetRegionForMap(MAP_GROUP(CurrentMap()), MAP_NUM(CurrentMap()))
+                             == HORIZON_REGION_KANTO ? HORIZON_REGION_KANTO : HORIZON_REGION_JOHTO;
+                HorizonM5_OpenRegionalMap(region, indigo);
+            }
+            else
+                SetMainCallback2(sWorldMapReturn);
+            return;
+        }
+
+        if (JOY_NEW(B_BUTTON | SELECT_BUTTON))
+            sWorldMapAction = WORLD_MAP_BACK;
+        else if (gMain.newKeysRaw & L_BUTTON)
+            next = WorldMapCycle(-1);
+        else if (gMain.newKeysRaw & R_BUTTON)
+            next = WorldMapCycle(1);
+        else if (JOY_NEW(A_BUTTON) && sWorldMapLandmark != HORIZON_M5_LANDMARK_STADIUM)
+            sWorldMapAction = WORLD_MAP_DETAIL;
+        else if (JOY_REPEAT(DPAD_LEFT))
+            next = WorldMapNeighbor(-1, 0);
+        else if (JOY_REPEAT(DPAD_RIGHT))
+            next = WorldMapNeighbor(1, 0);
+        else if (JOY_REPEAT(DPAD_UP))
+            next = WorldMapNeighbor(0, -1);
+        else if (JOY_REPEAT(DPAD_DOWN))
+            next = WorldMapNeighbor(0, 1);
+
+        if (sWorldMapAction != WORLD_MAP_STAY)
+        {
+            PlaySE(SE_SELECT);
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        }
+        else if (next != sWorldMapLandmark)
+        {
+            PlaySE(SE_SELECT);
+            sWorldMapLandmark = next;
+            DrawWorldMapStatus();
+        }
+    }
+    AnimateSprites();
+    BuildOamBuffer();
+    DoScheduledBgTilemapCopiesToVram();
+}
+
+static void CB2_InitWorldMap(void)
+{
+    SetVBlankCallback(NULL);
+    SetGpuReg(REG_OFFSET_DISPCNT, 0);
+    SetGpuReg(REG_OFFSET_BLDCNT, 0);
+    ClearDma3Requests();
+    ClearScheduledBgCopiesToVram();
+    ResetBgsAndClearDma3BusyFlags(0);
+    ResetSpriteData();
+    FreeAllSpritePalettes();
+    ResetPaletteFade();
+    DeactivateAllTextPrinters();
+    InitBgsFromTemplates(0, sWorldMapBgs, ARRAY_COUNT(sWorldMapBgs));
+    ChangeBgX(0, 0, BG_COORD_SET);
+    ChangeBgY(0, 0, BG_COORD_SET);
+    ChangeBgX(1, 0, BG_COORD_SET);
+    ChangeBgY(1, 0, BG_COORD_SET);
+    // The affine Fly map uses this block for opaque tiles. BG0's empty
+    // window entries need a transparent tile when it becomes a text layer.
+    CpuFill16(0, (void *)BG_CHAR_ADDR(2), 32);
+    CpuCopy16(sWorldMapTiles, (void *)BG_CHAR_ADDR(0), sizeof(sWorldMapTiles));
+    CpuCopy16(sWorldMapTilemap, (void *)BG_SCREEN_ADDR(31), sizeof(sWorldMapTilemap));
+    LoadPalette(sWorldMapPalette, BG_PLTT_ID(0), sizeof(sWorldMapPalette));
+    LoadPalette(sWorldMapTextPalette, BG_PLTT_ID(15), sizeof(sWorldMapTextPalette));
+    InitWindows(sWorldMapWindows);
+    PutWindowTilemap(0);
+
+    LoadSpriteSheet(&sWorldMapCursorSheet);
+    LoadSpritePalette(&sWorldMapCursorPalette);
+    sWorldMapCursor = CreateSprite(&sWorldMapCursorTemplate, 0, 0, 0);
+    if (sWorldMapPlayerLandmark < HORIZON_M5_LANDMARK_COUNT && !HorizonSinnoh_IsDistortionRealm())
+    {
+        const struct WorldMapPoint *point = &sWorldMapPoints[sWorldMapPlayerLandmark];
+        HorizonM5_CreateWorldPlayerIcon(point->x, max(point->y - 15, 8));
+    }
+
+    DrawWorldMapStatus();
+    CopyWindowToVram(0, COPYWIN_MAP);
+    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON);
+    ShowBg(0);
+    ShowBg(1);
+    sWorldMapAction = WORLD_MAP_STAY;
+    BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
+    SetVBlankCallback(VBlankCB_WorldMap);
+    SetMainCallback2(CB2_WorldMap);
+}
+
+void HorizonM5_ResumeWorldMap(void)
+{
+    SetMainCallback2(CB2_InitWorldMap);
+}
+
+void HorizonM5_OpenWorldMap(MainCallback returnTo)
+{
+    sWorldMapReturn = returnTo;
+    sWorldMapPlayerLandmark = HorizonM5_WorldPlayerLandmark(MAP_GROUP(CurrentMap()), MAP_NUM(CurrentMap()));
+    sWorldMapLandmark = sWorldMapPlayerLandmark < HORIZON_M5_LANDMARK_COUNT
+                     ? sWorldMapPlayerLandmark : HORIZON_M5_LANDMARK_JOHTO;
+    HorizonM5_ResumeWorldMap();
+}
+
+void HorizonM5_FormatCareerBadges(u8 *line)
+{
+    AppendBadgeCount(StringCopy(line, COMPOUND_STRING("BADGES  ")), HorizonSave_GetTotalBadges(),
+                     COMPOUND_STRING("/32"));
+}
+
+void HorizonM5_FormatCareerSummary(u8 lines[HORIZON_M5_CAREER_LINE_COUNT][HORIZON_M5_CAREER_LINE_LENGTH])
+{
+    const u8 *regionLimit = COMPOUND_STRING("/8");
+    const u8 *earned = COMPOUND_STRING("OK");
+    const u8 *missing = COMPOUND_STRING("--");
+    u8 qualifications = HorizonSave_GetQualificationCount();
+    u8 mask = HorizonSave_GetQualificationMask();
+    u8 *line;
+
+    HorizonM5_FormatCareerBadges(lines[HORIZON_M5_CAREER_BADGES]);
+    line = StringCopy(lines[HORIZON_M5_CAREER_JOHTO_KANTO], COMPOUND_STRING("JOHTO "));
+    line = AppendBadgeCount(line, __builtin_popcount(HorizonSave_GetBadges(HORIZON_REGION_JOHTO)), regionLimit);
+    line = StringCopy(line, COMPOUND_STRING("   KANTO "));
+    AppendBadgeCount(line, __builtin_popcount(HorizonSave_GetBadges(HORIZON_REGION_KANTO)), regionLimit);
+    line = StringCopy(lines[HORIZON_M5_CAREER_HOENN_SINNOH], COMPOUND_STRING("HOENN "));
+    line = AppendBadgeCount(line, __builtin_popcount(HorizonSave_GetBadges(HORIZON_REGION_HOENN)), regionLimit);
+    line = StringCopy(line, COMPOUND_STRING("   SINNOH "));
+    AppendBadgeCount(line, __builtin_popcount(HorizonSave_GetBadges(HORIZON_REGION_SINNOH)), regionLimit);
+
+    line = StringCopy(lines[HORIZON_M5_CAREER_TARGET], COMPOUND_STRING("TARGET LEVEL   T = "));
+    ConvertIntToDecimalStringN(line, HorizonRules_Target(HorizonSave_GetTotalBadges(), qualifications),
+                               STR_CONV_MODE_LEFT_ALIGN, 2);
+    line = StringCopy(lines[HORIZON_M5_CAREER_QUALIFICATIONS], COMPOUND_STRING("QUALIFICATIONS  "));
+    line = ConvertIntToDecimalStringN(line, qualifications, STR_CONV_MODE_LEFT_ALIGN, 1);
+    StringCopy(line, COMPOUND_STRING("/3"));
+    line = StringCopy(lines[HORIZON_M5_CAREER_EARNED], COMPOUND_STRING("RED "));
+    line = StringCopy(line, mask & (1 << HORIZON_QUALIFICATION_RED) ? earned : missing);
+    line = StringCopy(line, COMPOUND_STRING("   HOENN "));
+    line = StringCopy(line, mask & (1 << HORIZON_QUALIFICATION_HOENN) ? earned : missing);
+    line = StringCopy(line, COMPOUND_STRING("   SINNOH "));
+    StringCopy(line, mask & (1 << HORIZON_QUALIFICATION_SINNOH) ? earned : missing);
+
+    line = StringCopy(lines[HORIZON_M5_CAREER_WORLD_TITLES], COMPOUND_STRING("WORLD TITLES  "));
+    ConvertIntToDecimalStringN(line, HorizonM5_GetTitleCount(), STR_CONV_MODE_LEFT_ALIGN, 3);
+    line = StringCopy(lines[HORIZON_M5_CAREER_EXP_SHARE], COMPOUND_STRING("EXP. SHARE  "));
+    StringCopy(line, HorizonRules_IsExpShareActive() ? COMPOUND_STRING("ON") : COMPOUND_STRING("OFF"));
+}
+
+u16 HorizonM5_ProfessorTitleTier(void)
+{
+    u16 map = CurrentMap();
+    u8 region = HorizonWorld_GetRegionForMap(MAP_GROUP(map), MAP_NUM(map));
+    if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_PROLOGUE))
+        return 0;
+    // Elm and Oak issue the home Travel Pass before recognizing a title.
+    if (region == HorizonSave_GetStartRegion() && (region == HORIZON_REGION_JOHTO || region == HORIZON_REGION_KANTO)
+        && !HorizonSave_GetFlag(region, HORIZON_ENTRY_PASS))
+        return 0;
+    return HorizonM5_CareerTitleTier();
+}
+
+void HorizonM5_SpecialQualificationStatus(void)
+{
+    static const u8 earned[] = _("earned");
+    static const u8 missing[] = _("missing");
+    u8 mask = HorizonM5_GetMissingQualificationMask();
+
+    StringCopy(gStringVar1, mask & (1 << HORIZON_QUALIFICATION_RED) ? missing : earned);
+    StringCopy(gStringVar2, mask & (1 << HORIZON_QUALIFICATION_HOENN) ? missing : earned);
+    StringCopy(gStringVar3, mask & (1 << HORIZON_QUALIFICATION_SINNOH) ? missing : earned);
+}
+
+u16 HorizonM5_SpecialBoard(void)
+{
+    if (!HorizonM5_HasAllQualifications() || FindDeparture(CurrentMap()) == NULL)
+        return FALSE;
+    HorizonM3_RememberLastHealLocation();
+    VarSet(VAR_HORIZON_WORLD_RETURN, CurrentMap());
+    SetLastHealLocationWarp(HEAL_LOCATION_HORIZON_WORLD_STADIUM);
+    SetWarpDestination(HORIZON_M5_STADIUM_GROUP, HORIZON_M5_PLAZA_MAP_NUM, WARP_ID_NONE, PLAZA_PIER_X, PLAZA_PIER_Y);
+    DoWarp();
+    ResetInitialPlayerAvatarState();
+    return TRUE;
+}
+
+static bool8 ClimbLandingFree(s16 x, s16 y)
+{
+    // HideFollowerForFieldEffect can leave the invisible follower on
+    // the takeoff square until the player takes their next normal step.
+    for (u8 i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        const struct ObjectEvent *object = &gObjectEvents[i];
+        if (object->active && object->localId != OBJ_EVENT_ID_FOLLOWER
+         && object->currentCoords.x == x + MAP_OFFSET && object->currentCoords.y == y + MAP_OFFSET)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+bool8 HorizonM5_CanStartClimb(void)
+{
+    static const struct { u16 map; u8 x, y, endX, endY; } faces[] =
+    {
+#include "horizon_m123_climbs.h"
+    };
+    u16 map = CurrentMap();
+    if (HorizonWorld_GetRegionForMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum)
+        != HORIZON_REGION_SINNOH)
+        return TRUE;
+
+    s16 x = gSaveBlock1Ptr->pos.x, y = gSaveBlock1Ptr->pos.y;
+    u8 dir = GetPlayerFacingDirection();
+    for (u32 i = 0; i < ARRAY_COUNT(faces); i++)
+    {
+        if (faces[i].map != map)
+            continue;
+        bool8 vertical = faces[i].x == faces[i].endX;
+        if (x == faces[i].x && y == faces[i].y && dir == (vertical ? DIR_SOUTH : DIR_EAST))
+            return ClimbLandingFree(faces[i].endX, faces[i].endY);
+        if (x == faces[i].endX && y == faces[i].endY && dir == (vertical ? DIR_NORTH : DIR_WEST))
+            return ClimbLandingFree(faces[i].x, faces[i].y);
+    }
+    return FALSE;
+}
+
+// A bit per changed template, including old IDs whose coordinates changed.
+// Never treat intervening story objects or the entire map as newly appended.
+static u32 RestoredFieldObjects(u16 map)
+{
+    switch (map)
+    {
+#include "horizon_m123_objects.h"
+    }
+    return 0;
+}
+
+// Local IDs selected by the final M5 projection. This is separate from the
+// append boundary: an in-place replacement may be anywhere in the prefix.
+static u64 DonorObjects(u16 map)
+{
+    // A three-region switch exceeds the Thumb-1 branch range with GCC 13.
+    static const struct
+    {
+        u16 map;
+        u64 mask;
+    } changes[] =
+    {
+#include "horizon_m14_objects.h"
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(changes); i++)
+        if (changes[i].map == map)
+            return changes[i].mask;
+    return 0;
+}
+
+static u64 ItemObjects(u16 map)
+{
+    static const struct
+    {
+        u16 map;
+        u64 mask;
+    } changes[] =
+    {
+#include "horizon_m15_objects.h"
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(changes); i++)
+        if (changes[i].map == map)
+            return changes[i].mask;
+    return 0;
+}
+
+#include "horizon_m15_flags.h"
+
+bool8 HorizonM5_IsQuestItem(u16 item)
+{
+    switch (item)
+    {
+    case ITEM_ROOT_FOSSIL:
+    case ITEM_CLAW_FOSSIL:
+    case ITEM_HELIX_FOSSIL:
+    case ITEM_DOME_FOSSIL:
+    case ITEM_OLD_AMBER:
+    case ITEM_SKULL_FOSSIL:
+    case ITEM_ARMOR_FOSSIL:
+    case ITEM_ODD_KEYSTONE:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
+static bool8 HasItemAnywhere(u16 item)
+{
+    if (CheckBagHasItem(item, 1) || CheckPCHasItem(item, 1))
+        return TRUE;
+    for (u8 i = 0; i < gPartiesCount[B_TRAINER_PLAYER]; i++)
+        if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_HELD_ITEM) == item)
+            return TRUE;
+    for (u8 box = 0; box < TOTAL_BOXES_COUNT; box++)
+        for (u8 slot = 0; slot < IN_BOX_COUNT; slot++)
+            if (GetBoxMonDataAt(box, slot, MON_DATA_SANITY_HAS_SPECIES)
+                && GetBoxMonDataAt(box, slot, MON_DATA_HELD_ITEM) == item)
+                return TRUE;
+    for (u8 i = 0; i < DAYCARE_MON_COUNT; i++)
+    {
+        struct BoxPokemon *mon = &gSaveBlock1Ptr->daycare.mons[i].mon;
+        if (GetBoxMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE
+            && GetBoxMonData(mon, MON_DATA_HELD_ITEM) == item)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+u16 HorizonM5_HasSharedGift(void)
+{
+    return FlagGet(gSpecialVar_0x8005) || HasItemAnywhere(gSpecialVar_0x8004);
+}
+
+// Fossils use the permanent caught bit. The tower script checks its own
+// completion flag before passing SPECIES_NONE for the Keystone.
+static bool8 NeedsQuestItem(u16 item, u16 species)
+{
+    return (species == SPECIES_NONE || !GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT))
+        && !HasItemAnywhere(item);
+}
+
+u16 HorizonM5_NeedsQuestItem(void)
+{
+    return NeedsQuestItem(gSpecialVar_0x8004, gSpecialVar_0x8005);
+}
+
+u16 HorizonM5_MissingHoennFossil(void)
+{
+    bool8 root = FlagGet(FLAG_CHOSE_ROOT_FOSSIL);
+    bool8 claw = FlagGet(FLAG_CHOSE_CLAW_FOSSIL);
+    // Hidden even on a new save. Route 111 clears it after the tower falls.
+    bool8 underpass = FlagGet(FLAG_HIDE_DESERT_UNDERPASS_FOSSIL);
+    // Devon uses 1 for Root and 2 for Claw, both in progress and ready.
+    u16 pending = VarGet(VAR_FOSSIL_RESURRECTION_STATE) ? VarGet(VAR_WHICH_FOSSIL_REVIVED) : 0;
+
+    if ((root || (claw && underpass)) && pending != 1 && NeedsQuestItem(ITEM_ROOT_FOSSIL, SPECIES_LILEEP))
+        return ITEM_ROOT_FOSSIL;
+    if ((claw || (root && underpass)) && pending != 2 && NeedsQuestItem(ITEM_CLAW_FOSSIL, SPECIES_ANORITH))
+        return ITEM_CLAW_FOSSIL;
+    return ITEM_NONE;
+}
+
+u16 HorizonM5_CanReceiveJohtoShare(void)
+{
+    return HorizonSave_GetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_RAGE)
+        || __builtin_popcount(HorizonSave_GetBadges(HORIZON_REGION_JOHTO)) >= 4;
+}
+
+u16 HorizonM5_HasItemfinder(void)
+{
+    return FlagGet(HORIZON_M15_ITEMFINDER) || CheckBagHasItem(ITEM_ITEMFINDER, 1)
+        || CheckPCHasItem(ITEM_ITEMFINDER, 1);
+}
+
+// Both the inspection and the two Itemfinder search paths use these gates.
+// Locked treasures are not collected bits and never modify the save.
+bool8 HorizonM5_HiddenItemUnavailable(u16 flagId)
+{
+    if (flagId == HORIZON_M15_ROUTE12 || flagId == HORIZON_M15_ROUTE16)
+    {
+        if (!HorizonSave_GetFlag(HORIZON_REGION_KANTO, HORIZON_KANTO_SNORLAX))
+            return TRUE;
+    }
+    if (flagId == HORIZON_M15_VIRIDIAN && !HorizonSave_HasBadge(HORIZON_REGION_KANTO, 7))
+        return TRUE;
+    return FlagGet(flagId);
+}
+
+static u8 FirstAppendedObject(u8 count)
+{
+    u16 map = CurrentMap();
+    switch (map)
+    {
+#include "horizon_m83_kanto_objects.h"
+#include "horizon_m84_johto_objects.h"
+#include "horizon_m85_sinnoh_objects.h"
+    }
+    if (map == MAP_HORIZON_WORLD_STADIUM_HALL_OF_CHAMPIONS)
+        return 1; // Slot one belongs to the original attendant.
+    // Freeze the first released extension, independent of later appends.
+    if (map == MAP_SINNOH_SPEAR_PILLAR)
+        return 10;
+    if (map == MAP_SLATEPORT_CITY_HARBOR)
+        return 9;
+    if (FindDeparture(map) != NULL)
+        return 1;
+    return count;
+}
+
+// VAR_0x8004..7 are species, canonical floor, tier offset, and cap.
+static u16 PrepareLegendaryBattle(enum Item item)
+{
+    u16 species = gSpecialVar_0x8004;
+    u32 level = HorizonRules_LegendaryLevel(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount(),
+                                           gSpecialVar_0x8005, gSpecialVar_0x8006, gSpecialVar_0x8007);
+    if (level == HORIZON_RULES_INVALID || !HorizonRules_IsAllowedSpecies(species))
+        return 0;
+
+    CreateScriptedWildMon(species, level, item);
+    return level;
+}
+
+u16 HorizonM5_PrepareLegendaryBattle(void)
+{
+    return PrepareLegendaryBattle(ITEM_NONE);
+}
+
+u16 HorizonM5_PrepareSouthernIslandBattle(void)
+{
+    u16 level = PrepareLegendaryBattle(ITEM_SOUL_DEW);
+    if (level != 0)
+    {
+        u8 fateful = TRUE;
+        SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_MODERN_FATEFUL_ENCOUNTER, &fateful);
+    }
+    return level;
+}
+
+u16 HorizonM5_GetSinnohStoryFlag(void)
+{
+    return gSpecialVar_0x8004 <= 0xFF
+        && HorizonSave_GetFlag(HORIZON_REGION_SINNOH, gSpecialVar_0x8004);
+}
+
+static bool8 CoordsMatchTemplate(struct Coords16 coords, const struct ObjectEventTemplate *template)
+{
+    return coords.x == template->x + MAP_OFFSET && coords.y == template->y + MAP_OFFSET;
+}
+
+static void TuckFollower(struct ObjectEvent *follower)
+{
+    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    MoveObjectEventToMapCoords(follower, player->currentCoords.x, player->currentCoords.y);
+    follower->initialCoords = player->currentCoords;
+    follower->currentElevation = follower->previousElevation = player->currentElevation;
+    follower->currentMetatileBehavior = follower->previousMetatileBehavior = player->currentMetatileBehavior;
+    follower->invisible = TRUE;
+}
+
+bool8 HorizonM5_TuckFollowerForRestoredObject(struct ObjectEvent *follower)
+{
+    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    if (gMapHeader.events == NULL
+     || (player->previousCoords.x == player->currentCoords.x && player->previousCoords.y == player->currentCoords.y))
+        return FALSE;
+
+    u8 count = gMapHeader.events->objectEventCount;
+    u64 restored = RestoredFieldObjects(CurrentMap()) | DonorObjects(CurrentMap()) | ItemObjects(CurrentMap());
+    u8 first = FirstAppendedObject(count);
+    for (u8 i = 0; i < count; i++)
+    {
+        if (i < first && !(i < 64 && (restored & (1ULL << i))))
+            continue;
+        const struct ObjectEventTemplate *template = &gMapHeader.events->objectEvents[i];
+        if (CoordsMatchTemplate(player->previousCoords, template) && !FlagGet(template->flagId))
+        {
+            // Camera updates spawn the restored actor as the player leaves.
+            TuckFollower(follower);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static void SpawnAppendedObject(const struct ObjectEventTemplate *template, u8 mapNum, u8 mapGroup)
+{
+    if (FlagGet(template->flagId))
+        return;
+
+    u8 spawned = GetObjectEventIdByLocalIdAndMap(template->localId, mapNum, mapGroup);
+    struct ObjectEvent *follower = NULL;
+    for (u8 i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        struct ObjectEvent *object = &gObjectEvents[i];
+        if (!object->active || !CoordsMatchTemplate(object->currentCoords, template))
+            continue;
+        if (object->isPlayer)
+            return;
+        if (object->localId == OBJ_EVENT_ID_FOLLOWER)
+            follower = object;
+        else if (spawned == OBJECT_EVENTS_COUNT)
+            return;
+    }
+
+    if (follower != NULL)
+        TuckFollower(follower);
+    if (spawned == OBJECT_EVENTS_COUNT)
+        TrySpawnObjectEvent(template->localId, mapNum, mapGroup);
+}
+
+bool8 HorizonM5_ShouldSkipSavedMapView(void)
+{
+    u8 region = HorizonWorld_GetRegionForMap(gSaveBlock1Ptr->location.mapGroup,
+                                             gSaveBlock1Ptr->location.mapNum);
+
+    // Regional map scripts rebuild mutable tiles from their saved story state.
+    // The native Hoenn facilities still use the saved viewport as map state.
+    return region == HORIZON_REGION_SINNOH || region == HORIZON_REGION_KANTO
+        || region == HORIZON_REGION_JOHTO || HorizonM4_ShouldSkipSavedMapView();
+}
+
+static bool8 SavedPlayerIsSurfing(void)
+{
+    u16 surfGfx = GetPlayerAvatarGraphicsIdByStateIdAndGender(
+        PLAYER_AVATAR_STATE_SURFING, gSaveBlock2Ptr->playerGender);
+    for (u8 i = 0; i < OBJECT_EVENTS_COUNT; i++)
+    {
+        if (gObjectEvents[i].active && gObjectEvents[i].isPlayer)
+            return gObjectEvents[i].graphicsId == surfGfx;
+    }
+    return FALSE;
+}
+
+static u8 SelectSinnohGymExitWarp(void)
+{
+    extern bool8 HorizonSinnoh_IsGymMap(u16 map);
+    u8 best = 0;
+    s16 bestY = -1;
+    for (u8 wi = 0; wi < gMapHeader.events->warpCount; wi++)
+    {
+        const struct WarpEvent *w = &gMapHeader.events->warps[wi];
+        u16 dest = HorizonWorld_PackMapId(w->mapGroup, w->mapNum);
+        if (!HorizonSinnoh_IsGymMap(dest))
+            return wi;
+        if (bestY < 0 || w->y > bestY)
+        {
+            best = wi;
+            bestY = w->y;
+        }
+    }
+    return best;
+}
+
+bool8 HorizonM5_TryRelocateLegacyJohtoContinue(void)
+{
+    extern bool8 HorizonSinnoh_IsGymMap(u16 map);
+    u8 mapGroup = gSaveBlock1Ptr->location.mapGroup;
+    u8 mapNum = gSaveBlock1Ptr->location.mapNum;
+    u16 packed = HorizonWorld_PackMapId(mapGroup, mapNum);
+    u8 region = HorizonWorld_GetRegionForMap(mapGroup, mapNum);
+    s16 x = gSaveBlock1Ptr->pos.x;
+    s16 y = gSaveBlock1Ptr->pos.y;
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+
+    if ((region != HORIZON_REGION_JOHTO
+         && region != HORIZON_REGION_SINNOH
+         && packed != MAP_KANTO_ROUTE28_LINK)
+        || layout == NULL)
+        return FALSE;
+
+    if (x >= 0 && y >= 0 && x < layout->width && y < layout->height
+        && MapGridGetCollisionAt(x + MAP_OFFSET, y + MAP_OFFSET) == 0)
+    {
+        u8 elev = MapGridGetElevationAt(x + MAP_OFFSET, y + MAP_OFFSET);
+        u16 beh = MapGridGetMetatileBehaviorAt(x + MAP_OFFSET, y + MAP_OFFSET);
+        bool8 isWater = elev == 1 || MetatileBehavior_IsSurfableWaterOrUnderwater(beh);
+        bool8 surfing = SavedPlayerIsSurfing();
+        bool8 trappedPocket = packed == MAP_SINNOH_ROUTE219 && x <= 3
+            && !HorizonField_CanUseActionHere(HORIZON_ACTION_SURF);
+        if (isWater == surfing && !trappedPocket)
+            return FALSE;
+    }
+
+    if (gMapHeader.events != NULL && gMapHeader.events->warpCount > 0)
+    {
+        u8 warpId = (region == HORIZON_REGION_SINNOH && HorizonSinnoh_IsGymMap(packed))
+            ? SelectSinnohGymExitWarp() : 0;
+        SetWarpDestination(mapGroup, mapNum, warpId, -1, -1);
+        WarpIntoMap();
+        ResetInitialPlayerAvatarState();
+        return TRUE;
+    }
+
+    if (region == HORIZON_REGION_SINNOH)
+    {
+        switch (packed)
+        {
+        case MAP_SINNOH_ROUTE201:
+            SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, 32, 11);
+            break;
+        case MAP_SINNOH_ROUTE_202:
+            SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, 14, 17);
+            break;
+        case MAP_SINNOH_ROUTE219:
+            SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, 14, 13);
+            break;
+        case MAP_SINNOH_ROUTE_220:
+            SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, 31, 23);
+            break;
+        case MAP_SINNOH_ETERNA_FOREST_OUTSIDE:
+            SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, 34, 30);
+            break;
+        case MAP_SINNOH_ROUTE_223:
+            SetWarpDestination(MAP_GROUP(MAP_SINNOH_SUNYSHORE_CITY), MAP_NUM(MAP_SINNOH_SUNYSHORE_CITY), 0, -1, -1);
+            break;
+        default:
+            SetWarpDestination(MAP_GROUP(MAP_SINNOH_TWINLEAF_TOWN), MAP_NUM(MAP_SINNOH_TWINLEAF_TOWN), 0, -1, -1);
+            break;
+        }
+        WarpIntoMap();
+        ResetInitialPlayerAvatarState();
+        return TRUE;
+    }
+
+    switch (packed)
+    {
+    case MAP_JOHTO_LAKE_OF_RAGE:
+        SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, 30, 38);
+        break;
+    case MAP_JOHTO_ROUTE39:
+        SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, 20, 27);
+        break;
+    case MAP_JOHTO_ROUTE45:
+        SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, 20, 20);
+        break;
+    default:
+        SetWarpDestination(MAP_GROUP(MAP_JOHTO_NEW_BARK_TOWN), MAP_NUM(MAP_JOHTO_NEW_BARK_TOWN), 0, -1, -1);
+        break;
+    }
+    WarpIntoMap();
+    ResetInitialPlayerAvatarState();
+    return TRUE;
+}
+
+static bool8 SyncJohtoExecutiveFlag(u16 flag)
+{
+    u16 storyFlag;
+    switch (flag)
+    {
+    case FLAG_HIDE_HORIZON_JOHTO_PROTON: storyFlag = HORIZON_M4_FLAG_PROTON; break;
+    case FLAG_HIDE_HORIZON_JOHTO_PETREL: storyFlag = HORIZON_M4_FLAG_PETREL; break;
+    case FLAG_HIDE_HORIZON_JOHTO_ARIANA: storyFlag = HORIZON_M4_FLAG_ARIANA; break;
+    case FLAG_HIDE_HORIZON_JOHTO_ARCHER: storyFlag = HORIZON_M4_FLAG_ROCKET_CLIMAX; break;
+    default: return FALSE;
+    }
+
+    if (HorizonSave_GetFlag(HORIZON_REGION_JOHTO, storyFlag))
+        FlagSet(flag);
+    else
+        FlagClear(flag);
+    return TRUE;
+}
+
+// A walk-up has no A-button selection. Trainer battle snippets still need
+// both the script local ID and its live object slot (including temporary cast).
+u16 HorizonM5_SelectInterceptActor(void)
+{
+    u8 id = GetObjectEventIdByLocalId(gSpecialVar_LastTalked);
+    if (id == OBJECT_EVENTS_COUNT)
+        return FALSE;
+    gSelectedObjectEvent = id;
+    return TRUE;
+}
+
+static bool8 BarryWaiting(u16 index)
+{
+    u16 saved = gSpecialVar_0x8004;
+    gSpecialVar_0x8004 = index;
+    bool8 ready = HorizonSinnoh_BarryReady();
+    gSpecialVar_0x8004 = saved;
+    return ready && !HorizonM4_GetOpponentDefeated(HORIZON_REGION_SINNOH, TRAINER_HORIZON_SINNOH_BARRY_203 + index);
+}
+
+// Only called for completed player steps. Loading or resuming on a line is
+// deliberately inert. Keep the incoming direction even after the player turns.
+const u8 *HorizonM5_StepIntercept(u16 map, s16 x, s16 y, u8 dir)
+{
+#define SCENE(name) do { extern const u8 HorizonM122_##name[]; gSpecialVar_0x8008 = dir; return HorizonM122_##name; } while (0)
+#define J(bit) HorizonSave_GetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_##bit)
+#define S(bit) HorizonSave_GetFlag(HORIZON_REGION_SINNOH, bit)
+#define SILVER_WON(place) HorizonM4_GetOpponentDefeated(HORIZON_REGION_JOHTO, TRAINER_HORIZON_JOHTO_SILVER_##place)
+    switch (map)
+    {
+    case MAP_JOHTO_VICTORY_ROAD_GATEHOUSE:
+    {
+        bool8 east = !HorizonKanto_TransitionGate(map, MAP_ROUTE22);
+        bool8 north = HorizonM4_HasIndigoLeagueBadges();
+        if (x == 11 && y == 14)
+        {
+            if (dir == DIR_NORTH && !north && !east)
+                SCENE(BadgesSouth);
+            if (dir == DIR_SOUTH && HorizonKanto_TransitionGate(map, MAP_JOHTO_ROUTE26))
+                SCENE(Johto);
+        }
+        if (dir == DIR_NORTH && (x == 10 || x == 11) && y == 6 && !north)
+            SCENE(BadgesNorth);
+        if (dir == DIR_WEST && x == 7 && y == 7 && !HorizonKanto_CanEnterMtSilver())
+            SCENE(Silver);
+        if (dir == DIR_EAST && x == 14 && y == 7 && !east && !north)
+            SCENE(East);
+        // Include the sideways step from the adjacent open mat.
+        if (y == 8 && dir != DIR_NORTH)
+        {
+            if (x == 20 && !east)
+                SCENE(Route22);
+            if (x == 21 && !north)
+                SCENE(Route23);
+        }
+        break;
+    }
+    case MAP_JOHTO_MAHOGANY_TOWN:
+        if (dir == DIR_EAST && x == 30 && y >= 12 && y <= 14 && !J(ROCKET_CLIMAX))
+            SCENE(Merchant);
+        break;
+    case MAP_JOHTO_BLACKTHORN_CITY:
+        if (x == 26 && y == 13 && dir != DIR_SOUTH && !J(CLAIR))
+            SCENE(Sage);
+        break;
+    case MAP_JOHTO_TIN_TOWER_1F:
+        if (((x == 9 && y == 5 && dir != DIR_SOUTH) || (x == 9 && y == 4))
+         && !FlagGet(FLAG_HORIZON_M93_RAINBOW_WING))
+            SCENE(Monk);
+        break;
+    case MAP_JOHTO_ROCKET_HQ_B2F:
+        if (dir == DIR_NORTH && y == 19 && x >= 14 && x <= 16 && !J(ARIANA))
+        {
+            if (!J(PETREL))
+                SCENE(Petrel);
+            SCENE(Ariana);
+        }
+        break;
+    case MAP_JOHTO_AZALEA_TOWN:
+        if (x == 11 && ((y == 17 && dir == DIR_WEST) || (y == 16 && dir == DIR_NORTH))
+         && J(PROTON) && !SILVER_WON(AZALEA))
+            SCENE(AzaleaSilver);
+        break;
+    case MAP_JOHTO_BURNED_TOWER_1F:
+        if (!J(BURNED_RIVAL) && !SILVER_WON(BURNED_TOWER))
+        {
+            if (y == 12 && x >= 15 && x <= 17 && dir != DIR_SOUTH)
+                SCENE(BurnedSilver);
+            if (x == 24 && y == 10)
+                SCENE(StairSilver);
+        }
+        break;
+    case MAP_JOHTO_VICTORY_ROAD_3F:
+        if (dir == DIR_NORTH && y == 7 && x >= 27 && x <= 29 && !SILVER_WON(VICTORY_ROAD))
+            SCENE(RoadSilver);
+        break;
+    case MAP_SINNOH_SPEAR_PILLAR:
+        if (dir == DIR_NORTH && x == 14 && y == 32 && !S(174))
+        {
+            if (!S(159))
+                SCENE(SummitLocked);
+            SCENE(SummitGrunts);
+        }
+        if (dir == DIR_NORTH && y == 30 && x >= 13 && x <= 15 && S(174) && !S(175))
+            SCENE(SpearTag);
+        break;
+    case MAP_SINNOH_POKEMON_LEAGUE_NORTH_POKECENTER_1F:
+        if (y == 2 && ((x == 9 && (dir == DIR_NORTH || dir == DIR_EAST)) || (x == 10 && dir == DIR_WEST)))
+        {
+            if (!HorizonM4_GetOpponentDefeated(HORIZON_REGION_SINNOH, TRAINER_HORIZON_SINNOH_BARRY_LEAGUE))
+            {
+                if (!BarryWaiting(4))
+                    SCENE(BarryLocked);
+                SCENE(BarryLeague);
+            }
+            if (HorizonSinnoh_CampaignGate(map, MAP_SINNOH_POKEMON_LEAGUE_ELEVATOR_TO_AARON_ROOM))
+                SCENE(Registrar);
+        }
+        break;
+    case MAP_SINNOH_SNOWPOINT_CITY:
+        if (dir != DIR_SOUTH && y == 8 && (x == 16 || x == 17) && !S(203))
+            SCENE(Temple);
+        break;
+    case MAP_SINNOH_ROUTE_205_SOUTH:
+        if (dir == DIR_NORTH && y == 66 && x >= 14 && x <= 16 && !S(135))
+            SCENE(Bridge);
+        break;
+    case MAP_SINNOH_VALOR_LAKEFRONT:
+        if (dir == DIR_EAST && x == 52 && !S(199))
+        {
+            if (y == 39)
+                SCENE(ValorNorth);
+            if (y >= 57 && y <= 61)
+                SCENE(ValorSouth);
+        }
+        break;
+    case MAP_SINNOH_JUBILIFE_CITY:
+        if (dir == DIR_NORTH && y == 4 && x >= 47 && x <= 52 && !S(132))
+            SCENE(Jubilife);
+        break;
+    case MAP_SINNOH_ETERNA_FOREST:
+        if (dir == DIR_NORTH && y == 79 && (x == 16 || x == 17) && S(135) && !S(136))
+            SCENE(Cheryl);
+        if (dir == DIR_EAST && x == 69 && (y == 26 || y == 27) && !S(136))
+            SCENE(Forest);
+        break;
+    case MAP_SINNOH_GALACTIC_HQ_4F:
+        if (dir == DIR_NORTH && y == 12 && (x == 9 || x == 10) && S(201) && !S(157))
+            SCENE(HQCyrus);
+        break;
+    case MAP_SINNOH_GALACTIC_HQ_CONTROL_ROOM:
+        if (dir == DIR_NORTH && y == 11 && (x == 9 || x == 10) && S(157) && !S(158))
+            SCENE(HQSaturn);
+        break;
+    case MAP_SINNOH_FLOAROMA_MEADOW:
+        if (dir == DIR_NORTH && y == 48 && (x == 10 || x == 11) && S(132) && !S(134))
+        {
+            if (!S(133))
+                SCENE(MeadowGrunt);
+            SCENE(WorksKey);
+        }
+        break;
+    case MAP_SINNOH_ROUTE_206_CYCLING_ROAD_NORTH_GATE:
+        if (dir == DIR_SOUTH && x == 4 && y == 7 && !HorizonM5_BikeOwnership())
+            SCENE(Bike);
+        break;
+    case MAP_SINNOH_ROUTE_206_CYCLING_ROAD_SOUTH_GATE:
+        if (dir == DIR_NORTH && (x == 4 || x == 5) && y == 3 && !HorizonM5_BikeOwnership())
+            SCENE(Bike);
+        break;
+    case MAP_SINNOH_ROUTE_203:
+        if (dir == DIR_EAST && x == 2 && y >= 19 && y <= 22 && S(235) && S(228) && BarryWaiting(0))
+            SCENE(Barry203);
+        break;
+    case MAP_SINNOH_HEARTHOME_CITY:
+        if (dir == DIR_EAST && x == 52 && y >= 43 && y <= 46 && BarryWaiting(1))
+        {
+            if (y <= 44)
+                SCENE(BarryHearthomeSouth);
+            SCENE(BarryHearthome);
+        }
+        break;
+    case MAP_SINNOH_PASTORIA_CITY:
+        // Include the short approach beside the Gym door from the east.
+        if (y == 27 && x == 15 && dir == DIR_WEST && BarryWaiting(2))
+            SCENE(BarryPastoriaDoor);
+        if (y == 28 && x >= 14 && x <= 16 && dir != DIR_SOUTH && BarryWaiting(2))
+            SCENE(BarryPastoria);
+        break;
+    case MAP_SINNOH_CANALAVE_CITY:
+        if (dir == DIR_WEST && x == 14 && y >= 24 && y <= 26 && BarryWaiting(3))
+            SCENE(BarryCanalave);
+        break;
+    }
+    return NULL;
+#undef SILVER_WON
+#undef S
+#undef J
+#undef SCENE
+}
+
+static bool8 RefreshResident(u16 map, u8 localId)
+{
+    switch (map)
+    {
+    case MAP_JOHTO_GOLDENROD_CITY: return localId == 2 || localId == 7;
+    case MAP_JOHTO_BURNED_TOWER_1F:
+    case MAP_SSANNE_EXTERIOR:
+    case MAP_SINNOH_VALLEY_WINDWORKS_OUTSIDE: return localId == 1;
+    case MAP_SINNOH_PASTORIA_CITY: return localId == 13;
+    case MAP_SINNOH_FLOAROMA_TOWN: return localId == 1 || localId == 2;
+    case MAP_JOHTO_VICTORY_ROAD_GATEHOUSE: return localId == 2 || localId == 3;
+    case MAP_SINNOH_ROUTE_206_CYCLING_ROAD_NORTH_GATE: return localId == 2 || localId == 3;
+    case MAP_SINNOH_ROUTE_206_CYCLING_ROAD_SOUTH_GATE: return localId == 2;
+    case MAP_SINNOH_SNOWPOINT_CITY: return localId == 5;
+    }
+    return FALSE;
+}
+
+void HorizonM5_RestoreContinueObjects(void)
+{
+    extern const u8 HorizonSinnoh_OldCharm[];
+
+    if (gMapHeader.events == NULL || gMapHeader.events->objectEvents == NULL || gMapHeader.events->objectEventCount == 0)
+        return;
+
+    u8 mapNum = gSaveBlock1Ptr->location.mapNum;
+    u8 mapGroup = gSaveBlock1Ptr->location.mapGroup;
+    u8 region = HorizonWorld_GetRegionForMap(mapGroup, mapNum);
+    u16 map = HorizonWorld_PackMapId(mapGroup, mapNum);
+    if (map == MAP_SINNOH_SANDGEM_TOWN_ROWANS_LAB)
+    {
+        // Continue refreshes the templates before respawning the saved objects.
+        // Local ID 2 was the retired debrief Rowan and has no current template.
+        u8 id = GetObjectEventIdByLocalIdAndMap(2, mapNum, mapGroup);
+        if (id != OBJECT_EVENTS_COUNT)
+            RemoveObjectEvent(&gObjectEvents[id]);
+    }
+    // Older saves kept Red on the carpet even after the door opened.
+    if (map == MAP_HORIZON_WORLD_STADIUM_GRAND_FINAL && HorizonM5_GetBracketState() == HORIZON_M5_HALL_PENDING)
+    {
+        u8 id = GetObjectEventIdByLocalIdAndMap(1, mapNum, mapGroup);
+        s16 x = gSaveBlock1Ptr->pos.x == 8 ? 6 : 8;
+        if (id != OBJECT_EVENTS_COUNT && gObjectEvents[id].currentCoords.x != MAP_OFFSET + 7)
+            x = gObjectEvents[id].currentCoords.x - MAP_OFFSET;
+        SetObjEventTemplateCoords(1, x, 5);
+        if (id != OBJECT_EVENTS_COUNT && gObjectEvents[id].currentCoords.x != MAP_OFFSET + x)
+        {
+            struct ObjectEvent *follower = GetFollowerObject();
+            if (follower != NULL && follower->currentCoords.x == x + MAP_OFFSET
+             && follower->currentCoords.y == 5 + MAP_OFFSET)
+                TuckFollower(follower);
+            MoveObjectEventToMapCoords(&gObjectEvents[id], x + MAP_OFFSET, 5 + MAP_OFFSET);
+        }
+    }
+    // Hoenn facilities can generate their own saved object templates.
+    bool8 refreshExisting = region != HORIZON_REGION_HOENN && !HorizonM5_IsStadiumMap(mapGroup, mapNum);
+    u8 count = min(gMapHeader.events->objectEventCount, OBJECT_EVENT_TEMPLATES_COUNT);
+    u8 firstAppended = FirstAppendedObject(count);
+    u64 items = ItemObjects(map);
+    u64 donor = DonorObjects(map) | items;
+    // Older saves have no templates for appended Sinnoh Berry trees.
+    for (u8 i = 0; i < count; i++)
+        if (region == HORIZON_REGION_SINNOH && gMapHeader.events->objectEvents[i].movementType == MOVEMENT_TYPE_BERRY_TREE_GROWTH)
+            donor |= 1ULL << i;
+    switch (map)
+    {
+#include "horizon_m161_objects.h"
+#include "horizon_m163_objects.h"
+#include "horizon_m164_objects.h"
+    case MAP_JOHTO_ICE_PATH_B1F: donor |= 0x78; break; // appended local IDs 4..7
+    }
+    u64 restored = RestoredFieldObjects(map) | donor;
+    // Vacate all old positions before filling any of them. Several donor
+    // rocks exchange positions with another rock or with a resident.
+    for (u8 i = 0; i < count && i < 64 && (restored >> i) != 0; i++)
+    {
+        if (!(restored & (1ULL << i)))
+            continue;
+        const struct ObjectEventTemplate *template = &gMapHeader.events->objectEvents[i];
+        struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[i];
+        u8 id = GetObjectEventIdByLocalIdAndMap(template->localId, mapNum, mapGroup);
+        if (id != OBJECT_EVENTS_COUNT)
+        {
+            struct ObjectEvent *live = &gObjectEvents[id];
+            // Map resume scripts can already have copied the ROM templates.
+            // Compare the independent live state, including trainer metadata.
+            if (!CoordsMatchTemplate(live->initialCoords, template) || FlagGet(template->flagId)
+             || ((items & (1ULL << i)) && (template->x == -128 || !CoordsMatchTemplate(live->currentCoords, template)
+                 || saved->flagId != template->flagId || saved->script != template->script))
+             || ((donor & (1ULL << i))
+              && (live->graphicsId != template->graphicsId || live->movementType != template->movementType
+               || live->previousElevation != template->elevation
+               || live->trainerType != template->trainerType
+               || live->trainerRange_berryTreeId != template->trainerRange_berryTreeId
+               || live->range.rangeX != template->movementRangeX || live->range.rangeY != template->movementRangeY)))
+                RemoveObjectEvent(live);
+        }
+        *saved = *template;
+    }
+    for (u8 i = 0; i < count; i++)
+    {
+        const struct ObjectEventTemplate *template = &gMapHeader.events->objectEvents[i];
+        struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[i];
+
+        if (i < 64 && (restored & (1ULL << i)))
+        {
+            // Match TrySpawnObjectEvents. Offscreen objects must not take
+            // scarce live slots on Continue (Ravaged Path has 27 templates).
+            s16 dx = template->x - gSaveBlock1Ptr->pos.x;
+            s16 dy = template->y - gSaveBlock1Ptr->pos.y;
+            if (dx >= -MAP_OFFSET - 2 && dx <= MAP_OFFSET + 3 && dy >= -MAP_OFFSET && dy <= MAP_OFFSET + 2)
+                SpawnAppendedObject(template, mapNum, mapGroup);
+            continue;
+        }
+
+        if (refreshExisting && saved->localId == template->localId && template->kind == OBJ_KIND_NORMAL)
+        {
+            // Campaign sync can already have replaced the saved template.
+            // Compare the restored live actor separately so it cannot block a door.
+            u8 id = GetObjectEventIdByLocalIdAndMap(template->localId, mapNum, mapGroup);
+            if (RefreshResident(map, template->localId)
+             && (saved->x != template->x || saved->y != template->y || saved->movementType != template->movementType
+              || (id != OBJECT_EVENTS_COUNT && (!CoordsMatchTemplate(gObjectEvents[id].currentCoords, template)
+                                              || gObjectEvents[id].movementType != template->movementType))))
+            {
+                *saved = *template;
+                if (id != OBJECT_EVENTS_COUNT)
+                    RemoveObjectEvent(&gObjectEvents[id]);
+                SpawnAppendedObject(template, mapNum, mapGroup);
+                continue;
+            }
+            saved->graphicsId = template->graphicsId;
+            saved->script = template->script;
+            // Older saves stored flag 0 for these executives. Camera updates
+            // use the saved template even after the resume script removes them.
+            if (template->flagId == FLAG_TEMP_1
+             && (map == MAP_MT_MOON_B2F || map == MAP_ROCKET_HIDEOUT_B4F || map == MAP_SILPH_CO_11F))
+                saved->flagId = template->flagId;
+            bool8 johtoExecutive = region == HORIZON_REGION_JOHTO && SyncJohtoExecutiveFlag(template->flagId);
+            if (johtoExecutive)
+                saved->flagId = template->flagId;
+            u16 graphics = template->graphicsId;
+            if (graphics >= OBJ_EVENT_GFX_VARS && graphics <= OBJ_EVENT_GFX_VAR_F)
+                graphics = VarGetObjectEventGraphicsId(graphics - OBJ_EVENT_GFX_VARS);
+            if (id != OBJECT_EVENTS_COUNT)
+            {
+                struct ObjectEvent *object = &gObjectEvents[id];
+                // An older Route 210 save may still have Cynthia standing in the grass.
+                if (map == MAP_SINNOH_ROUTE_210_SOUTH && template->script == HorizonSinnoh_OldCharm
+                    && !CoordsMatchTemplate(object->currentCoords, template))
+                {
+                    RemoveObjectEvent(object);
+                    SpawnAppendedObject(template, mapNum, mapGroup);
+                    continue;
+                }
+                if (johtoExecutive && FlagGet(template->flagId))
+                {
+                    RemoveObjectEvent(object);
+                    continue;
+                }
+                // Berries and wild encounters derive their graphics from live state.
+                if (object->graphicsId != graphics && object->spriteId < MAX_SPRITES
+                 && gSprites[object->spriteId].inUse
+                 && object->movementType != MOVEMENT_TYPE_BERRY_TREE_GROWTH
+                 && object->trainerType != TRAINER_TYPE_OW_WILD_ENCOUNTER)
+                {
+                    ObjectEventSetGraphicsId(object, graphics);
+                    ObjectEventTurn(object, object->facingDirection);
+                }
+            }
+        }
+
+        if (i >= firstAppended)
+        {
+            // Keep the hide flag available to the camera spawner even after victory.
+            if (saved->localId != template->localId)
+                *saved = *template;
+            SpawnAppendedObject(template, mapNum, mapGroup);
+        }
+    }
+}
+
+u16 HorizonM5_SpecialHasCharterPort(void)
+{
+    u16 region = gSpecialVar_0x8004;
+    return region < HORIZON_REGION_COUNT && HorizonEntry_HasDiscoveredPier(region);
+}
+
+u16 HorizonM5_SpecialCharterReturn(void)
+{
+    u16 selected = gSpecialVar_0x8004;
+    u16 current = CurrentMap();
+    if (current != MAP_HORIZON_WORLD_STADIUM_LOBBY && current != MAP_HORIZON_WORLD_STADIUM_PLAZA)
+        return FALSE;
+
+    if (selected < HORIZON_REGION_COUNT && HorizonEntry_HasDiscoveredPier(selected))
+    {
+        HorizonM3_WarpToHarbor(selected);
+        return TRUE;
+    }
+
+    const struct WorldDeparture *point = FindDeparture(VarGet(VAR_HORIZON_WORLD_RETURN));
+    if (point == NULL)
+    {
+        u8 home = HorizonSave_GetStartRegion();
+        HorizonM3_WarpToHarbor(home < HORIZON_REGION_COUNT ? home : HORIZON_REGION_JOHTO);
+        return TRUE;
+    }
+
+    HorizonM3_RestoreRegionHeal(point->region);
+    SetWarpDestination(MAP_GROUP(point->map), MAP_NUM(point->map), WARP_ID_NONE, point->x, point->y);
+    DoWarp();
+    ResetInitialPlayerAvatarState();
+    return TRUE;
+}
+
+u16 HorizonM5_SpecialBeginBracket(void)
+{
+    return HorizonM5_BeginBracket(gSpecialVar_0x8004);
+}
+
+u16 HorizonM5_SpecialResumeBracket(void)
+{
+    u16 round = HorizonM5_GetBracketState();
+    if (round < HORIZON_M5_ROUND_1 || round > HORIZON_M5_HALL_PENDING || !HorizonM5_HasAllQualifications())
+        return FALSE;
+    WarpToStadiumRoom(round);
+    return TRUE;
+}
+
+u16 HorizonM5_SpecialArenaOpponent(void)
+{
+    u16 map = CurrentMap();
+    return MAP_GROUP(map) == HORIZON_M5_STADIUM_GROUP
+        && MAP_NUM(map) == HorizonM5_GetBracketState() ? HorizonM5_CurrentOpponent() : 0;
+}
+
+u16 HorizonM5_SpecialDoorOpen(void)
+{
+    return HorizonM5_GetBracketState() > MAP_NUM(CurrentMap());
+}
+
+u16 HorizonM5_SpecialRecordRoundWin(void)
+{
+    if (gBattleOutcome != B_OUTCOME_WON || TRAINER_BATTLE_PARAM.opponentA != HorizonM5_SpecialArenaOpponent())
+        return FALSE;
+    return HorizonM5_RecordRoundWin(TRAINER_BATTLE_PARAM.opponentA);
+}
+
+u16 HorizonM5_SpecialHomeProfessor(void)
+{
+    u8 home = HorizonSave_GetStartRegion();
+    u16 species = HorizonEntry_StarterSpecies(home);
+    // Early careers may predate the recorded starter choice.
+    StringCopy(gStringVar1, species ? GetSpeciesName(species) : COMPOUND_STRING("your partner"));
+    return home;
+}
+
+u16 HorizonM5_SpecialLabRegion(void)
+{
+    return HorizonWorld_GetRegionForMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
+}
+
+u16 HorizonM5_SpecialPrepareHall(void)
+{
+    if (CurrentMap() != MAP_HORIZON_WORLD_STADIUM_HALL_OF_CHAMPIONS
+        || HorizonM5_GetBracketState() != HORIZON_M5_HALL_PENDING
+        || !HorizonM5_HasAllQualifications())
+        return 0;
+
+    bool8 firstReward = !HorizonM5_HasClaimedFirstReward();
+    if (firstReward)
+    {
+        if (!CheckBagHasSpace(ITEM_MASTER_BALL, 1) || !CheckBagHasSpace(ITEM_SACRED_ASH, 1)
+            || !AddBagItem(ITEM_MASTER_BALL, 1))
+            return 3;
+        if (!AddBagItem(ITEM_SACRED_ASH, 1))
+        {
+            RemoveBagItem(ITEM_MASTER_BALL, 1);
+            return 3;
+        }
+    }
+    HorizonM5_CompleteChampionship();
+    if (firstReward)
+        HorizonM5_MarkFirstRewardClaimed();
+
+    HealPlayerParty();
+    SetLastHealLocationWarp(HEAL_LOCATION_HORIZON_WORLD_STADIUM);
+    SetContinueGameWarpStatus();
+    SetContinueGameWarpToHealLocation(HEAL_LOCATION_HORIZON_WORLD_STADIUM);
+    return firstReward ? 1 : 2;
+}
+
+void HorizonM5_SpecialPlayHall(void)
+{
+    // The native Hall loader verifies the saved sectors before appending.
+    gHasHallOfFameRecords = TRUE;
+    sShowingWorldHall = TRUE;
+    SetMainCallback2(CB2_DoHallOfFameScreen);
+}
+
+bool8 HorizonM5_ReturnFromHallOfFame(void)
+{
+    if (!sShowingWorldHall)
+        return FALSE;
+    sShowingWorldHall = FALSE;
+    ClearContinueGameWarpStatus();
+    SetWarpDestinationToHealLocation(HEAL_LOCATION_HORIZON_WORLD_STADIUM);
+    ResetInitialPlayerAvatarState();
+    WarpIntoMap();
+    SetMainCallback2(CB2_LoadMap);
+    return TRUE;
+}
+
+bool8 HorizonM5_IsWorldHallOfFame(void)
+{
+    return sShowingWorldHall;
+}
+#endif
+
+#endif

@@ -1,0 +1,196 @@
+# Progression and Battle Rules, Version 1
+
+The alpha-2.2.0 GBA campaign uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
+The [trainer data](../content/rules/trainers.json) records the current values under
+`m5`. The top-level interpolation anchors and two-level step belong to the frozen
+M2a–M4 profiles.
+
+## Target and Story State
+
+Read the base target from the total number of badges across all four regions.
+The first two qualifications each add **4**. Earning all three sets **T to 78**.
+Red, Hoenn and Sinnoh count in any order. The engine recalculates T from the
+save each time. It rejects counts outside 0–32 badges or 0–3 qualifications.
+
+| Total badges | Base T in badge order |
+| --- | --- |
+| 0–8 | 5, 9, 13, 17, 21, 25, 29, 33, 37 |
+| 9–16 | 38, 39, 40, 42, 43, 44, 45, 47 |
+| 17–24 | 48, 49, 50, 51, 52, 54, 55, 56 |
+| 25–32 | 57, 58, 59, 60, 62, 63, 64, 66 |
+
+Regional story and field actions keep their own requirements. Traveling preserves
+the levels of the player's team. Ordinary wild encounters keep local levels.
+
+## Teams at Battle Setup
+
+Regular trainer teams keep their original species/form and size, then apply T and
+deterministic offsets 0 to −3, with the last member at T. Before the battle,
+unconditional, single-branch level evolutions are resolved repeatedly, at most
+three times. Branching, friendship, gender, personality, trade, item, location,
+beauty and special-form evolutions are **not guessed**. Use authored species for
+those exceptions. Players can use a Linking Cord from League Marts for solo
+trade evolutions. Trainer scaling never spends player items.
+The final species receives its native last four level-up moves, native ability,
+recalculated stats and full HP/PP. Source templates are never rewritten by scaling.
+
+Campaign teams use five tiers starting at 0, 4, 8, 16 and 24 badges.
+The [M5 generator](../tools/gba_gen_m5.py) applies roster changes to a copy of
+the regional data. Mars and Jupiter keep one signature ace each. Silver and
+Lake Verity Barry evolve their counterstarters at the scaled battle level.
+Gym aces retain their signature moves. Boss move checks ensure each party
+member can attack.
+
+| Role | Ace level before support offsets |
+| --- | --- |
+| Regular trainer | T |
+| Gym Leader, badge not yet owned | `min(60, T(min(b+1,32),q)+3)` |
+| Gym rematch, badge already owned | `min(76, T(b,q)+3)` |
+| Elite Four | T+7 |
+| Regional Champion | `min(85,T+11)` |
+| Red | `min(80,T+15)` |
+| Rival / story boss | T+2 |
+| World Stadium | Fixed teams at levels 80–90 |
+
+Regional support members are 0–3 levels below that ace, bounded below by level 1. Thus the
+1st/8th/16th/24th/32nd new Gym aces are 12/40/50/59/60 without qualifications.
+Link, Frontier, first-battle and catching tutorials, Safari and Pal Park battles are
+excluded. Hoenn's Route 103 rival battle scales to T+2, including for visiting
+trainers. Allied trainers and every player-owned party are excluded. All 32 Gym
+Leaders can train a team for the Stadium through repeat battles.
+
+| Badges | Qualifications | T | Gym rematch | Elite Four | Regional Champion | Mt. Silver Red |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16 | 0 | 47 | 50 | 54 | 58 | 62 |
+| 24 | 1 | 60 | 63 | 67 | 71 | 75 |
+| 32 | 2 | 74 | 76 | 81 | 85 | 80 |
+| 32 | 3 | 78 | 76 | 85 | 85 | 80 |
+
+### Johto Wings
+
+The HeartGold encounter order gives Ho-Oh a Lv. 45 floor and Lugia a Lv. 70 floor. Neither encounter requires catching the other.
+
+After Goldenrod Radio Tower, the Ecruteak sage gives the Rainbow Wing.
+Ho-Oh on Tin Tower's roof uses `min(80, max(45, T+6))`. The sage also gives
+the Silver Wing once the player has won the Indigo League. Lugia in the Whirl
+Islands uses `min(85, max(70, T+6))`. The Wings are permanent event flags.
+The chamber checks the Silver Wing directly, including on earlier saves.
+
+## Battle EXP
+
+When you visit a region, its professor explains how to toggle Exp. Share in the Bag and gives directions to the local source if you still need it.
+
+Use the native enemy base yield: `floor(baseYield * enemyLevel / 7)`.
+Each healthy participant receives the full base; there is no participant-count
+division. With party EXP Share on, each healthy nonparticipant receives half,
+rounded down. Participants do not receive that half a second time. Holding the
+old EXP Share no longer creates a separate distribution pool.
+
+Apply native bonuses in this order, rounding down after each: Lucky Egg ×1.5,
+trainer battle ×1.5, then foreign ownership ×1.5 or ×1.7 for a different language.
+Own-language Pokémon with the player's ownership data get no trade bonus.
+Then spend that raw award using the recipient's level relative to the current T:
+
+| Recipient level | Multiplier |
+| --- | --- |
+| At least 15 below T | ×3 |
+| 5–14 below T | ×2 |
+| 1–4 below T | ×1.5 |
+| T through T+3 | ×1 |
+| T+4 through T+7 | ×0.5 |
+| T+8 or above | ×0.25 |
+
+Recompute the multiplier at **every level boundary within one award**. A large
+gain cannot retain ×3 after passing T. Arithmetic uses exact integer budget units:
+one raw EXP is twelve units; one awarded EXP costs 4/6/8/12/24/48 units. Remaining
+units carry into the next level within this award and are discarded at the end.
+A positive raw award grants at least one EXP below level 100. Stop at the native
+species' level-100 cumulative EXP; excess is discarded. Eggs, fainted Pokémon and
+level 100 receive zero. Native learning/evolution and EXP-bar tasks remain in use.
+This is damping, not a cap below 100. Native EV awards follow eligible recipients.
+
+The normally acquired **Exp. Share** item has a new bag **Use** action. It toggles
+party sharing and reports ON/OFF without consuming the item. Sharing defaults to
+OFF and requires ownership in the bag or as a party-held item. The setting lives
+in byte 400 of the **1,024-byte GBA HZSV v3** record. Moving every copy out
+of the Bag and party suspends sharing but preserves the preference.
+
+The global progression fields use zero-based offsets from the start of HZSV.
+
+| Bytes | Saved value |
+|---|---|
+| 400 | Exp. Share switch (0 off, 1 on) |
+| 401–402 | Day Care walking credit, one byte per slot |
+| 403 | Breeding phase in the 256-step cycle |
+| 404–405 | Field action mask, 11 actions in a little-endian word |
+
+Guest professors explain the Bag switch and point trainers without the gift to
+Route 15's west gate upstairs, Mr. Pokémon on Route 30 after the Lake of Rage
+event or four Johto badges, Devon Corp. 3F, or Route 206's south gate.
+
+## Daycare and Move Protection
+
+Daycare is separate from battle EXP: no trainer, item, traded, catch-up or damping
+multipliers are applied. Below T it grants one next-level threshold per exact
+period; at or above T it grants one EXP per walking step. Periods are 200 after a
+league victory, 120 at 16 badges, 80 at 24, and 50 at 32. Before any of those
+milestones, every step grants one EXP. A Hoenn or Indigo League win or any completed
+qualification counts as a League victory. Higher badge milestones take precedence.
+
+Each occupied slot earns credit toward the current period. At the threshold,
+the Pokémon gains just enough EXP to level up and its credit resets. At T,
+fractional credit clears. A shorter period can let saved credit mature on the
+next step. Credits move with their slots and reset on deposit or withdrawal.
+The native `DaycareMon.steps` counter holds earned EXP so previews, pickup
+levels and fees agree.
+
+Breeding uses the separate phase byte to check compatibility every 256 walking
+steps. Egg cycles and hatching also follow walking steps, regardless of EXP.
+
+Pickup recalculates level/stats without learning or deleting moves. After the
+complete native conversation, payment and window cleanup, a queued task offers
+the native cancellable level-up evolution for the retrieved Pokémon, respecting
+native conditions and Everstone. It then opens an optional, cancellable Move
+Reminder: eligible missing native level-up moves and base-family egg moves are
+deduplicated and offered; replacements require the player's normal choice. No
+protected slot is overwritten by daycare. Evolution-specific moves likewise use
+the native prompts. Use the Linking Cord or the required evolution item
+separately after withdrawal. The queue resolves still-present Pokémon
+by personality plus a digest of their boxed data, prefers their original slots,
+handles multiple retrievals and ignores deposited/changed entries. It never
+opens a second application while the daycare conversation owns its windows. The
+field is restored and explicitly faded in after the reminder closes.
+
+## Reusable Machines and Scope
+
+TMs and HMs are reusable. Teaching still requires ownership, compatibility
+and a move-slot choice when all four slots are full. The World Stadium lobby
+offers a free Move Reminder and tutors that charge ₽4,000 per move.
+
+## Reproduction and Checks
+
+Run `make check` for the portable M5 and frozen rule matrices. After a clean M5
+build, use the M17.2 verifier `tools/gba_m172_verify.py` with `--bundle`,
+`--out` and an M17.1 bundle as `--previous` to test the original Silver Wing save.
+
+### Archived DS fixtures
+
+```sh
+make check
+make rules
+python3 tools/rules_fixtures.py share-on .local/artifacts/rules-share-on.sav
+python3 tools/emulator.py run rules --case share-on
+```
+
+Other isolated fixture cases are `share-off`, `bonuses`, `regular`, `gym`,
+`gym-late`, `daycare`, and `tutor`. They visibly
+identify trainer **RUN14**, declare artificial progression and preserve all seed
+files. They are not normal-play alpha evidence. `rules` composes only world/save
+and these rules, independently of entry/travel/map-lab archive appends. Source
+overlays restore only owned bytes; changed inputs or concurrent source edits
+block a build pass. ROMs, resources, screenshots and saves stay private.
+
+Run 15 also binds the first, still-anonymous Silver encounter (`PASSERBY`
+class 119) to the Silver archetype (class 23) for rule lookup. The native trainer
+name and sprite retain their original class; the alias applies the existing T+2
+role and native counterstarter policy without revealing his identity early.

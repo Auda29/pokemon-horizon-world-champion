@@ -1,0 +1,1294 @@
+diff --git a/asm/macros/event.inc b/asm/macros/event.inc
+index bb7b9dd..ef1f0be 100644
+--- a/asm/macros/event.inc
++++ b/asm/macros/event.inc
+@@ -2700,6 +2700,18 @@
+ 	.endm
+ 
+ 	.macro move_tutor moveId:req, wantTeachingMsg:req, monSelectMsg:req, declinedJmp:req, taughtJmp:req, flagId=0
++	.ifdef HorizonM4Enabled
++	msgbox \wantTeachingMsg, MSGBOX_YESNO
++	goto_if_eq VAR_RESULT, NO, \declinedJmp
++	call HorizonM4_OfferTutorLesson
++	goto_if_eq VAR_RESULT, FALSE, \declinedJmp
++	msgbox \monSelectMsg, MSGBOX_DEFAULT
++	setvar VAR_0x8005, \moveId
++	call MoveTutor_EventScript_OpenBox
++	goto_if_eq VAR_RESULT, FALSE, \declinedJmp
++	removemoney HorizonM4TutorPrice
++	goto HorizonM4_TutorFinished
++	.else
+ 	.if \flagId
+ 		goto_if_set \flagId, \taughtJmp
+ 	.endif
+@@ -2717,6 +2729,7 @@
+ 		setflag \flagId
+ 	.endif
+ 	goto \taughtJmp
++	.endif
+ 	.endm
+ 
+ 	.macro chooseboxmon selectionType=SELECT_PC_MON_NORMAL
+diff --git a/data/event_scripts.s b/data/event_scripts.s
+index dc770bb..47527b0 100644
+--- a/data/event_scripts.s
++++ b/data/event_scripts.s
+@@ -1,4 +1,8 @@
+ #include "config/general.h"
++#ifdef HORIZON_M4_HOENN
++	.set HorizonM4Enabled, 1
++	.set HorizonM4TutorPrice, 4000
++#endif
+ #ifdef HORIZON_M3_HUB
+ 	.set HorizonM3Enabled, 1
+ #endif
+@@ -1737,6 +1741,9 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
+ 	.include "data/text/event_ticket_2.inc"
+ 	.include "data/text/move_tutors.inc"
+ 	.include "data/scripts/move_tutors.inc"
++#ifdef HORIZON_M4_HOENN
++	.include "data/scripts/horizon_m4.inc"
++#endif
+ 	.include "data/scripts/trainer_hill.inc"
+ 	.include "data/scripts/test_signpost.inc"
+ 	.include "data/scripts/follower.inc"
+diff --git a/data/maps/BattleFrontier_Lounge7/scripts.inc b/data/maps/BattleFrontier_Lounge7/scripts.inc
+index daccc46..14cb0af 100644
+--- a/data/maps/BattleFrontier_Lounge7/scripts.inc
++++ b/data/maps/BattleFrontier_Lounge7/scripts.inc
+@@ -20,7 +20,9 @@ BattleFrontier_Lounge7_EventScript_AlreadyMetLeftTutor::
+ BattleFrontier_Lounge7_EventScript_ChooseLeftTutorMove::
+ 	message BattleFrontier_Lounge7_Text_TeachWhichMove
+ 	waitmessage
++	.ifndef HorizonM4Enabled
+ 	special ShowBattlePointsWindow
++	.endif
+ 	setvar VAR_TEMP_FRONTIER_TUTOR_ID, 0
+ 	setvar VAR_0x8004, SCROLL_MULTI_BF_MOVE_TUTOR_1
+ 	setvar VAR_0x8006, 0
+@@ -142,7 +144,9 @@ BattleFrontier_Lounge7_EventScript_AlreadyMetRightTutor::
+ BattleFrontier_Lounge7_EventScript_ChooseRightTutorMove::
+ 	message BattleFrontier_Lounge7_Text_TeachWhichMove
+ 	waitmessage
++	.ifndef HorizonM4Enabled
+ 	special ShowBattlePointsWindow
++	.endif
+ 	setvar VAR_TEMP_FRONTIER_TUTOR_ID, 1
+ 	setvar VAR_0x8004, SCROLL_MULTI_BF_MOVE_TUTOR_2
+ 	setvar VAR_0x8006, 0
+@@ -248,7 +252,9 @@ BattleFrontier_Lounge7_EventScript_FirePunch::
+ 
+ BattleFrontier_Lounge7_EventScript_ExitTutorMoveSelect::
+ 	special CloseBattleFrontierTutorWindow
++	.ifndef HorizonM4Enabled
+ 	special CloseBattlePointsWindow
++	.endif
+ 	msgbox BattleFrontier_Lounge7_Text_YouDontWantTo, MSGBOX_DEFAULT
+ 	release
+ 	end
+@@ -264,6 +270,11 @@ BattleFrontier_Lounge7_EventScript_CancelChooseMon::
+ @ VAR_TEMP_FRONTIER_TUTOR_ID is which move tutor was spoken to
+ BattleFrontier_Lounge7_EventScript_ConfirmMoveSelection::
+ 	special BufferBattleFrontierTutorMoveName
++	.ifdef HorizonM4Enabled
++	call HorizonM4_OfferTutorLesson
++	goto_if_eq VAR_RESULT, FALSE, BattleFrontier_Lounge7_EventScript_ChooseNewMove
++	goto BattleFrontier_Lounge7_EventScript_TeachTutorMove
++	.else
+ 	buffernumberstring STR_VAR_2, VAR_0x8008
+ 	msgbox BattleFrontier_Lounge7_Text_MoveWillBeXBattlePoints, MSGBOX_YESNO
+ 	goto_if_eq VAR_RESULT, NO, BattleFrontier_Lounge7_EventScript_ChooseNewMove
+@@ -271,20 +282,28 @@ BattleFrontier_Lounge7_EventScript_ConfirmMoveSelection::
+ 	goto_if_ge VAR_TEMP_1, VAR_0x8008, BattleFrontier_Lounge7_EventScript_TeachTutorMove
+ 	msgbox BattleFrontier_Lounge7_Text_HaventGotEnoughPoints, MSGBOX_DEFAULT
+ 	goto BattleFrontier_Lounge7_EventScript_ChooseNewMove
++	.endif
+ 	end
+ 
+ 
+ BattleFrontier_Lounge7_EventScript_TeachTutorMove::
+ 	msgbox BattleFrontier_Lounge7_Text_TeachMoveToWhichMon, MSGBOX_DEFAULT
+ 	fadescreen FADE_TO_BLACK
++	.ifndef HorizonM4Enabled
+ 	special CloseBattlePointsWindow
++	.endif
+ 	special CloseBattleFrontierTutorWindow
+ 	chooseboxmon SELECT_PC_MON_MOVE_TUTOR
+ 	waitstate
+ 	goto_if_eq VAR_RESULT, FALSE, BattleFrontier_Lounge7_EventScript_CancelChooseMon
++	.ifdef HorizonM4Enabled
++	removemoney HorizonM4TutorPrice
++	goto HorizonM4_TutorFinished
++	.else
+ 	msgbox BattleFrontier_Lounge7_Text_IllTakeBattlePoints, MSGBOX_DEFAULT
+ 	copyvar VAR_0x8004, VAR_0x8008
+ 	special TakeFrontierBattlePoints
++	.endif
+ 	release
+ 	end
+ 
+@@ -315,9 +334,13 @@ BattleFrontier_Lounge7_Text_LeftTutorIntro:
+ 	.string "Let me prove it to you.\n"
+ 	.string "I can teach your POKéMON special and\l"
+ 	.string "yet cute moves.\p"
++	.ifdef HorizonM4Enabled
++	.string "Would you like a lesson?$"
++	.else
+ 	.string "But my lessons don't come free.\n"
+ 	.string "How about paying for the moves I teach\l"
+ 	.string "with a wee bit of Battle Points?$"
++	.endif
+ 
+ BattleFrontier_Lounge7_Text_LeftTutorWelcomeBack:
+ 	.string "Buhahaha!\p"
+@@ -364,9 +387,13 @@ BattleFrontier_Lounge7_Text_RightTutorIntro:
+ 	.string "I can prove it to you.\n"
+ 	.string "I can teach your POKéMON hard and\l"
+ 	.string "yet pretty moves.\p"
++	.ifdef HorizonM4Enabled
++	.string "Would you like a lesson?$"
++	.else
+ 	.string "But my lessons don't come free.\n"
+ 	.string "How about paying for the moves I teach\l"
+ 	.string "with a wee bit of Battle Points?$"
++	.endif
+ 
+ BattleFrontier_Lounge7_Text_RightTutorWelcomeBack:
+ 	.string "Ihihihi!\p"
+diff --git a/data/maps/EverGrandeCity_ChampionsRoom/scripts.inc b/data/maps/EverGrandeCity_ChampionsRoom/scripts.inc
+index dd41b84..a9ce3e0 100644
+--- a/data/maps/EverGrandeCity_ChampionsRoom/scripts.inc
++++ b/data/maps/EverGrandeCity_ChampionsRoom/scripts.inc
+@@ -295,8 +295,13 @@ EverGrandeCity_ChampionsRoom_Text_BirchArriveRatePokedex:
+ 	.string "to worry about {PLAYER}{KUN}?\p"
+ 	.string "… … … … … … … …\n"
+ 	.string "{PLAYER}{KUN}, you've finally done it.\p"
++	.ifdef HorizonM4Enabled
++	.string "When I heard you defeated NORMAN\n"
++	.string "at the PETALBURG GYM,\l"
++	.else
+ 	.string "When I heard that you defeated your\n"
+ 	.string "own father at the PETALBURG GYM,\l"
++	.endif
+ 	.string "I thought perhaps you had a chance…\p"
+ 	.string "But to think you've actually become\n"
+ 	.string "the CHAMPION!\p"
+diff --git a/data/maps/EverGrandeCity_HallOfFame/scripts.inc b/data/maps/EverGrandeCity_HallOfFame/scripts.inc
+index 6f5d37b..81f7116 100644
+--- a/data/maps/EverGrandeCity_HallOfFame/scripts.inc
++++ b/data/maps/EverGrandeCity_HallOfFame/scripts.inc
+@@ -43,6 +43,13 @@ EverGrandeCity_HallOfFame_EventScript_EnterHallOfFame::
+ 	delay 40
+ 	setvar VAR_TEMP_1, 1
+ 	call EverGrandeCity_HallOfFame_EventScript_SetGameClearFlags
++	.ifdef HorizonM4Enabled
++	msgbox HorizonM4_Text_HoennQualification, MSGBOX_DEFAULT
++	fadescreenspeed FADE_TO_BLACK, 24
++	special GameClear
++	releaseall
++	end
++	.endif
+ 	checkplayergender
+ 	goto_if_eq VAR_RESULT, MALE, EverGrandeCity_HallOfFame_EventScript_GameClearMale
+ 	goto_if_eq VAR_RESULT, FEMALE, EverGrandeCity_HallOfFame_EventScript_GameClearFemale
+diff --git a/data/maps/EverGrandeCity_PokemonLeague_1F/scripts.inc b/data/maps/EverGrandeCity_PokemonLeague_1F/scripts.inc
+index 86c4dc9..d81c9c0 100644
+--- a/data/maps/EverGrandeCity_PokemonLeague_1F/scripts.inc
++++ b/data/maps/EverGrandeCity_PokemonLeague_1F/scripts.inc
+@@ -54,7 +54,12 @@ EverGrandeCity_PokemonLeague_1F_EventScript_DoorGuard::
+ 	message EverGrandeCity_PokemonLeague_1F_Text_MustHaveAllGymBadges
+ 	waitmessage
+ 	delay 120
++	.ifdef HorizonM4Enabled
++	specialvar VAR_RESULT, HorizonM4_HasLeagueBadges
++	goto_if_eq VAR_RESULT, FALSE, EverGrandeCity_PokemonLeague_1F_EventScript_NotAllBadges
++	.else
+ 	goto_if_unset FLAG_BADGE06_GET, EverGrandeCity_PokemonLeague_1F_EventScript_NotAllBadges
++	.endif
+ 	closemessage
+ 	applymovement LOCALID_LEAGUE_GUARD_1, EverGrandeCity_PokemonLeague_1F_Movement_LeftGuardOutOfWay
+ 	applymovement LOCALID_LEAGUE_GUARD_2, EverGrandeCity_PokemonLeague_1F_Movement_RightGuardOutOfWay
+diff --git a/data/maps/GraniteCave_1F/scripts.inc b/data/maps/GraniteCave_1F/scripts.inc
+index 022b351..8e75a6d 100644
+--- a/data/maps/GraniteCave_1F/scripts.inc
++++ b/data/maps/GraniteCave_1F/scripts.inc
+@@ -6,7 +6,12 @@ GraniteCave_1F_EventScript_Hiker::
+ 	faceplayer
+ 	goto_if_set FLAG_RECEIVED_HM_FLASH, GraniteCave_1F_EventScript_ReceivedFlash
+ 	msgbox GraniteCave_1F_Text_GetsDarkAheadHereYouGo, MSGBOX_DEFAULT
++	.ifdef HorizonM4Enabled
++	setvar VAR_0x8000, ITEM_HM_FLASH
++	call HorizonM4_GiveHoennFieldGift
++	.else
+ 	giveitem ITEM_HM_FLASH
++	.endif
+ 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_HM_FLASH
+ 	msgbox GraniteCave_1F_Text_ExplainFlash, MSGBOX_DEFAULT
+diff --git a/data/maps/LavaridgeTown/scripts.inc b/data/maps/LavaridgeTown/scripts.inc
+index 2ba3f1c..0d31af9 100644
+--- a/data/maps/LavaridgeTown/scripts.inc
++++ b/data/maps/LavaridgeTown/scripts.inc
+@@ -291,8 +291,13 @@ LavaridgeTown_Text_MayExplainGoGogglesChallengeDad:
+ 	.string "Challenging GYMS…\p"
+ 	.string "You're trying hard because you don't\n"
+ 	.string "want to lose to me, I bet!\p"
++	.ifdef HorizonM4Enabled
++	.string "I think I should challenge NORMAN\n"
++	.string "at the PETALBURG GYM.\p"
++	.else
+ 	.string "{PLAYER}{KUN}, I think I should challenge\n"
+ 	.string "your dad in PETALBURG GYM.\p"
++	.endif
+ 	.string "See you again!$"
+ 
+ LavaridgeTown_Text_BrendanNiceBadgesTakeThis:
+@@ -313,8 +318,12 @@ LavaridgeTown_Text_BrendanExplainGoGogglesChallengeDad:
+ 	.string "As for me…\n"
+ 	.string "I'm considering challenging NORMAN,\l"
+ 	.string "the GYM LEADER of PETALBURG.\p"
++	.ifdef HorizonM4Enabled
++	.string "I hear he is tough to beat.\p"
++	.else
+ 	.string "Unlike you, {PLAYER}, your dad looks like\n"
+ 	.string "he really is tough.\p"
++	.endif
+ 	.string "See you around!$"
+ 
+ LavaridgeTown_Text_HaveEggWillYouTakeIt:
+diff --git a/data/maps/LilycoveCity_PokemonTrainerFanClub/scripts.inc b/data/maps/LilycoveCity_PokemonTrainerFanClub/scripts.inc
+index 2248c04..8e3e8e7 100644
+--- a/data/maps/LilycoveCity_PokemonTrainerFanClub/scripts.inc
++++ b/data/maps/LilycoveCity_PokemonTrainerFanClub/scripts.inc
+@@ -639,14 +639,22 @@ LilycoveCity_PokemonTrainerFanClub_Text_MyFavoriteTrainerIsBrawly:
+ 	.string "BRAWLY!$"
+ 
+ LilycoveCity_PokemonTrainerFanClub_Text_YouveSurpassedYourFather:
++	.ifdef HorizonM4Enabled
++	.string "You've surpassed NORMAN!\p"
++	.else
+ 	.string "You've surpassed your own father in\n"
+ 	.string "every regard!\p"
++	.endif
+ 	.string "I'm telling you, so there's no question\n"
+ 	.string "about it at all!$"
+ 
+ LilycoveCity_PokemonTrainerFanClub_Text_YourFatherNeverGaveUpSoKeepOnBattling:
+ 	.string "Even when things turned bleak,\n"
++	.ifdef HorizonM4Enabled
++	.string "NORMAN never gave up.\p"
++	.else
+ 	.string "your father never gave up.\p"
++	.endif
+ 	.string "This I know to be true.\p"
+ 	.string "You never give up even if you lose!\n"
+ 	.string "So keep on battling!$"
+@@ -657,7 +665,11 @@ LilycoveCity_PokemonTrainerFanClub_Text_LongWayToGoComparedToNorman:
+ 	.string "Even though people may say that\n"
+ 	.string "you're strong…\p"
+ 	.string "You've still got a long way to go\n"
++	.ifdef HorizonM4Enabled
++	.string "compared to NORMAN.$"
++	.else
+ 	.string "compared to your father.$"
++	.endif
+ 
+ LilycoveCity_PokemonTrainerFanClub_Text_YouAndNormanAreDifferent:
+ 	.string "You're beginning to get the same\n"
+diff --git a/data/maps/MauvilleCity_House1/scripts.inc b/data/maps/MauvilleCity_House1/scripts.inc
+index e43e56b..f4d2d73 100644
+--- a/data/maps/MauvilleCity_House1/scripts.inc
++++ b/data/maps/MauvilleCity_House1/scripts.inc
+@@ -6,7 +6,12 @@ MauvilleCity_House1_EventScript_RockSmashDude::
+ 	faceplayer
+ 	goto_if_set FLAG_RECEIVED_HM_ROCK_SMASH, MauvilleCity_House1_EventScript_ReceivedRockSmash
+ 	msgbox MauvilleCity_House1_Text_ImRockSmashDudeTakeThis, MSGBOX_DEFAULT
++	.ifdef HorizonM4Enabled
++	setvar VAR_0x8000, ITEM_HM_ROCK_SMASH
++	call HorizonM4_GiveHoennFieldGift
++	.else
+ 	giveitem ITEM_HM_ROCK_SMASH
++	.endif
+ 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_HM_ROCK_SMASH
+ 	setflag FLAG_HIDE_ROUTE_111_ROCK_SMASH_TIP_GUY
+diff --git a/data/maps/MossdeepCity_StevensHouse/scripts.inc b/data/maps/MossdeepCity_StevensHouse/scripts.inc
+index 746a93b..8b4140d 100644
+--- a/data/maps/MossdeepCity_StevensHouse/scripts.inc
++++ b/data/maps/MossdeepCity_StevensHouse/scripts.inc
+@@ -47,7 +47,12 @@ MossdeepCity_StevensHouse_EventScript_StevenGivesDive::
+ 	end
+ 
+ MossdeepCity_StevensHouse_EventScript_TryGiveDive::
++	.ifdef HorizonM4Enabled
++	setvar VAR_0x8000, ITEM_HM_DIVE
++	call HorizonM4_GiveHoennFieldGift
++	.else
+ 	giveitem ITEM_HM_DIVE
++	.endif
+ 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_BagIsFull
+ 	setflag FLAG_RECEIVED_HM_DIVE
+ 	setflag FLAG_OMIT_DIVE_FROM_STEVEN_LETTER
+diff --git a/data/maps/PetalburgCity_Gym/scripts.inc b/data/maps/PetalburgCity_Gym/scripts.inc
+index f747b45..8e25410 100644
+--- a/data/maps/PetalburgCity_Gym/scripts.inc
++++ b/data/maps/PetalburgCity_Gym/scripts.inc
+@@ -36,11 +36,27 @@ PetalburgCity_Gym_EventScript_UnlockAllDoors::
+ 	return
+ 
+ PetalburgCity_Gym_OnTransition:
++	.ifdef HorizonM4Enabled
++	call_if_ge VAR_PETALBURG_GYM_STATE, 2, HorizonM4_SyncPetalburgGym
++	.endif
+ 	call_if_eq VAR_PETALBURG_GYM_STATE, 1, PetalburgCity_Gym_EventScript_MoveWallyToEntrance
+ 	call_if_lt VAR_PETALBURG_GYM_STATE, 6, PetalburgCity_Gym_EventScript_MoveNormanToEntrance
+ 	call_if_set FLAG_SYS_GAME_CLEAR, PetalburgCity_Gym_EventScript_CheckNormanForRematch
+ 	end
+ 
++	.ifdef HorizonM4Enabled
++HorizonM4_SyncPetalburgGym:
++	goto_if_set FLAG_BADGE05_GET, Common_EventScript_NopReturn
++	specialvar VAR_PETALBURG_GYM_STATE, HorizonM4_CountHoennBadges
++	goto_if_ge VAR_PETALBURG_GYM_STATE, 4, HorizonM4_OpenPetalburgGym
++	addvar VAR_PETALBURG_GYM_STATE, 2
++	return
++
++HorizonM4_OpenPetalburgGym:
++	setvar VAR_PETALBURG_GYM_STATE, 6
++	goto Common_EventScript_ReadyPetalburgGymForBattle
++	.endif
++
+ PetalburgCity_Gym_EventScript_MoveWallyToEntrance::
+ 	setobjectxyperm LOCALID_PETALBURG_GYM_WALLY, 5, 108
+ 	return
+@@ -369,8 +385,15 @@ PetalburgCity_Gym_EventScript_GiveEnigmaBerry::
+ 	end
+ 
+ PetalburgCity_Gym_EventScript_NormanBattle::
++	.ifdef HorizonM4Enabled
++	specialvar VAR_RESULT, HorizonM4_CountHoennBadges
++	goto_if_lt VAR_RESULT, 4, HorizonM4_NormanNeedsHoennBadges
++	.endif
+ 	msgbox PetalburgCity_Gym_Text_NormanIntro, MSGBOX_DEFAULT
+ 	trainerbattle_no_intro TRAINER_NORMAN_1, PetalburgCity_Gym_Text_NormanDefeat
++	.ifdef HorizonM4Enabled
++HorizonM4_NormanDefeated::
++	.endif
+ 	message PetalburgCity_Gym_Text_ReceivedBalanceBadge
+ 	waitmessage
+ 	call Common_EventScript_PlayGymBadgeFanfare
+diff --git a/data/maps/PetalburgCity_WallysHouse/scripts.inc b/data/maps/PetalburgCity_WallysHouse/scripts.inc
+index 78d057c..5194d26 100644
+--- a/data/maps/PetalburgCity_WallysHouse/scripts.inc
++++ b/data/maps/PetalburgCity_WallysHouse/scripts.inc
+@@ -25,7 +25,12 @@ PetalburgCity_WallysHouse_EventScript_GiveHMSurf::
+ 	end
+ 
+ PetalburgCity_WallysHouse_EventScript_TryGiveSurf::
++	.ifdef HorizonM4Enabled
++	setvar VAR_0x8000, ITEM_HM_SURF
++	call HorizonM4_GiveHoennFieldGift
++	.else
+ 	giveitem ITEM_HM_SURF
++	.endif
+ 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_BagIsFull
+ 	setflag FLAG_RECEIVED_HM_SURF
+ 	msgbox PetalburgCity_WallysHouse_Text_SurfGoAllSortsOfPlaces, MSGBOX_DEFAULT
+diff --git a/data/maps/Route105/scripts.inc b/data/maps/Route105/scripts.inc
+index bfad0da..2b77430 100644
+--- a/data/maps/Route105/scripts.inc
++++ b/data/maps/Route105/scripts.inc
+@@ -79,7 +79,11 @@ Route105_EventScript_AndresRematch::
+ Route104_Text_DadPokenavCall:
+ 	.string "… … … … … …\n"
+ 	.string "… … … … … Beep!\p"
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: Hello, {PLAYER}.\p"
++	.else
+ 	.string "DAD: Oh, {PLAYER}?\p"
++	.endif
+ 	.string "… … … … … …\n"
+ 	.string "Where are you now?\l"
+ 	.string "It sounds windy wherever you are.\p"
+@@ -93,5 +97,9 @@ Route104_Text_DadPokenavCall:
+ 	.string "… … … … … Click!$"
+ 
+ Route104_Text_RegisteredDadInPokenav:
++	.ifdef HorizonM4Enabled
++	.string "Registered GYM LEADER NORMAN\n"
++	.else
+ 	.string "Registered DAD NORMAN\n"
++	.endif
+ 	.string "in the POKéNAV.$"
+diff --git a/data/maps/Route119/scripts.inc b/data/maps/Route119/scripts.inc
+index 5f06d0d..0c2fba3 100644
+--- a/data/maps/Route119/scripts.inc
++++ b/data/maps/Route119/scripts.inc
+@@ -142,7 +142,12 @@ Route119_EventScript_UseEastRivalPath::
+ 	return
+ 
+ Route119_EventScript_GiveFlyHM::
++	.ifdef HorizonM4Enabled
++	setvar VAR_0x8000, ITEM_HM_FLY
++	call HorizonM4_GiveHoennFieldGift
++	.else
+ 	giveitem ITEM_HM_FLY
++	.endif
+ 	goto_if_eq VAR_RESULT, FALSE, Route119_EventScript_FlyBagFull
+ 	setflag FLAG_RECEIVED_HM_FLY
+ 	checkplayergender
+diff --git a/data/maps/RustboroCity/scripts.inc b/data/maps/RustboroCity/scripts.inc
+index 06922e9..3ed23d1 100644
+--- a/data/maps/RustboroCity/scripts.inc
++++ b/data/maps/RustboroCity/scripts.inc
+@@ -4,6 +4,9 @@ RustboroCity_MapScripts::
+ 	.byte 0
+ 
+ RustboroCity_OnTransition:
++	.ifdef HorizonM4Enabled
++	call_if_set FLAG_BADGE01_GET, HorizonM4_ReadyDevonChase
++	.endif
+ 	setflag FLAG_VISITED_RUSTBORO_CITY
+ 	call Common_EventScript_SetupRivalGfxId
+ 	call_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_HideMapNamePopup
+@@ -11,6 +14,15 @@ RustboroCity_OnTransition:
+ 	goto_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_PositionScientistForExit
+ 	end
+ 
++	.ifdef HorizonM4Enabled
++HorizonM4_ReadyDevonChase:
++	goto_if_set FLAG_DEVON_GOODS_STOLEN, Common_EventScript_NopReturn
++	goto_if_set FLAG_RECOVERED_DEVON_GOODS, Common_EventScript_NopReturn
++	goto_if_set FLAG_RETURNED_DEVON_GOODS, Common_EventScript_NopReturn
++	setvar VAR_RUSTBORO_CITY_STATE, 1
++	return
++	.endif
++
+ RustboroCity_EventScript_PositionScientistForExit::
+ 	goto_if_eq VAR_TEMP_0, 11, RustboroCity_EventScript_PositionScientistLeftExit
+ 	setobjectxyperm LOCALID_RUSTBORO_SCIENTIST, 12, 15
+diff --git a/data/maps/RustboroCity_CuttersHouse/scripts.inc b/data/maps/RustboroCity_CuttersHouse/scripts.inc
+index b32b17d..2a3a5e3 100644
+--- a/data/maps/RustboroCity_CuttersHouse/scripts.inc
++++ b/data/maps/RustboroCity_CuttersHouse/scripts.inc
+@@ -6,7 +6,12 @@ RustboroCity_CuttersHouse_EventScript_Cutter::
+ 	faceplayer
+ 	goto_if_set FLAG_RECEIVED_HM_CUT, RustboroCity_CuttersHouse_EventScript_ExplainCut
+ 	msgbox RustboroCity_CuttersHouse_Text_YouCanPutThisHMToGoodUse, MSGBOX_DEFAULT
++	.ifdef HorizonM4Enabled
++	setvar VAR_0x8000, ITEM_HM_CUT
++	call HorizonM4_GiveHoennFieldGift
++	.else
+ 	giveitem ITEM_HM_CUT
++	.endif
+ 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_HM_CUT
+ 	msgbox RustboroCity_CuttersHouse_Text_ExplainCut, MSGBOX_DEFAULT
+diff --git a/data/maps/RustboroCity_Gym/scripts.inc b/data/maps/RustboroCity_Gym/scripts.inc
+index 68096fa..6357e82 100644
+--- a/data/maps/RustboroCity_Gym/scripts.inc
++++ b/data/maps/RustboroCity_Gym/scripts.inc
+@@ -41,6 +41,9 @@ RustboroCity_Gym_EventScript_GiveRockTomb::
+ 	end
+ 
+ RustboroCity_Gym_EventScript_AnnounceAlphaCompletion::
++	.ifdef HorizonM4Enabled
++	return
++	.endif
+ 	specialvar VAR_RESULT, HorizonM2a_AnnounceCompletion
+ 	call_if_eq VAR_RESULT, TRUE, RustboroCity_Gym_EventScript_ShowAlphaCompletion
+ 	return
+diff --git a/data/maps/RusturfTunnel/scripts.inc b/data/maps/RusturfTunnel/scripts.inc
+index 24f3bb0..d9daa14 100644
+--- a/data/maps/RusturfTunnel/scripts.inc
++++ b/data/maps/RusturfTunnel/scripts.inc
+@@ -58,7 +58,12 @@ RusturfTunnel_EventScript_ClearTunnelScene::
+ 	call_if_eq VAR_TEMP_1, 2, RusturfTunnel_EventScript_WandasBoyfriendApproachPlayer
+ 	call_if_eq VAR_TEMP_1, 3, RusturfTunnel_EventScript_WandasBoyfriendApproachPlayer
+ RusturfTunnel_EventScript_GiveStrength::
++	.ifdef HorizonM4Enabled
++	setvar VAR_0x8000, ITEM_HM_STRENGTH
++	call HorizonM4_GiveHoennFieldGift
++	.else
+ 	giveitem ITEM_HM_STRENGTH
++	.endif
+ 	goto_if_eq VAR_RESULT, FALSE, RusturfTunnel_EventScript_StrengthBagFull
+ 	setflag FLAG_RECEIVED_HM_STRENGTH
+ 	msgbox RusturfTunnel_Text_ExplainStrength, MSGBOX_DEFAULT
+diff --git a/data/maps/SlateportCity_Harbor/map.json b/data/maps/SlateportCity_Harbor/map.json
+index f9be534..579afbe 100644
+--- a/data/maps/SlateportCity_Harbor/map.json
++++ b/data/maps/SlateportCity_Harbor/map.json
+@@ -123,6 +123,19 @@
+       "trainer_sight_or_berry_tree_id": "0",
+       "script": "0x0",
+       "flag": "FLAG_HIDE_SLATEPORT_CITY_HARBOR_SUBMARINE_SHADOW"
++    },
++    {
++      "graphics_id": "OBJ_EVENT_GFX_SAILOR",
++      "x": 11,
++      "y": 12,
++      "elevation": 3,
++      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
++      "movement_range_x": 0,
++      "movement_range_y": 0,
++      "trainer_type": "TRAINER_TYPE_NONE",
++      "trainer_sight_or_berry_tree_id": "0",
++      "script": "HorizonM3_Pier",
++      "flag": "0"
+     }
+   ],
+   "warp_events": [
+diff --git a/data/maps/SlateportCity_Harbor/scripts.inc b/data/maps/SlateportCity_Harbor/scripts.inc
+index 52fd04e..2232349 100644
+--- a/data/maps/SlateportCity_Harbor/scripts.inc
++++ b/data/maps/SlateportCity_Harbor/scripts.inc
+@@ -163,6 +163,11 @@ SlateportCity_Harbor_EventScript_FerryAttendant::
+ 	end
+ 
+ SlateportCity_Harbor_EventScript_AskForTicket::
++	.ifdef HorizonM4Enabled
++	call_if_unset FLAG_LATIOS_OR_LATIAS_ROAMING, HorizonM4_OfferRoamerChoice
++	goto_if_unset FLAG_RECEIVED_SS_TICKET, HorizonM4_GiveSSTicket
++HorizonM4_ShowFerryDestinations::
++	.endif
+ 	msgbox SlateportCity_Harbor_Text_MayISeeYourTicket, MSGBOX_DEFAULT
+ 	message SlateportCity_Harbor_Text_FlashedTicketWhereTo
+ 	waitmessage
+diff --git a/data/maps/SootopolisCity/scripts.inc b/data/maps/SootopolisCity/scripts.inc
+index a80ddf1..573e7b6 100644
+--- a/data/maps/SootopolisCity/scripts.inc
++++ b/data/maps/SootopolisCity/scripts.inc
+@@ -1282,7 +1282,12 @@ SootopolisCity_EventScript_Wallace::
+ 
+ SootopolisCity_EventScript_GiveWaterfall::
+ 	msgbox SootopolisCity_Text_ThankYouForHelpAcceptThis, MSGBOX_DEFAULT
++	.ifdef HorizonM4Enabled
++	setvar VAR_0x8000, ITEM_HM_WATERFALL
++	call HorizonM4_GiveHoennFieldGift
++	.else
+ 	giveitem ITEM_HM_WATERFALL
++	.endif
+ 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_HM_WATERFALL
+ 	msgbox SootopolisCity_Text_ExplainWaterfallGoToGym, MSGBOX_DEFAULT
+diff --git a/data/scripts/hall_of_fame.inc b/data/scripts/hall_of_fame.inc
+index fc08287..71b1782 100644
+--- a/data/scripts/hall_of_fame.inc
++++ b/data/scripts/hall_of_fame.inc
+@@ -17,7 +17,9 @@ EverGrandeCity_HallOfFame_EventScript_SetGameClearFlags::
+ 	clearflag FLAG_HIDE_SAFARI_ZONE_SOUTH_EAST_EXPANSION
+ 	setflag FLAG_HIDE_LILYCOVE_CITY_RIVAL
+ 	special UpdateTrainerFanClubGameClear
++	.ifndef HorizonM4Enabled
+ 	call_if_unset FLAG_RECEIVED_SS_TICKET, EverGrandeCity_HallOfFame_EventScript_ReadyReceiveSSTicketEvent
++	.endif
+ 	call_if_unset FLAG_RECEIVED_BELDUM, EverGrandeCity_HallOfFame_EventScript_ShowStevensHouseBeldum
+ 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM
+ 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM
+diff --git a/data/scripts/horizon_m4.inc b/data/scripts/horizon_m4.inc
+new file mode 100644
+index 0000000..8104fc4
+--- /dev/null
++++ b/data/scripts/horizon_m4.inc
+@@ -0,0 +1,74 @@
++HorizonM4_GiveHoennFieldGift::
++	specialvar VAR_0x8000, HorizonM4_HoennGift
++	giveitem VAR_0x8000
++	return
++
++HorizonM4_NormanNeedsHoennBadges::
++	msgbox HorizonM4_Text_NormanNeedsHoennBadges, MSGBOX_DEFAULT
++	release
++	end
++
++HorizonM4_Text_NormanNeedsHoennBadges::
++	.string "NORMAN: Earn four HOENN BADGES\n"
++	.string "and then come back to challenge me.$"
++
++HorizonM4_LeagueFrontier::
++	msgbox HorizonM4_Text_LeagueFrontier, MSGBOX_SIGN
++	end
++
++HorizonM4_Text_LeagueFrontier::
++	.string "The LEAGUE is open to trainers\n"
++	.string "who have all eight HOENN BADGES.$"
++
++HorizonM4_Text_HoennQualification::
++	.string "You've earned your HOENN LEAGUE\n"
++	.string "qualification!$"
++
++HorizonM4_GiveSSTicket::
++	msgbox HorizonM4_Text_Ticket, MSGBOX_DEFAULT
++	giveitem ITEM_SS_TICKET
++	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
++	setflag FLAG_RECEIVED_SS_TICKET
++	goto HorizonM4_ShowFerryDestinations
++
++HorizonM4_OfferRoamerChoice::
++	message HorizonM4_Text_RoamerReport
++	waitmessage
++	multichoice 22, 8, MULTI_TV_LATI, TRUE
++	copyvar VAR_0x8004, VAR_RESULT
++	specialvar VAR_RESULT, HorizonM4_StartHoennRoamer
++	return
++
++HorizonM4_Text_RoamerReport:
++	.string "Sailors spotted a swift POKéMON.\p"
++	.string "Was it red or blue?$"
++
++HorizonM4_Text_Ticket:
++	.string "CAPT. STERN left a ferry ticket\n"
++	.string "here for the HOENN CHAMPION.$"
++
++HorizonM4_OfferTutorLesson::
++	msgbox HorizonM4_Text_TutorPrice, MSGBOX_YESNO
++	goto_if_ne VAR_RESULT, YES, HorizonM4_TutorDeclined
++	checkmoney HorizonM4TutorPrice
++	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_NopReturn
++	msgbox HorizonM4_Text_TutorTooExpensive, MSGBOX_DEFAULT
++HorizonM4_TutorDeclined:
++	setvar VAR_RESULT, FALSE
++	return
++
++HorizonM4_TutorFinished::
++	msgbox HorizonM4_Text_TutorFinished, MSGBOX_DEFAULT
++	release
++	end
++
++HorizonM4_Text_TutorPrice:
++	.string "A lesson costs ¥4,000.\n"
++	.string "Would you like to go ahead?$"
++
++HorizonM4_Text_TutorTooExpensive:
++	.string "You need ¥4,000 for a lesson.$"
++
++HorizonM4_Text_TutorFinished:
++	.string "Your POKéMON learned the move!\n"
++	.string "Come back anytime for a lesson.$"
+diff --git a/data/specials.inc b/data/specials.inc
+index 3c7d1e8..88d9933 100644
+--- a/data/specials.inc
++++ b/data/specials.inc
+@@ -676,4 +676,11 @@ gSpecials::
+ 	def_special HorizonM3_BarryBattleState
+ 	def_special HorizonM3_BarryWon
+ 	def_special HorizonM3_CompleteSinnoh
++	.ifdef HorizonM4Enabled
++	def_special HorizonM4_HoennGift
++	def_special HorizonM4_IsLocalPierDiscovered
++	def_special HorizonM4_CountHoennBadges
++	def_special HorizonM4_HasLeagueBadges
++	def_special HorizonM4_StartHoennRoamer
++	.endif
+ 	.endif
+diff --git a/data/text/match_call.inc b/data/text/match_call.inc
+--- a/data/text/match_call.inc
++++ b/data/text/match_call.inc
+@@ -2710,23 +2710,40 @@
+ 	.string "the POKéNAV's service area…$"
+ 
+ MatchCall_Text_Norman1::
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: In RUSTBORO, there's a man\n"
++	.else
+ 	.string "DAD: In RUSTBORO, there's a man\n"
++	.endif
+ 	.string "that goes by the odd name of\l"
+ 	.string "the CUTTER.\p"
+ 	.string "If you're in the area, you should\n"
+ 	.string "pay him a visit.$"
+ 
+ MatchCall_Text_Norman2::
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: Hm… Little by little, but also\n"
++	.else
+ 	.string "DAD: Hm… Little by little, but also\n"
++	.endif
+ 	.string "very surely, you're getting\l"
+ 	.string "tougher, {PLAYER}.\p"
++	.ifdef HorizonM4Enabled
++	.string "Keep visiting GYMS around HOENN.\n"
++	.string "Every battle teaches you something.$"
++	.else
+ 	.string "The stronger you get, the farther\n"
+ 	.string "and higher you soar from Mother\l"
+ 	.string "and me…\p"
+ 	.string "This feeling is hard to explain.$"
++	.endif
+ 
+ MatchCall_Text_Norman3::
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: I see…\n"
++	.else
+ 	.string "DAD: I see…\n"
++	.endif
+ 	.string "You've collected four GYM BADGES…\p"
+ 	.string "There's no avoiding it now.\n"
+ 	.string "We will battle like I promised.\p"
+@@ -2734,35 +2751,55 @@
+ 	.string "We'll all be waiting for you!$"
+ 
+ MatchCall_Text_Norman4::
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: Well done, {PLAYER}.\p"
++	.else
+ 	.string "DAD: {PLAYER}! You'd better go visit\n"
+ 	.string "Mother every so often.\p"
++	.endif
+ 	.string "I'm going to remain here and\n"
+ 	.string "redouble my training.\p"
+ 	.string "The way of battling is deep\n"
+ 	.string "and unforgiving!$"
+ 
+ MatchCall_Text_Norman5::
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: Oh, hi, {PLAYER}!\p"
++	.else
+ 	.string "DAD: Oh, hi, {PLAYER}!\p"
++	.endif
+ 	.string "What's that? MAGMA EMBLEM?\n"
+ 	.string "I don't know what that's about.\p"
+ 	.string "But with a name like that, it may\n"
+ 	.string "be somehow linked to a volcano!$"
+ 
+ MatchCall_Text_Norman_Preparing::
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: Hiyah! Haah! Dwah!\p"
++	.else
+ 	.string "DAD: Hiyah! Haah! Dwah!\p"
++	.endif
+ 	.string "…Oh? {PLAYER}!\p"
+ 	.string "You caught me right in the middle\n"
+ 	.string "of a POKéMON training session!$"
+ 
+ MatchCall_Text_Norman_PreparingPostGame::
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: {PLAYER}!\p"
++	.else
+ 	.string "DAD: {PLAYER}!\p"
++	.endif
+ 	.string "Who would've thought you'd become\n"
+ 	.string "the POKéMON LEAGUE CHAMPION…\p"
+ 	.string "Okay!\n"
+ 	.string "I won't be left behind!$"
+ 
+ MatchCall_Text_Norman_RematchReady::
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: Hm? {PLAYER}?\n"
++	.else
+ 	.string "DAD: Hm? {PLAYER}?\n"
++	.endif
+ 	.string "What good timing!\p"
+ 	.string "This time, I'm going to challenge\n"
+ 	.string "you to battle.\p"
+@@ -2770,7 +2807,11 @@
+ 	.string "Accept my challenge anytime!$"
+ 
+ MatchCall_Text_Norman_PostRematch::
++	.ifdef HorizonM4Enabled
++	.string "NORMAN: …You amaze me, {PLAYER}.\n"
++	.else
+ 	.string "DAD: …You amaze me, {PLAYER}.\n"
++	.endif
+ 	.string "How much higher will you soar?$"
+ 
+ MatchCall_Text_Steven1::
+@@ -2900,13 +2941,22 @@
+ MatchCall_Text_MrStone5::
+ 	.string "MR. STONE: Hello, hello, {PLAYER}{KUN}!\p"
++	.ifdef HorizonM4Enabled
++	.string "NORMAN says you've been training\n"
++	.string "hard in PETALBURG. Keep it up!$"
++	.else
+ 	.string "I heard from someone in PETALBURG\n"
+ 	.string "that you're NORMAN's child!\p"
+ 	.string "No wonder you're such a capable\n"
+ 	.string "being!$"
++	.endif
+ 
+ MatchCall_Text_MrStone6::
+ 	.string "MR. STONE: What's that?\p"
++	.ifdef HorizonM4Enabled
++	.string "You battled NORMAN and won?\p"
++	.else
+ 	.string "You battled your own father and\n"
+ 	.string "defeated him?\p"
++	.endif
+ 	.string "That's astounding!\p"
+ 	.string "I had no idea that I befriended\n"
+diff --git a/src/field_control_avatar.c b/src/field_control_avatar.c
+index 1393410..9667f08 100644
+--- a/src/field_control_avatar.c
++++ b/src/field_control_avatar.c
+@@ -3,6 +3,9 @@
+ #include "horizon_gba_m3.h"
+ #endif
+ #include "horizon_gba_field_actions.h"
++#ifdef HORIZON_M4_HOENN
++#include "horizon_gba_m4.h"
++#endif
+ #include "horizon_gba_m2a.h"
+ #include "horizon_gba_m2b.h"
+ #include "field_weather.h"
+@@ -975,6 +978,32 @@ static bool8 TryM2aBlockDestination(u16 destination)
+ 
+ #ifdef HORIZON_M3_HUB
+     extern const u8 HorizonM3_Frontier[];
++#ifdef HORIZON_M4_HOENN
++    extern const u8 HorizonM4_LeagueFrontier[];
++    if (((currentMap == MAP_EVER_GRANDE_CITY && destination == MAP_VICTORY_ROAD_1F)
++      || (currentMap == MAP_EVER_GRANDE_CITY_POKEMON_LEAGUE_1F && destination == MAP_EVER_GRANDE_CITY_HALL5))
++     && !HorizonM4_HasLeagueBadges())
++    {
++        ScriptContext_SetupScript(HorizonM4_LeagueFrontier);
++        return TRUE;
++    }
++#endif
++#ifdef HORIZON_M4_JOHTO_MAPS
++    extern const u8 HorizonM4_StoryGate[];
++    if (HorizonM4_BlocksJohtoTransition(currentMap, destination))
++    {
++        ScriptContext_SetupScript(HorizonM4_StoryGate);
++        return TRUE;
++    }
++    extern const u8 HorizonM4_IndigoGateRefusal[];
++    if (currentMap == MAP_JOHTO_VICTORY_ROAD_GATEHOUSE
++     && destination == MAP_JOHTO_VICTORY_ROAD_1F
++     && !HorizonM4_HasIndigoLeagueBadges())
++    {
++        ScriptContext_SetupScript(HorizonM4_IndigoGateRefusal);
++        return TRUE;
++    }
++#endif
+     if (!HorizonM3_BlocksTransition(currentMap, destination))
+         return FALSE;
+     if (HorizonWorld_GetRegionForMap(MAP_GROUP(currentMap), MAP_NUM(currentMap)) == HORIZON_REGION_HOENN)
+diff --git a/src/field_specials.c b/src/field_specials.c
+index 165c06c..8865565 100644
+--- a/src/field_specials.c
++++ b/src/field_specials.c
+@@ -2504,6 +2504,12 @@ void ShowScrollableMultichoice(void)
+     }
+ }
+ 
++#ifdef HORIZON_M4_HOENN
++#define FRONTIER_TUTOR_LABEL(move, price) COMPOUND_STRING(move)
++#else
++#define FRONTIER_TUTOR_LABEL(move, price) COMPOUND_STRING(move "{CLEAR_TO 78}" price)
++#endif
++
+ static const u8 *const sScrollableMultichoiceOptions[][MAX_SCROLL_MULTI_LENGTH] =
+ {
+     [SCROLL_MULTI_NONE] =
+@@ -2612,30 +2618,30 @@ static const u8 *const sScrollableMultichoiceOptions[][MAX_SCROLL_MULTI_LENGTH]
+     },
+     [SCROLL_MULTI_BF_MOVE_TUTOR_1] =
+     {
+-        COMPOUND_STRING("SOFTBOILED{CLEAR_TO 78}16BP"),
+-        COMPOUND_STRING("SEISMIC TOSS{CLEAR_TO 78}24BP"),
+-        COMPOUND_STRING("DREAM EATER{CLEAR_TO 78}24BP"),
+-        COMPOUND_STRING("MEGA PUNCH{CLEAR_TO 78}24BP"),
+-        COMPOUND_STRING("MEGA KICK{CLEAR_TO 78}48BP"),
+-        COMPOUND_STRING("BODY SLAM{CLEAR_TO 78}48BP"),
+-        COMPOUND_STRING("ROCK SLIDE{CLEAR_TO 78}48BP"),
+-        COMPOUND_STRING("COUNTER{CLEAR_TO 78}48BP"),
+-        COMPOUND_STRING("THUNDER WAVE{CLEAR_TO 78}48BP"),
+-        COMPOUND_STRING("SWORDS DANCE{CLEAR_TO 78}48BP"),
++        FRONTIER_TUTOR_LABEL("SOFTBOILED", "16BP"),
++        FRONTIER_TUTOR_LABEL("SEISMIC TOSS", "24BP"),
++        FRONTIER_TUTOR_LABEL("DREAM EATER", "24BP"),
++        FRONTIER_TUTOR_LABEL("MEGA PUNCH", "24BP"),
++        FRONTIER_TUTOR_LABEL("MEGA KICK", "48BP"),
++        FRONTIER_TUTOR_LABEL("BODY SLAM", "48BP"),
++        FRONTIER_TUTOR_LABEL("ROCK SLIDE", "48BP"),
++        FRONTIER_TUTOR_LABEL("COUNTER", "48BP"),
++        FRONTIER_TUTOR_LABEL("THUNDER WAVE", "48BP"),
++        FRONTIER_TUTOR_LABEL("SWORDS DANCE", "48BP"),
+         gText_Exit
+     },
+     [SCROLL_MULTI_BF_MOVE_TUTOR_2] =
+     {
+-        COMPOUND_STRING("DEFENSE CURL{CLEAR_TO 78}16BP"),
+-        COMPOUND_STRING("SNORE{CLEAR_TO 78}24BP"),
+-        COMPOUND_STRING("MUD-SLAP{CLEAR_TO 78}24BP"),
+-        COMPOUND_STRING("SWIFT{CLEAR_TO 78}24BP"),
+-        COMPOUND_STRING("ICY WIND{CLEAR_TO 78}24BP"),
+-        COMPOUND_STRING("ENDURE{CLEAR_TO 78}48BP"),
+-        COMPOUND_STRING("PSYCH UP{CLEAR_TO 78}48BP"),
+-        COMPOUND_STRING("ICE PUNCH{CLEAR_TO 78}48BP"),
+-        COMPOUND_STRING("THUNDERPUNCH{CLEAR_TO 78}48BP"),
+-        COMPOUND_STRING("FIRE PUNCH{CLEAR_TO 78}48BP"),
++        FRONTIER_TUTOR_LABEL("DEFENSE CURL", "16BP"),
++        FRONTIER_TUTOR_LABEL("SNORE", "24BP"),
++        FRONTIER_TUTOR_LABEL("MUD-SLAP", "24BP"),
++        FRONTIER_TUTOR_LABEL("SWIFT", "24BP"),
++        FRONTIER_TUTOR_LABEL("ICY WIND", "24BP"),
++        FRONTIER_TUTOR_LABEL("ENDURE", "48BP"),
++        FRONTIER_TUTOR_LABEL("PSYCH UP", "48BP"),
++        FRONTIER_TUTOR_LABEL("ICE PUNCH", "48BP"),
++        FRONTIER_TUTOR_LABEL("THUNDERPUNCH", "48BP"),
++        FRONTIER_TUTOR_LABEL("FIRE PUNCH", "48BP"),
+         gText_Exit
+     },
+     [SCROLL_MULTI_SS_TIDAL_DESTINATION] =
+@@ -2687,6 +2693,8 @@ static const u8 *const sScrollableMultichoiceOptions[][MAX_SCROLL_MULTI_LENGTH]
+     }
+ };
+ 
++#undef FRONTIER_TUTOR_LABEL
++
+ static void Task_ShowScrollableMultichoice(u8 taskId)
+ {
+     u32 width;
+diff --git a/src/horizon/horizon_gba_m2a.c b/src/horizon/horizon_gba_m2a.c
+index c611955..3719d9d 100644
+--- a/src/horizon/horizon_gba_m2a.c
++++ b/src/horizon/horizon_gba_m2a.c
+@@ -3,7 +3,11 @@
+ 
+ bool8 HorizonM2a_IsFrontierActive(void)
+ {
++#ifdef HORIZON_M4_HOENN
++    return 0;
++#else
+     return HorizonSave_GetStartRegion() == HORIZON_REGION_HOENN;
++#endif
+ }
+ 
+ bool8 HorizonM2a_TryAnnounceCompletion(bool8 rockTombAwarded)
+@@ -102,7 +106,7 @@ bool8 HorizonM2a_IsLinkReceptionClosed(void)
+ 
+ u16 HorizonM2a_CheckFrontier(void)
+ {
+-#ifdef HORIZON_M3_HUB
++#if defined(HORIZON_M3_HUB) && !defined(HORIZON_M4_HOENN)
+     return TRUE;
+ #else
+     return HorizonM2a_IsFrontierActive();
+diff --git a/src/horizon/horizon_gba_m3.c b/src/horizon/horizon_gba_m3.c
+index 6069d6a..737a39a 100644
+--- a/src/horizon/horizon_gba_m3.c
++++ b/src/horizon/horizon_gba_m3.c
+@@ -138,7 +149,11 @@ bool8 HorizonM3_IsRecoveryHouse(u32 healLocation)
+ static bool8 IsOpeningMap(u16 map)
+ {
+     if (HorizonWorld_GetRegionForMap(MAP_GROUP(map), MAP_NUM(map)) == HORIZON_REGION_HOENN)
++#ifdef HORIZON_M4_HOENN
++        return TRUE;
++#else
+         return !HorizonM2a_IsOutsideOpening(map);
++#endif
+ 
+     switch (map)
+     {
+diff --git a/src/pokenav_match_call_data.c b/src/pokenav_match_call_data.c
+index b4b70dc..f319e74 100644
+--- a/src/pokenav_match_call_data.c
++++ b/src/pokenav_match_call_data.c
+@@ -206,7 +206,11 @@ static const struct MatchCallStructTrainer sNormanMatchCallHeader =
+     .flag = FLAG_ENABLE_NORMAN_MATCH_CALL,
+     .rematchTableIdx = REMATCH_NORMAN,
+     .desc = COMPOUND_STRING("RELIABLE ONE"),
++#ifdef HORIZON_M4_HOENN
++    .name = COMPOUND_STRING("NORMAN"),
++#else
+     .name = COMPOUND_STRING("DAD"),
++#endif
+     .textData = (const match_call_text_data_t[]) {
+         { MatchCall_Text_Norman1,                  FLAG_ENABLE_NORMAN_MATCH_CALL, NO_FLAG_TO_SET },
+         { MatchCall_Text_Norman2,                  FLAG_DEFEATED_DEWFORD_GYM,     NO_FLAG_TO_SET },
+diff --git a/src/post_battle_event_funcs.c b/src/post_battle_event_funcs.c
+index f6abca1..33fc1bf 100644
+--- a/src/post_battle_event_funcs.c
++++ b/src/post_battle_event_funcs.c
+@@ -9,6 +9,10 @@
+ #include "script_pokemon_util.h"
+ #include "tv.h"
+ #include "constants/heal_locations.h"
++#ifdef HORIZON_M4_HOENN
++#include "heal_location.h"
++#include "horizon_gba_save.h"
++#endif
+ 
+ int GameClear(void)
+ {
+@@ -36,10 +40,16 @@ int GameClear(void)
+ 
+     SetContinueGameWarpStatus();
+ 
++#ifdef HORIZON_M4_HOENN
++    HorizonSave_GrantQualification(HORIZON_QUALIFICATION_HOENN);
++    SetLastHealLocationWarp(HEAL_LOCATION_EVER_GRANDE_CITY);
++    SetWhiteoutRespawnWarpAndHealerNPC(&gSaveBlock1Ptr->continueGameWarp);
++#else
+     if (gSaveBlock2Ptr->playerGender == MALE)
+         SetContinueGameWarpToHealLocation(HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F);
+     else
+         SetContinueGameWarpToHealLocation(HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F);
++#endif
+ 
+     ribbonGet = FALSE;
+ 
+diff --git a/src/region_map.c b/src/region_map.c
+--- a/src/region_map.c
++++ b/src/region_map.c
+@@ -141,6 +141,10 @@
+ #include "data/region_map/region_map_layout_sevii45.h"
+ #include "data/region_map/region_map_layout_sevii67.h"
+ #include "data/region_map/region_map_entries.h"
++#ifdef HORIZON_M4_JOHTO_MAPS
++#include "horizon_johto_fly.h"
++#include "data/region_map/johto_fly_layout.h"
++#endif
+ 
+ static const mapsec_u16_t sRegionMap_SpecialPlaceLocations[][2] =
+ {
+@@ -328,8 +332,25 @@
+ static const u32 sRegionMapSevii67_Gfx[] = INCGFX_U32("graphics/pokenav/region_map/map_sevii_67.png", ".8bpp.smol");
+ static const u32 sRegionMapSevii67_Tilemap[] = INCGFX_U32("graphics/pokenav/region_map/map_sevii_67.bin", ".smolTM");
+ 
++#ifdef HORIZON_M4_JOHTO_MAPS
++static const u32 sJohtoFlyGfx[] = INCGFX_U32("graphics/pokenav/region_map/map_johto.png", ".8bpp.smol");
++static const u32 sJohtoFlyTilemap[] = INCGFX_U32("graphics/pokenav/region_map/map_johto.bin", ".smolTM");
++#endif
++
+ const struct RegionMapInfo gRegionMapInfos[] =
+ {
++#ifdef HORIZON_M4_JOHTO_MAPS
++    [REGION_MAP_JOHTO] =
++    {
++        .dexMapPalette = sRegionMapBg_Pal,
++        .dexMapGfx = sJohtoFlyGfx,
++        .dexMapTilemap = sJohtoFlyTilemap,
++        .dexMapPaletteSize = sizeof(sRegionMapBg_Pal),
++        .regionMapPalette = sRegionMapBg_Pal,
++        .regionMapGfx = sJohtoFlyGfx,
++        .regionMapTilemap = sJohtoFlyTilemap,
++    },
++#endif
+     [REGION_MAP_HOENN]    =
+     {
+         .dexMapPalette = sPokedexAreaMap_Pal,
+@@ -384,6 +405,11 @@
+ 
+ static const u8 sMapHealLocations[][3] =
+ {
++#ifdef HORIZON_M4_JOHTO_MAPS
++#define JOHTO_FLY_HEAL(section, flag, map, heal) [section] = {MAP_GROUP(map), MAP_NUM(map), heal},
++    HORIZON_JOHTO_FLY_POINTS(JOHTO_FLY_HEAL)
++#undef JOHTO_FLY_HEAL
++#endif
+     [MAPSEC_LITTLEROOT_TOWN] = {MAP_GROUP(MAP_LITTLEROOT_TOWN), MAP_NUM(MAP_LITTLEROOT_TOWN), HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F},
+     [MAPSEC_OLDALE_TOWN] = {MAP_GROUP(MAP_OLDALE_TOWN), MAP_NUM(MAP_OLDALE_TOWN), HEAL_LOCATION_OLDALE_TOWN},
+     [MAPSEC_DEWFORD_TOWN] = {MAP_GROUP(MAP_DEWFORD_TOWN), MAP_NUM(MAP_DEWFORD_TOWN), HEAL_LOCATION_DEWFORD_TOWN},
+@@ -1165,6 +1191,11 @@
+ 
+ enum RegionMapType GetRegionMapType(u32 mapSecId)
+ {
++#ifdef HORIZON_M4_JOHTO_MAPS
++    if ((mapSecId >= MAPSEC_JOHTO_NEW_BARK_TOWN && mapSecId <= MAPSEC_JOHTO_SPROUT_TOWER)
++     || (mapSecId >= MAPSEC_JOHTO_ROUTE_32 && mapSecId <= MAPSEC_JOHTO_ICE_PATH))
++        return REGION_MAP_JOHTO;
++#endif
+     switch (GetRegionForSectionId(mapSecId))
+     {
+     case REGION_KANTO:
+@@ -1195,6 +1226,10 @@
+     y -= MAPCURSOR_Y_MIN;
+     x -= MAPCURSOR_X_MIN;
+ 
++#ifdef HORIZON_M4_JOHTO_MAPS
++    if (GetRegionMapType(gMapHeader.regionMapSectionId) == REGION_MAP_JOHTO)
++        return sJohtoFlyLayout[y][x];
++#endif
+     switch (GetCurrentRegion())
+     {
+     case REGION_KANTO:
+@@ -1427,6 +1462,12 @@
+ {
+     switch (mapSecId)
+     {
++#ifdef HORIZON_M4_JOHTO_MAPS
++#define JOHTO_FLY_TYPE(section, flag, map, heal) \
++    case section: return FlagGet(flag) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++    HORIZON_JOHTO_FLY_POINTS(JOHTO_FLY_TYPE)
++#undef JOHTO_FLY_TYPE
++#endif
+     case MAPSEC_NONE:
+         return MAPSECTYPE_NONE;
+     case MAPSEC_LITTLEROOT_TOWN:
+@@ -2158,6 +2199,12 @@
+ 
+ static const struct FlyLocation sFlyLocations[] =
+ {
++#ifdef HORIZON_M4_JOHTO_MAPS
++#define JOHTO_FLY_ICON(section, visitedFlag, map, heal) \
++    {.regionMapType = REGION_MAP_JOHTO, .mapsec = section, .flag = visitedFlag},
++    HORIZON_JOHTO_FLY_POINTS(JOHTO_FLY_ICON)
++#undef JOHTO_FLY_ICON
++#endif
+     {
+         .regionMapType = REGION_MAP_HOENN,
+         .mapsec = MAPSEC_LITTLEROOT_TOWN,
+@@ -2543,7 +2590,12 @@
+ 
+ bool32 CanFlyToRegionMapDestination(struct RegionMap *regionMap)
+ {
+-    if (!(regionMap->mapSecType == MAPSECTYPE_CITY_CANFLY || regionMap->mapSecType == MAPSECTYPE_BATTLE_FRONTIER)
++#ifdef HORIZON_M4_HOENN
++    u8 mapSecType = GetMapsecType(regionMap->mapSecId);
++#else
++    u8 mapSecType = regionMap->mapSecType;
++#endif
++    if (!(mapSecType == MAPSECTYPE_CITY_CANFLY || mapSecType == MAPSECTYPE_BATTLE_FRONTIER)
+      || !HorizonField_CanUseActionHere(HORIZON_ACTION_FLY) || !SetUpFieldMove_Fly())
+         return FALSE;
+ 
+diff --git a/include/region_map.h b/include/region_map.h
+--- a/include/region_map.h
++++ b/include/region_map.h
+@@ -12,7 +12,10 @@
+     REGION_MAP_KANTO,
+     REGION_MAP_SEVII123,
+     REGION_MAP_SEVII45,
+-    REGION_MAP_SEVII67
++    REGION_MAP_SEVII67,
++#ifdef HORIZON_M4_JOHTO_MAPS
++    REGION_MAP_JOHTO,
++#endif
+ };
+ 
+ enum
+diff --git a/src/union_room.c b/src/union_room.c
+--- a/src/union_room.c
++++ b/src/union_room.c
+@@ -195,6 +195,18 @@
+ };
+ 
+ static EWRAM_DATA u8 sUnionRoomPlayerName[12] = {};
++
++#if TESTING && defined(HORIZON_M4_JOHTO_MAPS)
++void TestRunner_ResetUnionRoomPlayerName(void)
++{
++    memset(sUnionRoomPlayerName, 0, sizeof(sUnionRoomPlayerName));
++}
++
++u8 TestRunner_GetUnionRoomNameFirstByte(void)
++{
++    return sUnionRoomPlayerName[0];
++}
++#endif
+ EWRAM_DATA u8 gPlayerCurrActivity = 0;
+ static EWRAM_DATA u8 sPlayerActivityGroupSize = 0;
+ static EWRAM_DATA union
+diff --git a/test/test_runner_battle.c b/test/test_runner_battle.c
+index 992a50e..2cc83ef 100644
+--- a/test/test_runner_battle.c
++++ b/test/test_runner_battle.c
+@@ -19,6 +19,9 @@
+ #include "constants/characters.h"
+ #include "constants/trainers.h"
+ #include "constants/abilities.h"
++#ifdef HORIZON_M4_HOENN
++#include "constants/opponents.h"
++#endif
+ 
+ #if defined(__INTELLISENSE__)
+ #undef TestRunner_Battle_RecordAbilityPopUp
+@@ -63,6 +66,14 @@ static inline bool32 RngSeedNotDefault(const rng_value_t *seed)
+ const struct Trainer gTrainers[DIFFICULTY_COUNT][TRAINERS_COUNT] =
+ {
+     #include "battle/trainer_control.h"
++#ifdef HORIZON_M4_HOENN
++    // The headless trainer table substitutes for the release trainer data.
++    [DIFFICULTY_NORMAL][TRAINER_SIDNEY] = {.trainerClass = TRAINER_CLASS_ELITE_FOUR},
++    [DIFFICULTY_NORMAL][TRAINER_PHOEBE] = {.trainerClass = TRAINER_CLASS_ELITE_FOUR},
++    [DIFFICULTY_NORMAL][TRAINER_GLACIA] = {.trainerClass = TRAINER_CLASS_ELITE_FOUR},
++    [DIFFICULTY_NORMAL][TRAINER_DRAKE] = {.trainerClass = TRAINER_CLASS_ELITE_FOUR},
++    [DIFFICULTY_NORMAL][TRAINER_WALLACE] = {.trainerClass = TRAINER_CLASS_CHAMPION},
++#endif
+ };
+ 
+ const struct Trainer gBattlePartners[DIFFICULTY_COUNT][PARTNER_COUNT] =
+diff --git a/data/maps/Route110_TrickHousePuzzle5/scripts.inc b/data/maps/Route110_TrickHousePuzzle5/scripts.inc
+--- a/data/maps/Route110_TrickHousePuzzle5/scripts.inc
++++ b/data/maps/Route110_TrickHousePuzzle5/scripts.inc
+@@ -948,7 +948,11 @@
+ Route110_TrickHousePuzzle5_Text_Mechadoll2Quiz1:
+ 	.string "MECHADOLL 2 QUIZ.\p"
+ 	.string "Which of these POKéMON did WALLY\n"
++	.ifdef HorizonM4Enabled
++	.string "borrow from NORMAN?$"
++	.else
+ 	.string "borrow from your father?$"
++	.endif
+ 
+ Route110_TrickHousePuzzle5_Text_Mechadoll2Quiz2:
+ 	.string "MECHADOLL 2 QUIZ.\p"
+diff --git a/data/maps/Route104/map.json b/data/maps/Route104/map.json
+--- a/data/maps/Route104/map.json
++++ b/data/maps/Route104/map.json
+@@ -475,19 +475,6 @@
+       "trainer_sight_or_berry_tree_id": "0",
+       "script": "Route104_EventScript_Rival",
+       "flag": "FLAG_HIDE_ROUTE_104_RIVAL"
+-    },
+-    {
+-      "graphics_id": "OBJ_EVENT_GFX_SAILOR",
+-      "x": 13,
+-      "y": 52,
+-      "elevation": 4,
+-      "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
+-      "movement_range_x": 0,
+-      "movement_range_y": 0,
+-      "trainer_type": "TRAINER_TYPE_NONE",
+-      "trainer_sight_or_berry_tree_id": "0",
+-      "script": "Route104_EventScript_HorizonDock",
+-      "flag": "0"
+     }
+   ],
+   "warp_events": [
+diff --git a/src/start_menu.c b/src/start_menu.c
+--- a/src/start_menu.c
++++ b/src/start_menu.c
+@@ -1036,6 +1036,8 @@
+ 
+ static u8 SaveConfirmSaveCallback(void)
+ {
+-    ClearStdWindowAndFrame(GetStartMenuWindowId(), FALSE);
++    // A field script can open this dialog without a Start menu window.
++    if (GetStartMenuWindowId() != WINDOW_NONE)
++        ClearStdWindowAndFrame(GetStartMenuWindowId(), FALSE);
+     RemoveStartMenuWindow();
+     ShowSaveInfoWindow();
+diff --git a/src/fieldmap.c b/src/fieldmap.c
+--- a/src/fieldmap.c
++++ b/src/fieldmap.c
+@@ -5,6 +5,9 @@
+ #include "fldeff.h"
+ #include "fldeff_misc.h"
+ #include "frontier_util.h"
++#ifdef HORIZON_M4_JOHTO_MAPS
++#include "horizon_gba_m4.h"
++#endif
+ #include "menu.h"
+ #include "mirage_tower.h"
+ #include "overworld.h"
+@@ -574,6 +577,16 @@
+     s32 x, y;
+     u16 *mapView;
+     s32 width;
++
++#ifdef HORIZON_M4_JOHTO_MAPS
++    // Rebuild Johto's viewport from the ROM and let the on-load script restore story state.
++    if (HorizonM4_ShouldSkipSavedMapView())
++    {
++        ClearSavedMapView();
++        return;
++    }
++#endif
++
+     mapView = gSaveBlock1Ptr->mapView;
+     if (SavedMapViewIsEmpty())
+         return;

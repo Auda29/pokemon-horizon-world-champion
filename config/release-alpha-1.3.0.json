@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "version": "alpha-1.3.0",
+  "release_date": "2026-12-14",
+  "profile": "m5",
+  "rom": {
+    "filename": "pokemon-horizon-world-champion-alpha-1.3.0.gba",
+    "sha256": "c5800f3a5735ede4089af24df751251ace2128c3924955d8120e92394d1d7a77",
+    "game_code": "BPEE",
+    "revision": 0
+  },
+  "elf": {
+    "sha256": "97fe9e335ee5511df0e448c8f9b71d30563b1cfd7fbc9f86a25d3e61765a4817"
+  },
+  "compiler": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+  "upstream_commit": "79dd436920845ebc145577649de624f65298c209",
+  "donor_commits": {
+    "kanto": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+    "johto": "708163e10169173d2bbab252538231721d983155",
+    "johto_gba": "167aa6d537b109bb229c231ddce4616974c4da71",
+    "sinnoh": "1dc13dcea40c04ab53f1f607de46023dc409ef20",
+    "sinnoh_gba": "762efac5eda195c59af3962cb39043c899720dc3"
+  },
+  "retail_base_rom": {
+    "title": "Pokemon Emerald (US, Rev 0)",
+    "game_code": "BPEE",
+    "revision": 0,
+    "size_bytes": 16777216,
+    "sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+  },
+  "budgets": {
+    "rom_hardware_max_bytes": 33554432,
+    "rom_ci_ceiling_bytes": 31457280,
+    "rom_reserve_bytes": 2097152,
+    "save_block1_ceiling_bytes": 15872,
+    "save_block2_ceiling_bytes": 3968,
+    "pokemon_storage_ceiling_bytes": 35712,
+    "save_block3_ceiling_bytes": 1624,
+    "hzsv_v3_bytes": 1024,
+    "hzsv_v3_trainer_defeat_bits": 4096,
+    "save_block1_min_headroom_after_hzsv_bytes": 512
+  },
+  "ram_budgets": {
+    "ewram_ceiling_bytes": 262144,
+    "iwram_ceiling_bytes": 32768
+  },
+  "measured": {
+    "box_pokemon_bytes": 80,
+    "ewram_used_bytes": 223774,
+    "hzsv_v3_bytes": 1024,
+    "hzsv_v3_trainer_defeat_bits": 4096,
+    "iwram_used_bytes": 28376,
+    "pokemon_storage_bytes": 34144,
+    "rom_file_bytes": 33554432,
+    "rom_used_bytes": 21593732,
+    "save_block1_bytes": 14144,
+    "save_block1_headroom_after_hzsv_bytes": 1728,
+    "save_block2_bytes": 2544,
+    "save_block3_bytes": 4
+  },
+  "frozen_m4": {
+    "profile": "m4",
+    "rom_sha256": "d4a399fdb9ab133496b041dc6205de79963f24dabfcd3e9b3e4de975c167b4f1",
+    "rom_used_bytes": 20597820
+  }
+}

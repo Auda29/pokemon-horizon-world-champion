@@ -1,0 +1,159 @@
+diff --git a/include/constants/opponents.h b/include/constants/opponents.h
+index 693659e..8db2907 100644
+--- a/include/constants/opponents.h
++++ b/include/constants/opponents.h
+@@ -874,6 +874,14 @@
+ #define MAX_TRAINERS_COUNT_EMERALD 864
+ #endif
+ 
++#ifdef HORIZON_M4_JOHTO_MAPS
++#include "horizon_gba_trainer_ids.h"
++#undef TRAINERS_COUNT_EMERALD
++#undef MAX_TRAINERS_COUNT_EMERALD
++#define TRAINERS_COUNT_EMERALD (TRAINER_HORIZON_SINNOH_LAST + 1)
++#define MAX_TRAINERS_COUNT_EMERALD TRAINERS_COUNT_EMERALD
++#endif
++
+ #if IS_FRLG
+ #define TRAINERS_COUNT                      TRAINERS_COUNT_FRLG
+ #define MAX_TRAINERS_COUNT                  MAX_TRAINERS_COUNT_FRLG
+diff --git a/src/battle_setup.c b/src/battle_setup.c
+index e0e40a9..14404b5 100644
+--- a/src/battle_setup.c
++++ b/src/battle_setup.c
+@@ -14,6 +14,9 @@
+ #include "battle_transition.h"
+ #include "event_data.h"
+ #include "horizon_gba_save.h"
++#ifdef HORIZON_M4_JOHTO_MAPS
++#include "horizon_gba_m4.h"
++#endif
+ #include "event_object_movement.h"
+ #include "event_scripts.h"
+ #include "fieldmap.h"
+@@ -1063,11 +1066,13 @@ static void TryUpdateGymLeaderRematchFromTrainer(void)
+         UpdateGymLeaderRematch();
+ }
+ 
++#ifndef HORIZON_M4_JOHTO_MAPS
+ static bool8 IsValidTrainerFlagId(u16 trainerId)
+ {
+     return trainerId != TRAINER_NONE && trainerId < TRAINERS_COUNT
+         && trainerId < HORIZON_SAVE_TRAINER_SLOTS_PER_REGION;
+ }
++#endif
+ 
+ static bool32 IsPlayerDefeated(u32 battleOutcome)
+ {
+@@ -1438,7 +1443,9 @@ static u8 CurrentTrainerRegion(void)
+ 
+ bool8 HasTrainerBeenFought(u16 trainerId)
+ {
+-#ifdef HORIZON_M3_HUB
++#ifdef HORIZON_M4_JOHTO_MAPS
++    return HorizonM4_GetOpponentDefeated(CurrentTrainerRegion(), trainerId);
++#elif defined(HORIZON_M3_HUB)
+     return IsValidTrainerFlagId(trainerId) && HorizonSave_GetTrainerDefeated(CurrentTrainerRegion(), trainerId);
+ #else
+     return IsValidTrainerFlagId(trainerId) && FlagGet(TRAINER_FLAGS_START + trainerId);
+@@ -1453,30 +1460,40 @@ bool8 HasRematchTrainerBeenFought(const struct RematchTrainer *trainer, u8 stage
+     if (stage >= REMATCHES_COUNT)
+         return FALSE;
+     trainerId = trainer->trainerIds[stage];
+-    if (!IsValidTrainerFlagId(trainerId))
+-        return FALSE;
+     region = HorizonWorld_GetRegionForMap(trainer->mapGroup, trainer->mapNum);
+-    return HorizonSave_GetTrainerDefeated(region, trainerId);
++#ifdef HORIZON_M4_JOHTO_MAPS
++    return HorizonM4_GetOpponentDefeated(region, trainerId);
++#else
++    return IsValidTrainerFlagId(trainerId) && HorizonSave_GetTrainerDefeated(region, trainerId);
++#endif
+ }
+ 
+ void SetTrainerFlag(u16 trainerId)
+ {
++#ifdef HORIZON_M4_JOHTO_MAPS
++    HorizonM4_SetOpponentDefeated(CurrentTrainerRegion(), trainerId, TRUE);
++#else
+     if (IsValidTrainerFlagId(trainerId))
+ #ifdef HORIZON_M3_HUB
+         HorizonSave_SetTrainerDefeated(CurrentTrainerRegion(), trainerId, TRUE);
+ #else
+         FlagSet(TRAINER_FLAGS_START + trainerId);
+ #endif
++#endif
+ }
+ 
+ void ClearTrainerFlag(u16 trainerId)
+ {
++#ifdef HORIZON_M4_JOHTO_MAPS
++    HorizonM4_SetOpponentDefeated(CurrentTrainerRegion(), trainerId, FALSE);
++#else
+     if (IsValidTrainerFlagId(trainerId))
+ #ifdef HORIZON_M3_HUB
+         HorizonSave_SetTrainerDefeated(CurrentTrainerRegion(), trainerId, FALSE);
+ #else
+         FlagClear(TRAINER_FLAGS_START + trainerId);
+ #endif
++#endif
+ }
+ 
+ void BattleSetup_StartTrainerBattle(void)
+diff --git a/src/debug.c b/src/debug.c
+index 6f75dde..b5a3b1b 100644
+--- a/src/debug.c
++++ b/src/debug.c
+@@ -18,6 +18,9 @@
+ #include "field_screen_effect.h"
+ #include "field_weather.h"
+ #include "horizon_gba_save.h"
++#ifdef HORIZON_M4_JOHTO_MAPS
++#include "horizon_gba_m4.h"
++#endif
+ #include "follower_npc.h"
+ #include "international_string_util.h"
+ #include "item.h"
+@@ -2459,7 +2462,11 @@ static void DebugAction_Trainers_SetRematch(u8 taskId)
+ 
+         if (!HasRematchTrainerBeenFought(trainer, i))
+         {
++#ifdef HORIZON_M4_JOHTO_MAPS
++            HorizonM4_SetOpponentDefeated(region, trainer->trainerIds[i], TRUE);
++#else
+             HorizonSave_SetTrainerDefeated(region, trainer->trainerIds[i], TRUE);
++#endif
+             return;
+         }
+     }
+@@ -2469,7 +2476,11 @@ static void DebugAction_Trainers_SetRematch(u8 taskId)
+         if (trainer->trainerIds[i] == 0)
+             break;
+ 
++#ifdef HORIZON_M4_JOHTO_MAPS
++        HorizonM4_SetOpponentDefeated(region, trainer->trainerIds[i], FALSE);
++#else
+         HorizonSave_SetTrainerDefeated(region, trainer->trainerIds[i], FALSE);
++#endif
+     }
+ }
+ 
+diff --git a/src/event_data.c b/src/event_data.c
+index c22b46c..4ee96d8 100644
+--- a/src/event_data.c
++++ b/src/event_data.c
+@@ -231,7 +231,13 @@ static bool8 IsTrainerFlag(u16 id)
+ 
+ static u8 TrainerFlagRegion(void)
+ {
+-    return HorizonWorld_GetRegionForMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
++    u8 region = HorizonWorld_GetRegionForMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
++#ifdef HORIZON_M4_JOHTO_MAPS
++    // Native trainer flag numbers alias legacy slots only.
++    if (region == HORIZON_REGION_KANTO || region == HORIZON_REGION_SINNOH)
++        return HORIZON_REGION_INVALID;
++#endif
++    return region;
+ }
+ 
+ u8 FlagSet(u16 id)

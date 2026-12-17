@@ -1,0 +1,775 @@
+diff --git a/data/event_scripts.s b/data/event_scripts.s
+index 24ddee4..dc770bb 100644
+--- a/data/event_scripts.s
++++ b/data/event_scripts.s
+@@ -1,4 +1,7 @@
+ #include "config/general.h"
++#ifdef HORIZON_M3_HUB
++	.set HorizonM3Enabled, 1
++#endif
+ #ifdef HORIZON_JOHTO_MAPS
+ #define HORIZON_M2B_SCRIPT_CONSTANTS_ONLY
+ #include "horizon_gba_m2b.h"
+diff --git a/data/maps/InsideOfTruck/scripts.inc b/data/maps/InsideOfTruck/scripts.inc
+index c59d5a9..d0df69e 100644
+--- a/data/maps/InsideOfTruck/scripts.inc
++++ b/data/maps/InsideOfTruck/scripts.inc
+@@ -22,7 +22,9 @@ InsideOfTruck_EventScript_SetIntroFlags::
+ 	end
+ 
+ InsideOfTruck_EventScript_SetIntroFlagsMale::
++	.ifndef HorizonM3Enabled
+ 	setrespawn HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F
++	.endif
+ 	setvar VAR_LITTLEROOT_INTRO_STATE, 1
+ 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM
+ 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
+@@ -35,7 +37,9 @@ InsideOfTruck_EventScript_SetIntroFlagsMale::
+ 	end
+ 
+ InsideOfTruck_EventScript_SetIntroFlagsFemale::
++	.ifndef HorizonM3Enabled
+ 	setrespawn HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F
++	.endif
+ 	setvar VAR_LITTLEROOT_INTRO_STATE, 2
+ 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_MOM
+ 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK
+diff --git a/data/maps/LittlerootTown/scripts.inc b/data/maps/LittlerootTown/scripts.inc
+index b067f15..dc39fd6 100644
+--- a/data/maps/LittlerootTown/scripts.inc
++++ b/data/maps/LittlerootTown/scripts.inc
+@@ -145,7 +145,11 @@ LittlerootTown_EventScript_GoInsideWithMom::
+ 	delay 10
+ 	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_MomApproachPlayerAtTruck
+ 	waitmovement 0
++	.ifdef HorizonM3Enabled
++	msgbox HorizonM3_Text_HoennWelcome, MSGBOX_DEFAULT
++	.else
+ 	msgbox LittlerootTown_Text_OurNewHomeLetsGoInside, MSGBOX_DEFAULT
++	.endif
+ 	closemessage
+ 	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_MomApproachDoor
+ 	applymovement LOCALID_PLAYER, LittlerootTown_Movement_PlayerApproachDoor
+@@ -156,7 +160,14 @@ LittlerootTown_EventScript_GoInsideWithMom::
+ 	applymovement LOCALID_PLAYER, LittlerootTown_Movement_PlayerEnterHouse
+ 	waitmovement 0
+ 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE
++	.ifdef HorizonM3Enabled
++	setvar VAR_LITTLEROOT_INTRO_STATE, 7
++	setvar VAR_LITTLEROOT_TOWN_STATE, 1
++	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1
++	setflag FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2
++	.else
+ 	setvar VAR_LITTLEROOT_INTRO_STATE, 3
++	.endif
+ 	hideplayer
+ 	closedoor VAR_0x8004, VAR_0x8005
+ 	waitdooranim
+diff --git a/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc b/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc
+index fe861da..09f52e9 100644
+--- a/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc
++++ b/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc
+@@ -134,6 +134,10 @@ LittlerootTown_ProfessorBirchsLab_EventScript_AgreeToSeeRival::
+ 	clearflag FLAG_HIDE_ROUTE_101_BOY
+ 	special HorizonEntry_CompleteHoennPrologue
+ 	setvar VAR_BIRCH_LAB_STATE, 3
++	.ifdef HorizonM3Enabled
++	specialvar VAR_RESULT, HorizonM3_IsGuestHere
++	call_if_eq VAR_RESULT, TRUE, HorizonM3_BirchOpenPaths
++	.endif
+ 	releaseall
+ 	end
+ 
+@@ -522,6 +526,10 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
+ 	setvar VAR_OLDALE_TOWN_STATE, 1
+ 	setvar VAR_LITTLEROOT_RIVAL_STATE, 4
+ 	setvar VAR_LITTLEROOT_TOWN_STATE, 3
++	.ifdef HorizonM3Enabled
++	specialvar VAR_RESULT, HorizonM3_IsGuestHere
++	call_if_eq VAR_RESULT, TRUE, HorizonM3_BirchOpenPaths
++	.endif
+ 	releaseall
+ 	end
+ 
+diff --git a/data/maps/Route104/scripts.inc b/data/maps/Route104/scripts.inc
+index 1e104c9..caae88d 100644
+--- a/data/maps/Route104/scripts.inc
++++ b/data/maps/Route104/scripts.inc
+@@ -305,6 +305,10 @@ Route104_EventScript_BugCatcher::
+ 	end
+ 
+ Route104_EventScript_HorizonDock::
++	.ifdef HorizonM3Enabled
++	specialvar VAR_RESULT, HorizonM3_IsGuestHere
++	goto_if_eq VAR_RESULT, TRUE, HorizonM3_Pier
++	.endif
+ 	lock
+ 	faceplayer
+ 	specialvar VAR_RESULT, HorizonEntry_VisitHoennDock
+diff --git a/data/scripts/players_house.inc b/data/scripts/players_house.inc
+index 238bc3f..f066b21 100644
+--- a/data/scripts/players_house.inc
++++ b/data/scripts/players_house.inc
+@@ -297,6 +297,9 @@ PlayersHouse_1F_Movement_MomReturnToSeatFemale:
+ 	step_end
+ 
+ PlayersHouse_1F_EventScript_Mom::
++	.ifdef HorizonM3Enabled
++	goto HorizonM3_Host
++	.endif
+ 	lock
+ 	faceplayer
+ 	goto_if_eq VAR_LITTLEROOT_HOUSES_STATE_MAY, 4, PlayersHouse_1F_EventScript_DontPushYourselfTooHard
+diff --git a/data/specials.inc b/data/specials.inc
+index 564b6f9..3c7d1e8 100644
+--- a/data/specials.inc
++++ b/data/specials.inc
+@@ -660,3 +660,20 @@ gSpecials::
+ 	def_special HorizonM2b_VisitPier
+ 	def_special HorizonM2b_AnnounceCompletion
+ #endif
++	.ifdef HorizonM3Enabled
++	def_special HorizonM3_DiscoverPier
++	def_special HorizonM3_IsGuestHere
++	def_special HorizonM3_ShowDestinations
++	def_special HorizonM3_CheckCrossing
++	def_special HorizonM3_Cross
++	def_special HorizonM3_ProfessorPass
++	def_special HorizonM3_StarterState
++	def_special HorizonM3_GetStarterChoice
++	def_special HorizonM3_GiveStarter
++	def_special HorizonM3_WatchReport
++	def_special HorizonM3_VisitBarry
++	def_special HorizonM3_HasVisitedBarry
++	def_special HorizonM3_BarryBattleState
++	def_special HorizonM3_BarryWon
++	def_special HorizonM3_CompleteSinnoh
++	.endif
+diff --git a/include/constants/flags.h b/include/constants/flags.h
+index d7a0231..51f1983 100644
+--- a/include/constants/flags.h
++++ b/include/constants/flags.h
+@@ -16,6 +16,9 @@
+ #define FLAG_TEMP_3      (TEMP_FLAGS_START + 0x3)
+ #define FLAG_TEMP_4      (TEMP_FLAGS_START + 0x4)
+ #define FLAG_TEMP_5      (TEMP_FLAGS_START + 0x5)  // Unused Flag
++#ifdef HORIZON_M3_HUB
++#define FLAG_HIDE_HORIZON_GUEST_BARRY FLAG_TEMP_5
++#endif
+ #define FLAG_TEMP_6      (TEMP_FLAGS_START + 0x6)  // Unused Flag
+ #define FLAG_TEMP_7      (TEMP_FLAGS_START + 0x7)  // Unused Flag
+ #define FLAG_TEMP_8      (TEMP_FLAGS_START + 0x8)  // Unused Flag
+@@ -1341,7 +1344,12 @@
+ // See constants/opponents.h. The values there + FLAG_TRAINER_FLAG_START are the flag IDs
+ 
+ #define TRAINER_FLAGS_START                                         0x500
++#ifdef HORIZON_M3_HUB
++// M3's extra trainer uses HZSV. The native system flags keep their pinned IDs.
++#define TRAINER_FLAGS_END 0x85F
++#else
+ #define TRAINER_FLAGS_END                                           (TRAINER_FLAGS_START + MAX_TRAINERS_COUNT - 1) // 0x85F
++#endif
+ 
+ // System Flags
+ 
+diff --git a/include/constants/opponents.h b/include/constants/opponents.h
+index 0724da5..693659e 100644
+--- a/include/constants/opponents.h
++++ b/include/constants/opponents.h
+@@ -865,7 +865,14 @@
+ //       MAX_TRAINERS_COUNT can be increased but will take up additional saveblock space
+ 
+ #define TRAINERS_COUNT_EMERALD     855
++#ifdef HORIZON_M3_HUB
++#define TRAINER_HORIZON_BARRY      864
++#undef TRAINERS_COUNT_EMERALD
++#define TRAINERS_COUNT_EMERALD     865
++#define MAX_TRAINERS_COUNT_EMERALD 865
++#else
+ #define MAX_TRAINERS_COUNT_EMERALD 864
++#endif
+ 
+ #if IS_FRLG
+ #define TRAINERS_COUNT                      TRAINERS_COUNT_FRLG
+diff --git a/include/constants/script_menu.h b/include/constants/script_menu.h
+index ae7d8d9..271486c 100644
+--- a/include/constants/script_menu.h
++++ b/include/constants/script_menu.h
+@@ -172,6 +172,14 @@ enum
+ #ifdef HORIZON_JOHTO_MAPS
+     MULTI_HORIZON_JOHTO_STARTERS,
+ #endif
++#ifdef HORIZON_M3_HUB
++    MULTI_HORIZON_FROM_JOHTO,
++    MULTI_HORIZON_FROM_KANTO,
++    MULTI_HORIZON_FROM_HOENN,
++    MULTI_HORIZON_FROM_SINNOH,
++    MULTI_HORIZON_KANTO_STARTERS,
++    MULTI_HORIZON_SINNOH_STARTERS,
++#endif
+ };
+ 
+ #define MULTI_NONE 255
+diff --git a/src/battle_setup.c b/src/battle_setup.c
+index 870cec6..e0e40a9 100644
+--- a/src/battle_setup.c
++++ b/src/battle_setup.c
+@@ -1428,9 +1428,21 @@ static void UNUSED SetBattledTrainerFlag(void)
+     SetTrainerFlag(TRAINER_BATTLE_PARAM.opponentA);
+ }
+ 
++#ifdef HORIZON_M3_HUB
++static u8 CurrentTrainerRegion(void)
++{
++    const struct WarpData *map = &gSaveBlock1Ptr->location;
++    return HorizonWorld_GetRegionForMap(map->mapGroup, map->mapNum);
++}
++#endif
++
+ bool8 HasTrainerBeenFought(u16 trainerId)
+ {
++#ifdef HORIZON_M3_HUB
++    return IsValidTrainerFlagId(trainerId) && HorizonSave_GetTrainerDefeated(CurrentTrainerRegion(), trainerId);
++#else
+     return IsValidTrainerFlagId(trainerId) && FlagGet(TRAINER_FLAGS_START + trainerId);
++#endif
+ }
+ 
+ bool8 HasRematchTrainerBeenFought(const struct RematchTrainer *trainer, u8 stage)
+@@ -1450,13 +1462,21 @@ bool8 HasRematchTrainerBeenFought(const struct RematchTrainer *trainer, u8 stage
+ void SetTrainerFlag(u16 trainerId)
+ {
+     if (IsValidTrainerFlagId(trainerId))
++#ifdef HORIZON_M3_HUB
++        HorizonSave_SetTrainerDefeated(CurrentTrainerRegion(), trainerId, TRUE);
++#else
+         FlagSet(TRAINER_FLAGS_START + trainerId);
++#endif
+ }
+ 
+ void ClearTrainerFlag(u16 trainerId)
+ {
+     if (IsValidTrainerFlagId(trainerId))
++#ifdef HORIZON_M3_HUB
++        HorizonSave_SetTrainerDefeated(CurrentTrainerRegion(), trainerId, FALSE);
++#else
+         FlagClear(TRAINER_FLAGS_START + trainerId);
++#endif
+ }
+ 
+ void BattleSetup_StartTrainerBattle(void)
+diff --git a/src/data/script_menu.h b/src/data/script_menu.h
+index eaaa832..72e4185 100644
+--- a/src/data/script_menu.h
++++ b/src/data/script_menu.h
+@@ -1136,6 +1136,56 @@ static const struct MenuAction sJohtoStarterChoices[] =
+ };
+ #endif
+ 
++#ifdef HORIZON_M3_HUB
++static const struct MenuAction sHorizon_FROM_JOHTO[] =
++{
++    {COMPOUND_STRING("Kanto")},
++    {COMPOUND_STRING("Hoenn")},
++    {COMPOUND_STRING("Sinnoh")},
++    {COMPOUND_STRING("Cancel")},
++};
++
++static const struct MenuAction sHorizon_FROM_KANTO[] =
++{
++    {COMPOUND_STRING("Johto")},
++    {COMPOUND_STRING("Hoenn")},
++    {COMPOUND_STRING("Sinnoh")},
++    {COMPOUND_STRING("Cancel")},
++};
++
++static const struct MenuAction sHorizon_FROM_HOENN[] =
++{
++    {COMPOUND_STRING("Johto")},
++    {COMPOUND_STRING("Kanto")},
++    {COMPOUND_STRING("Sinnoh")},
++    {COMPOUND_STRING("Cancel")},
++};
++
++static const struct MenuAction sHorizon_FROM_SINNOH[] =
++{
++    {COMPOUND_STRING("Johto")},
++    {COMPOUND_STRING("Kanto")},
++    {COMPOUND_STRING("Hoenn")},
++    {COMPOUND_STRING("Cancel")},
++};
++
++static const struct MenuAction sHorizon_KANTO_STARTERS[] =
++{
++    {COMPOUND_STRING("Bulbasaur")},
++    {COMPOUND_STRING("Charmander")},
++    {COMPOUND_STRING("Squirtle")},
++    {COMPOUND_STRING("Cancel")},
++};
++
++static const struct MenuAction sHorizon_SINNOH_STARTERS[] =
++{
++    {COMPOUND_STRING("Turtwig")},
++    {COMPOUND_STRING("Chimchar")},
++    {COMPOUND_STRING("Piplup")},
++    {COMPOUND_STRING("Cancel")},
++};
++#endif
++
+ struct MultichoiceListStruct
+ {
+     const struct MenuAction *list;
+@@ -1146,6 +1196,14 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
+ {
+ #ifdef HORIZON_JOHTO_MAPS
+     [MULTI_HORIZON_JOHTO_STARTERS] = MULTICHOICE(sJohtoStarterChoices),
++#endif
++#ifdef HORIZON_M3_HUB
++    [MULTI_HORIZON_FROM_JOHTO] = MULTICHOICE(sHorizon_FROM_JOHTO),
++    [MULTI_HORIZON_FROM_KANTO] = MULTICHOICE(sHorizon_FROM_KANTO),
++    [MULTI_HORIZON_FROM_HOENN] = MULTICHOICE(sHorizon_FROM_HOENN),
++    [MULTI_HORIZON_FROM_SINNOH] = MULTICHOICE(sHorizon_FROM_SINNOH),
++    [MULTI_HORIZON_KANTO_STARTERS] = MULTICHOICE(sHorizon_KANTO_STARTERS),
++    [MULTI_HORIZON_SINNOH_STARTERS] = MULTICHOICE(sHorizon_SINNOH_STARTERS),
+ #endif
+     [MULTI_BRINEY_ON_DEWFORD]          = MULTICHOICE(MultichoiceList_BrineyOnDewford),
+     [MULTI_PC]                         = MULTICHOICE(MultichoiceList_Exit),
+diff --git a/src/debug.c b/src/debug.c
+index 99ae684..6f75dde 100644
+--- a/src/debug.c
++++ b/src/debug.c
+@@ -2438,7 +2438,15 @@ static void DebugAction_Trainers_SetRematch(u8 taskId)
+ 
+     if (rematchId == -1)
+     {
++#ifdef HORIZON_M3_HUB
++        u16 trainerId = sDebugMenuListData->data[0];
++        if (HasTrainerBeenFought(trainerId))
++            ClearTrainerFlag(trainerId);
++        else
++            SetTrainerFlag(trainerId);
++#else
+         FlagToggle(TRAINER_FLAGS_START + sDebugMenuListData->data[0]);
++#endif
+         return;
+     }
+ 
+diff --git a/src/field_control_avatar.c b/src/field_control_avatar.c
+index accbc3a..1393410 100644
+--- a/src/field_control_avatar.c
++++ b/src/field_control_avatar.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M3_HUB
++#include "horizon_gba_m3.h"
++#endif
+ #include "horizon_gba_field_actions.h"
+ #include "horizon_gba_m2a.h"
+ #include "horizon_gba_m2b.h"
+@@ -970,6 +973,16 @@ static bool8 TryM2aBlockDestination(u16 destination)
+     const struct WarpData *location = &gSaveBlock1Ptr->location;
+     u16 currentMap = (location->mapGroup << 8) | (u8)location->mapNum;
+ 
++#ifdef HORIZON_M3_HUB
++    extern const u8 HorizonM3_Frontier[];
++    if (!HorizonM3_BlocksTransition(currentMap, destination))
++        return FALSE;
++    if (HorizonWorld_GetRegionForMap(MAP_GROUP(currentMap), MAP_NUM(currentMap)) == HORIZON_REGION_HOENN)
++        ScriptContext_SetupScript(HorizonM2a_EventScript_Frontier);
++    else
++        ScriptContext_SetupScript(HorizonM3_Frontier);
++    return TRUE;
++#else
+ #ifdef HORIZON_JOHTO_MAPS
+     extern const u8 HorizonM2b_Frontier[];
+     if (HorizonM2b_BlocksTransition(currentMap, destination))
+@@ -985,6 +998,7 @@ static bool8 TryM2aBlockDestination(u16 destination)
+ 
+     ScriptContext_SetupScript(HorizonM2a_EventScript_Frontier);
+     return TRUE;
++#endif
+ }
+ 
+ static bool8 TryM2aWarpFrontier(const struct WarpEvent *event)
+@@ -1003,12 +1017,14 @@ static bool8 TryM2aFrontier(enum Direction direction)
+     struct MapPosition position;
+     s8 warpEventId;
+ 
++#ifndef HORIZON_M3_HUB
+ #ifdef HORIZON_JOHTO_MAPS
+     if (!HorizonM2b_IsFrontierActive() && !HorizonM2a_IsFrontierActive())
+ #else
+     if (!HorizonM2a_IsFrontierActive())
+ #endif
+         return FALSE;
++#endif
+ 
+     // Refuse before the step, including turns made while already walking.
+     GetPlayerPosition(&position);
+diff --git a/src/field_effect.c b/src/field_effect.c
+index 6f698ea..727e321 100644
+--- a/src/field_effect.c
++++ b/src/field_effect.c
+@@ -269,9 +269,17 @@ static u8 sActiveList[32];
+ extern u8 *gFieldEffectScriptPointers[];
+ extern const struct SpriteTemplate *const gFieldEffectObjectTemplatePointers[];
+ 
++#ifdef HORIZON_M3_HUB
++static const u32 sNewGameBirch_Gfx[] = INCGFX_U32("graphics/birch_speech/horizon_oak.png", ".4bpp");
++#else
+ static const u32 sNewGameBirch_Gfx[] = INCGFX_U32("graphics/birch_speech/birch.png", ".4bpp");
++#endif
+ static const u32 sUnusedBirchBeauty[] = INCGFX_U32("graphics/birch_speech/unused_beauty.png", ".4bpp", "-num_tiles 822 -Wnum_tiles");
++#ifdef HORIZON_M3_HUB
++static const u16 sNewGameBirch_Pal[16] = INCGFX_U16("graphics/birch_speech/horizon_oak.pal", ".gbapal");
++#else
+ static const u16 sNewGameBirch_Pal[16] = INCGFX_U16("graphics/birch_speech/birch.png", ".gbapal");
++#endif
+ 
+ static const u32 sPokeballGlow_Gfx[] = INCGFX_U32("graphics/field_effects/pics/pokeball_glow.png", ".4bpp");
+ static const u16 sPokeballGlow_Pal[16] = INCGFX_U16("graphics/field_effects/palettes/pokeball_glow.pal", ".gbapal");
+diff --git a/src/field_screen_effect.c b/src/field_screen_effect.c
+index cd9975e..b333d12 100644
+--- a/src/field_screen_effect.c
++++ b/src/field_screen_effect.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M3_HUB
++#include "horizon_gba_m3.h"
++#endif
+ #include "cable_club.h"
+ #include "event_data.h"
+ #include "fieldmap.h"
+@@ -1412,6 +1415,14 @@ static const u8 *GenerateRecoveryMessage(u8 taskId)
+ {
+     bool32 forfeitTrainer = DidPlayerForfeitNormalTrainerBattle();
+     bool32 destinationIsPlayersHouse = (gTasks[taskId].tIsPlayerHouse == TRUE);
++#ifdef HORIZON_M3_HUB
++
++    if (destinationIsPlayersHouse && HorizonM3_IsGuestHere())
++    {
++        static const u8 sText_RegroupWithHost[] = _("You returned to your host\nto rest and regroup.");
++        return sText_RegroupWithHost;
++    }
++#endif
+ 
+     if (forfeitTrainer && destinationIsPlayersHouse)
+         return sText_PlayerRegroupHome;
+@@ -1463,7 +1474,21 @@ static void Task_RushInjuredPokemonToCenter(u8 taskId)
+         if (WaitForWeatherFadeIn() == TRUE)
+         {
+             DestroyTask(taskId);
+-#ifdef HORIZON_JOHTO_MAPS
++#ifdef HORIZON_M3_HUB
++            u32 healLocation = GetHealLocationIndexByWarpData(&gSaveBlock1Ptr->lastHealLocation);
++            if (healLocation == HEAL_LOCATION_JOHTO_NEW_BARK_TOWN && !HorizonM3_IsGuestHere())
++            {
++                extern const u8 HorizonM2b_AfterWhiteOutMomHeal[];
++                StringCopy(gStringVar1, COMPOUND_STRING("PROF. ELM"));
++                ScriptContext_SetupScript(HorizonM2b_AfterWhiteOutMomHeal);
++            }
++            else if (HorizonM3_IsRecoveryHouse(healLocation))
++            {
++                extern const u8 HorizonM3_AfterWhiteout[];
++                ScriptContext_SetupScript(HorizonM3_AfterWhiteout);
++            }
++            else
++#elif defined(HORIZON_JOHTO_MAPS)
+             if (GetHealLocationIndexByWarpData(&gSaveBlock1Ptr->lastHealLocation) == HEAL_LOCATION_JOHTO_NEW_BARK_TOWN)
+             {
+                 extern const u8 HorizonM2b_AfterWhiteOutMomHeal[];
+diff --git a/src/fieldmap.c b/src/fieldmap.c
+index b345119..9728815 100644
+--- a/src/fieldmap.c
++++ b/src/fieldmap.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M3_HUB
++#include "horizon_gba_m3.h"
++#endif
+ #include "battle_pyramid.h"
+ #include "bg.h"
+ #include "fieldmap.h"
+@@ -440,6 +443,10 @@ u32 MapGridGetMetatileAttributeAt(s16 x, s16 y, u8 attributeType)
+ 
+ u32 MapGridGetMetatileBehaviorAt(s32 x, s32 y)
+ {
++#ifdef HORIZON_M3_HUB
++    if (gMapHeader.mapLayout->isFrlg)
++        return HorizonM3_PalletWarpBehavior(x, y, MapGridGetMetatileAttributeAt(x, y, METATILE_ATTRIBUTE_BEHAVIOR));
++#endif
+     return MapGridGetMetatileAttributeAt(x, y, METATILE_ATTRIBUTE_BEHAVIOR);
+ }
+ 
+diff --git a/src/heal_location.c b/src/heal_location.c
+index aa95697..57a1090 100644
+--- a/src/heal_location.c
++++ b/src/heal_location.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M3_HUB
++#include "horizon_gba_m3.h"
++#endif
+ #include "event_data.h"
+ #include "heal_location.h"
+ #include "constants/event_objects.h"
+@@ -67,6 +70,10 @@ static bool32 IsLastHealLocation(u32 healLocation)
+ 
+ bool32 IsLastHealLocationPlayerHouse()
+ {
++#ifdef HORIZON_M3_HUB
++    if (HorizonM3_IsRecoveryHouse(GetHealLocationIndexByWarpData(&gSaveBlock1Ptr->lastHealLocation)))
++        return TRUE;
++#endif
+ #ifdef HORIZON_JOHTO_MAPS
+     if (IsLastHealLocation(HEAL_LOCATION_JOHTO_NEW_BARK_TOWN))
+         return TRUE;
+diff --git a/src/main_menu.c b/src/main_menu.c
+index a795a50..0535451 100644
+--- a/src/main_menu.c
++++ b/src/main_menu.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M3_HUB
++#include "horizon_gba_m3.h"
++#endif
+ #include "trainer_pokemon_sprites.h"
+ #include "bg.h"
+ #include "constants/rgb.h"
+@@ -474,6 +477,19 @@ static const union AffineAnimCmd *const sSpriteAffineAnimTable_PlayerShrink[] =
+     sSpriteAffineAnim_PlayerShrink
+ };
+ 
++#ifdef HORIZON_M3_HUB
++const u8 gHorizonM3Text_OakWelcome[] = _("I'm PROFESSOR OAK. Welcome to\nthe world of POKéMON!\p");
++static const u8 sHorizonText_OakMainSpeech[] = _("POKéMON are our companions. We\nlearn from them wherever we go.\p"
++                                               "Your journey will take you to new\nplaces and introduce you to friends.\p");
++static const u8 sHorizonText_OakPlayer[] = _("Good to meet you, {PLAYER}!\p");
++static const u8 sHorizonText_OakReady[] = _("Your POKéMON adventure is about\nto begin. Good luck!\p");
++
++static const struct MenuAction sMenuActions_HorizonRegions[] = {
++    {COMPOUND_STRING("Johto")},
++    {COMPOUND_STRING("Kanto")},
++};
++#endif
++
+ static const struct MenuAction sMenuActions_Gender[] = {
+     {gText_Boy, {NULL}},
+     {gText_Girl, {NULL}}
+@@ -1375,7 +1391,11 @@ static void Task_NewGameBirchSpeech_WaitForSpriteFadeInWelcome(u8 taskId)
+             PutWindowTilemap(0);
+             CopyWindowToVram(0, COPYWIN_GFX);
+             NewGameBirchSpeech_ClearWindow(0);
++#ifdef HORIZON_M3_HUB
++            StringExpandPlaceholders(gStringVar4, gHorizonM3Text_OakWelcome);
++#else
+             StringExpandPlaceholders(gStringVar4, gText_Birch_Welcome);
++#endif
+             AddTextPrinterForMessage(TRUE);
+             gTasks[taskId].func = Task_NewGameBirchSpeech_ThisIsAPokemon;
+         }
+@@ -1397,7 +1417,11 @@ static void Task_NewGameBirchSpeech_MainSpeech(u8 taskId)
+ {
+     if (!RunTextPrintersAndIsPrinter0Active())
+     {
++#ifdef HORIZON_M3_HUB
++        StringExpandPlaceholders(gStringVar4, sHorizonText_OakMainSpeech);
++#else
+         StringExpandPlaceholders(gStringVar4, gText_Birch_MainSpeech);
++#endif
+         AddTextPrinterForMessage(TRUE);
+         gTasks[taskId].func = Task_NewGameBirchSpeech_AndYouAre;
+     }
+@@ -1665,16 +1689,58 @@ static void Task_NewGameBirchSpeech_CreateNameYesNo(u8 taskId)
+     }
+ }
+ 
++#ifdef HORIZON_M3_HUB
++static void Task_HorizonChooseStartRegion(u8 taskId)
++{
++    s8 choice = Menu_ProcessInputNoWrap();
++
++    if (choice == MENU_NOTHING_CHOSEN)
++        return;
++    NewGameBirchSpeech_ClearGenderWindow(1, TRUE);
++    if (choice == MENU_B_PRESSED)
++    {
++        gTasks[taskId].func = Task_NewGameBirchSpeech_SoItsPlayerName;
++        return;
++    }
++    HorizonM3_SelectStartRegion(choice == 1 ? HORIZON_REGION_KANTO : HORIZON_REGION_JOHTO);
++    PlaySE(SE_SELECT);
++    gSprites[gTasks[taskId].tPlayerSpriteId].oam.objMode = ST_OAM_OBJ_BLEND;
++    NewGameBirchSpeech_StartFadeOutTarget1InTarget2(taskId, 2);
++    NewGameBirchSpeech_StartFadePlatformIn(taskId, 1);
++    gTasks[taskId].func = Task_NewGameBirchSpeech_SlidePlatformAway2;
++}
++
++static void Task_HorizonShowStartRegions(u8 taskId)
++{
++    if (RunTextPrintersAndIsPrinter0Active())
++        return;
++    DrawMainMenuWindowBorder(&sNewGameBirchSpeechTextWindows[1], 0xF3);
++    FillWindowPixelBuffer(1, PIXEL_FILL(1));
++    PrintMenuTable(1, ARRAY_COUNT(sMenuActions_HorizonRegions), sMenuActions_HorizonRegions);
++    InitMenuInUpperLeftCornerNormal(1, ARRAY_COUNT(sMenuActions_HorizonRegions), 0);
++    PutWindowTilemap(1);
++    CopyWindowToVram(1, COPYWIN_FULL);
++    gTasks[taskId].func = Task_HorizonChooseStartRegion;
++}
++#endif
++
+ static void Task_NewGameBirchSpeech_ProcessNameYesNoMenu(u8 taskId)
+ {
+     switch (Menu_ProcessInputNoWrapClearOnChoose())
+     {
+     case 0:
+         PlaySE(SE_SELECT);
++#ifdef HORIZON_M3_HUB
++        NewGameBirchSpeech_ClearWindow(0);
++        StringCopy(gStringVar4, COMPOUND_STRING("Where will your journey begin?"));
++        AddTextPrinterForMessage(TRUE);
++        gTasks[taskId].func = Task_HorizonShowStartRegions;
++#else
+         gSprites[gTasks[taskId].tPlayerSpriteId].oam.objMode = ST_OAM_OBJ_BLEND;
+         NewGameBirchSpeech_StartFadeOutTarget1InTarget2(taskId, 2);
+         NewGameBirchSpeech_StartFadePlatformIn(taskId, 1);
+         gTasks[taskId].func = Task_NewGameBirchSpeech_SlidePlatformAway2;
++#endif
+         break;
+     case MENU_B_PRESSED:
+     case 1:
+@@ -1717,7 +1783,11 @@ static void Task_NewGameBirchSpeech_ReshowBirchLotad(u8 taskId)
+         NewGameBirchSpeech_StartFadeInTarget1OutTarget2(taskId, 2);
+         NewGameBirchSpeech_StartFadePlatformOut(taskId, 1);
+         NewGameBirchSpeech_ClearWindow(0);
++#ifdef HORIZON_M3_HUB
++        StringExpandPlaceholders(gStringVar4, sHorizonText_OakPlayer);
++#else
+         StringExpandPlaceholders(gStringVar4, gText_Birch_YourePlayer);
++#endif
+         AddTextPrinterForMessage(TRUE);
+         gTasks[taskId].func = Task_NewGameBirchSpeech_WaitForSpriteFadeInAndTextPrinter;
+     }
+@@ -1765,7 +1835,11 @@ static void Task_NewGameBirchSpeech_AreYouReady(u8 taskId)
+         gTasks[taskId].tPlayerSpriteId = spriteId;
+         NewGameBirchSpeech_StartFadeInTarget1OutTarget2(taskId, 2);
+         NewGameBirchSpeech_StartFadePlatformOut(taskId, 1);
++#ifdef HORIZON_M3_HUB
++        StringExpandPlaceholders(gStringVar4, sHorizonText_OakReady);
++#else
+         StringExpandPlaceholders(gStringVar4, gText_Birch_AreYouReady);
++#endif
+         AddTextPrinterForMessage(TRUE);
+         gTasks[taskId].func = Task_NewGameBirchSpeech_ShrinkPlayer;
+     }
+diff --git a/src/new_game.c b/src/new_game.c
+index 522caaf..e6a933a 100644
+--- a/src/new_game.c
++++ b/src/new_game.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M3_HUB
++#include "horizon_gba_m3.h"
++#endif
+ #include "horizon_gba_entry.h"
+ #ifdef HORIZON_JOHTO_MAPS
+ #include "constants/heal_locations.h"
+@@ -139,7 +142,14 @@ static void ClearFrontierRecord(void)
+ 
+ static void WarpToOpeningMap(void)
+ {
+-#ifdef HORIZON_JOHTO_MAPS
++#ifdef HORIZON_M3_HUB
++    if (HorizonM3_GetStartRegionChoice() == HORIZON_REGION_KANTO)
++        SetWarpDestination(MAP_GROUP(MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_2F),
++                           MAP_NUM(MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_2F), WARP_ID_NONE, 6, 7);
++    else
++        SetWarpDestination(MAP_GROUP(MAP_JOHTO_NEW_BARK_TOWN_PLAYERS_HOUSE_2F),
++                           MAP_NUM(MAP_JOHTO_NEW_BARK_TOWN_PLAYERS_HOUSE_2F), WARP_ID_NONE, 5, 6);
++#elif defined(HORIZON_JOHTO_MAPS)
+     SetWarpDestination(MAP_GROUP(MAP_JOHTO_NEW_BARK_TOWN_PLAYERS_HOUSE_2F),
+                        MAP_NUM(MAP_JOHTO_NEW_BARK_TOWN_PLAYERS_HOUSE_2F), WARP_ID_NONE, 5, 6);
+ #else
+@@ -185,7 +195,9 @@ void NewGameInitData(void)
+     ResetPokedex();
+     ClearFrontierRecord();
+     ClearSav1();
+-#ifdef HORIZON_JOHTO_MAPS
++#ifdef HORIZON_M3_HUB
++    HorizonSave_InitNewGame(HorizonM3_GetStartRegionChoice());
++#elif defined(HORIZON_JOHTO_MAPS)
+     HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+ #else
+     HorizonSave_InitNewGame(HORIZON_REGION_HOENN);
+@@ -227,11 +239,13 @@ void NewGameInitData(void)
+     ResetLotteryCorner();
+     UpdateDailySeed();
+     WarpToOpeningMap();
++#ifndef HORIZON_M3_HUB
+ #ifdef HORIZON_JOHTO_MAPS
+     HorizonEntry_Arrive(HORIZON_MAP_JOHTO_NEW_BARK_ROOM);
+     SetLastHealLocationWarp(HEAL_LOCATION_JOHTO_NEW_BARK_TOWN);
+ #else
+     HorizonEntry_Arrive(HORIZON_MAP_HOENN_TRUCK);
++#endif
+ #endif
+     if (IS_FRLG)
+         RunScriptImmediately(EventScript_ResetAllMapFlagsFrlg);
+diff --git a/src/overworld.c b/src/overworld.c
+index 4c5e9e6..c431e6b 100644
+--- a/src/overworld.c
++++ b/src/overworld.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M3_HUB
++#include "horizon_gba_m3.h"
++#endif
+ #include "overworld.h"
+ #include "battle_pyramid.h"
+ #include "battle_setup.h"
+@@ -569,6 +572,16 @@ void LoadSaveblockObjEventScripts(void)
+     struct ObjectEventTemplate *savObjTemplates = gSaveBlock1Ptr->objectEventTemplates;
+     s32 i;
+ 
++#ifdef HORIZON_M3_HUB
++    if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_SINNOH_TWINLEAF_TOWN_GUEST_HOUSE_2F)
++     && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_SINNOH_TWINLEAF_TOWN_GUEST_HOUSE_2F))
++    {
++        // Saves made before the TV scene was added lack its object template.
++        LoadObjEventTemplatesFromHeader();
++        FlagSet(FLAG_HIDE_HORIZON_GUEST_BARRY);
++        return;
++    }
++#endif
+     for (i = 0; i < OBJECT_EVENT_TEMPLATES_COUNT; i++)
+         savObjTemplates[i].script = mapHeaderObjTemplates[i].script;
+ }
+@@ -707,6 +720,9 @@ void WarpIntoMap(void)
+     ApplyCurrentWarp();
+     LoadCurrentMapData();
+     SetPlayerCoordsFromWarp();
++#ifdef HORIZON_M3_HUB
++    HorizonM3_OnWarpArrival();
++#endif
+ }
+ 
+ void SetWarpDestination(s8 mapGroup, s8 mapNum, s8 warpId, s8 x, s8 y)
+@@ -764,8 +780,17 @@ void SetWarpDestinationForTeleport(void)
+ void SetLastHealLocationWarp(u8 healLocationId)
+ {
+     const struct HealLocation *healLocation = GetHealLocation(healLocationId);
++#ifdef HORIZON_M3_HUB
+     if (healLocation)
++    {
++        u8 region = HorizonWorld_GetRegionForMap(healLocation->mapGroup, healLocation->mapNum);
++        HorizonSave_RecordHealLocation(region, healLocationId);
+         SetWarpData(&gSaveBlock1Ptr->lastHealLocation, healLocation->mapGroup, healLocation->mapNum, WARP_ID_NONE, healLocation->x, healLocation->y);
++    }
++#else
++    if (healLocation)
++        SetWarpData(&gSaveBlock1Ptr->lastHealLocation, healLocation->mapGroup, healLocation->mapNum, WARP_ID_NONE, healLocation->x, healLocation->y);
++#endif
+ }
+ 
+ void UpdateEscapeWarp(s16 x, s16 y)

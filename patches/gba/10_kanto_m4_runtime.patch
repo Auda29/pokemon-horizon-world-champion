@@ -1,0 +1,379 @@
+diff --git a/src/metatile_behavior.c b/src/metatile_behavior.c
+--- a/src/metatile_behavior.c
++++ b/src/metatile_behavior.c
+@@ -1,3 +1,6 @@
+ #include "global.h"
++#ifdef HORIZON_M4_KANTO_MAPS
++#include "horizon_gba_m4.h"
++#endif
+ #include "metatile_behavior.h"
+ #include "constants/metatile_behaviors.h"
+@@ -215,7 +215,12 @@
+      || metatileBehavior == MB_UNUSED_SOOTOPOLIS_DEEP_WATER_2
+      || metatileBehavior == MB_ICE
+      || metatileBehavior == MB_SOOTOPOLIS_DEEP_WATER
+-     || metatileBehavior == MB_REFLECTION_UNDER_BRIDGE)
++     || metatileBehavior == MB_REFLECTION_UNDER_BRIDGE
++#ifdef HORIZON_M4_KANTO_MAPS
++     || (metatileBehavior == MB_CYCLING_ROAD_WATER
++      && HorizonM4_IsChangedKantoMap((gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum))
++#endif
++     )
+         return TRUE;
+     else
+         return FALSE;
+diff --git a/src/wild_encounter.c b/src/wild_encounter.c
+--- a/src/wild_encounter.c
++++ b/src/wild_encounter.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M4_KANTO_MAPS
++#include "horizon_gba_m4.h"
++#endif
+ #include "battle_setup.h"
+ #include "battle_pike.h"
+ #include "battle_pyramid.h"
+@@ -710,7 +713,11 @@
+     }
+     else
+     {
++#ifdef HORIZON_M4_KANTO_MAPS
++        if (HorizonM4_IsPlayerWildEncounter(1, MetatileBehavior_IsLandWildEncounter(curMetatileBehavior)))
++#else
+         if (MetatileBehavior_IsLandWildEncounter(curMetatileBehavior) == TRUE)
++#endif
+         {
+             timeOfDay = GetTimeOfDayForEncounters(headerId, WILD_AREA_LAND);
+ 
+@@ -758,8 +765,14 @@
+                 return FALSE;
+             }
+         }
++#ifdef HORIZON_M4_KANTO_MAPS
++        else if (HorizonM4_IsPlayerWildEncounter(2,
++                    MetatileBehavior_IsWaterWildEncounter(curMetatileBehavior)
++                 || (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && MetatileBehavior_IsBridgeOverWater(curMetatileBehavior))))
++#else
+         else if (MetatileBehavior_IsWaterWildEncounter(curMetatileBehavior) == TRUE
+                  || (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && MetatileBehavior_IsBridgeOverWater(curMetatileBehavior) == TRUE))
++#endif
+         {
+             timeOfDay = GetTimeOfDayForEncounters(headerId, WILD_AREA_WATER);
+ 
+@@ -887,7 +900,11 @@
+     }
+     else
+     {
++#ifdef HORIZON_M4_KANTO_MAPS
++        if (HorizonM4_IsWildEncounterAt(x, y, 1, MetatileBehavior_IsLandWildEncounter(MapGridGetMetatileBehaviorAt(x, y))))
++#else
+         if (MetatileBehavior_IsLandWildEncounter(MapGridGetMetatileBehaviorAt(x, y)) == TRUE)
++#endif
+         {
+             timeOfDay = GetTimeOfDayForEncounters(headerId, WILD_AREA_LAND);
+ 
+@@ -908,7 +925,11 @@
+             BattleSetup_StartWildBattle();
+             return TRUE;
+         }
++#ifdef HORIZON_M4_KANTO_MAPS
++        else if (HorizonM4_IsWildEncounterAt(x, y, 2, MetatileBehavior_IsWaterWildEncounter(MapGridGetMetatileBehaviorAt(x, y))))
++#else
+         else if (MetatileBehavior_IsWaterWildEncounter(MapGridGetMetatileBehaviorAt(x, y)) == TRUE)
++#endif
+         {
+             timeOfDay = GetTimeOfDayForEncounters(headerId, WILD_AREA_WATER);
+ 
+diff --git a/src/overworld.c b/src/overworld.c
+--- a/src/overworld.c
++++ b/src/overworld.c
+@@ -1,5 +1,11 @@
+ #include "global.h"
+ #ifdef HORIZON_M3_HUB
+ #include "horizon_gba_m3.h"
+ #endif
++#ifdef HORIZON_M4_KANTO_MAPS
++#include "horizon_gba_kanto_story.h"
++#endif
++#ifdef HORIZON_M4_SINNOH_FOUNDATION
++#include "horizon_gba_m4.h"
++#endif
+ #include "overworld.h"
+@@ -575,6 +581,14 @@ void LoadSaveblockObjEventScripts(void)
+     struct ObjectEventTemplate *savObjTemplates = gSaveBlock1Ptr->objectEventTemplates;
+     s32 i;
+ 
++#ifdef HORIZON_M4_SINNOH_FOUNDATION
++    if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_SINNOH_ROUTE219)
++     && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_SINNOH_ROUTE219))
++    {
++        LoadObjEventTemplatesFromHeader();
++        return;
++    }
++#endif
+ #ifdef HORIZON_M3_HUB
+     if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_SINNOH_TWINLEAF_TOWN_GUEST_HOUSE_2F)
+      && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_SINNOH_TWINLEAF_TOWN_GUEST_HOUSE_2F))
+@@ -2147,6 +2161,15 @@
+     if (gSaveFileStatus == SAVE_STATUS_ERROR)
+         ResetWinStreaks();
+ 
++#ifdef HORIZON_M4_KANTO_MAPS
++    HorizonM4_MigratePalletSave();
++#endif
++#ifdef HORIZON_M4_SINNOH_FOUNDATION
++    bool8 relocatedSinnohShore = HorizonM4_MigrateSinnohSave();
++#endif
+     LoadSaveblockMapHeader();
++#ifdef HORIZON_M4_KANTO_MAPS
++    HorizonKanto_SyncColdContinue();
++#endif
+     ClearDiveAndHoleWarps();
+     trainerHillMapId = GetCurrentTrainerHillMapId();
+@@ -2164,6 +2187,10 @@ void CB2_ContinueSavedGame(void)
+         InitTrainerHillMap();
+     else
+         InitMapFromSavedGame();
++#ifdef HORIZON_M4_SINNOH_FOUNDATION
++    if (relocatedSinnohShore)
++        HorizonM4_SyncSinnohShoreObjects();
++#endif
+ 
+     PlayTimeCounter_Start();
+     ScriptContext_Init();
+diff --git a/src/region_map.c b/src/region_map.c
+--- a/src/region_map.c
++++ b/src/region_map.c
+@@ -143,6 +143,9 @@
+ #include "data/region_map/region_map_entries.h"
+ #ifdef HORIZON_M4_JOHTO_MAPS
+ #include "horizon_johto_fly.h"
++#ifdef HORIZON_M4_KANTO_MAPS
++#include "horizon_kanto_fly.h"
++#endif
+ #include "data/region_map/johto_fly_layout.h"
+ #endif
+ 
+@@ -460,6 +463,13 @@
+     [MAPSEC_ROUTE_132] = {MAP_GROUP(MAP_ROUTE132), MAP_NUM(MAP_ROUTE132), HEAL_LOCATION_NONE},
+     [MAPSEC_ROUTE_133] = {MAP_GROUP(MAP_ROUTE133), MAP_NUM(MAP_ROUTE133), HEAL_LOCATION_NONE},
+     [MAPSEC_ROUTE_134] = {MAP_GROUP(MAP_ROUTE134), MAP_NUM(MAP_ROUTE134), HEAL_LOCATION_NONE},
++#ifdef HORIZON_M4_KANTO_MAPS
++#define KANTO_FLY_HEAL(section, flag, map, heal) [section] = {MAP_GROUP(map), MAP_NUM(map), heal},
++    HORIZON_KANTO_FLY_POINTS(KANTO_FLY_HEAL)
++#undef KANTO_FLY_HEAL
++    [MAPSEC_ROUTE_4_POKECENTER] = {MAP_GROUP(MAP_ROUTE4), MAP_NUM(MAP_ROUTE4), HEAL_LOCATION_FLY_KANTO_ROUTE4},
++    [MAPSEC_ROUTE_10_POKECENTER] = {MAP_GROUP(MAP_ROUTE10), MAP_NUM(MAP_ROUTE10), HEAL_LOCATION_FLY_KANTO_ROUTE10},
++#else
+     [MAPSEC_PALLET_TOWN] = {MAP_GROUP(MAP_PALLET_TOWN), MAP_NUM(MAP_PALLET_TOWN), HEAL_LOCATION_PALLET_TOWN},
+     [MAPSEC_VIRIDIAN_CITY] = {MAP_GROUP(MAP_VIRIDIAN_CITY), MAP_NUM(MAP_VIRIDIAN_CITY), HEAL_LOCATION_VIRIDIAN_CITY},
+     [MAPSEC_PEWTER_CITY] = {MAP_GROUP(MAP_PEWTER_CITY), MAP_NUM(MAP_PEWTER_CITY), HEAL_LOCATION_PEWTER_CITY},
+@@ -515,6 +525,7 @@
+     [MAPSEC_POKEMON_TOWER] = {MAP_GROUP(MAP_PALLET_TOWN), MAP_NUM(MAP_PALLET_TOWN), HEAL_LOCATION_NONE},
+     [MAPSEC_CERULEAN_CAVE] = {MAP_GROUP(MAP_PALLET_TOWN), MAP_NUM(MAP_PALLET_TOWN), HEAL_LOCATION_NONE},
+     [MAPSEC_POWER_PLANT] = {MAP_GROUP(MAP_PALLET_TOWN), MAP_NUM(MAP_PALLET_TOWN), HEAL_LOCATION_NONE},
++#endif
+     [MAPSEC_ONE_ISLAND] = {MAP_GROUP(MAP_ONE_ISLAND), MAP_NUM(MAP_ONE_ISLAND), HEAL_LOCATION_ONE_ISLAND},
+     [MAPSEC_TWO_ISLAND] = {MAP_GROUP(MAP_TWO_ISLAND), MAP_NUM(MAP_TWO_ISLAND), HEAL_LOCATION_TWO_ISLAND},
+     [MAPSEC_THREE_ISLAND] = {MAP_GROUP(MAP_THREE_ISLAND), MAP_NUM(MAP_THREE_ISLAND), HEAL_LOCATION_THREE_ISLAND},
+@@ -1507,27 +1518,67 @@
+     case MAPSEC_SOUTHERN_ISLAND:
+         return FlagGet(FLAG_LANDMARK_SOUTHERN_ISLAND) ? MAPSECTYPE_ROUTE : MAPSECTYPE_NONE;
+     case MAPSEC_PALLET_TOWN:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_PALLET_TOWN) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_PALLET_TOWN) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_VIRIDIAN_CITY:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_VIRIDIAN_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_VIRIDIAN_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_PEWTER_CITY:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_PEWTER_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_PEWTER_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_CERULEAN_CITY:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_CERULEAN_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_CERULEAN_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_LAVENDER_TOWN:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_LAVENDER_TOWN) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_LAVENDER_TOWN) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_VERMILION_CITY:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_VERMILION_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_VERMILION_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_CELADON_CITY:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_CELADON_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_CELADON_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_FUCHSIA_CITY:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_FUCHSIA_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_FUCHSIA_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_CINNABAR_ISLAND:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_CINNABAR_ISLAND) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_CINNABAR_ISLAND) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_INDIGO_PLATEAU:
+         return FlagGet(FLAG_WORLD_MAP_INDIGO_PLATEAU_EXTERIOR) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
+     case MAPSEC_SAFFRON_CITY:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_SAFFRON_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_SAFFRON_CITY) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_ONE_ISLAND:
+         return FlagGet(FLAG_WORLD_MAP_ONE_ISLAND) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
+     case MAPSEC_TWO_ISLAND:
+@@ -1543,9 +1594,17 @@
+     case MAPSEC_SIX_ISLAND:
+         return FlagGet(FLAG_WORLD_MAP_SIX_ISLAND) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
+     case MAPSEC_ROUTE_4_POKECENTER:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_ROUTE4) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_ROUTE4_POKEMON_CENTER_1F) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     case MAPSEC_ROUTE_10_POKECENTER:
++        #ifdef HORIZON_M4_KANTO_MAPS
++        return FlagGet(FLAG_VISITED_KANTO_ROUTE10) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#else
+         return FlagGet(FLAG_WORLD_MAP_ROUTE10_POKEMON_CENTER_1F) ? MAPSECTYPE_CITY_CANFLY : MAPSECTYPE_CITY_CANTFLY;
++#endif
+     default:
+         return MAPSECTYPE_ROUTE;
+     }
+diff --git a/data/scripts/cable_club.inc b/data/scripts/cable_club.inc
+--- a/data/scripts/cable_club.inc
++++ b/data/scripts/cable_club.inc
+@@ -1223,7 +1223,7 @@
+ 	setmetatile 5, 3, METATILE_MossdeepGameCorner_CounterClosed_Bottom, TRUE
+ 	return
+ 
+-CableClub_OnResume:
++CableClub_OnResume::
+ 	special InitUnionRoom
+ .if OW_FLAG_MOVE_UNION_ROOM_CHECK != 0
+ 	return
+diff --git a/src/fieldmap.c b/src/fieldmap.c
+--- a/src/fieldmap.c
++++ b/src/fieldmap.c
+@@ -444,9 +444,11 @@
+ 
+ u32 MapGridGetMetatileBehaviorAt(s32 x, s32 y)
+ {
+-#ifdef HORIZON_M3_HUB
++#if defined(HORIZON_M4_KANTO_MAPS)
++    return HorizonM3_PalletWarpBehavior(x, y, MapGridGetMetatileAttributeAt(x, y, METATILE_ATTRIBUTE_BEHAVIOR));
++#elif defined(HORIZON_M3_HUB)
+     if (gMapHeader.mapLayout->isFrlg)
+         return HorizonM3_PalletWarpBehavior(x, y, MapGridGetMetatileAttributeAt(x, y, METATILE_ATTRIBUTE_BEHAVIOR));
+ #endif
+     return MapGridGetMetatileAttributeAt(x, y, METATILE_ATTRIBUTE_BEHAVIOR);
+ }
+diff --git a/src/field_control_avatar.c b/src/field_control_avatar.c
+--- a/src/field_control_avatar.c
++++ b/src/field_control_avatar.c
+@@ -7,5 +7,8 @@
+ #include "horizon_gba_m4.h"
+ #endif
++#ifdef HORIZON_M4_KANTO_MAPS
++#include "horizon_gba_kanto_story.h"
++#endif
+ #include "horizon_gba_m2a.h"
+ #include "horizon_gba_m2b.h"
+ #include "field_weather.h"
+@@ -998,5 +1001,13 @@
+     }
+ #endif
++#ifdef HORIZON_M4_KANTO_MAPS
++    extern const u8 HorizonKanto_BorderRefusal[];
++    if (HorizonKanto_BlocksTransition(currentMap, destination))
++    {
++        ScriptContext_SetupScript(HorizonKanto_BorderRefusal);
++        return TRUE;
++    }
++#endif
+ #ifdef HORIZON_M4_JOHTO_MAPS
+     extern const u8 HorizonM4_StoryGate[];
+     if (HorizonM4_BlocksJohtoTransition(currentMap, destination))
+diff --git a/src/battle_setup.c b/src/battle_setup.c
+--- a/src/battle_setup.c
++++ b/src/battle_setup.c
+@@ -1436,10 +1436,17 @@
+ #ifdef HORIZON_M3_HUB
+-static u8 CurrentTrainerRegion(void)
++static u8 CurrentTrainerRegion(u16 trainerId)
+ {
+     const struct WarpData *map = &gSaveBlock1Ptr->location;
++#ifdef HORIZON_M4_KANTO_MAPS
++    if (trainerId == TRAINER_HORIZON_KANTO_RED
++        && HorizonWorld_PackMapId(map->mapGroup, map->mapNum) == HORIZON_MAP_JOHTO_MT_SILVER)
++        return HORIZON_REGION_KANTO;
++#else
++    (void)trainerId;
++#endif
+     return HorizonWorld_GetRegionForMap(map->mapGroup, map->mapNum);
+ }
+ #endif
+ 
+ bool8 HasTrainerBeenFought(u16 trainerId)
+ {
+@@ -1446,5 +1454,5 @@
+ #ifdef HORIZON_M4_JOHTO_MAPS
+-    return HorizonM4_GetOpponentDefeated(CurrentTrainerRegion(), trainerId);
++    return HorizonM4_GetOpponentDefeated(CurrentTrainerRegion(trainerId), trainerId);
+ #elif defined(HORIZON_M3_HUB)
+-    return IsValidTrainerFlagId(trainerId) && HorizonSave_GetTrainerDefeated(CurrentTrainerRegion(), trainerId);
++    return IsValidTrainerFlagId(trainerId) && HorizonSave_GetTrainerDefeated(CurrentTrainerRegion(trainerId), trainerId);
+ #else
+@@ -1474,7 +1482,7 @@
+ #ifdef HORIZON_M4_JOHTO_MAPS
+-    HorizonM4_SetOpponentDefeated(CurrentTrainerRegion(), trainerId, TRUE);
++    HorizonM4_SetOpponentDefeated(CurrentTrainerRegion(trainerId), trainerId, TRUE);
+ #else
+     if (IsValidTrainerFlagId(trainerId))
+ #ifdef HORIZON_M3_HUB
+-        HorizonSave_SetTrainerDefeated(CurrentTrainerRegion(), trainerId, TRUE);
++        HorizonSave_SetTrainerDefeated(CurrentTrainerRegion(trainerId), trainerId, TRUE);
+ #else
+@@ -1488,7 +1496,7 @@
+ #ifdef HORIZON_M4_JOHTO_MAPS
+-    HorizonM4_SetOpponentDefeated(CurrentTrainerRegion(), trainerId, FALSE);
++    HorizonM4_SetOpponentDefeated(CurrentTrainerRegion(trainerId), trainerId, FALSE);
+ #else
+     if (IsValidTrainerFlagId(trainerId))
+ #ifdef HORIZON_M3_HUB
+-        HorizonSave_SetTrainerDefeated(CurrentTrainerRegion(), trainerId, FALSE);
++        HorizonSave_SetTrainerDefeated(CurrentTrainerRegion(trainerId), trainerId, FALSE);
+ #else
+diff --git a/data/scripts/field_move_scripts.inc b/data/scripts/field_move_scripts.inc
+--- a/data/scripts/field_move_scripts.inc
++++ b/data/scripts/field_move_scripts.inc
+@@ -453,6 +453,6 @@ EventScript_UseRockClimb::
+ 	msgbox Text_MonUsedRockClimb, MSGBOX_DEFAULT
+ 	closemessage
+ 	dofieldeffect FLDEFF_USE_ROCK_CLIMB
+-	waitstate
++	waitfieldeffect FLDEFF_USE_ROCK_CLIMB
+ 	goto EventScript_EndRockClimb
+ 	end

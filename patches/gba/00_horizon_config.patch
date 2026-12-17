@@ -1,0 +1,179 @@
+diff --git a/include/config/general.h b/include/config/general.h
+index ad075fbd..337cf8d6 100644
+--- a/include/config/general.h
++++ b/include/config/general.h
+@@ -71,7 +71,8 @@
+ #define GEN_CHAMPIONS GEN_9 + 1
+ #define GEN_COUNT GEN_CHAMPIONS + 1
+ // Changing GEN_LATEST's value to a different Generation will change every default setting that uses it at once.
+-#define GEN_LATEST GEN_9
++#define GEN_LATEST GEN_4
++#define HORIZON_GBA_NATIVE 1
+ 
+ // General settings
+ #define EXPANSION_INTRO              TRUE    // If TRUE, a custom RHH intro will play after the vanilla copyright screen.
+diff --git a/include/config/item.h b/include/config/item.h
+index 428e8162..d353a758 100644
+--- a/include/config/item.h
++++ b/include/config/item.h
+@@ -11,7 +11,7 @@
+ #define I_BERRY_EV_JUMP                 GEN_LATEST  // In Gen4 only, EV-lowering Berries lower a stat's EVs to 100 if they are above 100.
+ #define I_GRISEOUS_ORB_FORM_CHANGE      GEN_LATEST  // In Gen9+, the Griseous Orb no longer changes Giratina's form when held.
+ #define I_GEM_BOOST_POWER               GEN_LATEST  // In Gen6+, the power multiplier of Gems is 1.3x instead of 1.5x.
+-#define I_USE_EVO_HELD_ITEMS_FROM_BAG   FALSE       // If set to TRUE, items such as the Electirizer can be used from the bag to evolve a Pokémon like in PLA.
++#define I_USE_EVO_HELD_ITEMS_FROM_BAG   TRUE       // If set to TRUE, items such as the Electirizer can be used from the bag to evolve a Pokémon like in PLA.
+ #define I_TYPE_BOOST_POWER              GEN_LATEST  // In Gen4+, type-enhancing held items increase the power of moves by 1.2x instead of 1.1x (1.05x in the case of Sea Incense).
+ #define I_SELL_VALUE_FRACTION           GEN_LATEST  // In Gen9+, items sell for 1/4 of their value instead of 1/2.
+ #define I_PRICE                         GEN_LATEST  // Some items have varied in value across generations. See src/data/items.h for values.
+@@ -23,13 +23,13 @@
+ #define I_LAX_INCENSE_BOOST             GEN_LATEST  // In Gen4+, Lax Incense lowers accuracy by 10% instead of 5%.
+ 
+ // TM config
+-#define I_REUSABLE_TMS          FALSE       // In Gens5-8, TMs are reusable. Setting this to TRUE will make all vanilla TMs reusable, though they can also be cherry-picked by setting their importance to 1.
++#define I_REUSABLE_TMS          TRUE       // In Gens5-8, TMs are reusable. Setting this to TRUE will make all vanilla TMs reusable, though they can also be cherry-picked by setting their importance to 1.
+ 
+ // Exp. Share config
+ // To use this feature, replace the 0 with the flag ID you're assigning it to.
+ // Eg: Replace with FLAG_UNUSED_0x264 so you can use that flag to toggle the feature.
+-#define I_EXP_SHARE_FLAG        0           // If this flag is set, every Pokémon in the party will gain experience, regardless if they participated in the battle or not.
+-#define I_EXP_SHARE_ITEM        GEN_5       // In Gen6+, the Exp. Share is a Key item that toggles the effect described above.
++#define I_EXP_SHARE_FLAG        FLAG_UNUSED_0x264           // If this flag is set, every Pokémon in the party will gain experience, regardless if they participated in the battle or not.
++#define I_EXP_SHARE_ITEM        GEN_6       // In Gen6+, the Exp. Share is a Key item that toggles the effect described above.
+ 
+ // Repel/Lure config
+ // These two settings are both independent and complementary.
+diff --git a/include/config/overworld.h b/include/config/overworld.h
+index 08d0fc30..cb1a3374 100644
+--- a/include/config/overworld.h
++++ b/include/config/overworld.h
+@@ -10,8 +10,8 @@
+ #define OW_DOUBLE_APPROACH_WITH_ONE_MON FALSE      // If enabled, you can be spotted by two trainers at the same time even if you only have one eligible Pokémon in your party.
+ #define OW_HIDE_REPEAT_MAP_POPUP        FALSE      // If enabled, map popups will not appear if entering a map with the same Map Section Id as the last.
+ #define OW_WHITEOUT_CUTSCENE            GEN_LATEST // In Gen4+, whiting out shows an additional message and post whiteout event script cutscene with a healing NPC. (While this change was also in FRLG, for the sake of simplicity, setting this to GEN_3 will result in RSE behavior.)
+-#define OW_DEFOG_FIELD_MOVE             FALSE      // If enabled, Defog can be used as a Field Move as seen in DPPt.
+-#define OW_ROCK_CLIMB_FIELD_MOVE        FALSE      // If enabled, Rock Climb can be used as a Field Move as seen in DPPt.
++#define OW_DEFOG_FIELD_MOVE             TRUE      // If enabled, Defog can be used as a Field Move as seen in DPPt.
++#define OW_ROCK_CLIMB_FIELD_MOVE        TRUE      // If enabled, Rock Climb can be used as a Field Move as seen in DPPt.
+ #define OW_CHOOSE_FROM_PC_AND_PARTY     TRUE       // If enabled, NPCs like move tutors or trainers asking for trade will let you pick a Pokémon from your PC or party instead of just your party
+ 
+ // Item Obtain Description Box
+@@ -58,12 +58,12 @@
+                                                   // 16x32, 32x32, 64x64 etc are fine
+ #define OW_MON_WANDER_WALK             TRUE       // If true, OW Pokémon with MOVEMENT_TYPE_WANDER will walk-in-place in between steps.
+ // Follower Pokémon
+-#define OW_FOLLOWERS_ENABLED           FALSE      // Enables follower Pokémon, HGSS style. Requires OW_POKEMON_OBJECT_EVENTS. Note that additional scripting may be required for them to be fully supported!
++#define OW_FOLLOWERS_ENABLED           TRUE      // Enables follower Pokémon, HGSS style. Requires OW_POKEMON_OBJECT_EVENTS. Note that additional scripting may be required for them to be fully supported!
+ #define OW_FOLLOWERS_BOBBING           TRUE       // If TRUE, follower Pokémon will bob up and down during their idle & walking animations
+ #define OW_FOLLOWERS_POKEBALLS         TRUE       // If TRUE, follower Pokémon will emerge from the Poké Ball they are stored in, instead of a normal Poké Ball
+ #define OW_FOLLOWERS_WEATHER_FORMS     FALSE      // If TRUE, Castform and Cherrim gain FORM_CHANGE_OVERWORLD_WEATHER, which will make them transform in the overworld based on the weather.
+ #define OW_FOLLOWERS_COPY_WILD_PKMN    FALSE      // If TRUE, follower Pokémon that know Transform or have Illusion/Imposter will copy wild Pokémon at random.
+-#define OW_BATTLE_ONLY_FORMS           TRUE       // If TRUE, loads overworld sprites for battle-only forms like Mega Evos. Requires OW_POKEMON_OBJECT_EVENTS.
++#define OW_BATTLE_ONLY_FORMS           FALSE       // If TRUE, loads overworld sprites for battle-only forms like Mega Evos. Requires OW_POKEMON_OBJECT_EVENTS.
+ #define B_FLAG_FOLLOWERS_DISABLED      0          // Enables / Disables followers by using a flag. Helpful to disable followers for a period of time.
+ #define OW_FOLLOWERS_SCRIPT_MOVEMENT   TRUE       // If TRUE, follower Pokémon only go back to their Poké Ball if a non-player collides with them by setting the FLAG_SAFE_FOLLOWER_MOVEMENT flag by default.
+ // Follower Pokémon Restrictions
+diff --git a/include/config/save.h b/include/config/save.h
+index 5e6e1724..833a4c78 100644
+--- a/include/config/save.h
++++ b/include/config/save.h
+@@ -5,21 +5,21 @@
+ #define SKIP_SAVE_CONFIRMATION              FALSE   // If TRUE, skips the "There is already a saved file" confirmation when overwriting a save.
+ 
+ // SaveBlock1 configs
+-#define FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK1    FALSE   // Free up unused Pokédex seen flags (52 bytes).
+-#define FREE_TRAINER_HILL                   FALSE   // Frees up Trainer Hill data (28 bytes).
++#define FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK1    TRUE   // Free up unused Pokédex seen flags (52 bytes).
++#define FREE_TRAINER_HILL                   TRUE   // Frees up Trainer Hill data (28 bytes).
+ #define FREE_TRAINER_TOWER                  FALSE   // Frees up Trainer Tower data (x bytes).
+-#define FREE_MYSTERY_EVENT_BUFFERS          FALSE   // Frees up ramScript (1104 bytes).
++#define FREE_MYSTERY_EVENT_BUFFERS          TRUE   // Frees up ramScript (1104 bytes).
+ #define FREE_MATCH_CALL                     FALSE   // Frees up match call and rematch / VS Seeker data. (104 bytes).
+-#define FREE_UNION_ROOM_CHAT                FALSE   // Frees up union room chat (212 bytes).
+-#define FREE_ENIGMA_BERRY                   FALSE   // Frees up E-Reader Enigma Berry data (52 bytes).
+-#define FREE_LINK_BATTLE_RECORDS            FALSE   // Frees up link battle record data (88 bytes).
+-#define FREE_MYSTERY_GIFT                   FALSE   // Frees up Mystery Gift data (876 bytes).
++#define FREE_UNION_ROOM_CHAT                TRUE   // Frees up union room chat (212 bytes).
++#define FREE_ENIGMA_BERRY                   TRUE   // Frees up E-Reader Enigma Berry data (52 bytes).
++#define FREE_LINK_BATTLE_RECORDS            TRUE   // Frees up link battle record data (88 bytes).
++#define FREE_MYSTERY_GIFT                   TRUE   // Frees up Mystery Gift data (876 bytes).
+                                             // SaveBlock1 total: 2516 bytes
+ // SaveBlock2 configs
+-#define FREE_BATTLE_TOWER_E_READER          FALSE   // Frees up Battle Tower E-Reader data (188 bytes).
+-#define FREE_POKEMON_JUMP                   FALSE   // Frees up Pokémon Jump data (16 bytes).
+-#define FREE_RECORD_MIXING_HALL_RECORDS     FALSE   // Frees up hall records for record mixing (1032 bytes).
+-#define FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2    FALSE   // Free up unused Pokédex seen flags (108 bytes).
++#define FREE_BATTLE_TOWER_E_READER          TRUE   // Frees up Battle Tower E-Reader data (188 bytes).
++#define FREE_POKEMON_JUMP                   TRUE   // Frees up Pokémon Jump data (16 bytes).
++#define FREE_RECORD_MIXING_HALL_RECORDS     TRUE   // Frees up hall records for record mixing (1032 bytes).
++#define FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2    TRUE   // Free up unused Pokédex seen flags (108 bytes).
+                                             // SaveBlock2 total: 1274 bytes
+ 
+                                             // Grand Total: 3790
+diff --git a/include/config/species_enabled.h b/include/config/species_enabled.h
+index 5866d243..0f0afafe 100644
+--- a/include/config/species_enabled.h
++++ b/include/config/species_enabled.h
+@@ -10,36 +10,36 @@
+ #define P_GEN_2_POKEMON                  TRUE // Generation 2 Pokémon (GSC)
+ #define P_GEN_3_POKEMON                  TRUE // Generation 3 Pokémon (RSE, FRLG)
+ #define P_GEN_4_POKEMON                  TRUE // Generation 4 Pokémon (DPPt, HGSS)
+-#define P_GEN_5_POKEMON                  TRUE // Generation 5 Pokémon (BW, B2W2)
+-#define P_GEN_6_POKEMON                  TRUE // Generation 6 Pokémon (XY, ORAS)
+-#define P_GEN_7_POKEMON                  TRUE // Generation 7 Pokémon (SM, USUM, LGPE)
+-#define P_GEN_8_POKEMON                  TRUE // Generation 8 Pokémon (SwSh, BDSP, LA)
+-#define P_GEN_9_POKEMON                  TRUE // Generation 9 Pokémon (SV)
++#define P_GEN_5_POKEMON                  FALSE // Generation 5 Pokémon (BW, B2W2)
++#define P_GEN_6_POKEMON                  FALSE // Generation 6 Pokémon (XY, ORAS)
++#define P_GEN_7_POKEMON                  FALSE // Generation 7 Pokémon (SM, USUM, LGPE)
++#define P_GEN_8_POKEMON                  FALSE // Generation 8 Pokémon (SwSh, BDSP, LA)
++#define P_GEN_9_POKEMON                  FALSE // Generation 9 Pokémon (SV)
+ 
+ // Setting this to TRUE will add the new evolutions to the Regional Dex.
+ #define P_NEW_EVOS_IN_REGIONAL_DEX       TRUE
+ 
+ // Battle gimmick specific Forms.
+-#define P_MEGA_EVOLUTIONS                TRUE
+-#define P_PRIMAL_REVERSIONS              TRUE // Groudon and Kyogre only.
+-#define P_ULTRA_BURST_FORMS              TRUE // Ultra Necrozma only.
+-#define P_GIGANTAMAX_FORMS               TRUE
+-#define P_TERA_FORMS                     TRUE
++#define P_MEGA_EVOLUTIONS                FALSE
++#define P_PRIMAL_REVERSIONS              FALSE // Groudon and Kyogre only.
++#define P_ULTRA_BURST_FORMS              FALSE // Ultra Necrozma only.
++#define P_GIGANTAMAX_FORMS               FALSE
++#define P_TERA_FORMS                     FALSE
+ 
+ #define P_GEN_9_MEGA_EVOLUTIONS          P_MEGA_EVOLUTIONS // Mega Evolutions introduced in Z-A and its DLC
+ 
+ // Fusion forms
+-#define P_FUSION_FORMS                   TRUE
++#define P_FUSION_FORMS                   FALSE
+ 
+ // Regional Forms. Includes Regional Form evolutions, like Sirfetch'd.
+-#define P_REGIONAL_FORMS                 TRUE
++#define P_REGIONAL_FORMS                 FALSE
+ #define P_ALOLAN_FORMS                   P_REGIONAL_FORMS
+ #define P_GALARIAN_FORMS                 P_REGIONAL_FORMS
+ #define P_HISUIAN_FORMS                  P_REGIONAL_FORMS
+ #define P_PALDEAN_FORMS                  P_REGIONAL_FORMS
+ 
+ // Big groups of forms that aren't always desired when choosing families.
+-#define P_PIKACHU_EXTRA_FORMS            TRUE
++#define P_PIKACHU_EXTRA_FORMS            FALSE
+ #define P_COSPLAY_PIKACHU_FORMS          P_PIKACHU_EXTRA_FORMS
+ #define P_CAP_PIKACHU_FORMS              P_PIKACHU_EXTRA_FORMS
+ 
+@@ -49,10 +49,10 @@
+ #define P_GEN_3_CROSS_EVOS               P_CROSS_GENERATION_EVOS
+ #define P_GEN_4_CROSS_EVOS               P_CROSS_GENERATION_EVOS
+ //#define P_GEN_5_CROSS_EVOS             // Gen 5 didn't introduce any cross-gen evos.
+-#define P_GEN_6_CROSS_EVOS               P_CROSS_GENERATION_EVOS // Just Sylveon.
++#define P_GEN_6_CROSS_EVOS               FALSE // Just Sylveon.
+ //#define P_GEN_7_CROSS_EVOS             // Alolan evolutions handled by P_ALOLAN_FORMS.
+-#define P_GEN_8_CROSS_EVOS               P_CROSS_GENERATION_EVOS // Regional evolutions handled by P_GALARIAN_FORMS and P_HISUIAN_FORMS.
+-#define P_GEN_9_CROSS_EVOS               P_CROSS_GENERATION_EVOS // Clodsire handled by P_PALDEAN_FORMS.
++#define P_GEN_8_CROSS_EVOS               FALSE // Regional evolutions handled by P_GALARIAN_FORMS and P_HISUIAN_FORMS.
++#define P_GEN_9_CROSS_EVOS               FALSE // Clodsire handled by P_PALDEAN_FORMS.
+ 
+ // To disable specific families, replace P_GEN_x_POKEMON with FALSE.
+ #define P_FAMILY_BULBASAUR               P_GEN_1_POKEMON

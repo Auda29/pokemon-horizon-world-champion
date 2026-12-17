@@ -1,0 +1,1221 @@
+diff --git a/include/battle_setup.h b/include/battle_setup.h
+index 0e157ad..5623bb9 100644
+--- a/include/battle_setup.h
++++ b/include/battle_setup.h
+@@ -108,6 +108,7 @@ bool32 GetRematchFromScriptPointer(const u8 *data);
+ void SetTrainerFacingDirection(void);
+ bool8 GetTrainerFlag(void);
+ bool8 HasTrainerBeenFought(u16 trainerId);
++bool8 HasRematchTrainerBeenFought(const struct RematchTrainer *trainer, u8 stage);
+ void SetTrainerFlag(u16 trainerId);
+ void ClearTrainerFlag(u16 trainerId);
+ void BattleSetup_StartTrainerBattle(void);
+diff --git a/include/global.h b/include/global.h
+index 6e29f72..33b1ee0 100644
+--- a/include/global.h
++++ b/include/global.h
+@@ -1210,6 +1210,7 @@ struct SaveBlock1
+     u8 rivalName[PLAYER_NAME_LENGTH + 1];
+     struct DaycareMon route5DayCareMon;
+ #endif
++    u8 horizonSave[1024];
+     // sizeof: 0x3???
+ };
+ 
+diff --git a/include/save.h b/include/save.h
+index 1bc4c02..2b176e6 100644
+--- a/include/save.h
++++ b/include/save.h
+@@ -98,8 +98,16 @@ void ClearSaveData(void);
+ void Save_ResetSaveCounters(void);
+ u8 HandleSavingData(u8 saveType);
+ u8 TrySavingData(u8 saveType);
++enum LinkFullSaveResult
++{
++    LINK_FULL_SAVE_IN_PROGRESS,
++    LINK_FULL_SAVE_FINISHED,
++    LINK_FULL_SAVE_FAILED,
++};
++
++// Init, ReplaceLastSector, and SetLastSectorSignature return TRUE on failure.
+ bool8 LinkFullSave_Init(void);
+-bool8 LinkFullSave_WriteSector(void);
++enum LinkFullSaveResult LinkFullSave_WriteSector(void);
+ bool8 LinkFullSave_ReplaceLastSector(void);
+ bool8 LinkFullSave_SetLastSectorSignature(void);
+ bool8 WriteSaveBlock2(void);
+diff --git a/src/battle_setup.c b/src/battle_setup.c
+index 959a226..63e2ce0 100644
+--- a/src/battle_setup.c
++++ b/src/battle_setup.c
+@@ -11,6 +11,7 @@
+ #include "battle_tower.h"
+ #include "battle_transition.h"
+ #include "event_data.h"
++#include "horizon_gba_save.h"
+ #include "event_object_movement.h"
+ #include "event_scripts.h"
+ #include "fieldmap.h"
+@@ -1056,14 +1057,10 @@ static void TryUpdateGymLeaderRematchFromTrainer(void)
+         UpdateGymLeaderRematch();
+ }
+ 
+-static u16 GetTrainerAFlag(void)
++static bool8 IsValidTrainerFlagId(u16 trainerId)
+ {
+-    return TRAINER_FLAGS_START + TRAINER_BATTLE_PARAM.opponentA;
+-}
+-
+-static u16 GetTrainerBFlag(void)
+-{
+-    return TRAINER_FLAGS_START + TRAINER_BATTLE_PARAM.opponentB;
++    return trainerId != TRAINER_NONE && trainerId < TRAINERS_COUNT
++        && trainerId < HORIZON_SAVE_TRAINER_SLOTS_PER_REGION;
+ }
+ 
+ static bool32 IsPlayerDefeated(u32 battleOutcome)
+@@ -1373,7 +1370,7 @@ void ConfigureApproachingFacilityTrainerBattle(struct ApproachingTrainer *approa
+ bool32 GetTrainerFlagFromScriptPointer(const u8 *data)
+ {
+     TrainerBattleParameter *temp = (TrainerBattleParameter*)(data + TRAINERBATTLE_OPCODE_OFFSET);
+-    return FlagGet(TRAINER_FLAGS_START + temp->params.opponentA);
++    return HasTrainerBeenFought(temp->params.opponentA);
+ }
+ 
+ bool32 GetRematchFromScriptPointer(const u8 *data)
+@@ -1411,34 +1408,49 @@ bool8 GetTrainerFlag(void)
+     else if (InTrainerHill())
+         return GetHillTrainerFlag(gSelectedObjectEvent);
+     else
+-        return FlagGet(GetTrainerAFlag());
++        return HasTrainerBeenFought(TRAINER_BATTLE_PARAM.opponentA);
+ }
+ 
+ static void SetBattledTrainersFlags(void)
+ {
+-    if (TRAINER_BATTLE_PARAM.opponentB != 0)
+-        FlagSet(GetTrainerBFlag());
+-    FlagSet(GetTrainerAFlag());
++    SetTrainerFlag(TRAINER_BATTLE_PARAM.opponentB);
++    SetTrainerFlag(TRAINER_BATTLE_PARAM.opponentA);
+ }
+ 
+ static void UNUSED SetBattledTrainerFlag(void)
+ {
+-    FlagSet(GetTrainerAFlag());
++    SetTrainerFlag(TRAINER_BATTLE_PARAM.opponentA);
+ }
+ 
+ bool8 HasTrainerBeenFought(u16 trainerId)
+ {
+-    return FlagGet(TRAINER_FLAGS_START + trainerId);
++    return IsValidTrainerFlagId(trainerId) && FlagGet(TRAINER_FLAGS_START + trainerId);
++}
++
++bool8 HasRematchTrainerBeenFought(const struct RematchTrainer *trainer, u8 stage)
++{
++    u16 trainerId;
++    u8 region;
++
++    if (stage >= REMATCHES_COUNT)
++        return FALSE;
++    trainerId = trainer->trainerIds[stage];
++    if (!IsValidTrainerFlagId(trainerId))
++        return FALSE;
++    region = HorizonWorld_GetRegionForMap(trainer->mapGroup, trainer->mapNum);
++    return HorizonSave_GetTrainerDefeated(region, trainerId);
+ }
+ 
+ void SetTrainerFlag(u16 trainerId)
+ {
+-    FlagSet(TRAINER_FLAGS_START + trainerId);
++    if (IsValidTrainerFlagId(trainerId))
++        FlagSet(TRAINER_FLAGS_START + trainerId);
+ }
+ 
+ void ClearTrainerFlag(u16 trainerId)
+ {
+-    FlagClear(TRAINER_FLAGS_START + trainerId);
++    if (IsValidTrainerFlagId(trainerId))
++        FlagClear(TRAINER_FLAGS_START + trainerId);
+ }
+ 
+ void BattleSetup_StartTrainerBattle(void)
+@@ -1845,11 +1857,7 @@ static void SetRematchIdForTrainer(const struct RematchTrainer *table, u32 table
+ 
+     for (i = 1; i < REMATCHES_COUNT; i++)
+     {
+-        u16 trainerId = table[tableId].trainerIds[i];
+-
+-        if (trainerId == 0)
+-            break;
+-        if (!HasTrainerBeenFought(trainerId))
++        if (!HasRematchTrainerBeenFought(&table[tableId], i))
+             break;
+     }
+ 
+@@ -1899,7 +1907,7 @@ static bool32 UpdateRandomTrainerRematches(const struct RematchTrainer *table, u
+ 
+ void UpdateRematchIfDefeated(s32 rematchTableId)
+ {
+-    if (HasTrainerBeenFought(gRematchTable[rematchTableId].trainerIds[0]) == TRUE)
++    if (HasRematchTrainerBeenFought(&gRematchTable[rematchTableId], 0))
+         SetRematchIdForTrainer(gRematchTable, rematchTableId);
+ }
+ 
+@@ -1949,7 +1957,7 @@ u16 GetRematchTrainerIdFromTable(const struct RematchTrainer *table, u16 firstBa
+     {
+         if (trainerEntry->trainerIds[i] == 0) // previous entry was this trainer's last one
+             return trainerEntry->trainerIds[i - 1];
+-        if (!HasTrainerBeenFought(trainerEntry->trainerIds[i]))
++        if (!HasRematchTrainerBeenFought(trainerEntry, i))
+             return trainerEntry->trainerIds[i];
+     }
+ 
+@@ -1970,7 +1978,7 @@ static u16 GetLastBeatenRematchTrainerIdFromTable(const struct RematchTrainer *t
+     {
+         if (trainerEntry->trainerIds[i] == 0) // previous entry was this trainer's last one
+             return trainerEntry->trainerIds[i - 1];
+-        if (!HasTrainerBeenFought(trainerEntry->trainerIds[i]))
++        if (!HasRematchTrainerBeenFought(trainerEntry, i))
+             return trainerEntry->trainerIds[i - 1];
+     }
+ 
+@@ -2030,7 +2038,7 @@ static bool8 WasSecondRematchWon(const struct RematchTrainer *table, u16 firstBa
+ 
+     if (tableId == -1)
+         return FALSE;
+-    if (!HasTrainerBeenFought(table[tableId].trainerIds[1]))
++    if (!HasRematchTrainerBeenFought(&table[tableId], 1))
+         return FALSE;
+ #if FREE_MATCH_CALL == FALSE
+     if (I_VS_SEEKER_CHARGING)
+@@ -2163,14 +2171,14 @@ u16 CountMaxPossibleRematch(u16 trainerId)
+ 
+ u16 CountBattledRematchTeams(u16 trainerId)
+ {
+-    if (HasTrainerBeenFought(gRematchTable[trainerId].trainerIds[0]) != TRUE)
++    if (!HasRematchTrainerBeenFought(&gRematchTable[trainerId], 0))
+         return 0;
+ 
+     for (u32 i = 1; i < REMATCHES_COUNT; i++)
+     {
+         if (gRematchTable[trainerId].trainerIds[i] == 0)
+             return i;
+-        if (!HasTrainerBeenFought(gRematchTable[trainerId].trainerIds[i]))
++        if (!HasRematchTrainerBeenFought(&gRematchTable[trainerId], i))
+             return i;
+     }
+ 
+diff --git a/src/debug.c b/src/debug.c
+index fa858c8..99ae684 100644
+--- a/src/debug.c
++++ b/src/debug.c
+@@ -17,6 +17,7 @@
+ #include "field_message_box.h"
+ #include "field_screen_effect.h"
+ #include "field_weather.h"
++#include "horizon_gba_save.h"
+ #include "follower_npc.h"
+ #include "international_string_util.h"
+ #include "item.h"
+@@ -2432,6 +2433,8 @@
+ static void DebugAction_Trainers_SetRematch(u8 taskId)
+ {
+     s32 rematchId = sDebugMenuListData->data[1];
++    const struct RematchTrainer *trainer;
++    u8 region;
+ 
+     if (rematchId == -1)
+     {
+@@ -2439,24 +2442,26 @@
+         return;
+     }
+ 
++    trainer = &gRematchTable[rematchId];
++    region = HorizonWorld_GetRegionForMap(trainer->mapGroup, trainer->mapNum);
+     for (u32 i = 0; i < REMATCHES_COUNT; i++)
+     {
+-        if (gRematchTable[rematchId].trainerIds[i] == 0)
++        if (trainer->trainerIds[i] == 0)
+             break;
+ 
+-        if (!HasTrainerBeenFought(gRematchTable[rematchId].trainerIds[i]))
++        if (!HasRematchTrainerBeenFought(trainer, i))
+         {
+-            FlagToggle(TRAINER_FLAGS_START + gRematchTable[rematchId].trainerIds[i]);
++            HorizonSave_SetTrainerDefeated(region, trainer->trainerIds[i], TRUE);
+             return;
+         }
+     }
+ 
+     for (u32 i = 0; i < REMATCHES_COUNT; i++)
+     {
+-        if (gRematchTable[rematchId].trainerIds[i] == 0)
++        if (trainer->trainerIds[i] == 0)
+             break;
+ 
+-        FlagToggle(TRAINER_FLAGS_START + gRematchTable[rematchId].trainerIds[i]);
++        HorizonSave_SetTrainerDefeated(region, trainer->trainerIds[i], FALSE);
+     }
+ }
+ 
+diff --git a/src/event_data.c b/src/event_data.c
+index 1e0e3cd..c22b46c 100644
+--- a/src/event_data.c
++++ b/src/event_data.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_save.h"
+ #include "event_data.h"
+ #include "pokedex.h"
+ 
+@@ -218,39 +219,68 @@ u8 *GetFlagPointer(u16 id)
+         return &sSpecialFlags[(id - SPECIAL_FLAGS_START) / 8];
+ }
+ 
++static bool8 IsHoennBadgeFlag(u16 id)
++{
++    return id >= FLAG_BADGE01_GET && id <= FLAG_BADGE08_GET;
++}
++
++static bool8 IsTrainerFlag(u16 id)
++{
++    return id >= TRAINER_FLAGS_START && id <= TRAINER_FLAGS_END;
++}
++
++static u8 TrainerFlagRegion(void)
++{
++    return HorizonWorld_GetRegionForMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
++}
++
+ u8 FlagSet(u16 id)
+ {
+-    u8 *ptr = GetFlagPointer(id);
+-    if (ptr)
++    u8 *ptr;
++
++    if (IsHoennBadgeFlag(id))
++        HorizonSave_GrantBadge(HORIZON_REGION_HOENN, id - FLAG_BADGE01_GET);
++    else if (IsTrainerFlag(id))
++        HorizonSave_SetTrainerDefeated(TrainerFlagRegion(), id - TRAINER_FLAGS_START, TRUE);
++    else if ((ptr = GetFlagPointer(id)) != NULL)
+         *ptr |= 1 << (id & 7);
+     return 0;
+ }
+ 
+ u8 FlagToggle(u16 id)
+ {
+-    u8 *ptr = GetFlagPointer(id);
+-    if (ptr)
++    u8 *ptr;
++    if (IsHoennBadgeFlag(id) || IsTrainerFlag(id))
++        return FlagGet(id) ? FlagClear(id) : FlagSet(id);
++
++    ptr = GetFlagPointer(id);
++    if (ptr != NULL)
+         *ptr ^= 1 << (id & 7);
+     return 0;
+ }
+ 
+ u8 FlagClear(u16 id)
+ {
+-    u8 *ptr = GetFlagPointer(id);
+-    if (ptr)
++    u8 *ptr;
++
++    if (IsHoennBadgeFlag(id))
++        HorizonSave_ClearBadge(HORIZON_REGION_HOENN, id - FLAG_BADGE01_GET);
++    else if (IsTrainerFlag(id))
++        HorizonSave_SetTrainerDefeated(TrainerFlagRegion(), id - TRAINER_FLAGS_START, FALSE);
++    else if ((ptr = GetFlagPointer(id)) != NULL)
+         *ptr &= ~(1 << (id & 7));
+     return 0;
+ }
+ 
+ bool8 FlagGet(u16 id)
+ {
+-    u8 *ptr = GetFlagPointer(id);
+-
+-    if (!ptr)
+-        return FALSE;
++    const u8 *ptr;
+ 
+-    if (!(((*ptr) >> (id & 7)) & 1))
+-        return FALSE;
++    if (IsHoennBadgeFlag(id))
++        return HorizonSave_HasBadge(HORIZON_REGION_HOENN, id - FLAG_BADGE01_GET);
++    if (IsTrainerFlag(id))
++        return HorizonSave_GetTrainerDefeated(TrainerFlagRegion(), id - TRAINER_FLAGS_START);
+ 
+-    return TRUE;
++    ptr = GetFlagPointer(id);
++    return ptr != NULL && (*ptr & (1u << (id & 7))) != 0;
+ }
+diff --git a/src/gym_leader_rematch.c b/src/gym_leader_rematch.c
+index 5c8c242..fb67ade 100644
+--- a/src/gym_leader_rematch.c
++++ b/src/gym_leader_rematch.c
+@@ -52,7 +52,7 @@
+     {
+         for (j = 0; j < REMATCHES_COUNT; j++)
+         {
+-            if (!HasTrainerBeenFought(gRematchTable[i].trainerIds[j]))
++            if (!HasRematchTrainerBeenFought(&gRematchTable[i], j))
+                 break;
+         }
+         if (maxLevel > j)
+@@ -121,7 +121,7 @@
+     s32 i;
+     for (i = 0; i < 5; i++)
+     {
+-        if (!HasTrainerBeenFought(gRematchTable[trainerIdx].trainerIds[i]))
++        if (!HasRematchTrainerBeenFought(&gRematchTable[trainerIdx], i))
+         {
+             return i;
+         }
+diff --git a/src/hall_of_fame.c b/src/hall_of_fame.c
+index 0a3f2b1..545ce79 100644
+--- a/src/hall_of_fame.c
++++ b/src/hall_of_fame.c
+@@ -14,6 +14,8 @@
+ #include "constants/songs.h"
+ #include "decompress.h"
+ #include "save.h"
++#include "horizon_gba_save.h"
++#include "main_menu.h"
+ #include "strings.h"
+ #include "window.h"
+ #include "credits.h"
+@@ -521,8 +523,12 @@ static void FreeAllHoFMem(void)
+ 
+ static void Task_Hof_TrySaveData(u8 taskId)
+ {
++    u8 status;
++
+     gGameContinueCallback = CB2_DoHallOfFameScreenDontSaveData;
+-    if (TrySavingData(SAVE_HALL_OF_FAME) == SAVE_STATUS_ERROR && gDamagedSaveSectors != 0)
++    status = TrySavingData(SAVE_HALL_OF_FAME);
++    if (status == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION
++     || (status == SAVE_STATUS_ERROR && gDamagedSaveSectors != 0))
+     {
+         UnsetBgTilemapBuffer(1);
+         UnsetBgTilemapBuffer(3);
+@@ -531,10 +537,13 @@ static void Task_Hof_TrySaveData(u8 taskId)
+         FreeAllHoFMem();
+ 
+         DestroyTask(taskId);
++        if (status == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
++            SetMainCallback2(CB2_InitMainMenu);
+     }
+     else
+     {
+-        PlaySE(SE_SAVE);
++        if (status == SAVE_STATUS_OK)
++            PlaySE(SE_SAVE);
+         gTasks[taskId].func = Task_Hof_WaitToDisplayMon;
+         gTasks[taskId].tFrameCount = 32;
+     }
+diff --git a/src/main_menu.c b/src/main_menu.c
+index 7fc7e41..a795a50 100644
+--- a/src/main_menu.c
++++ b/src/main_menu.c
+@@ -29,6 +29,7 @@
+ #include "random.h"
+ #include "rtc.h"
+ #include "save.h"
++#include "horizon_gba_save.h"
+ #include "scanline_effect.h"
+ #include "sound.h"
+ #include "sprite.h"
+@@ -256,6 +257,7 @@ static const u32 sBirchSpeechShadowGfx[] = INCGFX_U32("graphics/birch_speech/sha
+ static const u32 sBirchSpeechBgMap[] = INCGFX_U32("graphics/birch_speech/map.bin", ".smolTM");
+ static const u16 sBirchSpeechBgGradientPal[] = INCGFX_U16("graphics/birch_speech/bg2.pal", ".gbapal");
+ 
++static const u8 sText_HorizonSaveUnsupported[] = _("This save requires a compatible\nversion of Pokémon Horizon.");
+ static const u8 gText_SaveFileCorrupted[] = _("The save file is corrupted. The\nprevious save file will be loaded.");
+ static const u8 gText_SaveFileErased[] = _("The save file has been erased\ndue to corruption or damage.");
+ static const u8 gJPText_No1MSubCircuit[] = _("1Mサブきばんが ささっていません！");
+@@ -666,6 +668,10 @@ static void Task_MainMenuCheckSaveFile(u8 taskId)
+                 tMenuType++;
+             gTasks[taskId].func = Task_MainMenuCheckBattery;
+             break;
++        case SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION:
++            CreateMainMenuErrorWindow(sText_HorizonSaveUnsupported);
++            gTasks[taskId].func = Task_WaitForSaveFileErrorWindow;
++            return;
+         case SAVE_STATUS_CORRUPT:
+             CreateMainMenuErrorWindow(gText_SaveFileErased);
+             tMenuType = HAS_NO_SAVED_GAME;
+@@ -714,7 +720,8 @@ static void Task_MainMenuCheckSaveFile(u8 taskId)
+ static void Task_WaitForSaveFileErrorWindow(u8 taskId)
+ {
+     RunTextPrinters();
+-    if (!IsTextPrinterActiveOnWindow(7) && (JOY_NEW(A_BUTTON)))
++    if (gSaveFileStatus != SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION
++     && !IsTextPrinterActiveOnWindow(7) && JOY_NEW(A_BUTTON))
+     {
+         ClearWindowTilemap(7);
+         ClearMainMenuWindowTilemap(&sWindowTemplates_MainMenu[7]);
+@@ -749,7 +756,8 @@ static void Task_MainMenuCheckBattery(u8 taskId)
+ static void Task_WaitForBatteryDryErrorWindow(u8 taskId)
+ {
+     RunTextPrinters();
+-    if (!IsTextPrinterActiveOnWindow(7) && (JOY_NEW(A_BUTTON)))
++    if (gSaveFileStatus != SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION
++     && !IsTextPrinterActiveOnWindow(7) && JOY_NEW(A_BUTTON))
+     {
+         ClearWindowTilemap(7);
+         ClearMainMenuWindowTilemap(&sWindowTemplates_MainMenu[7]);
+diff --git a/src/match_call.c b/src/match_call.c
+index 6728f9b..507341a 100644
+--- a/src/match_call.c
++++ b/src/match_call.c
+@@ -1511,7 +1511,7 @@ static u32 GetNumRematchTrainersFought(void)
+     u32 i, count;
+     for (i = 0, count = 0; i < REMATCH_SPECIAL_TRAINER_START; i++)
+     {
+-        if (HasTrainerBeenFought(gRematchTable[i].trainerIds[0]))
++        if (HasRematchTrainerBeenFought(&gRematchTable[i], 0))
+             count++;
+     }
+ 
+@@ -1527,7 +1527,7 @@ static u32 GetNthRematchTrainerFought(int n)
+ 
+     for (i = 0, count = 0; i < REMATCH_TABLE_ENTRIES; i++)
+     {
+-        if (HasTrainerBeenFought(gRematchTable[i].trainerIds[0]))
++        if (HasRematchTrainerBeenFought(&gRematchTable[i], 0))
+         {
+             if (count == n)
+                 return i;
+@@ -1858,6 +1858,8 @@ static bool32 ShouldTrainerRequestBattle(int matchCallId)
+ 
+     dewfordRand = gSaveBlock1Ptr->dewfordTrends[0].rand;
+     numRematchTrainersFought = GetNumRematchTrainersFought();
++    if (numRematchTrainersFought == 0)
++        return FALSE;
+     max = (numRematchTrainersFought * 13) / 10;
+     rand = ((dayCount ^ dewfordRand) + (dewfordRand ^ GetGameStat(GAME_STAT_TRAINER_BATTLES))) ^ otId;
+     n = rand % max;
+diff --git a/src/new_game.c b/src/new_game.c
+index 89a2bf4..0369000 100644
+--- a/src/new_game.c
++++ b/src/new_game.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_entry.h"
+ #include "clock.h"
+ #include "new_game.h"
+ #include "random.h"
+@@ -176,6 +177,8 @@ void NewGameInitData(void)
+     ResetPokedex();
+     ClearFrontierRecord();
+     ClearSav1();
++    HorizonSave_InitNewGame(HORIZON_REGION_HOENN);
++    HorizonEntry_InitFresh();
+     ClearSav3();
+     ClearAllMail();
+     gSaveBlock2Ptr->specialSaveWarpFlags = 0;
+@@ -212,6 +215,7 @@ void NewGameInitData(void)
+     ResetLotteryCorner();
+     UpdateDailySeed();
+     WarpToTruck();
++    HorizonEntry_Arrive(HORIZON_MAP_HOENN_TRUCK);
+     if (IS_FRLG)
+         RunScriptImmediately(EventScript_ResetAllMapFlagsFrlg);
+     else
+diff --git a/src/reload_save.c b/src/reload_save.c
+index f16714f..7fa7c98 100644
+--- a/src/reload_save.c
++++ b/src/reload_save.c
+@@ -1,5 +1,7 @@
+ #include "global.h"
+ #include "main.h"
++#include "main_menu.h"
++#include "reload_save.h"
+ #include "crt0.h"
+ #include "gpu_regs.h"
+ #include "m4a.h"
+@@ -14,8 +16,11 @@
+ // Used to gracefully exit after a link connection error
+ void ReloadSave(void)
+ {
++    bool8 loaded;
+     u16 imeBackup = REG_IME;
++
+     REG_IME = 0;
++    SetVBlankCallback(NULL);
+     RegisterRamReset(RESET_EWRAM);
+     ReInitializeEWRAM();
+     ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_FORCED_BLANK);
+@@ -26,9 +31,11 @@ void ReloadSave(void)
+     ResetMenuAndMonGlobals();
+     Save_ResetSaveCounters();
+     LoadGameSave(SAVE_NORMAL);
+-    if (gSaveFileStatus == SAVE_STATUS_EMPTY || gSaveFileStatus == SAVE_STATUS_CORRUPT)
++    // SAVE_STATUS_ERROR means a valid older slot was loaded.
++    loaded = gSaveFileStatus == SAVE_STATUS_OK || gSaveFileStatus == SAVE_STATUS_ERROR;
++    if (!loaded)
+         Sav2_ClearSetDefault();
+     SetPokemonCryStereo(gSaveBlock2Ptr->optionsSound);
+     InitHeap(gHeap, HEAP_SIZE);
+-    SetMainCallback2(CB2_ContinueSavedGame);
++    SetMainCallback2(loaded ? CB2_ContinueSavedGame : CB2_InitMainMenu);
+ }
+diff --git a/src/save.c b/src/save.c
+index 055b072..9c65727 100644
+--- a/src/save.c
++++ b/src/save.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_save.h"
+ #include "agb_flash.h"
+ #include "gba/flash_internal.h"
+ #include "fieldmap.h"
+@@ -11,12 +12,13 @@
+ #include "pokemon_storage_system.h"
+ #include "trainer_hill.h"
+ #include "link.h"
++#include "reload_save.h"
+ #include "constants/game_stat.h"
+ 
+ static u16 CalculateChecksum(void *, u16);
+ static bool8 ReadFlashSector(u8, struct SaveSector *);
+ static u8 GetSaveValidStatus(const struct SaveSectorLocation *);
+-static u8 CopySaveSlotData(u16, struct SaveSectorLocation *);
++static bool8 CopySaveSlotData(const struct SaveSectorLocation *);
+ static u8 TryWriteSector(u8, u8 *);
+ static u8 HandleWriteSector(u16, const struct SaveSectorLocation *);
+ static u8 HandleReplaceSector(u16, const struct SaveSectorLocation *);
+@@ -468,178 +470,137 @@ static u8 WriteSectorSignatureByte(u16 sectorId, const struct SaveSectorLocation
+     }
+ }
+ 
+-static u8 TryLoadSaveSlot(u16 sectorId, struct SaveSectorLocation *locations)
++static bool8 CanLoadSaveSlot(u8 status)
++{
++    return status == SAVE_STATUS_OK || status == SAVE_STATUS_ERROR;
++}
++
++static u8 TryLoadSaveSlot(u16 sectorId, const struct SaveSectorLocation *locations)
+ {
+     u8 status;
+-    gReadWriteSector = &gSaveDataBuffer;
++
+     if (sectorId != FULL_SAVE_SLOT)
+-    {
+-        // This function may not be used with a specific sector id
+-        status = SAVE_STATUS_ERROR;
+-    }
+-    else
+-    {
+-        status = GetSaveValidStatus(locations);
+-        CopySaveSlotData(FULL_SAVE_SLOT, locations);
+-    }
++        return SAVE_STATUS_CORRUPT;
+ 
++    gReadWriteSector = &gSaveDataBuffer;
++    status = GetSaveValidStatus(locations);
++    if (CanLoadSaveSlot(status)
++     && (!CopySaveSlotData(locations) || HorizonSave_ValidateLoaded() != HORIZON_SAVE_OK))
++        return SAVE_STATUS_CORRUPT;
+     return status;
+ }
+ 
+-// sectorId arg is ignored, this always reads the full save slot
+-static u8 CopySaveSlotData(u16 sectorId, struct SaveSectorLocation *locations)
++static bool8 CopySaveSlotData(const struct SaveSectorLocation *locations)
+ {
++    u32 copied = 0;
+     u16 i;
+-    u16 checksum;
+     u16 slotOffset = NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);
+-    u16 id;
+ 
+     for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)
+     {
++        u16 id;
+         ReadFlashSector(i + slotOffset, gReadWriteSector);
+-
+         id = gReadWriteSector->id;
+-        if (id == 0)
++        if (id >= NUM_SECTORS_PER_SLOT
++         || (copied & (1u << id))
++         || gReadWriteSector->signature != SECTOR_SIGNATURE
++         || gReadWriteSector->counter != gSaveCounter
++         || gReadWriteSector->checksum != CalculateChecksum(gReadWriteSector->data, locations[id].size))
++            continue;
++
++        if (id == SECTOR_ID_SAVEBLOCK2)
+             gLastWrittenSector = i;
+-
+-        checksum = CalculateChecksum(gReadWriteSector->data, locations[id].size);
+-
+-        // Only copy data for sectors whose signature and checksum fields are correct
+-        if (gReadWriteSector->signature == SECTOR_SIGNATURE && gReadWriteSector->checksum == checksum)
+-        {
+-            u16 j;
+-            for (j = 0; j < locations[id].size; j++)
+-                ((u8 *)locations[id].data)[j] = gReadWriteSector->data[j];
+-            CopyToSaveBlock3(id, gReadWriteSector);
+-        }
++        memcpy(locations[id].data, gReadWriteSector->data, locations[id].size);
++        CopyToSaveBlock3(id, gReadWriteSector);
++        copied |= 1u << id;
+     }
+-
+-    return SAVE_STATUS_OK;
++    return copied == (1u << NUM_SECTORS_PER_SLOT) - 1;
+ }
+ 
+-static u8 GetSaveValidStatus(const struct SaveSectorLocation *locations)
++// Assemble the record from valid SaveBlock1 chunks without changing live data.
++static u8 CheckSaveSlot(u16 slot, const struct SaveSectorLocation *locations, u32 *counter)
+ {
+-    u16 i;
+-    u16 checksum;
+-    u32 saveSlot1Counter = 0;
+-    u32 saveSlot2Counter = 0;
++    const u32 horizonStart = offsetof(struct SaveBlock1, horizonSave);
++    const u32 horizonEnd = horizonStart + HORIZON_SAVE_BYTES;
++    u8 horizonSave[HORIZON_SAVE_BYTES];
+     u32 validSectorFlags = 0;
+-    bool8 signatureValid = FALSE;
+-    u8 saveSlot1Status;
+-    u8 saveSlot2Status;
++    bool8 hasSignature = FALSE;
++    u16 i;
++    int result;
+ 
+-    // Check save slot 1
+     for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)
+     {
+-        ReadFlashSector(i, gReadWriteSector);
+-        if (gReadWriteSector->signature == SECTOR_SIGNATURE)
++        u16 id;
++        ReadFlashSector(i + slot * NUM_SECTORS_PER_SLOT, gReadWriteSector);
++        if (gReadWriteSector->signature != SECTOR_SIGNATURE)
++            continue;
++        hasSignature = TRUE;
++        id = gReadWriteSector->id;
++        if (id >= NUM_SECTORS_PER_SLOT)
++            return SAVE_STATUS_CORRUPT;
++        if (gReadWriteSector->checksum != CalculateChecksum(gReadWriteSector->data, locations[id].size)
++         || (validSectorFlags & (1u << id))
++         || gReadWriteSector->counter % NUM_SAVE_SLOTS != slot
++         || (validSectorFlags != 0 && *counter != gReadWriteSector->counter))
++            return SAVE_STATUS_CORRUPT;
++
++        *counter = gReadWriteSector->counter;
++        validSectorFlags |= 1u << id;
++        if (id >= SECTOR_ID_SAVEBLOCK1_START && id <= SECTOR_ID_SAVEBLOCK1_END)
+         {
+-            signatureValid = TRUE;
+-            checksum = CalculateChecksum(gReadWriteSector->data, locations[gReadWriteSector->id].size);
+-            if (gReadWriteSector->checksum == checksum)
+-            {
+-                saveSlot1Counter = gReadWriteSector->counter;
+-                validSectorFlags |= 1 << gReadWriteSector->id;
+-            }
++            u32 chunkStart = sSaveSlotLayout[id].offset;
++            u32 copyStart = max(chunkStart, horizonStart);
++            u32 copyEnd = min(chunkStart + locations[id].size, horizonEnd);
++            if (copyStart < copyEnd)
++                memcpy(horizonSave + (copyStart - horizonStart),
++                       gReadWriteSector->data + (copyStart - chunkStart), copyEnd - copyStart);
+         }
+     }
+ 
+-    if (signatureValid)
+-    {
+-        if (validSectorFlags == (1 << NUM_SECTORS_PER_SLOT) - 1)
+-            saveSlot1Status = SAVE_STATUS_OK;
+-        else
+-            saveSlot1Status = SAVE_STATUS_ERROR;
+-    }
+-    else
+-    {
+-        // No sectors in slot 1 have the correct signature, treat it as empty
+-        saveSlot1Status = SAVE_STATUS_EMPTY;
+-    }
+-
+-    validSectorFlags = 0;
+-    signatureValid = FALSE;
++    if (!hasSignature)
++        return SAVE_STATUS_EMPTY;
++    if (validSectorFlags != (1u << NUM_SECTORS_PER_SLOT) - 1)
++        return SAVE_STATUS_CORRUPT;
+ 
+-    // Check save slot 2
+-    for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)
+-    {
+-        ReadFlashSector(i + NUM_SECTORS_PER_SLOT, gReadWriteSector);
+-        if (gReadWriteSector->signature == SECTOR_SIGNATURE)
+-        {
+-            signatureValid = TRUE;
+-            checksum = CalculateChecksum(gReadWriteSector->data, locations[gReadWriteSector->id].size);
+-            if (gReadWriteSector->checksum == checksum)
+-            {
+-                saveSlot2Counter = gReadWriteSector->counter;
+-                validSectorFlags |= 1 << gReadWriteSector->id;
+-            }
+-        }
+-    }
++    result = HorizonSave_ValidateBuffer(horizonSave);
++    if (result == HORIZON_SAVE_UNSUPPORTED_VERSION)
++        return SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION;
++    return result == HORIZON_SAVE_OK ? SAVE_STATUS_OK : SAVE_STATUS_CORRUPT;
++}
+ 
+-    if (signatureValid)
+-    {
+-        if (validSectorFlags == (1 << NUM_SECTORS_PER_SLOT) - 1)
+-            saveSlot2Status = SAVE_STATUS_OK;
+-        else
+-            saveSlot2Status = SAVE_STATUS_ERROR;
+-    }
+-    else
+-    {
+-        // No sectors in slot 2 have the correct signature, treat it as empty.
+-        saveSlot2Status = SAVE_STATUS_EMPTY;
+-    }
++static u8 GetSaveValidStatus(const struct SaveSectorLocation *locations)
++{
++    u32 counters[NUM_SAVE_SLOTS] = {0};
++    u8 statuses[NUM_SAVE_SLOTS];
++    u8 slot, selected = NUM_SAVE_SLOTS;
+ 
+-    if (saveSlot1Status == SAVE_STATUS_OK && saveSlot2Status == SAVE_STATUS_OK)
++    for (slot = 0; slot < NUM_SAVE_SLOTS; slot++)
+     {
+-        if ((saveSlot1Counter == -1 && saveSlot2Counter ==  0)
+-         || (saveSlot1Counter ==  0 && saveSlot2Counter == -1))
+-        {
+-            if ((unsigned)(saveSlot1Counter + 1) < (unsigned)(saveSlot2Counter + 1))
+-                gSaveCounter = saveSlot2Counter;
+-            else
+-                gSaveCounter = saveSlot1Counter;
+-        }
+-        else
++        statuses[slot] = CheckSaveSlot(slot, locations, &counters[slot]);
++        if (statuses[slot] == SAVE_STATUS_OK || statuses[slot] == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
+         {
+-            if (saveSlot1Counter < saveSlot2Counter)
+-                gSaveCounter = saveSlot2Counter;
+-            else
+-                gSaveCounter = saveSlot1Counter;
++            // Compare serial save counters, including rollover from UINT32_MAX to 0.
++            if (selected == NUM_SAVE_SLOTS || counters[slot] - counters[selected] < 0x80000000u)
++                selected = slot;
+         }
+-        return SAVE_STATUS_OK;
+     }
+ 
+-    // One or both save slots are not OK
+-
+-    if (saveSlot1Status == SAVE_STATUS_OK)
++    if (selected == NUM_SAVE_SLOTS)
+     {
+-        gSaveCounter = saveSlot1Counter;
+-        if (saveSlot2Status == SAVE_STATUS_ERROR)
+-            return SAVE_STATUS_ERROR; // Slot 2 errored
+-        return SAVE_STATUS_OK; // Slot 1 is OK, slot 2 is empty
+-    }
+-
+-    if (saveSlot2Status == SAVE_STATUS_OK)
+-    {
+-        gSaveCounter = saveSlot2Counter;
+-        if (saveSlot1Status == SAVE_STATUS_ERROR)
+-            return SAVE_STATUS_ERROR; // Slot 1 errored
+-        return SAVE_STATUS_OK; // Slot 2 is OK, slot 1 is empty
++        gSaveCounter = 0;
++        gLastWrittenSector = 0;
++        if (statuses[0] == SAVE_STATUS_EMPTY && statuses[1] == SAVE_STATUS_EMPTY)
++            return SAVE_STATUS_EMPTY;
++        return SAVE_STATUS_CORRUPT;
+     }
+ 
+-    // Neither slot is OK, check if both are empty
+-    if (saveSlot1Status == SAVE_STATUS_EMPTY
+-     && saveSlot2Status == SAVE_STATUS_EMPTY)
++    gSaveCounter = counters[selected];
++    if (statuses[selected] == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
+     {
+-        gSaveCounter = 0;
+         gLastWrittenSector = 0;
+-        return SAVE_STATUS_EMPTY;
++        return SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION;
+     }
+-
+-    // Both slots errored
+-    gSaveCounter = 0;
+-    gLastWrittenSector = 0;
+-    return SAVE_STATUS_CORRUPT;
++    return statuses[1 - selected] == SAVE_STATUS_CORRUPT ? SAVE_STATUS_ERROR : SAVE_STATUS_OK;
+ }
+ 
+ static u8 TryLoadSaveSector(u8 sectorId, u8 *data, u16 size)
+@@ -715,8 +676,11 @@ u8 HandleSavingData(u8 saveType)
+     u8 i;
+     u32 *backupVar = gTrainerHillVBlankCounter;
+ 
++    if (gSaveFileStatus == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
++        return SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION;
+     gTrainerHillVBlankCounter = NULL;
+     UpdateSaveAddresses();
++    HorizonSave_PrepareForCommit();
+     switch (saveType)
+     {
+     case SAVE_HALL_OF_FAME_ERASE_BEFORE:
+@@ -778,7 +742,11 @@ u8 TrySavingData(u8 saveType)
+         return SAVE_STATUS_ERROR;
+     }
+ 
+-    HandleSavingData(saveType);
++    if (HandleSavingData(saveType) == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
++    {
++        gSaveAttemptStatus = SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION;
++        return SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION;
++    }
+     if (!gDamagedSaveSectors)
+     {
+         gSaveAttemptStatus = SAVE_STATUS_OK;
+@@ -792,54 +760,94 @@ u8 TrySavingData(u8 saveType)
+     }
+ }
+ 
++static void AbortLinkSave(void)
++{
++    CloseLink();
++    SetWirelessCommType0();
++    gMain.callback1 = NULL;
++    gSoftResetDisabled = FALSE;
++    SetMainCallback2(ReloadSave);
++}
++
+ bool8 LinkFullSave_Init(void)
+ {
+-    if (gFlashMemoryPresent != TRUE)
++    if (gFlashMemoryPresent != TRUE || gSaveFileStatus == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
++    {
++        AbortLinkSave();
+         return TRUE;
++    }
+     UpdateSaveAddresses();
+     CopyPartyAndObjectsToSave();
++    HorizonSave_PrepareForCommit();
+     RestoreSaveBackupVarsAndIncrement(gRamSaveSectorLocations);
+     return FALSE;
+ }
+ 
+-bool8 LinkFullSave_WriteSector(void)
++enum LinkFullSaveResult LinkFullSave_WriteSector(void)
+ {
+-    u8 status = HandleWriteIncrementalSector(NUM_SECTORS_PER_SLOT, gRamSaveSectorLocations);
++    u8 status;
++
++    if (gSaveFileStatus == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
++    {
++        AbortLinkSave();
++        return LINK_FULL_SAVE_FAILED;
++    }
++    status = HandleWriteIncrementalSector(NUM_SECTORS_PER_SLOT, gRamSaveSectorLocations);
+     if (gDamagedSaveSectors)
++    {
+         DoSaveFailedScreen(SAVE_NORMAL);
++        return LINK_FULL_SAVE_FAILED;
++    }
+ 
+-    // In this case "error" either means that an actual error was encountered
+-    // or that the given max sector has been reached (meaning it has finished successfully).
+-    // If there was an actual error the save failed screen above will also be shown.
+-    if (status == SAVE_STATUS_ERROR)
+-        return TRUE;
+-    else
+-        return FALSE;
++    // The incremental writer also returns SAVE_STATUS_ERROR at the sector limit.
++    return status == SAVE_STATUS_ERROR ? LINK_FULL_SAVE_FINISHED : LINK_FULL_SAVE_IN_PROGRESS;
+ }
+ 
+ bool8 LinkFullSave_ReplaceLastSector(void)
+ {
++    if (gSaveFileStatus == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
++    {
++        AbortLinkSave();
++        return TRUE;
++    }
+     HandleReplaceSectorAndVerify(NUM_SECTORS_PER_SLOT, gRamSaveSectorLocations);
+     if (gDamagedSaveSectors)
++    {
+         DoSaveFailedScreen(SAVE_NORMAL);
++        return TRUE;
++    }
+     return FALSE;
+ }
+ 
+ bool8 LinkFullSave_SetLastSectorSignature(void)
+ {
++    if (gSaveFileStatus == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
++    {
++        AbortLinkSave();
++        return TRUE;
++    }
+     CopySectorSignatureByte(NUM_SECTORS_PER_SLOT, gRamSaveSectorLocations);
+     if (gDamagedSaveSectors)
++    {
+         DoSaveFailedScreen(SAVE_NORMAL);
++        return TRUE;
++    }
+     return FALSE;
+ }
+ 
+ bool8 WriteSaveBlock2(void)
+ {
++    if (gSaveFileStatus == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
++    {
++        AbortLinkSave();
++        return TRUE;
++    }
+     if (gFlashMemoryPresent != TRUE)
+         return TRUE;
+ 
+     UpdateSaveAddresses();
+     CopyPartyAndObjectsToSave();
++    HorizonSave_PrepareForCommit();
+     RestoreSaveBackupVars(gRamSaveSectorLocations);
+ 
+     // Because RestoreSaveBackupVars is called immediately prior, gIncrementalSectorId will always be 0 below,
+@@ -854,7 +862,13 @@ bool8 WriteSaveBlock2(void)
+ bool8 WriteSaveBlock1Sector(void)
+ {
+     bool32 finished = FALSE;
+-    u16 sectorId = ++gIncrementalSectorId; // Because WriteSaveBlock2 will have been called prior, this will be SECTOR_ID_SAVEBLOCK1_START
++    u16 sectorId;
++    if (gSaveFileStatus == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION)
++    {
++        AbortLinkSave();
++        return FALSE;
++    }
++    sectorId = ++gIncrementalSectorId; // Because WriteSaveBlock2 will have been called prior, this will be SECTOR_ID_SAVEBLOCK1_START
+     if (sectorId <= SECTOR_ID_SAVEBLOCK1_END)
+     {
+         // Write a single sector of SaveBlock1
+@@ -892,7 +906,8 @@ u8 LoadGameSave(u8 saveType)
+     case SAVE_NORMAL:
+     default:
+         status = TryLoadSaveSlot(FULL_SAVE_SLOT, gRamSaveSectorLocations);
+-        CopyPartyAndObjectsFromSave();
++        if (CanLoadSaveSlot(status))
++            CopyPartyAndObjectsFromSave();
+         gSaveFileStatus = status;
+         gGameContinueCallback = NULL;
+         break;
+@@ -923,14 +938,15 @@ u16 GetSaveBlocksPointersBaseOffset(void)
+     if (gFlashMemoryPresent != TRUE)
+         return 0;
+     UpdateSaveAddresses();
+-    GetSaveValidStatus(gRamSaveSectorLocations);
++    if (!CanLoadSaveSlot(GetSaveValidStatus(gRamSaveSectorLocations)))
++        return 0;
+     slotOffset = NUM_SECTORS_PER_SLOT * (gSaveCounter % NUM_SAVE_SLOTS);
+     for (i = 0; i < NUM_SECTORS_PER_SLOT; i++)
+     {
+         ReadFlashSector(i + slotOffset, gReadWriteSector);
+ 
+         // Base offset for SaveBlock2 is calculated using the trainer id
+-        if (gReadWriteSector->id == SECTOR_ID_SAVEBLOCK2)
++        if (sector->id == SECTOR_ID_SAVEBLOCK2 && sector->signature == SECTOR_SIGNATURE)
+             return sector->data[offsetof(struct SaveBlock2, playerTrainerId[0])] +
+                    sector->data[offsetof(struct SaveBlock2, playerTrainerId[1])] +
+                    sector->data[offsetof(struct SaveBlock2, playerTrainerId[2])] +
+@@ -1016,8 +1032,8 @@ void Task_LinkFullSave(u8 taskId)
+     case 3:
+         if (!tInBattleTower)
+             SetContinueGameWarpStatusToDynamicWarp();
+-        LinkFullSave_Init();
+-        tState = 4;
++        if (!LinkFullSave_Init())
++            tState = 4;
+         break;
+     case 4:
+         if (++tTimer == 5)
+@@ -1027,14 +1043,17 @@ void Task_LinkFullSave(u8 taskId)
+         }
+         break;
+     case 5:
+-        if (LinkFullSave_WriteSector())
++    {
++        enum LinkFullSaveResult result = LinkFullSave_WriteSector();
++        if (result == LINK_FULL_SAVE_FINISHED)
+             tState = 6;
+-        else
+-            tState = 4; // Not finished, delay again
++        else if (result == LINK_FULL_SAVE_IN_PROGRESS)
++            tState = 4;
+         break;
++    }
+     case 6:
+-        LinkFullSave_ReplaceLastSector();
+-        tState = 7;
++        if (!LinkFullSave_ReplaceLastSector())
++            tState = 7;
+         break;
+     case 7:
+         if (!tInBattleTower)
+@@ -1043,11 +1062,8 @@ void Task_LinkFullSave(u8 taskId)
+         tState = 8;
+         break;
+     case 8:
+-        if (IsLinkTaskFinished())
+-        {
+-            LinkFullSave_SetLastSectorSignature();
++        if (IsLinkTaskFinished() && !LinkFullSave_SetLastSectorSignature())
+             tState = 9;
+-        }
+         break;
+     case 9:
+         SetLinkStandbyCallback();
+diff --git a/src/title_screen.c b/src/title_screen.c
+index cd85d7d..14cd89a 100644
+--- a/src/title_screen.c
++++ b/src/title_screen.c
+@@ -8,6 +8,8 @@
+ #include "clear_save_data_menu.h"
+ #include "decompress.h"
+ #include "event_data.h"
++#include "horizon_gba_save.h"
++#include "save.h"
+ #include "intro.h"
+ #include "m4a.h"
+ #include "main.h"
+@@ -780,10 +782,13 @@ static void Task_TitleScreenPhase2(u8 taskId)
+ // Show Rayquaza silhouette and process main title screen input
+ static void Task_TitleScreenPhase3(u8 taskId)
+ {
+-    if (QUICKSTART && JOY_NEW(SELECT_BUTTON))
++    bool8 protectedSave = gSaveFileStatus == SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION;
++
++    if (!protectedSave && QUICKSTART && JOY_NEW(SELECT_BUTTON))
+         Quickstart();
+ 
+-    if (JOY_NEW(A_BUTTON) || JOY_NEW(START_BUTTON))
++    if (JOY_NEW(A_BUTTON | START_BUTTON)
++     || (protectedSave && JOY_HELD(CLEAR_SAVE_BUTTON_COMBO) == CLEAR_SAVE_BUTTON_COMBO))
+     {
+         FadeOutBGM(4);
+         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_WHITEALPHA);
+diff --git a/src/trade.c b/src/trade.c
+index ece527d..cfbd2aa 100644
+--- a/src/trade.c
++++ b/src/trade.c
+@@ -4729,7 +4729,8 @@ static void CB2_SaveAndEndTrade(void)
+             MysteryGift_TryIncrementStat(CARD_STAT_NUM_TRADES, gLinkPlayers[GetMultiplayerId() ^ 1].trainerId);
+ 
+         SetContinueGameWarpStatusToDynamicWarp();
+-        LinkFullSave_Init();
++        if (LinkFullSave_Init())
++            return;
+         gMain.state++;
+         sTradeAnim->timer = 0;
+         break;
+@@ -4738,7 +4739,11 @@ static void CB2_SaveAndEndTrade(void)
+             gMain.state++;
+         break;
+     case 52:
+-        if (LinkFullSave_WriteSector())
++    {
++        enum LinkFullSaveResult result = LinkFullSave_WriteSector();
++        if (result == LINK_FULL_SAVE_FAILED)
++            return;
++        if (result == LINK_FULL_SAVE_FINISHED)
+         {
+             ClearContinueGameWarpStatus2();
+             gMain.state = 4;
+@@ -4750,8 +4755,10 @@ static void CB2_SaveAndEndTrade(void)
+             gMain.state = 51;
+         }
+         break;
++    }
+     case 4:
+-        LinkFullSave_ReplaceLastSector();
++        if (LinkFullSave_ReplaceLastSector())
++            return;
+         gMain.state = 40;
+         sTradeAnim->timer = 0;
+         break;
+@@ -4779,7 +4786,8 @@ static void CB2_SaveAndEndTrade(void)
+     case 42:
+         if (_IsLinkTaskFinished())
+         {
+-            LinkFullSave_SetLastSectorSignature();
++            if (LinkFullSave_SetLastSectorSignature())
++                return;
+             gMain.state = 5;
+         }
+         break;
+@@ -5026,7 +5034,8 @@ static void CB2_SaveAndEndWirelessTrade(void)
+             StringExpandPlaceholders(gStringVar4, gText_SavingDontTurnOffPower);
+             DrawTextOnTradeWindow(0, gStringVar4, 0);
+             IncrementGameStat(GAME_STAT_POKEMON_TRADES);
+-            LinkFullSave_Init();
++            if (LinkFullSave_Init())
++                return;
+             sTradeAnim->timer = 0;
+         }
+         break;
+@@ -5035,7 +5044,11 @@ static void CB2_SaveAndEndWirelessTrade(void)
+             gMain.state = 4;
+         break;
+     case 4:
+-        if (LinkFullSave_WriteSector())
++    {
++        enum LinkFullSaveResult result = LinkFullSave_WriteSector();
++        if (result == LINK_FULL_SAVE_FAILED)
++            return;
++        if (result == LINK_FULL_SAVE_FINISHED)
+         {
+             gMain.state = 5;
+         }
+@@ -5045,8 +5058,10 @@ static void CB2_SaveAndEndWirelessTrade(void)
+             gMain.state = 3;
+         }
+         break;
++    }
+     case 5:
+-        LinkFullSave_ReplaceLastSector();
++        if (LinkFullSave_ReplaceLastSector())
++            return;
+         gMain.state = 6;
+         sTradeAnim->timer = 0;
+         break;
+@@ -5074,7 +5089,8 @@ static void CB2_SaveAndEndWirelessTrade(void)
+     case 8:
+         if (_IsLinkTaskFinished())
+         {
+-            LinkFullSave_SetLastSectorSignature();
++            if (LinkFullSave_SetLastSectorSignature())
++                return;
+             gMain.state = 9;
+         }
+         break;
+diff --git a/src/vs_seeker.c b/src/vs_seeker.c
+index ec4a6d0..313b4dc 100644
+--- a/src/vs_seeker.c
++++ b/src/vs_seeker.c
+@@ -578,13 +578,9 @@
+     if (tableId >= REMATCH_SPECIAL_TRAINER_START)
+         return GetCurrentGymLeaderRematchLevel();
+ 
+-    while (!HasTrainerBeenFought(gRematchTable[tableId].trainerIds[rematchTrainerIdx-1]))
+-    {
+-        if (rematchTrainerIdx== 0)
+-            break;
+-
++    while (rematchTrainerIdx != 0
++           && !HasRematchTrainerBeenFought(&gRematchTable[tableId], rematchTrainerIdx - 1))
+         rematchTrainerIdx--;
+-    }
+ 
+     return gRematchTable[tableId].trainerIds[rematchTrainerIdx];
+ }

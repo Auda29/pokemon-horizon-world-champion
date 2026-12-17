@@ -1,0 +1,5457 @@
+{
+  "schema_version": 1,
+  "donor_commit": "1dc13dcea40c04ab53f1f607de46023dc409ef20",
+  "audit_csv_sha256": {
+    "maps.csv": "868dc7ff6e6e5bf0412e9d5e2ae3b080b0a80a409a13e35c6c470f7200191b04",
+    "exclusions.csv": "a7741342f0b55fcd96b15a58ce295332a6708a2b85641fb27f99004edb0819dc"
+  },
+  "reservations": {
+    "native_flags": {
+      "fly": [
+        "0x4D3",
+        "0x4E1"
+      ],
+      "puzzle_mirrors": [
+        "0x4E2",
+        "0x4EF"
+      ]
+    },
+    "native_vars": {
+      "puzzle_and_league": [
+        "0x40DB",
+        "0x40DC"
+      ]
+    },
+    "hzsv_flags": {
+      "story_and_variants": [
+        128,
+        175
+      ],
+      "gym_tm_delivery": [
+        176,
+        183
+      ],
+      "field_action_pickups": [
+        184,
+        191
+      ],
+      "bosses_puzzles_world_state": [
+        192,
+        215
+      ],
+      "legacy_geometry_migration": [
+        216,
+        216
+      ]
+    },
+    "hzsv_preserved_flags": {
+      "entry": [
+        224,
+        235
+      ],
+      "pass": [
+        248,
+        248
+      ]
+    }
+  },
+  "maps": [
+    {
+      "packed_id": "0x4D00",
+      "stable_id": "0x04000001",
+      "donor_id": 415,
+      "header": "TWINLEAF_TOWN_PLAYER_HOUSE_2F",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D01",
+      "stable_id": "0x04000002",
+      "donor_id": 391,
+      "header": "ROUTE_219",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D02",
+      "stable_id": "0x04000102",
+      "donor_id": 411,
+      "header": "TWINLEAF_TOWN",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D03",
+      "stable_id": "0x04000103",
+      "donor_id": 414,
+      "header": "TWINLEAF_TOWN_PLAYER_HOUSE_1F",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D04",
+      "stable_id": "0x04000104",
+      "donor_id": 412,
+      "header": "TWINLEAF_TOWN_RIVAL_HOUSE_1F",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D05",
+      "stable_id": "0x04000105",
+      "donor_id": 413,
+      "header": "TWINLEAF_TOWN_RIVAL_HOUSE_2F",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D06",
+      "stable_id": "0x04000106",
+      "donor_id": 342,
+      "header": "ROUTE_201",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D07",
+      "stable_id": "0x04000107",
+      "donor_id": 334,
+      "header": "VERITY_LAKEFRONT",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x4D08",
+      "stable_id": "0x04000108",
+      "donor_id": 312,
+      "header": "LAKE_VERITY",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        96,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x4D09",
+      "stable_id": "0x04000109",
+      "donor_id": 418,
+      "header": "SANDGEM_TOWN",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D0A",
+      "stable_id": "0x0400010A",
+      "donor_id": 422,
+      "header": "SANDGEM_TOWN_POKEMON_RESEARCH_LAB",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D0B",
+      "stable_id": "0x0400010B",
+      "donor_id": 420,
+      "header": "SANDGEM_TOWN_POKECENTER_1F",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D0C",
+      "stable_id": "0x0400010C",
+      "donor_id": 421,
+      "header": "SANDGEM_TOWN_POKECENTER_2F",
+      "disposition": "upgrade M3 in place / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x4D0D",
+      "stable_id": "0x0400010D",
+      "donor_id": 419,
+      "header": "SANDGEM_TOWN_MART",
+      "disposition": "upgrade M3 in place",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5000",
+      "stable_id": "0x04015000",
+      "donor_id": 3,
+      "header": "JUBILIFE_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5001",
+      "stable_id": "0x04015001",
+      "donor_id": 4,
+      "header": "JUBILIFE_CITY_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5002",
+      "stable_id": "0x04015002",
+      "donor_id": 6,
+      "header": "JUBILIFE_CITY_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5003",
+      "stable_id": "0x04015003",
+      "donor_id": 7,
+      "header": "JUBILIFE_CITY_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5004",
+      "stable_id": "0x04015004",
+      "donor_id": 8,
+      "header": "POKETCH_CO_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5005",
+      "stable_id": "0x04015005",
+      "donor_id": 9,
+      "header": "POKETCH_CO_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5006",
+      "stable_id": "0x04015006",
+      "donor_id": 10,
+      "header": "POKETCH_CO_3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5007",
+      "stable_id": "0x04015007",
+      "donor_id": 11,
+      "header": "JUBILIFE_TV_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5008",
+      "stable_id": "0x04015008",
+      "donor_id": 12,
+      "header": "JUBILIFE_TV_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5009",
+      "stable_id": "0x04015009",
+      "donor_id": 13,
+      "header": "JUBILIFE_TV_3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x500A",
+      "stable_id": "0x0401500A",
+      "donor_id": 14,
+      "header": "JUBILIFE_TV_4F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x500B",
+      "stable_id": "0x0401500B",
+      "donor_id": 15,
+      "header": "JUBILIFE_TV_2F_GALLERY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x500C",
+      "stable_id": "0x0401500C",
+      "donor_id": 18,
+      "header": "JUBILIFE_TV_ELEVATOR",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x500D",
+      "stable_id": "0x0401500D",
+      "donor_id": 19,
+      "header": "JUBILIFE_CITY_SOUTH_HOUSE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x500E",
+      "stable_id": "0x0401500E",
+      "donor_id": 20,
+      "header": "JUBILIFE_CITY_SOUTH_HOUSE_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x500F",
+      "stable_id": "0x0401500F",
+      "donor_id": 24,
+      "header": "JUBILIFE_CITY_CONDOMINIUMS_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5010",
+      "stable_id": "0x04015010",
+      "donor_id": 25,
+      "header": "JUBILIFE_CITY_CONDOMINIUMS_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5011",
+      "stable_id": "0x04015011",
+      "donor_id": 29,
+      "header": "TRAINERS_SCHOOL",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5012",
+      "stable_id": "0x04015012",
+      "donor_id": 30,
+      "header": "JUBILIFE_CITY_SOUTHWEST_HOUSE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5013",
+      "stable_id": "0x04015013",
+      "donor_id": 33,
+      "header": "CANALAVE_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5014",
+      "stable_id": "0x04015014",
+      "donor_id": 34,
+      "header": "CANALAVE_CITY_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5015",
+      "stable_id": "0x04015015",
+      "donor_id": 35,
+      "header": "CANALAVE_CITY_GYM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5016",
+      "stable_id": "0x04015016",
+      "donor_id": 36,
+      "header": "CANALAVE_CITY_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5017",
+      "stable_id": "0x04015017",
+      "donor_id": 37,
+      "header": "CANALAVE_CITY_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5018",
+      "stable_id": "0x04015018",
+      "donor_id": 38,
+      "header": "CANALAVE_LIBRARY_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5019",
+      "stable_id": "0x04015019",
+      "donor_id": 39,
+      "header": "CANALAVE_LIBRARY_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x501A",
+      "stable_id": "0x0401501A",
+      "donor_id": 40,
+      "header": "CANALAVE_LIBRARY_3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x501B",
+      "stable_id": "0x0401501B",
+      "donor_id": 41,
+      "header": "CANALAVE_CITY_SOUTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x501C",
+      "stable_id": "0x0401501C",
+      "donor_id": 42,
+      "header": "CANALAVE_CITY_EAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x501D",
+      "stable_id": "0x0401501D",
+      "donor_id": 44,
+      "header": "CANALAVE_CITY_SAILOR_ELDRITCH_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x501E",
+      "stable_id": "0x0401501E",
+      "donor_id": 45,
+      "header": "OREBURGH_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x501F",
+      "stable_id": "0x0401501F",
+      "donor_id": 46,
+      "header": "OREBURGH_CITY_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5020",
+      "stable_id": "0x04015020",
+      "donor_id": 47,
+      "header": "OREBURGH_CITY_GYM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5021",
+      "stable_id": "0x04015021",
+      "donor_id": 48,
+      "header": "OREBURGH_CITY_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5022",
+      "stable_id": "0x04015022",
+      "donor_id": 49,
+      "header": "OREBURGH_CITY_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5023",
+      "stable_id": "0x04015023",
+      "donor_id": 50,
+      "header": "OREBURGH_CITY_NORTHWEST_HOUSE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5024",
+      "stable_id": "0x04015024",
+      "donor_id": 51,
+      "header": "OREBURGH_CITY_NORTHWEST_HOUSE_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5025",
+      "stable_id": "0x04015025",
+      "donor_id": 54,
+      "header": "OREBURGH_CITY_NORTH_HOUSE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5026",
+      "stable_id": "0x04015026",
+      "donor_id": 55,
+      "header": "OREBURGH_CITY_NORTH_HOUSE_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5027",
+      "stable_id": "0x04015027",
+      "donor_id": 58,
+      "header": "OREBURGH_CITY_MIDDLE_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5028",
+      "stable_id": "0x04015028",
+      "donor_id": 59,
+      "header": "MINING_MUSEUM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5029",
+      "stable_id": "0x04015029",
+      "donor_id": 60,
+      "header": "OREBURGH_CITY_WEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x502A",
+      "stable_id": "0x0401502A",
+      "donor_id": 61,
+      "header": "OREBURGH_CITY_EAST_HOUSE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x502B",
+      "stable_id": "0x0401502B",
+      "donor_id": 62,
+      "header": "OREBURGH_CITY_EAST_HOUSE_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x502C",
+      "stable_id": "0x0401502C",
+      "donor_id": 64,
+      "header": "OREBURGH_CITY_SOUTH_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x502D",
+      "stable_id": "0x0401502D",
+      "donor_id": 65,
+      "header": "ETERNA_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x502E",
+      "stable_id": "0x0401502E",
+      "donor_id": 66,
+      "header": "ETERNA_CITY_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x502F",
+      "stable_id": "0x0401502F",
+      "donor_id": 67,
+      "header": "ETERNA_CITY_GYM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5030",
+      "stable_id": "0x04015030",
+      "donor_id": 69,
+      "header": "ETERNA_CITY_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5031",
+      "stable_id": "0x04015031",
+      "donor_id": 70,
+      "header": "ETERNA_CITY_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5032",
+      "stable_id": "0x04015032",
+      "donor_id": 71,
+      "header": "CYCLE_SHOP",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5033",
+      "stable_id": "0x04015033",
+      "donor_id": 72,
+      "header": "TEAM_GALACTIC_ETERNA_BUILDING_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5034",
+      "stable_id": "0x04015034",
+      "donor_id": 73,
+      "header": "TEAM_GALACTIC_ETERNA_BUILDING_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5035",
+      "stable_id": "0x04015035",
+      "donor_id": 74,
+      "header": "TEAM_GALACTIC_ETERNA_BUILDING_3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5036",
+      "stable_id": "0x04015036",
+      "donor_id": 75,
+      "header": "TEAM_GALACTIC_ETERNA_BUILDING_4F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5037",
+      "stable_id": "0x04015037",
+      "donor_id": 76,
+      "header": "ETERNA_CITY_CONDOMINIUMS_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5038",
+      "stable_id": "0x04015038",
+      "donor_id": 77,
+      "header": "ETERNA_CITY_CONDOMINIUMS_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5039",
+      "stable_id": "0x04015039",
+      "donor_id": 78,
+      "header": "ETERNA_CITY_CONDOMINIUMS_3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x503A",
+      "stable_id": "0x0401503A",
+      "donor_id": 80,
+      "header": "ROUTE_206_CYCLING_ROAD_NORTH_GATE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x503B",
+      "stable_id": "0x0401503B",
+      "donor_id": 81,
+      "header": "ETERNA_CITY_HERB_SHOP",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x503C",
+      "stable_id": "0x0401503C",
+      "donor_id": 82,
+      "header": "ETERNA_CITY_SOUTH_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x503D",
+      "stable_id": "0x0401503D",
+      "donor_id": 83,
+      "header": "ETERNA_CITY_EAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x503E",
+      "stable_id": "0x0401503E",
+      "donor_id": 84,
+      "header": "ETERNA_CITY_UNDERGROUND_MAN_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x503F",
+      "stable_id": "0x0401503F",
+      "donor_id": 86,
+      "header": "HEARTHOME_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5040",
+      "stable_id": "0x04015040",
+      "donor_id": 87,
+      "header": "HEARTHOME_CITY_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5041",
+      "stable_id": "0x04015041",
+      "donor_id": 88,
+      "header": "HEARTHOME_CITY_GYM_ENTRANCE_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5042",
+      "stable_id": "0x04015042",
+      "donor_id": 89,
+      "header": "HEARTHOME_CITY_GYM_TRAINER_ROOM_1",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5043",
+      "stable_id": "0x04015043",
+      "donor_id": 90,
+      "header": "HEARTHOME_CITY_GYM_TRAINER_ROOM_2",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5044",
+      "stable_id": "0x04015044",
+      "donor_id": 91,
+      "header": "HEARTHOME_CITY_GYM_LEADER_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5045",
+      "stable_id": "0x04015045",
+      "donor_id": 101,
+      "header": "HEARTHOME_CITY_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5046",
+      "stable_id": "0x04015046",
+      "donor_id": 102,
+      "header": "HEARTHOME_CITY_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5047",
+      "stable_id": "0x04015047",
+      "donor_id": 103,
+      "header": "HEARTHOME_CITY_SOUTHEAST_HOUSE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5048",
+      "stable_id": "0x04015048",
+      "donor_id": 104,
+      "header": "HEARTHOME_CITY_SOUTHEAST_HOUSE_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5049",
+      "stable_id": "0x04015049",
+      "donor_id": 105,
+      "header": "HEARTHOME_CITY_SOUTHEAST_HOUSE_ELEVATOR",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x504A",
+      "stable_id": "0x0401504A",
+      "donor_id": 106,
+      "header": "HEARTHOME_CITY_POKEMON_FAN_CLUB",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x504B",
+      "stable_id": "0x0401504B",
+      "donor_id": 109,
+      "header": "ROUTE_208_GATE_TO_HEARTHOME_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x504C",
+      "stable_id": "0x0401504C",
+      "donor_id": 110,
+      "header": "ROUTE_209_GATE_TO_HEARTHOME_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x504D",
+      "stable_id": "0x0401504D",
+      "donor_id": 111,
+      "header": "ROUTE_212_GATE_TO_HEARTHOME_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x504E",
+      "stable_id": "0x0401504E",
+      "donor_id": 112,
+      "header": "HEARTHOME_CITY_NORTHEAST_HOUSE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x504F",
+      "stable_id": "0x0401504F",
+      "donor_id": 113,
+      "header": "HEARTHOME_CITY_NORTHEAST_HOUSE_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5050",
+      "stable_id": "0x04015050",
+      "donor_id": 114,
+      "header": "HEARTHOME_CITY_NORTHEAST_HOUSE_ELEVATOR",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5051",
+      "stable_id": "0x04015051",
+      "donor_id": 115,
+      "header": "HEARTHOME_CITY_NORTHWEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5052",
+      "stable_id": "0x04015052",
+      "donor_id": 117,
+      "header": "CONTEST_HALL_LOBBY",
+      "disposition": "frontage / story only",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5053",
+      "stable_id": "0x04015053",
+      "donor_id": 119,
+      "header": "FOREIGN_BUILDING",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5054",
+      "stable_id": "0x04015054",
+      "donor_id": 120,
+      "header": "PASTORIA_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5055",
+      "stable_id": "0x04015055",
+      "donor_id": 121,
+      "header": "PASTORIA_CITY_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5056",
+      "stable_id": "0x04015056",
+      "donor_id": 122,
+      "header": "PASTORIA_CITY_GYM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5057",
+      "stable_id": "0x04015057",
+      "donor_id": 123,
+      "header": "PASTORIA_CITY_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5058",
+      "stable_id": "0x04015058",
+      "donor_id": 124,
+      "header": "PASTORIA_CITY_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5059",
+      "stable_id": "0x04015059",
+      "donor_id": 125,
+      "header": "PASTORIA_CITY_OBSERVATORY_GATE_1F",
+      "disposition": "frontage / story only",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x505A",
+      "stable_id": "0x0401505A",
+      "donor_id": 126,
+      "header": "PASTORIA_CITY_OBSERVATORY_GATE_2F",
+      "disposition": "frontage / story only",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x505B",
+      "stable_id": "0x0401505B",
+      "donor_id": 127,
+      "header": "PASTORIA_CITY_SOUTHWEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x505C",
+      "stable_id": "0x0401505C",
+      "donor_id": 128,
+      "header": "PASTORIA_CITY_MIDDLE_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x505D",
+      "stable_id": "0x0401505D",
+      "donor_id": 129,
+      "header": "PASTORIA_CITY_EAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x505E",
+      "stable_id": "0x0401505E",
+      "donor_id": 130,
+      "header": "PASTORIA_CITY_NORTH_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x505F",
+      "stable_id": "0x0401505F",
+      "donor_id": 131,
+      "header": "PASTORIA_CITY_NORTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5060",
+      "stable_id": "0x04015060",
+      "donor_id": 132,
+      "header": "VEILSTONE_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5061",
+      "stable_id": "0x04015061",
+      "donor_id": 133,
+      "header": "VEILSTONE_CITY_GYM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5062",
+      "stable_id": "0x04015062",
+      "donor_id": 134,
+      "header": "VEILSTONE_CITY_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5063",
+      "stable_id": "0x04015063",
+      "donor_id": 135,
+      "header": "VEILSTONE_CITY_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5064",
+      "stable_id": "0x04015064",
+      "donor_id": 137,
+      "header": "VEILSTONE_STORE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5065",
+      "stable_id": "0x04015065",
+      "donor_id": 138,
+      "header": "VEILSTONE_STORE_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5066",
+      "stable_id": "0x04015066",
+      "donor_id": 139,
+      "header": "VEILSTONE_STORE_3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5067",
+      "stable_id": "0x04015067",
+      "donor_id": 140,
+      "header": "VEILSTONE_STORE_4F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5068",
+      "stable_id": "0x04015068",
+      "donor_id": 141,
+      "header": "VEILSTONE_STORE_5F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5069",
+      "stable_id": "0x04015069",
+      "donor_id": 142,
+      "header": "VEILSTONE_STORE_ELEVATOR",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x506A",
+      "stable_id": "0x0401506A",
+      "donor_id": 143,
+      "header": "VEILSTONE_CITY_GALACTIC_WAREHOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x506B",
+      "stable_id": "0x0401506B",
+      "donor_id": 145,
+      "header": "VEILSTONE_CITY_SOUTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x506C",
+      "stable_id": "0x0401506C",
+      "donor_id": 146,
+      "header": "VEILSTONE_CITY_NORTHWEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x506D",
+      "stable_id": "0x0401506D",
+      "donor_id": 147,
+      "header": "VEILSTONE_CITY_NORTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x506E",
+      "stable_id": "0x0401506E",
+      "donor_id": 148,
+      "header": "VEILSTONE_CITY_SOUTHWEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x506F",
+      "stable_id": "0x0401506F",
+      "donor_id": 149,
+      "header": "ROUTE_215_GATE_TO_VEILSTONE_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5070",
+      "stable_id": "0x04015070",
+      "donor_id": 150,
+      "header": "SUNYSHORE_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5071",
+      "stable_id": "0x04015071",
+      "donor_id": 151,
+      "header": "SUNYSHORE_CITY_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5072",
+      "stable_id": "0x04015072",
+      "donor_id": 152,
+      "header": "SUNYSHORE_CITY_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5073",
+      "stable_id": "0x04015073",
+      "donor_id": 153,
+      "header": "SUNYSHORE_CITY_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5074",
+      "stable_id": "0x04015074",
+      "donor_id": 154,
+      "header": "SUNYSHORE_CITY_GYM_ROOM_1",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5075",
+      "stable_id": "0x04015075",
+      "donor_id": 155,
+      "header": "SUNYSHORE_CITY_GYM_ROOM_2",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5076",
+      "stable_id": "0x04015076",
+      "donor_id": 156,
+      "header": "SUNYSHORE_CITY_GYM_ROOM_3",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5077",
+      "stable_id": "0x04015077",
+      "donor_id": 157,
+      "header": "SUNYSHORE_MARKET",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5078",
+      "stable_id": "0x04015078",
+      "donor_id": 158,
+      "header": "SUNYSHORE_CITY_NORTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5079",
+      "stable_id": "0x04015079",
+      "donor_id": 159,
+      "header": "SUNYSHORE_CITY_WEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x507A",
+      "stable_id": "0x0401507A",
+      "donor_id": 160,
+      "header": "SUNYSHORE_CITY_NORTHWEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x507B",
+      "stable_id": "0x0401507B",
+      "donor_id": 163,
+      "header": "SUNYSHORE_CITY_EAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x507C",
+      "stable_id": "0x0401507C",
+      "donor_id": 164,
+      "header": "VISTA_LIGHTHOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x507D",
+      "stable_id": "0x0401507D",
+      "donor_id": 165,
+      "header": "SNOWPOINT_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x507E",
+      "stable_id": "0x0401507E",
+      "donor_id": 166,
+      "header": "SNOWPOINT_CITY_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5100",
+      "stable_id": "0x04015100",
+      "donor_id": 167,
+      "header": "SNOWPOINT_CITY_GYM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5101",
+      "stable_id": "0x04015101",
+      "donor_id": 168,
+      "header": "SNOWPOINT_CITY_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5102",
+      "stable_id": "0x04015102",
+      "donor_id": 169,
+      "header": "SNOWPOINT_CITY_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5103",
+      "stable_id": "0x04015103",
+      "donor_id": 170,
+      "header": "SNOWPOINT_CITY_WEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5104",
+      "stable_id": "0x04015104",
+      "donor_id": 171,
+      "header": "SNOWPOINT_CITY_EAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5105",
+      "stable_id": "0x04015105",
+      "donor_id": 172,
+      "header": "POKEMON_LEAGUE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5106",
+      "stable_id": "0x04015106",
+      "donor_id": 173,
+      "header": "POKEMON_LEAGUE_SOUTH_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5107",
+      "stable_id": "0x04015107",
+      "donor_id": 174,
+      "header": "POKEMON_LEAGUE_SOUTH_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5108",
+      "stable_id": "0x04015108",
+      "donor_id": 175,
+      "header": "POKEMON_LEAGUE_NORTH_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5109",
+      "stable_id": "0x04015109",
+      "donor_id": 176,
+      "header": "POKEMON_LEAGUE_ELEVATOR_TO_AARON_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x510A",
+      "stable_id": "0x0401510A",
+      "donor_id": 177,
+      "header": "POKEMON_LEAGUE_AARON_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x510B",
+      "stable_id": "0x0401510B",
+      "donor_id": 178,
+      "header": "POKEMON_LEAGUE_ELEVATOR_TO_BERTHA_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x510C",
+      "stable_id": "0x0401510C",
+      "donor_id": 179,
+      "header": "POKEMON_LEAGUE_BERTHA_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x510D",
+      "stable_id": "0x0401510D",
+      "donor_id": 180,
+      "header": "POKEMON_LEAGUE_ELEVATOR_TO_FLINT_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x510E",
+      "stable_id": "0x0401510E",
+      "donor_id": 181,
+      "header": "POKEMON_LEAGUE_FLINT_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x510F",
+      "stable_id": "0x0401510F",
+      "donor_id": 182,
+      "header": "POKEMON_LEAGUE_ELEVATOR_TO_LUCIAN_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5110",
+      "stable_id": "0x04015110",
+      "donor_id": 183,
+      "header": "POKEMON_LEAGUE_LUCIAN_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5111",
+      "stable_id": "0x04015111",
+      "donor_id": 184,
+      "header": "POKEMON_LEAGUE_ELEVATOR_TO_CHAMPION_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5112",
+      "stable_id": "0x04015112",
+      "donor_id": 185,
+      "header": "POKEMON_LEAGUE_CHAMPION_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5113",
+      "stable_id": "0x04015113",
+      "donor_id": 186,
+      "header": "POKEMON_LEAGUE_HALLWAY_TO_HALL_OF_FAME",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5114",
+      "stable_id": "0x04015114",
+      "donor_id": 187,
+      "header": "POKEMON_LEAGUE_HALL_OF_FAME",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5115",
+      "stable_id": "0x04015115",
+      "donor_id": 198,
+      "header": "OREBURGH_MINE_B1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5116",
+      "stable_id": "0x04015116",
+      "donor_id": 199,
+      "header": "OREBURGH_MINE_B2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5117",
+      "stable_id": "0x04015117",
+      "donor_id": 200,
+      "header": "VALLEY_WINDWORKS_OUTSIDE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5118",
+      "stable_id": "0x04015118",
+      "donor_id": 201,
+      "header": "VALLEY_WINDWORKS_BUILDING",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5119",
+      "stable_id": "0x04015119",
+      "donor_id": 202,
+      "header": "ETERNA_FOREST_OUTSIDE",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x511A",
+      "stable_id": "0x0401511A",
+      "donor_id": 203,
+      "header": "ETERNA_FOREST",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        96
+      ]
+    },
+    {
+      "packed_id": "0x511B",
+      "stable_id": "0x0401511B",
+      "donor_id": 204,
+      "header": "FUEGO_IRONWORKS_OUTSIDE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x511C",
+      "stable_id": "0x0401511C",
+      "donor_id": 205,
+      "header": "FUEGO_IRONWORKS_BUILDING",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x511D",
+      "stable_id": "0x0401511D",
+      "donor_id": 207,
+      "header": "MT_CORONET_1F_SOUTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x511E",
+      "stable_id": "0x0401511E",
+      "donor_id": 208,
+      "header": "MT_CORONET_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x511F",
+      "stable_id": "0x0401511F",
+      "donor_id": 209,
+      "header": "MT_CORONET_3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5120",
+      "stable_id": "0x04015120",
+      "donor_id": 210,
+      "header": "MT_CORONET_OUTSIDE_NORTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5121",
+      "stable_id": "0x04015121",
+      "donor_id": 211,
+      "header": "MT_CORONET_OUTSIDE_SOUTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5122",
+      "stable_id": "0x04015122",
+      "donor_id": 212,
+      "header": "MT_CORONET_4F_ROOMS_1_AND_2",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5123",
+      "stable_id": "0x04015123",
+      "donor_id": 213,
+      "header": "MT_CORONET_4F_ROOM_3",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5124",
+      "stable_id": "0x04015124",
+      "donor_id": 214,
+      "header": "MT_CORONET_5F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5125",
+      "stable_id": "0x04015125",
+      "donor_id": 215,
+      "header": "MT_CORONET_6F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5126",
+      "stable_id": "0x04015126",
+      "donor_id": 216,
+      "header": "MT_CORONET_1F_TUNNEL_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5127",
+      "stable_id": "0x04015127",
+      "donor_id": 217,
+      "header": "MT_CORONET_1F_NORTH_ROOM_2",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5128",
+      "stable_id": "0x04015128",
+      "donor_id": 218,
+      "header": "MT_CORONET_1F_NORTH_ROOM_1",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5129",
+      "stable_id": "0x04015129",
+      "donor_id": 219,
+      "header": "MT_CORONET_B1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x512A",
+      "stable_id": "0x0401512A",
+      "donor_id": 220,
+      "header": "SPEAR_PILLAR",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x512B",
+      "stable_id": "0x0401512B",
+      "donor_id": 221,
+      "header": "SPEAR_PILLAR_DISTORTED",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x512C",
+      "stable_id": "0x0401512C",
+      "donor_id": 226,
+      "header": "SOLACEON_RUINS_ROOM_1",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x512D",
+      "stable_id": "0x0401512D",
+      "donor_id": 227,
+      "header": "SOLACEON_RUINS_ROOM_2_NORTHEAST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x512E",
+      "stable_id": "0x0401512E",
+      "donor_id": 228,
+      "header": "SOLACEON_RUINS_ROOM_1_NORTHWEST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x512F",
+      "stable_id": "0x0401512F",
+      "donor_id": 229,
+      "header": "SOLACEON_RUINS_ROOM_2",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5130",
+      "stable_id": "0x04015130",
+      "donor_id": 230,
+      "header": "SOLACEON_RUINS_ROOM_1_SOUTHEAST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5131",
+      "stable_id": "0x04015131",
+      "donor_id": 231,
+      "header": "SOLACEON_RUINS_ROOM_3",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5132",
+      "stable_id": "0x04015132",
+      "donor_id": 232,
+      "header": "SOLACEON_RUINS_ROOM_2_SOUTHEAST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5133",
+      "stable_id": "0x04015133",
+      "donor_id": 233,
+      "header": "SOLACEON_RUINS_ROOM_6_SOUTHEAST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5134",
+      "stable_id": "0x04015134",
+      "donor_id": 234,
+      "header": "SOLACEON_RUINS_ROOM_5_SOUTHWEST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5135",
+      "stable_id": "0x04015135",
+      "donor_id": 235,
+      "header": "SOLACEON_RUINS_ROOM_3_NORTHWEST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5136",
+      "stable_id": "0x04015136",
+      "donor_id": 236,
+      "header": "SOLACEON_RUINS_ROOM_3_SOUTHWEST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5137",
+      "stable_id": "0x04015137",
+      "donor_id": 237,
+      "header": "SOLACEON_RUINS_ROOM_4",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5138",
+      "stable_id": "0x04015138",
+      "donor_id": 238,
+      "header": "SOLACEON_RUINS_ROOM_6",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5139",
+      "stable_id": "0x04015139",
+      "donor_id": 239,
+      "header": "SOLACEON_RUINS_ROOM_5",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x513A",
+      "stable_id": "0x0401513A",
+      "donor_id": 240,
+      "header": "SOLACEON_RUINS_ROOM_7",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x513B",
+      "stable_id": "0x0401513B",
+      "donor_id": 241,
+      "header": "SOLACEON_RUINS_ROOM_4_SOUTHEAST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x513C",
+      "stable_id": "0x0401513C",
+      "donor_id": 242,
+      "header": "SOLACEON_RUINS_ROOM_6_NORTHWEST_DEAD_END",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x513D",
+      "stable_id": "0x0401513D",
+      "donor_id": 244,
+      "header": "VICTORY_ROAD_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        96
+      ]
+    },
+    {
+      "packed_id": "0x513E",
+      "stable_id": "0x0401513E",
+      "donor_id": 245,
+      "header": "VICTORY_ROAD_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x513F",
+      "stable_id": "0x0401513F",
+      "donor_id": 246,
+      "header": "VICTORY_ROAD_B1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5140",
+      "stable_id": "0x04015140",
+      "donor_id": 254,
+      "header": "RAVAGED_PATH",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5141",
+      "stable_id": "0x04015141",
+      "donor_id": 256,
+      "header": "FLOAROMA_MEADOW",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5142",
+      "stable_id": "0x04015142",
+      "donor_id": 257,
+      "header": "FLOAROMA_MEADOW_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5143",
+      "stable_id": "0x04015143",
+      "donor_id": 258,
+      "header": "OREBURGH_GATE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5144",
+      "stable_id": "0x04015144",
+      "donor_id": 259,
+      "header": "OREBURGH_GATE_B1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5145",
+      "stable_id": "0x04015145",
+      "donor_id": 267,
+      "header": "SENDOFF_SPRING",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5146",
+      "stable_id": "0x04015146",
+      "donor_id": 284,
+      "header": "WAYWARD_CAVE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5147",
+      "stable_id": "0x04015147",
+      "donor_id": 285,
+      "header": "WAYWARD_CAVE_B1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5148",
+      "stable_id": "0x04015148",
+      "donor_id": 287,
+      "header": "TROPHY_GARDEN",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5149",
+      "stable_id": "0x04015149",
+      "donor_id": 288,
+      "header": "IRON_ISLAND",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x514A",
+      "stable_id": "0x0401514A",
+      "donor_id": 289,
+      "header": "IRON_ISLAND_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x514B",
+      "stable_id": "0x0401514B",
+      "donor_id": 290,
+      "header": "IRON_ISLAND_B1F_LEFT_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x514C",
+      "stable_id": "0x0401514C",
+      "donor_id": 291,
+      "header": "IRON_ISLAND_B1F_RIGHT_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x514D",
+      "stable_id": "0x0401514D",
+      "donor_id": 292,
+      "header": "IRON_ISLAND_B2F_RIGHT_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x514E",
+      "stable_id": "0x0401514E",
+      "donor_id": 293,
+      "header": "IRON_ISLAND_B2F_LEFT_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x514F",
+      "stable_id": "0x0401514F",
+      "donor_id": 294,
+      "header": "IRON_ISLAND_B3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5150",
+      "stable_id": "0x04015150",
+      "donor_id": 295,
+      "header": "OLD_CHATEAU",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5151",
+      "stable_id": "0x04015151",
+      "donor_id": 296,
+      "header": "OLD_CHATEAU_DINING_AREA",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5152",
+      "stable_id": "0x04015152",
+      "donor_id": 297,
+      "header": "OLD_CHATEAU_SIDE_ROOMS",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5153",
+      "stable_id": "0x04015153",
+      "donor_id": 298,
+      "header": "OLD_CHATEAU_CORRIDOR",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5154",
+      "stable_id": "0x04015154",
+      "donor_id": 299,
+      "header": "OLD_CHATEAU_BACK_WEST_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5155",
+      "stable_id": "0x04015155",
+      "donor_id": 300,
+      "header": "OLD_CHATEAU_BACK_MIDDLE_WEST_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5156",
+      "stable_id": "0x04015156",
+      "donor_id": 301,
+      "header": "OLD_CHATEAU_BACK_MIDDLE_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5157",
+      "stable_id": "0x04015157",
+      "donor_id": 302,
+      "header": "OLD_CHATEAU_BACK_MIDDLE_EAST_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5158",
+      "stable_id": "0x04015158",
+      "donor_id": 303,
+      "header": "OLD_CHATEAU_BACK_EAST_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5159",
+      "stable_id": "0x04015159",
+      "donor_id": 305,
+      "header": "GALACTIC_HQ_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x515A",
+      "stable_id": "0x0401515A",
+      "donor_id": 306,
+      "header": "GALACTIC_HQ_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x515B",
+      "stable_id": "0x0401515B",
+      "donor_id": 307,
+      "header": "GALACTIC_HQ_3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x515C",
+      "stable_id": "0x0401515C",
+      "donor_id": 308,
+      "header": "GALACTIC_HQ_4F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x515D",
+      "stable_id": "0x0401515D",
+      "donor_id": 309,
+      "header": "GALACTIC_HQ_B1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x515E",
+      "stable_id": "0x0401515E",
+      "donor_id": 310,
+      "header": "GALACTIC_HQ_B2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x515F",
+      "stable_id": "0x0401515F",
+      "donor_id": 311,
+      "header": "LAKE_VERITY_LOW_WATER",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5160",
+      "stable_id": "0x04015160",
+      "donor_id": 313,
+      "header": "VERITY_CAVERN",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5161",
+      "stable_id": "0x04015161",
+      "donor_id": 314,
+      "header": "LAKE_VALOR_DRAINED",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5162",
+      "stable_id": "0x04015162",
+      "donor_id": 315,
+      "header": "LAKE_VALOR",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5163",
+      "stable_id": "0x04015163",
+      "donor_id": 316,
+      "header": "VALOR_CAVERN",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5164",
+      "stable_id": "0x04015164",
+      "donor_id": 317,
+      "header": "LAKE_ACUITY_LOW_WATER",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5165",
+      "stable_id": "0x04015165",
+      "donor_id": 318,
+      "header": "LAKE_ACUITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5166",
+      "stable_id": "0x04015166",
+      "donor_id": 319,
+      "header": "ACUITY_CAVERN",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5167",
+      "stable_id": "0x04015167",
+      "donor_id": 336,
+      "header": "VALOR_LAKEFRONT",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5168",
+      "stable_id": "0x04015168",
+      "donor_id": 337,
+      "header": "RESTAURANT",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5169",
+      "stable_id": "0x04015169",
+      "donor_id": 338,
+      "header": "GRAND_LAKE_VALOR_LAKEFRONT_EAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x516A",
+      "stable_id": "0x0401516A",
+      "donor_id": 339,
+      "header": "GRAND_LAKE_VALOR_LAKEFRONT_WEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x516B",
+      "stable_id": "0x0401516B",
+      "donor_id": 340,
+      "header": "ACUITY_LAKEFRONT",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x516C",
+      "stable_id": "0x0401516C",
+      "donor_id": 341,
+      "header": "SPRING_PATH",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x516D",
+      "stable_id": "0x0401516D",
+      "donor_id": 343,
+      "header": "ROUTE_202",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x516E",
+      "stable_id": "0x0401516E",
+      "donor_id": 344,
+      "header": "ROUTE_203",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x516F",
+      "stable_id": "0x0401516F",
+      "donor_id": 345,
+      "header": "ROUTE_204_SOUTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5170",
+      "stable_id": "0x04015170",
+      "donor_id": 346,
+      "header": "ROUTE_204_NORTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5171",
+      "stable_id": "0x04015171",
+      "donor_id": 347,
+      "header": "ROUTE_205_SOUTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        96
+      ]
+    },
+    {
+      "packed_id": "0x5172",
+      "stable_id": "0x04015172",
+      "donor_id": 348,
+      "header": "ROUTE_205_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5173",
+      "stable_id": "0x04015173",
+      "donor_id": 349,
+      "header": "ROUTE_205_NORTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5174",
+      "stable_id": "0x04015174",
+      "donor_id": 350,
+      "header": "ROUTE_206",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        128
+      ]
+    },
+    {
+      "packed_id": "0x5175",
+      "stable_id": "0x04015175",
+      "donor_id": 351,
+      "header": "ROUTE_206_CYCLING_ROAD_SOUTH_GATE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5176",
+      "stable_id": "0x04015176",
+      "donor_id": 353,
+      "header": "ROUTE_207",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5177",
+      "stable_id": "0x04015177",
+      "donor_id": 354,
+      "header": "ROUTE_208",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5178",
+      "stable_id": "0x04015178",
+      "donor_id": 355,
+      "header": "ROUTE_208_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5179",
+      "stable_id": "0x04015179",
+      "donor_id": 356,
+      "header": "ROUTE_209",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x517A",
+      "stable_id": "0x0401517A",
+      "donor_id": 357,
+      "header": "ROUTE_209_LOST_TOWER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x517B",
+      "stable_id": "0x0401517B",
+      "donor_id": 358,
+      "header": "ROUTE_209_LOST_TOWER_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x517C",
+      "stable_id": "0x0401517C",
+      "donor_id": 359,
+      "header": "ROUTE_209_LOST_TOWER_3F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x517D",
+      "stable_id": "0x0401517D",
+      "donor_id": 360,
+      "header": "ROUTE_209_LOST_TOWER_4F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x517E",
+      "stable_id": "0x0401517E",
+      "donor_id": 361,
+      "header": "ROUTE_209_LOST_TOWER_5F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5200",
+      "stable_id": "0x04015200",
+      "donor_id": 362,
+      "header": "ROUTE_210_SOUTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        96
+      ]
+    },
+    {
+      "packed_id": "0x5201",
+      "stable_id": "0x04015201",
+      "donor_id": 363,
+      "header": "ROUTE_210_NORTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5202",
+      "stable_id": "0x04015202",
+      "donor_id": 364,
+      "header": "ROUTE_210_GRANDMA_WILMA_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5203",
+      "stable_id": "0x04015203",
+      "donor_id": 365,
+      "header": "ROUTE_211_WEST",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5204",
+      "stable_id": "0x04015204",
+      "donor_id": 366,
+      "header": "ROUTE_211_EAST",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5205",
+      "stable_id": "0x04015205",
+      "donor_id": 367,
+      "header": "ROUTE_212_NORTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        96
+      ]
+    },
+    {
+      "packed_id": "0x5206",
+      "stable_id": "0x04015206",
+      "donor_id": 368,
+      "header": "POKEMON_MANSION",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5207",
+      "stable_id": "0x04015207",
+      "donor_id": 369,
+      "header": "POKEMON_MANSION_MAIDS_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5208",
+      "stable_id": "0x04015208",
+      "donor_id": 370,
+      "header": "POKEMON_MANSION_OFFICE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5209",
+      "stable_id": "0x04015209",
+      "donor_id": 371,
+      "header": "ROUTE_212_SOUTH",
+      "disposition": "project main campaign",
+      "source_size": [
+        128,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x520A",
+      "stable_id": "0x0401520A",
+      "donor_id": 372,
+      "header": "ROUTE_212_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x520B",
+      "stable_id": "0x0401520B",
+      "donor_id": 373,
+      "header": "ROUTE_213",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x520C",
+      "stable_id": "0x0401520C",
+      "donor_id": 374,
+      "header": "ROUTE_213_GATE_TO_PASTORIA_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x520D",
+      "stable_id": "0x0401520D",
+      "donor_id": 375,
+      "header": "FOOTSTEP_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x520E",
+      "stable_id": "0x0401520E",
+      "donor_id": 376,
+      "header": "GRAND_LAKE_ROUTE_213_LOBBY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x520F",
+      "stable_id": "0x0401520F",
+      "donor_id": 377,
+      "header": "GRAND_LAKE_ROUTE_213_EAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5210",
+      "stable_id": "0x04015210",
+      "donor_id": 378,
+      "header": "GRAND_LAKE_ROUTE_213_NORTHWEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5211",
+      "stable_id": "0x04015211",
+      "donor_id": 379,
+      "header": "GRAND_LAKE_ROUTE_213_NORTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5212",
+      "stable_id": "0x04015212",
+      "donor_id": 380,
+      "header": "ROUTE_214",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        96
+      ]
+    },
+    {
+      "packed_id": "0x5213",
+      "stable_id": "0x04015213",
+      "donor_id": 381,
+      "header": "ROUTE_214_GATE_TO_VEILSTONE_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5214",
+      "stable_id": "0x04015214",
+      "donor_id": 382,
+      "header": "ROUTE_215",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5215",
+      "stable_id": "0x04015215",
+      "donor_id": 383,
+      "header": "ROUTE_216",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5216",
+      "stable_id": "0x04015216",
+      "donor_id": 384,
+      "header": "ROUTE_216_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5217",
+      "stable_id": "0x04015217",
+      "donor_id": 385,
+      "header": "ROUTE_217",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        128
+      ]
+    },
+    {
+      "packed_id": "0x5218",
+      "stable_id": "0x04015218",
+      "donor_id": 386,
+      "header": "ROUTE_217_WEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5219",
+      "stable_id": "0x04015219",
+      "donor_id": 387,
+      "header": "ROUTE_217_NORTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x521A",
+      "stable_id": "0x0401521A",
+      "donor_id": 388,
+      "header": "ROUTE_218",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x521B",
+      "stable_id": "0x0401521B",
+      "donor_id": 389,
+      "header": "ROUTE_218_GATE_TO_JUBILIFE_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x521C",
+      "stable_id": "0x0401521C",
+      "donor_id": 390,
+      "header": "ROUTE_218_GATE_TO_CANALAVE_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x521D",
+      "stable_id": "0x0401521D",
+      "donor_id": 392,
+      "header": "ROUTE_221",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x521E",
+      "stable_id": "0x0401521E",
+      "donor_id": 394,
+      "header": "ROUTE_221_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x521F",
+      "stable_id": "0x0401521F",
+      "donor_id": 395,
+      "header": "ROUTE_222",
+      "disposition": "project main campaign",
+      "source_size": [
+        96,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5220",
+      "stable_id": "0x04015220",
+      "donor_id": 396,
+      "header": "ROUTE_222_WEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5221",
+      "stable_id": "0x04015221",
+      "donor_id": 397,
+      "header": "ROUTE_222_EAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5222",
+      "stable_id": "0x04015222",
+      "donor_id": 398,
+      "header": "ROUTE_222_GATE_TO_SUNYSHORE_CITY",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5223",
+      "stable_id": "0x04015223",
+      "donor_id": 416,
+      "header": "TWINLEAF_TOWN_NORTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5224",
+      "stable_id": "0x04015224",
+      "donor_id": 417,
+      "header": "TWINLEAF_TOWN_SOUTHWEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5225",
+      "stable_id": "0x04015225",
+      "donor_id": 423,
+      "header": "SANDGEM_TOWN_COUNTERPART_HOUSE_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5226",
+      "stable_id": "0x04015226",
+      "donor_id": 424,
+      "header": "SANDGEM_TOWN_COUNTERPART_HOUSE_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5227",
+      "stable_id": "0x04015227",
+      "donor_id": 425,
+      "header": "SANDGEM_TOWN_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5228",
+      "stable_id": "0x04015228",
+      "donor_id": 426,
+      "header": "FLOAROMA_TOWN",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5229",
+      "stable_id": "0x04015229",
+      "donor_id": 427,
+      "header": "FLOAROMA_TOWN_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x522A",
+      "stable_id": "0x0401522A",
+      "donor_id": 428,
+      "header": "FLOAROMA_TOWN_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x522B",
+      "stable_id": "0x0401522B",
+      "donor_id": 429,
+      "header": "FLOAROMA_TOWN_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x522C",
+      "stable_id": "0x0401522C",
+      "donor_id": 430,
+      "header": "FLOWER_SHOP",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x522D",
+      "stable_id": "0x0401522D",
+      "donor_id": 431,
+      "header": "FLOAROMA_TOWN_SOUTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x522E",
+      "stable_id": "0x0401522E",
+      "donor_id": 432,
+      "header": "FLOAROMA_TOWN_MIDDLE_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x522F",
+      "stable_id": "0x0401522F",
+      "donor_id": 433,
+      "header": "SOLACEON_TOWN",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5230",
+      "stable_id": "0x04015230",
+      "donor_id": 434,
+      "header": "SOLACEON_TOWN_MART",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5231",
+      "stable_id": "0x04015231",
+      "donor_id": 435,
+      "header": "SOLACEON_TOWN_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5232",
+      "stable_id": "0x04015232",
+      "donor_id": 436,
+      "header": "SOLACEON_TOWN_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5233",
+      "stable_id": "0x04015233",
+      "donor_id": 437,
+      "header": "POKEMON_DAY_CARE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5234",
+      "stable_id": "0x04015234",
+      "donor_id": 438,
+      "header": "SOLACEON_TOWN_NORTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5235",
+      "stable_id": "0x04015235",
+      "donor_id": 439,
+      "header": "SOLACEON_TOWN_POKEMON_NEWS_PRESS",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5236",
+      "stable_id": "0x04015236",
+      "donor_id": 440,
+      "header": "SOLACEON_TOWN_NORTH_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5237",
+      "stable_id": "0x04015237",
+      "donor_id": 441,
+      "header": "SOLACEON_TOWN_EAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5238",
+      "stable_id": "0x04015238",
+      "donor_id": 442,
+      "header": "CELESTIC_TOWN",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5239",
+      "stable_id": "0x04015239",
+      "donor_id": 443,
+      "header": "CELESTIC_TOWN_POKECENTER_1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x523A",
+      "stable_id": "0x0401523A",
+      "donor_id": 444,
+      "header": "CELESTIC_TOWN_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x523B",
+      "stable_id": "0x0401523B",
+      "donor_id": 445,
+      "header": "CELESTIC_TOWN_NORTH_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x523C",
+      "stable_id": "0x0401523C",
+      "donor_id": 446,
+      "header": "CELESTIC_TOWN_NORTHWEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x523D",
+      "stable_id": "0x0401523D",
+      "donor_id": 447,
+      "header": "CELESTIC_TOWN_NORTHEAST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x523E",
+      "stable_id": "0x0401523E",
+      "donor_id": 448,
+      "header": "CELESTIC_TOWN_SOUTHWEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x523F",
+      "stable_id": "0x0401523F",
+      "donor_id": 449,
+      "header": "CELESTIC_TOWN_CAVE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5240",
+      "stable_id": "0x04015240",
+      "donor_id": 467,
+      "header": "ROUTE_220",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5241",
+      "stable_id": "0x04015241",
+      "donor_id": 468,
+      "header": "ROUTE_223",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        128
+      ]
+    },
+    {
+      "packed_id": "0x5242",
+      "stable_id": "0x04015242",
+      "donor_id": 491,
+      "header": "CANALAVE_CITY_WEST_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5243",
+      "stable_id": "0x04015243",
+      "donor_id": 492,
+      "header": "CAFE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5244",
+      "stable_id": "0x04015244",
+      "donor_id": 494,
+      "header": "GALACTIC_HQ_CONTROL_ROOM",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5245",
+      "stable_id": "0x04015245",
+      "donor_id": 495,
+      "header": "POKEMON_LEAGUE_NORTH_POKECENTER_2F",
+      "disposition": "project main campaign / offline upstairs",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5246",
+      "stable_id": "0x04015246",
+      "donor_id": 497,
+      "header": "GALACTIC_HQ_LABORATORY",
+      "disposition": "project main campaign",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5247",
+      "stable_id": "0x04015247",
+      "donor_id": 514,
+      "header": "IRON_ISLAND_HOUSE",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5248",
+      "stable_id": "0x04015248",
+      "donor_id": 515,
+      "header": "SOLACEON_RUINS_ROOM_5_SOUTHEAST_DEADEND",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5249",
+      "stable_id": "0x04015249",
+      "donor_id": 516,
+      "header": "VISTA_LIGHTHOUSE_ELEVATOR",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x524A",
+      "stable_id": "0x0401524A",
+      "donor_id": 517,
+      "header": "JUBILIFE_CITY_SOUTHWEST_HOUSE_2F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x524B",
+      "stable_id": "0x0401524B",
+      "donor_id": 566,
+      "header": "VEILSTONE_STORE_B1F",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x524C",
+      "stable_id": "0x0401524C",
+      "donor_id": 569,
+      "header": "GALACTIC_HQ_HALL",
+      "disposition": "project main campaign",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x524D",
+      "stable_id": "0x0401524D",
+      "donor_id": 573,
+      "header": "DISTORTION_WORLD_1F",
+      "disposition": "author 2D floor from overlay/script",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x524E",
+      "stable_id": "0x0401524E",
+      "donor_id": 574,
+      "header": "DISTORTION_WORLD_B1F",
+      "disposition": "author 2D floor from overlay/script",
+      "source_size": [
+        64,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x524F",
+      "stable_id": "0x0401524F",
+      "donor_id": 575,
+      "header": "DISTORTION_WORLD_B2F",
+      "disposition": "author 2D floor from overlay/script",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5250",
+      "stable_id": "0x04015250",
+      "donor_id": 576,
+      "header": "DISTORTION_WORLD_B3F",
+      "disposition": "author 2D floor from overlay/script",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5251",
+      "stable_id": "0x04015251",
+      "donor_id": 577,
+      "header": "DISTORTION_WORLD_B4F",
+      "disposition": "author 2D floor from overlay/script",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5252",
+      "stable_id": "0x04015252",
+      "donor_id": 579,
+      "header": "DISTORTION_WORLD_B5F",
+      "disposition": "author 2D floor from overlay/script",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5253",
+      "stable_id": "0x04015253",
+      "donor_id": 580,
+      "header": "DISTORTION_WORLD_B6F",
+      "disposition": "author 2D floor from overlay/script",
+      "source_size": [
+        64,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5254",
+      "stable_id": "0x04015254",
+      "donor_id": 581,
+      "header": "DISTORTION_WORLD_B7F",
+      "disposition": "author 2D floor from overlay/script",
+      "source_size": [
+        32,
+        64
+      ]
+    },
+    {
+      "packed_id": "0x5255",
+      "stable_id": "0x04015255",
+      "donor_id": 582,
+      "header": "DISTORTION_WORLD_GIRATINA_ROOM",
+      "disposition": "author 2D floor from overlay/script",
+      "source_size": [
+        32,
+        32
+      ]
+    },
+    {
+      "packed_id": "0x5256",
+      "stable_id": "0x04015256",
+      "donor_id": null,
+      "header": "CANALAVE_HARBOR",
+      "disposition": "authored D023 dock from Canalave City waterfront; reciprocal city gate; regional crossing script",
+      "source_size": null
+    }
+  ],
+  "excluded_headers": [
+    {
+      "donor_id": 0,
+      "header": "EVERYWHERE",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 1,
+      "header": "NOTHING",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 2,
+      "header": "UNDERGROUND",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 5,
+      "header": "UNUSED_JUBILIFE_CITY_HOUSE_1",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 16,
+      "header": "JUBILIFE_TV_3F_GLOBAL_RANKING_ROOM",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 17,
+      "header": "JUBILIFE_TV_3F_GROUP_RANKING_ROOM",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 21,
+      "header": "UNUSED_JUBILIFE_CITY_SOUTH_HOUSE_3F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 22,
+      "header": "UNUSED_JUBILIFE_CITY_SOUTH_HOUSE_4F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 23,
+      "header": "UNUSED_JUBILIFE_CITY_HOUSE_2",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 26,
+      "header": "UNUSED_JUBILIFE_CITY_CONDOMINIUMS_3F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 27,
+      "header": "UNUSED_JUBILIFE_CITY_CONDOMINIUMS_4F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 28,
+      "header": "GLOBAL_TERMINAL_1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 31,
+      "header": "UNUSED_JUBILIFE_CITY_HOUSE_3",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 32,
+      "header": "UNUSED_JUBILIFE_CITY_HOUSE_4",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 43,
+      "header": "CANALAVE_CITY_HARBOR_INN",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 52,
+      "header": "UNUSED_OREBURGH_CITY_NORTHWEST_HOUSE_3F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 53,
+      "header": "UNUSED_OREBURGH_CITY_NORTHWEST_HOUSE_4F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 56,
+      "header": "UNUSED_OREBURGH_CITY_NORTH_HOUSE_3F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 57,
+      "header": "UNUSED_OREBURGH_CITY_NORTH_HOUSE_4F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 63,
+      "header": "UNUSED_OREBURGH_CITY_EAST_HOUSE_3F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 68,
+      "header": "ETERNA_CITY_DP_GYM",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 79,
+      "header": "UNUSED_ETERNA_CITY_CONDOMINIUMS_4F",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 85,
+      "header": "UNUSED_ETERNA_CITY_HOUSE",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 92,
+      "header": "HEARTHOME_CITY_DP_GYM_TRAINER_ROOM_1",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 93,
+      "header": "HEARTHOME_CITY_DP_GYM_ELEVATOR_ROOM_1",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 94,
+      "header": "HEARTHOME_CITY_DP_GYM_TRAINER_ROOM_2",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 95,
+      "header": "HEARTHOME_CITY_DP_GYM_ELEVATOR_ROOM_2",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 96,
+      "header": "HEARTHOME_CITY_DP_GYM_TRAINER_ROOM_3",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 97,
+      "header": "HEARTHOME_CITY_DP_GYM_TRAINER_ROOM_4",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 98,
+      "header": "HEARTHOME_CITY_DP_GYM_TRAINER_ROOM_5",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 99,
+      "header": "HEARTHOME_CITY_DP_GYM_TRAINER_ROOM_6",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 100,
+      "header": "HEARTHOME_CITY_DP_GYM_LEADER_ROOM",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 107,
+      "header": "HEARTHOME_CITY_WEST_GATE_TO_AMITY_SQUARE",
+      "reason": "Amity Square",
+      "seal": "Close both gate doors and remove companion admission/return."
+    },
+    {
+      "donor_id": 108,
+      "header": "HEARTHOME_CITY_EAST_GATE_TO_AMITY_SQUARE",
+      "reason": "Amity Square",
+      "seal": "Close both gate doors and remove companion admission/return."
+    },
+    {
+      "donor_id": 116,
+      "header": "POFFIN_HOUSE",
+      "reason": "Contest/Poffin minigame",
+      "seal": "Keep story meeting in lobby; remove entry menus, stage and prize/return scripts."
+    },
+    {
+      "donor_id": 118,
+      "header": "CONTEST_HALL_STAGE_ONGOING_CONTEST",
+      "reason": "Contest/Poffin minigame",
+      "seal": "Keep story meeting in lobby; remove entry menus, stage and prize/return scripts."
+    },
+    {
+      "donor_id": 136,
+      "header": "GAME_CORNER",
+      "reason": "Game Corner minigame",
+      "seal": "Shutter entrance; no game, coin or reward warp."
+    },
+    {
+      "donor_id": 144,
+      "header": "VEILSTONE_CITY_PRIZE_EXCHANGE",
+      "reason": "Game Corner minigame",
+      "seal": "Shutter entrance; no game, coin or reward warp."
+    },
+    {
+      "donor_id": 161,
+      "header": "UNUSED_SUNYSHORE_CITY_HOUSE_1",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 162,
+      "header": "UNUSED_SUNYSHORE_CITY_HOUSE_2",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 188,
+      "header": "FIGHT_AREA",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 189,
+      "header": "FIGHT_AREA_POKECENTER_1F",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 190,
+      "header": "FIGHT_AREA_POKECENTER_2F",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 191,
+      "header": "FIGHT_AREA_MART",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 192,
+      "header": "UNUSED_BATTLE_PARK_GATE_TO_FIGHT_AREA",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 193,
+      "header": "ROUTE_225_GATE_TO_FIGHT_AREA",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 194,
+      "header": "FIGHT_AREA_MIDDLE_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 195,
+      "header": "FIGHT_AREA_SOUTH_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 196,
+      "header": "UNUSED_FIGHT_AREA_HOUSE",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 197,
+      "header": "UNKNOWN_197",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 206,
+      "header": "UNKNOWN_206",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 222,
+      "header": "UNKNOWN_222",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 223,
+      "header": "PASTORIA_CITY_DP_GREAT_MARSH",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 224,
+      "header": "UNKNOWN_224",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 225,
+      "header": "SOLACEON_RUINS_MANIAC_TUNNEL_ROOM",
+      "reason": "Optional expanding Maniac Tunnel side quest",
+      "seal": "Close Route 214 side tunnel and Solaceon back room, keep main inscription and HM05."
+    },
+    {
+      "donor_id": 243,
+      "header": "UNKNOWN_243",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 247,
+      "header": "VICTORY_ROAD_1F_ROOM_2",
+      "reason": "Post-League eastern Victory Road and Route 224",
+      "seal": "Seal eastern branch, Marley escort and Seabreak event; preserve core 1F/2F/B1F route."
+    },
+    {
+      "donor_id": 248,
+      "header": "VICTORY_ROAD_1F_ROOM_1",
+      "reason": "Post-League eastern Victory Road and Route 224",
+      "seal": "Seal eastern branch, Marley escort and Seabreak event; preserve core 1F/2F/B1F route."
+    },
+    {
+      "donor_id": 249,
+      "header": "VICTORY_ROAD_1F_ROOM_3",
+      "reason": "Post-League eastern Victory Road and Route 224",
+      "seal": "Seal eastern branch, Marley escort and Seabreak event; preserve core 1F/2F/B1F route."
+    },
+    {
+      "donor_id": 250,
+      "header": "UNKNOWN_250",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 251,
+      "header": "PAL_PARK",
+      "reason": "Pal Park",
+      "seal": "Seal Route 221 lobby and migration menus; retain route and house."
+    },
+    {
+      "donor_id": 252,
+      "header": "UNKNOWN_252",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 253,
+      "header": "AMITY_SQUARE",
+      "reason": "Amity Square",
+      "seal": "Close both gate doors and remove companion admission/return."
+    },
+    {
+      "donor_id": 255,
+      "header": "UNKNOWN_255",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 260,
+      "header": "FULLMOON_ISLAND",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 261,
+      "header": "FULLMOON_ISLAND_FOREST",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 262,
+      "header": "STARK_MOUNTAIN_OUTSIDE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 263,
+      "header": "STARK_MOUNTAIN_ROOM_1",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 264,
+      "header": "STARK_MOUNTAIN_ROOM_2",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 265,
+      "header": "STARK_MOUNTAIN_ROOM_3",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 266,
+      "header": "UNKNOWN_266",
+      "reason": "Unused Mystery Zone exit record, referenced by Sendoff Spring",
+      "seal": "Replace ScrCmd_2B5 saved exit destination with reachable Spring Path; exercise Escape Rope and Dig."
+    },
+    {
+      "donor_id": 268,
+      "header": "TURNBACK_CAVE_ENTRANCE",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 269,
+      "header": "TURNBACK_CAVE_PILLAR_ROOM",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 270,
+      "header": "TURNBACK_CAVE_GIRATINA_ROOM",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 271,
+      "header": "TURNBACK_CAVE_PILLAR_1_ROOM_1",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 272,
+      "header": "TURNBACK_CAVE_PILLAR_1_ROOM_2",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 273,
+      "header": "TURNBACK_CAVE_PILLAR_1_ROOM_3",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 274,
+      "header": "FLOWER_PARADISE",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 275,
+      "header": "UNKNOWN_275",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 276,
+      "header": "UNKNOWN_276",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 277,
+      "header": "UNKNOWN_277",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 278,
+      "header": "SNOWPOINT_TEMPLE_1F",
+      "reason": "Postgame Snowpoint Temple",
+      "seal": "Guardian seals entrance; no interior warp."
+    },
+    {
+      "donor_id": 279,
+      "header": "SNOWPOINT_TEMPLE_B1F",
+      "reason": "Postgame Snowpoint Temple",
+      "seal": "Guardian seals entrance; no interior warp."
+    },
+    {
+      "donor_id": 280,
+      "header": "SNOWPOINT_TEMPLE_B2F",
+      "reason": "Postgame Snowpoint Temple",
+      "seal": "Guardian seals entrance; no interior warp."
+    },
+    {
+      "donor_id": 281,
+      "header": "SNOWPOINT_TEMPLE_B3F",
+      "reason": "Postgame Snowpoint Temple",
+      "seal": "Guardian seals entrance; no interior warp."
+    },
+    {
+      "donor_id": 282,
+      "header": "SNOWPOINT_TEMPLE_B4F",
+      "reason": "Postgame Snowpoint Temple",
+      "seal": "Guardian seals entrance; no interior warp."
+    },
+    {
+      "donor_id": 283,
+      "header": "SNOWPOINT_TEMPLE_B5F",
+      "reason": "Postgame Snowpoint Temple",
+      "seal": "Guardian seals entrance; no interior warp."
+    },
+    {
+      "donor_id": 286,
+      "header": "RUIN_MANIAC_CAVE_SHORT",
+      "reason": "Optional expanding Maniac Tunnel side quest",
+      "seal": "Close Route 214 side tunnel and Solaceon back room, keep main inscription and HM05."
+    },
+    {
+      "donor_id": 304,
+      "header": "UNKNOWN_304",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 320,
+      "header": "NEWMOON_ISLAND",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 321,
+      "header": "NEWMOON_ISLAND_FOREST",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 322,
+      "header": "UNUSED_BATTLE_PARK",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 323,
+      "header": "UNUSED_BATTLE_PARK_EXCHANGE_SERVICE_CORNER",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 324,
+      "header": "UNKNOWN_324",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 325,
+      "header": "UNKNOWN_325",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 326,
+      "header": "BATTLE_TOWER",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 327,
+      "header": "BATTLE_TOWER_ELEVATOR",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 328,
+      "header": "BATTLE_TOWER_CORRIDOR",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 329,
+      "header": "BATTLE_TOWER_CORRIDOR_MULTI",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 330,
+      "header": "BATTLE_TOWER_BATTLE_ROOM",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 331,
+      "header": "BATTLE_TOWER_MULTI_BATTLE_ROOM",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 332,
+      "header": "COMMUNICATION_CLUB_COLOSSEUM_2P",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 333,
+      "header": "COMMUNICATION_CLUB_COLOSSEUM_4P",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 335,
+      "header": "UNUSED_VERITY_LAKEFRONT_HOUSE",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 352,
+      "header": "UNUSED_GATE_BETWEEN_ETERNA_CITY_ROUTE_206",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 393,
+      "header": "PAL_PARK_LOBBY",
+      "reason": "Pal Park",
+      "seal": "Seal Route 221 lobby and migration menus; retain route and house."
+    },
+    {
+      "donor_id": 399,
+      "header": "ROUTE_224",
+      "reason": "Post-League eastern Victory Road and Route 224",
+      "seal": "Seal eastern branch, Marley escort and Seabreak event; preserve core 1F/2F/B1F route."
+    },
+    {
+      "donor_id": 400,
+      "header": "ROUTE_225",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 401,
+      "header": "UNKNOWN_401",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 402,
+      "header": "UNKNOWN_402",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 403,
+      "header": "ROUTE_227",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 404,
+      "header": "UNKNOWN_404",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 405,
+      "header": "UNKNOWN_405",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 406,
+      "header": "ROUTE_228",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 407,
+      "header": "ROUTE_229",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 408,
+      "header": "UNKNOWN_408",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 409,
+      "header": "UNKNOWN_409",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 410,
+      "header": "RECORD_MIXING_ROOM",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 450,
+      "header": "SURVIVAL_AREA",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 451,
+      "header": "SURVIVAL_AREA_MART",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 452,
+      "header": "SURVIVAL_AREA_POKECENTER_1F",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 453,
+      "header": "SURVIVAL_AREA_POKECENTER_2F",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 454,
+      "header": "BATTLEGROUND",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 455,
+      "header": "SURVIVAL_AREA_SOUTH_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 456,
+      "header": "SURVIVAL_AREA_NORTH_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 457,
+      "header": "RESORT_AREA",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 458,
+      "header": "UNUSED_RESORT_AREA_MART",
+      "reason": "Unused or superseded DP room",
+      "seal": "Brick up donor entrance, remove obsolete event or alternate warp destination."
+    },
+    {
+      "donor_id": 459,
+      "header": "RESORT_AREA_POKECENTER_1F",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 460,
+      "header": "RESORT_AREA_POKECENTER_2F",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 461,
+      "header": "RESORT_AREA_RIBBON_SYNDICATE_1F",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 462,
+      "header": "RESORT_AREA_RIBBON_SYNDICATE_2F",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 463,
+      "header": "RESORT_AREA_RIBBON_SYNDICATE_ELEVATOR",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 464,
+      "header": "VILLA",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 465,
+      "header": "RESORT_AREA_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 466,
+      "header": "UNION_ROOM",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 469,
+      "header": "ROUTE_226",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 470,
+      "header": "UNKNOWN_470",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 471,
+      "header": "ROUTE_230",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 472,
+      "header": "SEABREAK_PATH",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 473,
+      "header": "UNKNOWN_473",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 474,
+      "header": "JUBILIFE_CITY_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 475,
+      "header": "CANALAVE_CITY_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 476,
+      "header": "OREBURGH_CITY_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 477,
+      "header": "ETERNA_CITY_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 478,
+      "header": "HEARTHOME_CITY_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 479,
+      "header": "PASTORIA_CITY_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 480,
+      "header": "VEILSTONE_CITY_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 481,
+      "header": "SUNYSHORE_CITY_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 482,
+      "header": "SNOWPOINT_CITY_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 483,
+      "header": "POKEMON_LEAGUE_SOUTH_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 484,
+      "header": "FIGHT_AREA_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 485,
+      "header": "SANDGEM_TOWN_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 486,
+      "header": "FLOAROMA_TOWN_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 487,
+      "header": "SOLACEON_TOWN_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 488,
+      "header": "CELESTIC_TOWN_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 489,
+      "header": "SURVIVAL_AREA_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 490,
+      "header": "RESORT_AREA_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 493,
+      "header": "BATTLE_TOWER_BATTLE_SALON",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 496,
+      "header": "POKEMON_LEAGUE_NORTH_POKECENTER_B1F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 498,
+      "header": "ROUTE_225_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 499,
+      "header": "ROUTE_226_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 500,
+      "header": "ROUTE_227_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 501,
+      "header": "ROUTE_228_GATE_TO_ROUTE_226",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 502,
+      "header": "ROUTE_228_NORTH_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 503,
+      "header": "ROUTE_228_SOUTH_HOUSE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 504,
+      "header": "GREAT_MARSH_1",
+      "reason": "Great Marsh Safari game",
+      "seal": "Keep Observatory frontage only; admission rail, fee, tram, Safari start/end and return disabled."
+    },
+    {
+      "donor_id": 505,
+      "header": "GREAT_MARSH_2",
+      "reason": "Great Marsh Safari game",
+      "seal": "Keep Observatory frontage only; admission rail, fee, tram, Safari start/end and return disabled."
+    },
+    {
+      "donor_id": 506,
+      "header": "GREAT_MARSH_3",
+      "reason": "Great Marsh Safari game",
+      "seal": "Keep Observatory frontage only; admission rail, fee, tram, Safari start/end and return disabled."
+    },
+    {
+      "donor_id": 507,
+      "header": "GREAT_MARSH_4",
+      "reason": "Great Marsh Safari game",
+      "seal": "Keep Observatory frontage only; admission rail, fee, tram, Safari start/end and return disabled."
+    },
+    {
+      "donor_id": 508,
+      "header": "GREAT_MARSH_5",
+      "reason": "Great Marsh Safari game",
+      "seal": "Keep Observatory frontage only; admission rail, fee, tram, Safari start/end and return disabled."
+    },
+    {
+      "donor_id": 509,
+      "header": "GREAT_MARSH_6",
+      "reason": "Great Marsh Safari game",
+      "seal": "Keep Observatory frontage only; admission rail, fee, tram, Safari start/end and return disabled."
+    },
+    {
+      "donor_id": 510,
+      "header": "HALL_OF_ORIGIN",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 511,
+      "header": "UNKNOWN_511",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 512,
+      "header": "RUIN_MANIAC_CAVE_LONG",
+      "reason": "Optional expanding Maniac Tunnel side quest",
+      "seal": "Close Route 214 side tunnel and Solaceon back room, keep main inscription and HM05."
+    },
+    {
+      "donor_id": 513,
+      "header": "MANIAC_TUNNEL",
+      "reason": "Optional expanding Maniac Tunnel side quest",
+      "seal": "Close Route 214 side tunnel and Solaceon back room, keep main inscription and HM05."
+    },
+    {
+      "donor_id": 518,
+      "header": "TURNBACK_CAVE_PILLAR_1_ROOM_4",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 519,
+      "header": "TURNBACK_CAVE_PILLAR_1_ROOM_5",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 520,
+      "header": "TURNBACK_CAVE_PILLAR_1_ROOM_6",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 521,
+      "header": "TURNBACK_CAVE_PILLAR_2_ROOM_1",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 522,
+      "header": "TURNBACK_CAVE_PILLAR_2_ROOM_2",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 523,
+      "header": "TURNBACK_CAVE_PILLAR_2_ROOM_3",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 524,
+      "header": "TURNBACK_CAVE_PILLAR_2_ROOM_4",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 525,
+      "header": "TURNBACK_CAVE_PILLAR_2_ROOM_5",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 526,
+      "header": "TURNBACK_CAVE_PILLAR_2_ROOM_6",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 527,
+      "header": "TURNBACK_CAVE_PILLAR_3_ROOM_1",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 528,
+      "header": "TURNBACK_CAVE_PILLAR_3_ROOM_2",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 529,
+      "header": "TURNBACK_CAVE_PILLAR_3_ROOM_3",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 530,
+      "header": "TURNBACK_CAVE_PILLAR_3_ROOM_4",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 531,
+      "header": "TURNBACK_CAVE_PILLAR_3_ROOM_5",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 532,
+      "header": "TURNBACK_CAVE_PILLAR_3_ROOM_6",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 533,
+      "header": "UNKNOWN_533",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 534,
+      "header": "UNKNOWN_534",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 535,
+      "header": "UNKNOWN_535",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 536,
+      "header": "UNKNOWN_536",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 537,
+      "header": "UNKNOWN_537",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 538,
+      "header": "UNKNOWN_538",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 539,
+      "header": "UNKNOWN_539",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 540,
+      "header": "UNKNOWN_540",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 541,
+      "header": "UNKNOWN_541",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 542,
+      "header": "UNKNOWN_542",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 543,
+      "header": "UNKNOWN_543",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 544,
+      "header": "UNKNOWN_544",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 545,
+      "header": "UNKNOWN_545",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 546,
+      "header": "UNKNOWN_546",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 547,
+      "header": "UNKNOWN_547",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 548,
+      "header": "UNKNOWN_548",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 549,
+      "header": "UNKNOWN_549",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 550,
+      "header": "UNKNOWN_550",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 551,
+      "header": "UNKNOWN_551",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 552,
+      "header": "UNKNOWN_552",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 553,
+      "header": "UNKNOWN_553",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 554,
+      "header": "UNKNOWN_554",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 555,
+      "header": "UNKNOWN_555",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 556,
+      "header": "UNKNOWN_556",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 557,
+      "header": "UNKNOWN_557",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 558,
+      "header": "CONTEST_HALL_STAGE_NO_CONTEST",
+      "reason": "Contest/Poffin minigame",
+      "seal": "Keep story meeting in lobby; remove entry menus, stage and prize/return scripts."
+    },
+    {
+      "donor_id": 559,
+      "header": "BATTLE_FRONTIER",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 560,
+      "header": "BATTLE_FRONTIER_GATE_TO_FIGHT_AREA",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 561,
+      "header": "UNKNOWN_561",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 562,
+      "header": "BATTLE_FACTORY",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 563,
+      "header": "BATTLE_HALL",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 564,
+      "header": "BATTLE_CASTLE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 565,
+      "header": "BATTLE_ARCADE",
+      "reason": "Battle Zone, Frontier, Stark Mountain or postgame island route",
+      "seal": "Disable Snowpoint passage, Fly and island arrival; seal boundary, stairs and scripted boats."
+    },
+    {
+      "donor_id": 567,
+      "header": "GLOBAL_TERMINAL_2F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 568,
+      "header": "GLOBAL_TERMINAL_3F",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 570,
+      "header": "UNKNOWN_570",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 571,
+      "header": "ROTOMS_ROOM",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 572,
+      "header": "UNKNOWN_572",
+      "reason": "Unselected placeholder or alternate header",
+      "seal": "No fallback destination or runtime ID. Remove links from active endpoints."
+    },
+    {
+      "donor_id": 578,
+      "header": "UNKNOWN_578",
+      "reason": "Unused Distortion alternate outside overlay 009 floor chain",
+      "seal": "Keep B4F linked directly to B5F through the overlay-derived transition."
+    },
+    {
+      "donor_id": 583,
+      "header": "DISTORTION_WORLD_TURNBACK_CAVE_ROOM",
+      "reason": "Postgame Turnback Cave and revisit portal",
+      "seal": "Keep Sendoff Spring as story exit; close cave and reverse postgame portals."
+    },
+    {
+      "donor_id": 584,
+      "header": "SPEAR_PILLAR_DIALGA",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 585,
+      "header": "SPEAR_PILLAR_PALKIA",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 586,
+      "header": "WIFI_PLAZA_ENTRANCE",
+      "reason": "Underground, GTS, Wi-Fi or multiplayer",
+      "seal": "Close stairs, receptionist menus, global script calls, Union/record/dynamic returns."
+    },
+    {
+      "donor_id": 587,
+      "header": "IRON_ISLAND_IRON_RUINS",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 588,
+      "header": "IRON_RUINS",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 589,
+      "header": "MT_CORONET_ICEBERG_RUINS",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 590,
+      "header": "ICEBERG_RUINS",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 591,
+      "header": "ROUTE_228_ROCK_PEAK_RUINS",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    },
+    {
+      "donor_id": 592,
+      "header": "ROCK_PEAK_RUINS",
+      "reason": "Special encounter, distribution or optional postgame",
+      "seal": "Close door/path; remove card, key, flute, boat and bonus legendary destination from special scripts."
+    }
+  ],
+  "campaign_allocations": {
+    "receipts": {
+      "132": "JubilifeTag",
+      "133": "MeadowGrunt",
+      "134": "WorksKey",
+      "135": "WindworksMars",
+      "136": "Cheryl",
+      "137": "EternaJupiter",
+      "138": "VeilstoneTag",
+      "139": "MarshBomb",
+      "140": "Chase213",
+      "141": "SecretPotion",
+      "142": "Psyduck",
+      "143": "OldCharm",
+      "144": "CelesticGrunt",
+      "146": "Mural",
+      "145": "CelesticCyrus",
+      "147": "Library",
+      "148": "ValorSaturn",
+      "149": "VerityMars",
+      "150": "AcuityWitness",
+      "151": "StorageKey",
+      "156": "GalacticKey",
+      "201": "Assembly",
+      "157": "HQCyrus",
+      "158": "HQSaturn",
+      "159": "ReleaseTrio",
+      "174": "SummitGrunts",
+      "175": "SpearTag",
+      "195": "DistortionCyrus",
+      "200": "DistortionCynthia",
+      "198": "SpringCynthia",
+      "199": "RowanDebrief"
+    },
+    "distortion": {
+      "192": "Uxie accepted boulder",
+      "193": "Mesprit accepted boulder",
+      "194": "Azelf accepted boulder",
+      "196": "Giratina caught",
+      "197": "Giratina resolved",
+      "202": "captured Origin normalized after leaving",
+      "203": "Sinnoh Hall career receipt",
+      "204": "Cheryl forest escort completed at Route 205 north"
+    },
+    "native_words": {
+      "0x40DB": "map-scoped elevator, Gym or unsolved Distortion attempt cache",
+      "0x40DC": "0 idle; 0x100..0x104 current run wins; 0x8105 pending Hall save"
+    },
+    "native_mirrors": {
+      "0x4E2\u20130x4E4": "D022 pickup mirrors, unchanged",
+      "0x4E5\u20130x4EF": "map-scoped Gym or campaign mirrors; derived from canonical HZSV"
+    },
+    "existing_portal_selectors": {
+      "217": "Verity crisis",
+      "218": "Valor drained",
+      "219": "Acuity low water",
+      "220": "distorted summit"
+    }
+  }
+}

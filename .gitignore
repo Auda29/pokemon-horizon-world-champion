@@ -1,0 +1,39 @@
+# ROMs and game data: never commit copyrighted material
+*.nds
+*.srl
+*.gba
+*.gbc
+*.gb
+*.bps
+*.xdelta
+*.hzmp
+!docs/patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp
+
+# Save files and emulator save states
+*.sav
+*.srm
+*.elf
+*.dsv
+*.ds[0-9]
+*.ml[0-9]
+*.ss[0-9]
+
+# Build output
+build/
+out/
+dist/
+
+# Local source checkouts, toolchains, private inputs, and run logs
+.local/
+__pycache__/
+*.pyc
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Temporary files
+*.tmp
+*.bak
+*~

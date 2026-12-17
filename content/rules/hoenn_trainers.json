@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "tier_badges": [0, 4, 8, 16, 24],
+  "trainers": [
+    {"name": "Roxanne", "trainer": "TRAINER_ROXANNE_1", "trainer_id": 265, "role": "gym", "region": 2, "badge": 0,
+     "teams": [[74, 299], [74, 304, 299], [75, 345, 305, 299], [76, 346, 348, 306, 476], [76, 346, 348, 464, 306, 476]]},
+    {"name": "Brawly", "trainer": "TRAINER_BRAWLY_1", "trainer_id": 266, "role": "gym", "region": 2, "badge": 1,
+     "teams": [[66, 296], [66, 307, 296], [67, 214, 307, 297], [68, 237, 308, 214, 297], [68, 237, 308, 214, 448, 297]]},
+    {"name": "Wattson", "trainer": "TRAINER_WATTSON_1", "trainer_id": 267, "role": "gym", "region": 2, "badge": 2,
+     "teams": [[81, 82], [81, 100, 310], [101, 125, 82, 310], [101, 181, 462, 466, 310], [101, 181, 462, 466, 479, 310]]},
+    {"name": "Flannery", "trainer": "TRAINER_FLANNERY_1", "trainer_id": 268, "role": "gym", "region": 2, "badge": 3,
+     "teams": [[218, 324], [218, 322, 324], [219, 323, 126, 324], [219, 323, 38, 467, 324], [219, 323, 38, 467, 392, 324]]},
+    {"name": "Norman", "trainer": "TRAINER_NORMAN_1", "trainer_id": 269, "role": "gym", "region": 2, "badge": 4,
+     "teams": [[327, 288], [327, 264, 288], [264, 288, 351, 289], [217, 264, 351, 288, 289], [217, 264, 351, 474, 288, 289]]},
+    {"name": "Winona", "trainer": "TRAINER_WINONA_1", "trainer_id": 270, "role": "gym", "region": 2, "badge": 5,
+     "teams": [[276, 333], [276, 278, 333], [277, 279, 227, 334], [277, 279, 227, 472, 334], [277, 279, 227, 472, 468, 334]]},
+    {"name": "Tate & Liza", "trainer": "TRAINER_TATE_AND_LIZA_1", "trainer_id": 271, "role": "gym", "region": 2, "badge": 6,
+     "teams": [[337, 338], [343, 337, 338], [344, 178, 337, 338], [344, 178, 326, 337, 338], [344, 178, 326, 475, 337, 338]]},
+    {"name": "Juan", "trainer": "TRAINER_JUAN_1", "trainer_id": 272, "role": "gym", "region": 2, "badge": 7,
+     "teams": [[339, 116], [370, 339, 117], [364, 340, 342, 230], [365, 340, 342, 369, 230], [365, 340, 342, 369, 272, 230]]},
+    {"name": "Sidney", "trainer": "TRAINER_SIDNEY", "trainer_id": 261, "role": "elite", "region": 2, "badge": 0,
+     "teams": [[261, 359], [262, 274, 359], [262, 275, 319, 359], [262, 275, 319, 461, 359], [262, 275, 319, 461, 452, 359]]},
+    {"name": "Phoebe", "trainer": "TRAINER_PHOEBE", "trainer_id": 262, "role": "elite", "region": 2, "badge": 0,
+     "teams": [[355, 353], [355, 302, 354], [356, 354, 302, 477], [356, 354, 302, 429, 477], [356, 354, 302, 429, 478, 477]]},
+    {"name": "Glacia", "trainer": "TRAINER_GLACIA", "trainer_id": 263, "role": "elite", "region": 2, "badge": 0,
+     "teams": [[361, 363], [361, 459, 364], [362, 460, 364, 365], [362, 460, 478, 471, 365], [362, 460, 478, 471, 473, 365]]},
+    {"name": "Drake", "trainer": "TRAINER_DRAKE", "trainer_id": 264, "role": "elite", "region": 2, "badge": 0,
+     "teams": [[328, 371], [329, 333, 372], [330, 334, 372, 373], [330, 334, 230, 149, 373], [330, 334, 230, 149, 445, 373]]},
+    {"name": "Wallace", "trainer": "TRAINER_WALLACE", "trainer_id": 335, "role": "champion", "region": 2, "badge": 0,
+     "teams": [[320, 349], [72, 320, 350], [73, 321, 130, 350], [73, 321, 130, 272, 350], [73, 321, 130, 272, 121, 350]]}
+  ]
+}

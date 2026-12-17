@@ -1,0 +1,49 @@
+{
+  "release_version": "alpha-2.2.0",
+  "target_rom_sha256": "1b5448ee90b1c36f100f544ae63edac08c6689be99cc8c0d0a7fbc22f572b9ad",
+  "target_rom_size_bytes": 33554432,
+  "sources": [
+    {
+      "id": "emerald",
+      "title": "Pokémon Emerald (US, Rev 0)",
+      "platform": "gba",
+      "game_code": "BPEE",
+      "revision": 0,
+      "size_bytes": 16777216,
+      "sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+    },
+    {
+      "id": "firered",
+      "title": "Pokémon FireRed (US, Rev 0)",
+      "platform": "gba",
+      "game_code": "BPRE",
+      "revision": 0,
+      "size_bytes": 16777216,
+      "sha1": "41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc"
+    },
+    {
+      "id": "heartgold",
+      "title": "Pokémon HeartGold (US, Rev 0)",
+      "platform": "nds",
+      "game_code": "IPKE",
+      "revision": 0,
+      "size_bytes": 134217728,
+      "sha1": "30793e274fb4c7ba070ae226edbdfe355504b1f5",
+      "alt_sha1s": [
+        "4fcded0e2713dc03929845de631d0932ea2b5a37"
+      ]
+    },
+    {
+      "id": "platinum",
+      "title": "Pokémon Platinum (US, Rev 0)",
+      "platform": "nds",
+      "game_code": "CPUE",
+      "revision": 0,
+      "size_bytes": 134217728,
+      "sha1": "c5072bf51a5ecc51ade99d3506c023f5bac3eeb3",
+      "alt_sha1s": [
+        "ce81046eda7d232513069519cb2085349896dec7"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2653 @@
+#include "global.h"
+
+#ifdef HORIZON_M5_WORLD
+#include "agb_flash.h"
+#include "clock.h"
+#include "rtc.h"
+#include "constants/region_map_sections.h"
+#include "battle.h"
+#include "battle_pyramid.h"
+#include "battle_setup.h"
+#include "constants/battle_ai.h"
+#include "constants/battle_partner.h"
+#include "constants/battle_frontier.h"
+#include "constants/event_objects.h"
+#include "constants/heal_locations.h"
+#include "constants/hold_effects.h"
+#include "constants/maps.h"
+#include "constants/opponents.h"
+#include "data.h"
+#include "event_data.h"
+#include "event_object_movement.h"
+#include "fieldmap.h"
+#include "horizon_gba_entry.h"
+#include "horizon_gba_field_actions.h"
+#include "horizon_gba_m2b.h"
+#include "horizon_gba_m3.h"
+#include "horizon_gba_kanto_story.h"
+#include "gba/flash_internal.h"
+#include "horizon_gba_m4.h"
+#include "horizon_gba_m5.h"
+#include "horizon_gba_save.h"
+#include "horizon_gba_world.h"
+#include "item.h"
+#include "load_save.h"
+#include "menu.h"
+#include "move.h"
+#include "new_game.h"
+#include "overworld.h"
+#include "pokemon.h"
+#include "pokemon_storage_system.h"
+#include "region_map.h"
+#include "save.h"
+#include "sprite.h"
+#include "string_util.h"
+#include "task.h"
+#include "test/test.h"
+#include "text.h"
+#include "window.h"
+#include "heal_location.h"
+#include "constants/game_stat.h"
+#include "constants/flags.h"
+#include "constants/vars.h"
+#include "constants/metatile_behaviors.h"
+#include "constants/pokedex.h"
+#include "credits.h"
+#include "horizon_gba_sinnoh_story.h"
+#include "main.h"
+#include "pokedex.h"
+#include "trainer_card.h"
+#include "wild_encounter.h"
+
+void Test_CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum);
+
+static void StartWorldFixture(void)
+{
+    HorizonSave_InitNewGame(HORIZON_REGION_KANTO);
+    HorizonM5_AbortOrLoseBracket();
+}
+
+static bool32 BossKnows(struct Pokemon *mon, enum Move move)
+{
+    for (u8 i = 0; i < MAX_MON_MOVES; i++)
+        if (GetMonData(mon, MON_DATA_MOVE1 + i) == move && GetMonData(mon, MON_DATA_PP1 + i))
+            return TRUE;
+    return FALSE;
+}
+
+static void CheckBossParty(u16 id)
+{
+    struct Pokemon party[PARTY_SIZE] = {0};
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    if (GetTrainerBattleType(id) == TRAINER_BATTLE_TYPE_DOUBLES)
+        gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
+    Test_CreateNPCTrainerParty(party, id);
+    const struct HorizonTrainerTeam *team = HorizonRules_GetTrainerTeam(id);
+    u8 size = team ? team->size : GetTrainerPartySizeFromId(id);
+    EXPECT_GT(size, 0);
+    for (u8 i = 0; i < size; i++)
+    {
+        u16 species = GetMonData(&party[i], MON_DATA_SPECIES);
+        EXPECT(HorizonRules_IsAllowedSpecies(species));
+        bool32 attack = FALSE;
+        for (u8 j = 0; j < MAX_MON_MOVES; j++)
+        {
+            enum Move move = GetMonData(&party[i], MON_DATA_MOVE1 + j);
+            if (move == MOVE_NONE)
+                continue;
+            EXPECT_GT(GetMonData(&party[i], MON_DATA_PP1 + j), 0);
+            for (u8 k = 0; k < j; k++)
+                EXPECT_NE(GetMonData(&party[i], MON_DATA_MOVE1 + k), move);
+            if (GetMovePower(move) > 1 && GetMoveCategory(move) != DAMAGE_CATEGORY_STATUS
+                && move != MOVE_EXPLOSION && move != MOVE_SELF_DESTRUCT && move != MOVE_DREAM_EATER
+                && move != MOVE_SNORE && move != MOVE_FAKE_OUT && move != MOVE_LAST_RESORT
+                && move != MOVE_SPIT_UP && move != MOVE_FLING && move != MOVE_NATURAL_GIFT
+                && move != MOVE_FOCUS_PUNCH && move != MOVE_SUCKER_PUNCH)
+                attack = TRUE;
+        }
+        if (!attack)
+            Test_ExitWithResult(TEST_RESULT_FAIL, __LINE__, "No attack: trainer %d species %d level %d",
+                                id, species, GetMonData(&party[i], MON_DATA_LEVEL));
+        if (id == TRAINER_STEVEN)
+            for (u8 j = 0; j < MAX_MON_MOVES; j++)
+                EXPECT_EQ(GetMonData(&party[i], MON_DATA_MOVE1 + j), GetTrainerStructFromId(id)->party[i].moves[j]);
+    }
+
+    struct Pokemon *ace = &party[size - 1];
+    u16 species = GetMonData(ace, MON_DATA_SPECIES);
+    for (u8 i = 0; i + 1 < size; i++)
+        EXPECT_LT(GetMonData(&party[i], MON_DATA_LEVEL), GetMonData(ace, MON_DATA_LEVEL));
+    if (id >= TRAINER_HORIZON_KANTO_BROCK_REMATCH && id <= TRAINER_HORIZON_KANTO_BLUE_REMATCH)
+        id = TRAINER_HORIZON_KANTO_BROCK + id - TRAINER_HORIZON_KANTO_BROCK_REMATCH;
+    if (id >= TRAINER_HORIZON_JOHTO_FALKNER_REMATCH && id <= TRAINER_HORIZON_JOHTO_CLAIR_REMATCH)
+        id = id == TRAINER_HORIZON_JOHTO_FALKNER_REMATCH ? TRAINER_FALKNER
+            : TRAINER_BUGSY + id - TRAINER_HORIZON_JOHTO_BUGSY_REMATCH;
+    if (id >= TRAINER_ROXANNE_2 && id <= TRAINER_JUAN_5)
+        id = TRAINER_ROXANNE_1 + (id - TRAINER_ROXANNE_2) / 4;
+
+    switch (id)
+    {
+    case TRAINER_FALKNER:
+        EXPECT(species == SPECIES_PIDGEOTTO || species == SPECIES_PIDGEOT);
+        EXPECT(BossKnows(ace, MOVE_ROOST));
+        break;
+    case TRAINER_BUGSY: EXPECT(BossKnows(ace, MOVE_U_TURN)); break;
+    case TRAINER_WHITNEY: EXPECT(BossKnows(ace, MOVE_ROLLOUT)); break;
+    case TRAINER_MORTY: EXPECT(species == SPECIES_GENGAR && BossKnows(ace, MOVE_SHADOW_BALL)); break;
+    case TRAINER_CHUCK: EXPECT(species == SPECIES_POLIWRATH && BossKnows(ace, MOVE_DYNAMIC_PUNCH)); break;
+    case TRAINER_HORIZON_JASMINE: EXPECT(species == SPECIES_STEELIX && BossKnows(ace, MOVE_IRON_TAIL)); break;
+    case TRAINER_PRYCE:
+        EXPECT(species == SPECIES_PILOSWINE || species == SPECIES_MAMOSWINE);
+        EXPECT(BossKnows(ace, MOVE_ICE_BEAM));
+        break;
+    case TRAINER_CLAIR: EXPECT(species == SPECIES_KINGDRA && BossKnows(ace, MOVE_DRAGON_PULSE)); break;
+    case TRAINER_HORIZON_KANTO_BROCK: EXPECT(BossKnows(ace, MOVE_ROCK_TOMB)); break;
+    case TRAINER_HORIZON_KANTO_MISTY:
+        EXPECT_EQ(species, SPECIES_STARMIE);
+        EXPECT(BossKnows(ace, MOVE_WATER_PULSE) || BossKnows(ace, MOVE_SURF));
+        break;
+    case TRAINER_HORIZON_KANTO_LT_SURGE:
+        EXPECT_EQ(species, SPECIES_RAICHU);
+        EXPECT(BossKnows(ace, MOVE_SHOCK_WAVE) || BossKnows(ace, MOVE_THUNDERBOLT));
+        break;
+    case TRAINER_HORIZON_KANTO_ERIKA: EXPECT(species == SPECIES_VILEPLUME && BossKnows(ace, MOVE_GIGA_DRAIN)); break;
+    case TRAINER_HORIZON_KANTO_JANINE: EXPECT(BossKnows(ace, MOVE_SLUDGE_BOMB)); break;
+    case TRAINER_HORIZON_KANTO_SABRINA: EXPECT(species == SPECIES_ALAKAZAM && BossKnows(ace, MOVE_PSYCHIC)); break;
+    case TRAINER_HORIZON_KANTO_BLAINE: EXPECT(species == SPECIES_ARCANINE && BossKnows(ace, MOVE_FLAMETHROWER)); break;
+    case TRAINER_HORIZON_KANTO_BLUE:
+        EXPECT((species == SPECIES_ARCANINE && BossKnows(ace, MOVE_FLAMETHROWER))
+            || (species == SPECIES_PIDGEOT && BossKnows(ace, MOVE_AERIAL_ACE)));
+        break;
+    case TRAINER_ROXANNE_1: EXPECT(BossKnows(ace, MOVE_ROCK_TOMB)); break;
+    case TRAINER_BRAWLY_1: EXPECT(BossKnows(ace, MOVE_BULK_UP)); break;
+    case TRAINER_WATTSON_1:
+        EXPECT(species == SPECIES_MAGNETON || species == SPECIES_MANECTRIC);
+        EXPECT(BossKnows(ace, MOVE_SHOCK_WAVE) || BossKnows(ace, MOVE_THUNDERBOLT));
+        break;
+    case TRAINER_FLANNERY_1: EXPECT(BossKnows(ace, MOVE_OVERHEAT)); break;
+    case TRAINER_NORMAN_1: EXPECT(BossKnows(ace, MOVE_FACADE)); break;
+    case TRAINER_WINONA_1: EXPECT(BossKnows(ace, MOVE_AERIAL_ACE)); break;
+    case TRAINER_TATE_AND_LIZA_1: EXPECT(BossKnows(ace, MOVE_PSYCHIC)); break;
+    case TRAINER_JUAN_1: EXPECT(BossKnows(ace, MOVE_WATER_PULSE) || BossKnows(ace, MOVE_SURF)); break;
+    case TRAINER_HORIZON_SINNOH_ROARK: EXPECT(BossKnows(ace, MOVE_ROCK_SLIDE)); break;
+    case TRAINER_HORIZON_SINNOH_GARDENIA: EXPECT(BossKnows(ace, MOVE_GRASS_KNOT)); break;
+    case TRAINER_HORIZON_SINNOH_FANTINA: EXPECT(BossKnows(ace, MOVE_SHADOW_BALL)); break;
+    case TRAINER_HORIZON_SINNOH_MAYLENE: EXPECT(BossKnows(ace, MOVE_DRAIN_PUNCH)); break;
+    case TRAINER_HORIZON_SINNOH_WAKE: EXPECT(BossKnows(ace, MOVE_BRINE)); break;
+    case TRAINER_HORIZON_SINNOH_BYRON: EXPECT(BossKnows(ace, MOVE_FLASH_CANNON)); break;
+    case TRAINER_HORIZON_SINNOH_CANDICE: EXPECT(BossKnows(ace, MOVE_AVALANCHE)); break;
+    case TRAINER_HORIZON_SINNOH_VOLKNER: EXPECT(BossKnows(ace, MOVE_THUNDERBOLT)); break;
+    case TRAINER_ARCHER: EXPECT_EQ(species, SPECIES_HOUNDOOM); break;
+    case TRAINER_KOGA: EXPECT_EQ(species, SPECIES_CROBAT); break;
+    case TRAINER_BRUNO: EXPECT_EQ(species, SPECIES_MACHAMP); break;
+    case TRAINER_LANCE: EXPECT(species == SPECIES_DRAGONITE && BossKnows(ace, MOVE_OUTRAGE)); break;
+    case TRAINER_HORIZON_KANTO_RED:
+        EXPECT_EQ(size, 6);
+        EXPECT_EQ(species, SPECIES_PIKACHU);
+        EXPECT_EQ(GetMonData(ace, MON_DATA_HELD_ITEM), ITEM_LIGHT_BALL);
+        EXPECT(BossKnows(ace, MOVE_VOLT_TACKLE) && BossKnows(ace, MOVE_THUNDERBOLT));
+        break;
+    case TRAINER_HORIZON_SINNOH_CYRUS_DISTORTION:
+        EXPECT_EQ(size, 5);
+        EXPECT_EQ(species, SPECIES_WEAVILE);
+        EXPECT_EQ(GetMonData(&party[3], MON_DATA_SPECIES), SPECIES_CROBAT);
+        break;
+    case TRAINER_HORIZON_SINNOH_BERTHA: EXPECT_EQ(species, SPECIES_RHYPERIOR); break;
+    case TRAINER_HORIZON_SINNOH_FLINT: EXPECT_EQ(species, SPECIES_MAGMORTAR); break;
+    case TRAINER_HORIZON_SINNOH_LUCIAN: EXPECT_EQ(species, SPECIES_GALLADE); break;
+    case TRAINER_HORIZON_SINNOH_CYNTHIA:
+        EXPECT_EQ(species, SPECIES_GARCHOMP);
+        EXPECT(BossKnows(ace, MOVE_EARTHQUAKE) && BossKnows(ace, MOVE_DRAGON_CLAW));
+        break;
+    }
+}
+
+TEST("Horizon M16.4: Platinum tutors use the National number of alternate forms")
+{
+    EXPECT(CanLearnTeachableMove(SPECIES_GIRATINA_ORIGIN, MOVE_AIR_CUTTER));
+    EXPECT(CanLearnTeachableMove(SPECIES_SHAYMIN_SKY, MOVE_SYNTHESIS));
+    EXPECT(CanLearnTeachableMove(SPECIES_ROTOM_HEAT, MOVE_MUD_SLAP));
+    EXPECT(CanLearnTeachableMove(SPECIES_DEOXYS_SPEED, MOVE_MUD_SLAP));
+}
+
+TEST("Horizon M16.4: adoption gates preserve the regional starter choice")
+{
+    StartWorldFixture();
+    EXPECT(HorizonEntry_InitFresh());
+    FlagClear(FLAG_SYS_GAME_CLEAR);
+    for (u8 region = 0; region < HORIZON_REGION_COUNT; region++)
+    {
+        gSpecialVar_0x8004 = region;
+        HorizonSave_SetFlag(region, HORIZON_ENTRY_CHOICE_HIGH, TRUE);
+        EXPECT_EQ(HorizonM5_GraduateChoice(), 0);
+        if (region == HORIZON_REGION_KANTO || region == HORIZON_REGION_JOHTO)
+        {
+            HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, FALSE);
+            for (u8 badge = 0; badge < 7; badge++)
+                HorizonSave_GrantBadge(region, badge);
+            HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, TRUE);
+            EXPECT_EQ(HorizonM5_GraduateChoice(), 0);
+            HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, FALSE);
+            HorizonSave_GrantBadge(region, 7);
+            EXPECT_EQ(HorizonM5_GraduateChoice(), 0);
+            HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, TRUE);
+        }
+        else if (region == HORIZON_REGION_HOENN)
+            FlagSet(FLAG_SYS_GAME_CLEAR);
+        else
+            HorizonSave_SetFlag(region, 203, TRUE);
+        EXPECT_EQ(HorizonM5_GraduateChoice(), 2);
+        EXPECT_EQ(HorizonEntry_GetChoice(region), 2);
+    }
+}
+
+TEST("Horizon M16.3: unset Sinnoh choice and reliable machine fallback")
+{
+    struct TrainerMon mon = {0};
+    StartWorldFixture();
+    EXPECT(HorizonEntry_InitFresh());
+    EXPECT_EQ(HorizonEntry_GetChoice(HORIZON_REGION_SINNOH), 0);
+    HorizonRules_PreparePartner(&mon, TRAINER_PARTNER(PARTNER_HORIZON_BARRY), 0, 1);
+    EXPECT_EQ(mon.species, SPECIES_INFERNAPE);
+    HorizonRules_PreparePartner(&mon, TRAINER_PARTNER(PARTNER_HORIZON_ASSISTANT), 0, 1);
+    EXPECT_EQ(mon.species, SPECIES_PIPLUP);
+    struct Pokemon chansey = {0};
+    CreateMon(&chansey, SPECIES_CHANSEY, 25, 1, OTID_STRUCT_PLAYER_ID);
+    for (u8 i = 0; i < MAX_MON_MOVES; i++)
+        SetMonMoveSlot(&chansey, i ? MOVE_NONE : MOVE_GROWL, i);
+    HorizonRules_FinishBossMoves(&chansey, TRAINER_MATT, FALSE);
+    EXPECT(BossKnows(&chansey, MOVE_FACADE));
+    EXPECT_GT(GetMovePower(MOVE_FACADE), 1);
+}
+
+TEST("Horizon M16.2: scaled boss parties retain attacks and signatures at every badge and qualification count")
+{
+    static const u16 ranges[][2] = {
+        {TRAINER_SIDNEY, TRAINER_JUAN_1}, {TRAINER_ROXANNE_2, TRAINER_JUAN_5},
+        {TRAINER_SILVER, TRAINER_FALKNER}, {TRAINER_HORIZON_BARRY, TRAINER_HORIZON_KANTO_RED},
+        {TRAINER_HORIZON_KANTO_BROCK_REMATCH, TRAINER_HORIZON_KANTO_BLUE_REMATCH},
+        {TRAINER_HORIZON_SINNOH_ROARK, TRAINER_HORIZON_SINNOH_JUPITER_SPEAR},
+        {TRAINER_HORIZON_JOHTO_SILVER_AZALEA, TRAINER_HORIZON_JOHTO_CLAIR_REMATCH},
+        {TRAINER_HORIZON_KANTO_SILVER_CAPE, TRAINER_HORIZON_KANTO_SILVER_ROAD},
+        {TRAINER_WALLY_VR_1, TRAINER_MAY_ROUTE_119_TORCHIC}, {TRAINER_WALLY_MAUVILLE, TRAINER_MAY_LILYCOVE_TORCHIC},
+        {TRAINER_BRENDAN_RUSTBORO_TREECKO, TRAINER_BRENDAN_RUSTBORO_MUDKIP},
+        {TRAINER_BRENDAN_RUSTBORO_TORCHIC, TRAINER_MAXIE_MT_CHIMNEY},
+        {TRAINER_MAY_RUSTBORO_TREECKO, TRAINER_MAY_RUSTBORO_TORCHIC},
+    };
+    static const u16 gyms[][8] = {
+        {TRAINER_FALKNER, TRAINER_BUGSY, TRAINER_WHITNEY, TRAINER_MORTY,
+         TRAINER_CHUCK, TRAINER_HORIZON_JASMINE, TRAINER_PRYCE, TRAINER_CLAIR},
+        {881, 882, 883, 884, 885, 886, 887, 888},
+        {265, 266, 267, 268, 269, 270, 271, 272},
+        {1904, 1905, 1906, 1907, 1908, 1909, 1910, 1911},
+    };
+    u8 badges = 0, qualifications = 0;
+    for (u8 n = 0; n <= 32; n++)
+        for (u8 q = 0; q <= 3; q++)
+            PARAMETRIZE_LABEL("%d badges, %d qualifications", n, q) { badges = n; qualifications = q; }
+    StartWorldFixture();
+    EXPECT(HorizonEntry_InitFresh());
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_KANTO, HORIZON_ENTRY_ARRIVED, TRUE));
+    EXPECT(HorizonEntry_Choose(HORIZON_REGION_KANTO, 1));
+    for (u8 b = 0; b < badges; b++)
+        HorizonSave_GrantBadge(b / 8, b % 8);
+    for (u8 q = 0; q < qualifications; q++)
+        HorizonSave_GrantQualification(q);
+    EXPECT_EQ(HorizonSave_GetQualificationCount(), qualifications);
+    for (u8 range = 0; range < ARRAY_COUNT(ranges); range++)
+        for (u16 id = ranges[range][0]; id <= ranges[range][1]; id++)
+            CheckBossParty(id);
+    CheckBossParty(TRAINER_WALLACE);
+    CheckBossParty(TRAINER_STEVEN);
+    CheckBossParty(TRAINER_ARCHIE);
+    CheckBossParty(TRAINER_MAXIE_MOSSDEEP);
+    CheckBossParty(TRAINER_MATT);
+    CheckBossParty(TRAINER_SHELLY_WEATHER_INSTITUTE);
+    CheckBossParty(TRAINER_SHELLY_SEAFLOOR_CAVERN);
+    CheckBossParty(TRAINER_TABITHA_MOSSDEEP);
+    CheckBossParty(TRAINER_TABITHA_MT_CHIMNEY);
+    CheckBossParty(TRAINER_TABITHA_MAGMA_HIDEOUT);
+
+    // Flip ownership of each local badge without changing the total. The
+    // prospective and rematch levels can differ within one composition tier.
+    if (badges > 0 && badges < 32)
+    {
+        for (u8 b = 0; b < 32; b++)
+        {
+            u8 remove = b < badges ? b : 0;
+            u8 grant = b < badges ? 31 : b;
+            EXPECT(HorizonSave_ClearBadge(remove / 8, remove % 8));
+            EXPECT(HorizonSave_GrantBadge(grant / 8, grant % 8));
+            CheckBossParty(gyms[b / 8][b % 8]);
+            EXPECT(HorizonSave_ClearBadge(grant / 8, grant % 8));
+            EXPECT(HorizonSave_GrantBadge(remove / 8, remove % 8));
+        }
+    }
+}
+
+TEST("Horizon M16.1: clock and Johto shoes initialize once and respect the starter boundary")
+{
+    NewGameInitData();
+    EXPECT(FlagGet(FLAG_SYS_CLOCK_SET));
+    HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+    EXPECT(HorizonEntry_InitFresh());
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_ENTRY_ARRIVED, TRUE));
+    FlagClear(FLAG_SYS_B_DASH);
+    FlagClear(FLAG_SYS_CLOCK_SET);
+    VarSet(VAR_DAYS, 0x7FFF);
+    HorizonM5_ResumeCareer();
+    EXPECT(FlagGet(FLAG_SYS_CLOCK_SET));
+    EXPECT_EQ(VarGet(VAR_DAYS), (u16)gLocalTime.days);
+    EXPECT(!FlagGet(FLAG_SYS_B_DASH));
+    gSpecialVar_0x8004 = 1;
+    EXPECT(HorizonM2b_GiveStarter());
+    EXPECT(FlagGet(FLAG_SYS_B_DASH));
+    FlagClear(FLAG_SYS_B_DASH);
+    gSaveBlock2Ptr->lastBerryTreeUpdate.days = 123;
+    HorizonM5_ResumeCareer();
+    EXPECT(FlagGet(FLAG_SYS_B_DASH));
+    EXPECT_EQ(gSaveBlock2Ptr->lastBerryTreeUpdate.days, 123);
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(MAP_GROUP(MAP_ROUTE104), MAP_NUM(MAP_ROUTE104));
+    gSaveBlock2Ptr->lastBerryTreeUpdate.days = gLocalTime.days + 2;
+    VarSet(VAR_DAYS, gLocalTime.days + 2);
+    DoTimeBasedEvents();
+    EXPECT_EQ(gSaveBlock2Ptr->lastBerryTreeUpdate.days, gLocalTime.days);
+    EXPECT_EQ(VarGet(VAR_DAYS), (u16)gLocalTime.days);
+}
+
+TEST("Horizon M16.1: gift receipts survive transfers, held items and optional Exp. Share")
+{
+    static const u16 gifts[][2] = {
+        {ITEM_OLD_ROD, FLAG_RECEIVED_OLD_ROD}, {ITEM_GOOD_ROD, FLAG_RECEIVED_GOOD_ROD},
+        {ITEM_SUPER_ROD, FLAG_RECEIVED_SUPER_ROD}, {ITEM_EXP_SHARE, FLAG_RECEIVED_EXP_SHARE},
+        {ITEM_AMULET_COIN, FLAG_GIFT_KANTO_AMULET_COIN}, {ITEM_CLEANSE_TAG, FLAG_GIFT_JOHTO_CLEANSE_TAG},
+        {ITEM_SOOTHE_BELL, FLAG_GIFT_SINNOH_SOOTHE_BELL},
+    };
+    NewGameInitData();
+    StartWorldFixture();
+    HorizonSave_SetExpShareEnabled(TRUE);
+    for (u32 i = 0; i < ARRAY_COUNT(gifts); i++)
+    {
+        u16 item = gSpecialVar_0x8004 = gifts[i][0];
+        u16 receipt = gSpecialVar_0x8005 = gifts[i][1];
+        EXPECT(!HorizonM5_HasSharedGift());
+        FlagSet(receipt);
+        EXPECT(HorizonM5_HasSharedGift());
+        FlagClear(receipt);
+        EXPECT(AddBagItem(item, 1));
+        EXPECT(HorizonM5_HasSharedGift());
+        EXPECT(RemoveBagItem(item, 1));
+        EXPECT(!HorizonM5_HasSharedGift());
+        EXPECT(AddPCItem(item, 1));
+        EXPECT(HorizonM5_HasSharedGift());
+    }
+    EXPECT(HorizonSave_GetExpShareEnabled());
+    NewGameInitData();
+    CreateMon(&gParties[B_TRAINER_PLAYER][0], SPECIES_MARILL, 10, 1, OTID_STRUCT_PLAYER_ID);
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    gSpecialVar_0x8004 = ITEM_EXP_SHARE;
+    gSpecialVar_0x8005 = FLAG_RECEIVED_EXP_SHARE;
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM, &gSpecialVar_0x8004);
+    EXPECT(HorizonM5_HasSharedGift());
+    EXPECT(!HorizonM5_CanReceiveJohtoShare());
+    for (u8 i = 0; i < 4; i++)
+        HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, i);
+    EXPECT(HorizonM5_CanReceiveJohtoShare());
+}
+
+TEST("Horizon M17.3: quest items in the last box and either Day Care slot suppress recovery")
+{
+    static const u16 items[] = {
+        ITEM_ROOT_FOSSIL, ITEM_CLAW_FOSSIL, ITEM_HELIX_FOSSIL, ITEM_DOME_FOSSIL,
+        ITEM_OLD_AMBER, ITEM_SKULL_FOSSIL, ITEM_ARMOR_FOSSIL, ITEM_ODD_KEYSTONE,
+    };
+    NewGameInitData();
+    EXPECT(!HorizonM5_IsQuestItem(ITEM_POTION));
+    EXPECT(!HorizonM5_IsQuestItem(ITEM_COVER_FOSSIL));
+    for (u32 i = 0; i < ARRAY_COUNT(items); i++)
+    {
+        u16 item = gSpecialVar_0x8004 = items[i];
+        gSpecialVar_0x8005 = SPECIES_NONE;
+        EXPECT(HorizonM5_IsQuestItem(item));
+        EXPECT(HorizonM5_NeedsQuestItem());
+        struct BoxPokemon *last = GetBoxedMonPtr(TOTAL_BOXES_COUNT - 1, IN_BOX_COUNT - 1);
+        CreateBoxMon(last, SPECIES_MARILL, 10, 1, OTID_STRUCT_PLAYER_ID);
+        SetBoxMonData(last, MON_DATA_HELD_ITEM, &item);
+        EXPECT(!HorizonM5_NeedsQuestItem());
+        ZeroBoxMonData(last);
+        for (u8 slot = 0; slot < DAYCARE_MON_COUNT; slot++)
+        {
+            struct BoxPokemon *mon = &gSaveBlock1Ptr->daycare.mons[slot].mon;
+            CreateBoxMon(mon, SPECIES_MARILL, 10, 1, OTID_STRUCT_PLAYER_ID);
+            SetBoxMonData(mon, MON_DATA_HELD_ITEM, &item);
+            EXPECT(!HorizonM5_NeedsQuestItem());
+            ZeroBoxMonData(mon);
+            EXPECT(HorizonM5_NeedsQuestItem());
+        }
+    }
+}
+
+TEST("Horizon M17.3: only earned Hoenn fossils outside Devon can be recovered")
+{
+    NewGameInitData();
+    FlagSet(FLAG_HIDE_DESERT_UNDERPASS_FOSSIL);
+    EXPECT_EQ(HorizonM5_MissingHoennFossil(), ITEM_NONE);
+    for (u8 choice = 1; choice <= 2; choice++)
+    {
+        u16 flag = choice == 1 ? FLAG_CHOSE_ROOT_FOSSIL : FLAG_CHOSE_CLAW_FOSSIL;
+        u16 first = choice == 1 ? ITEM_ROOT_FOSSIL : ITEM_CLAW_FOSSIL;
+        u16 other = choice == 1 ? ITEM_CLAW_FOSSIL : ITEM_ROOT_FOSSIL;
+        FlagSet(flag);
+        FlagClear(FLAG_HIDE_DESERT_UNDERPASS_FOSSIL);
+        EXPECT_EQ(HorizonM5_MissingHoennFossil(), first);
+        VarSet(VAR_WHICH_FOSSIL_REVIVED, choice);
+        for (u8 state = 1; state <= 2; state++)
+        {
+            VarSet(VAR_FOSSIL_RESURRECTION_STATE, state);
+            EXPECT_EQ(HorizonM5_MissingHoennFossil(), ITEM_NONE);
+            FlagSet(FLAG_HIDE_DESERT_UNDERPASS_FOSSIL);
+            EXPECT_EQ(HorizonM5_MissingHoennFossil(), other);
+            FlagClear(FLAG_HIDE_DESERT_UNDERPASS_FOSSIL);
+        }
+        VarSet(VAR_FOSSIL_RESURRECTION_STATE, 0);
+        EXPECT_EQ(HorizonM5_MissingHoennFossil(), first);
+        FlagClear(flag);
+    }
+    FlagSet(FLAG_CHOSE_CLAW_FOSSIL);
+    FlagSet(FLAG_HIDE_DESERT_UNDERPASS_FOSSIL);
+    GetSetPokedexFlag(SpeciesToNationalPokedexNum(SPECIES_LILEEP), FLAG_SET_CAUGHT);
+    EXPECT_EQ(HorizonM5_MissingHoennFossil(), ITEM_CLAW_FOSSIL);
+    GetSetPokedexFlag(SpeciesToNationalPokedexNum(SPECIES_ANORITH), FLAG_SET_CAUGHT);
+    EXPECT_EQ(HorizonM5_MissingHoennFossil(), ITEM_NONE);
+}
+
+TEST("Horizon M17.1: recover only lost quest items before registration")
+{
+    static const u16 items[][2] = {
+        {ITEM_ODD_KEYSTONE, SPECIES_NONE}, {ITEM_HELIX_FOSSIL, SPECIES_OMANYTE},
+        {ITEM_DOME_FOSSIL, SPECIES_KABUTO}, {ITEM_OLD_AMBER, SPECIES_AERODACTYL},
+        {ITEM_SKULL_FOSSIL, SPECIES_CRANIDOS}, {ITEM_ARMOR_FOSSIL, SPECIES_SHIELDON},
+    };
+    NewGameInitData();
+    CreateMon(&gParties[B_TRAINER_PLAYER][0], SPECIES_MARILL, 10, 1, OTID_STRUCT_PLAYER_ID);
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    for (u32 i = 0; i < ARRAY_COUNT(items); i++)
+    {
+        u16 item = gSpecialVar_0x8004 = items[i][0];
+        u16 species = gSpecialVar_0x8005 = items[i][1];
+        u16 empty = ITEM_NONE;
+        EXPECT(HorizonM5_NeedsQuestItem());
+        EXPECT(AddBagItem(item, 1));
+        EXPECT(!HorizonM5_NeedsQuestItem());
+        EXPECT(RemoveBagItem(item, 1));
+        SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM, &item);
+        EXPECT(!HorizonM5_NeedsQuestItem());
+        SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HELD_ITEM, &empty);
+        EXPECT(HorizonM5_NeedsQuestItem());
+        if (species != SPECIES_NONE)
+        {
+            GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_SET_CAUGHT);
+            EXPECT(!HorizonM5_NeedsQuestItem());
+            gSpecialVar_0x8005 = SPECIES_NONE;
+        }
+        EXPECT(AddPCItem(item, 1));
+        EXPECT(!HorizonM5_NeedsQuestItem());
+    }
+}
+
+TEST("Horizon M16.1: all Kanto rematch victories persist in the existing trainer bank")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_PALLET_TOWN), .mapNum = MAP_NUM(MAP_PALLET_TOWN)};
+    for (u16 id = 1392; id <= 1399; id++)
+        SetTrainerFlag(id);
+    HorizonSave_PrepareForCommit();
+    EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+    HorizonM5_ResumeCareer();
+    for (u16 id = 1392; id <= 1399; id++)
+        EXPECT(HasTrainerBeenFought(id));
+}
+
+TEST("Horizon M16.1: summary copy terminates inside a short buffer")
+{
+    u8 guarded[6] = {1, 2, 3, 4, 5, 6};
+    CopySummaryMapName(&guarded[1], MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_1F, 4);
+    EXPECT_EQ(guarded[0], 1);
+    EXPECT_EQ(guarded[4], EOS);
+    EXPECT_EQ(guarded[5], 6);
+}
+
+TEST("HZSV v3 M15 virtual item banks dispatch all bits without native or trainer aliases")
+{
+    static const u16 sentinels[] = {0x1F4, 0x263, 0x270, 0x500, 0x85F, 0x920, 0x95F, 0x3000, 0x302F, 0x4003};
+    static const u16 limits[] = {0x0FFF, 0x14C0};
+    static const u16 boundaries[][2] = {
+        {0x1000, 181}, {0x10D7, 207}, {0x10D8, 408}, {0x10FF, 412},
+        {0x1100, 85}, {0x11D7, 111}, {0x11D8, 413}, {0x123F, 425},
+        {0x1240, 373}, {0x1317, 399}, {0x1318, 426}, {0x14BF, 478},
+    };
+    NewGameInitData();
+    StartWorldFixture();
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = 0, .mapNum = 0};
+    u8 *record = gSaveBlock1Ptr->horizonSave;
+    for (u32 i = 0; i < ARRAY_COUNT(limits); i++)
+    {
+        u16 id = limits[i];
+        EXPECT(!HorizonSave_SetItemFlag(id, TRUE));
+        EXPECT(!HorizonSave_GetItemFlag(id));
+        EXPECT(GetFlagPointer(id) == NULL);
+        FlagSet(id);
+        EXPECT(!FlagGet(id));
+    }
+    for (u32 i = 0; i < ARRAY_COUNT(boundaries); i++)
+    {
+        u16 id = boundaries[i][0];
+        FlagSet(id);
+        EXPECT_EQ(record[boundaries[i][1]], 1 << (id & 7));
+        EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_BAD_CRC);
+        HorizonSave_PrepareForCommit();
+        EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+        FlagToggle(id);
+        EXPECT(!FlagGet(id));
+        FlagToggle(id);
+        EXPECT(FlagGet(id));
+        FlagClear(id);
+        EXPECT_EQ(record[boundaries[i][1]], 0);
+    }
+    for (u32 i = 0; i < ARRAY_COUNT(sentinels); i++)
+        FlagSet(sentinels[i]);
+    for (u16 id = 0x1000; id < 0x14C0; id++)
+    {
+        EXPECT(GetFlagPointer(id) == NULL);
+        EXPECT(!FlagGet(id));
+        FlagSet(id);
+    }
+    HorizonSave_PrepareForCommit();
+    EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+    for (u32 i = 0; i < ARRAY_COUNT(sentinels); i++)
+    {
+        EXPECT(FlagGet(sentinels[i]));
+        FlagClear(sentinels[i]);
+    }
+    for (u16 id = 0x1000; id < 0x14C0; id++)
+    {
+        EXPECT(HorizonSave_GetItemFlag(id));
+        FlagClear(id);
+    }
+    EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_BAD_CRC);
+    HorizonSave_PrepareForCommit();
+    EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+}
+
+TEST("HZSV v3 M15 rejects resealed data in every unallocated reserved byte")
+{
+    StartWorldFixture();
+    u8 *record = gSaveBlock1Ptr->horizonSave;
+    for (u16 i = 0; i < 512; i++)
+    {
+        if ((i >= 277 && i < 304) || i == 406 || i == 407 || i >= 479
+         || (i >= 17 && i < 400 && (i - 17) % 96 == 0))
+        {
+            record[i] = 1;
+            HorizonSave_UpdateCrc(record);
+            EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_BAD_FIELDS);
+            record[i] = 0;
+        }
+    }
+    HorizonSave_UpdateCrc(record);
+    EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+}
+
+TEST("Horizon M15: all four Itemfinder handoffs recognize historical Bag and PC copies")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    EXPECT(!HorizonM5_HasItemfinder());
+    EXPECT(AddBagItem(ITEM_ITEMFINDER, 1));
+    EXPECT(HorizonM5_HasItemfinder());
+    EXPECT(RemoveBagItem(ITEM_ITEMFINDER, 1));
+    EXPECT(!HorizonM5_HasItemfinder());
+    EXPECT(!FlagGet(0x10FF));
+    FlagSet(0x3025);
+    FlagSet(0x1318);
+    EXPECT(!HorizonM5_HasItemfinder());
+    FlagSet(0x10FF);
+    EXPECT(HorizonM5_HasItemfinder());
+    FlagClear(0x10FF);
+    EXPECT(AddPCItem(ITEM_ITEMFINDER, 1));
+    EXPECT(HorizonM5_HasItemfinder());
+    EXPECT(!FlagGet(0x10FF));
+    EXPECT(FlagGet(0x3025));
+    EXPECT(FlagGet(0x1318));
+}
+
+TEST("Horizon M15: Continue replaces, retires and appends Kanto, Johto and Sinnoh pickup templates")
+{
+    static const u16 cases[][3] = {
+        {MAP_VIRIDIAN_FOREST, 4, 0x272},
+        {MAP_VIRIDIAN_FOREST, 9, 0x1000},
+        {MAP_ROUTE1, 4, 0x270},
+        {MAP_JOHTO_ROUTE29, 4, 0x29D},
+        {MAP_JOHTO_ROUTE30, 5, 0x29E},
+        {MAP_JOHTO_GOLDENROD_CITY_UNDERGROUND_TUNNEL, 3, 0x4E},
+        {MAP_JOHTO_WHIRL_ISLANDS_B1F, 1, 0x8E3},
+        {MAP_JOHTO_ECRUTEAK_CITY, 6, 0x1112},
+        {MAP_SINNOH_ROUTE_202, 5, 0x8E6},
+        {MAP_SINNOH_ROUTE_202, 6, 0x8E7},
+        {MAP_SINNOH_ROUTE_207, 9, 0x1302},
+        {MAP_SINNOH_ROUTE_207, 13, 0}, // Itemfinder aide
+        {MAP_SINNOH_ROUTE224, 2, 0x3025},
+        {MAP_SINNOH_ROUTE226, 2, 0x3028},
+        {MAP_SINNOH_SNOWPOINT_TEMPLE_B4F, 1, 0x3018},
+    };
+    NewGameInitData();
+    StartWorldFixture();
+    for (u8 i = 0; i < ARRAY_COUNT(cases); i++)
+    {
+        u8 group = MAP_GROUP(cases[i][0]), num = MAP_NUM(cases[i][0]), lid = cases[i][1];
+        gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = num};
+        gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, num);
+        gSaveBlock1Ptr->mapLayoutId = gMapHeader.mapLayoutId;
+        LoadObjEventTemplatesFromHeader();
+        InitMap();
+        ResetSpriteData();
+        ResetObjectEvents();
+        const struct ObjectEventTemplate *rom = &gMapHeader.events->objectEvents[lid-1];
+        struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[lid-1];
+        EXPECT_EQ(rom->flagId, cases[i][2]);
+        *saved = (struct ObjectEventTemplate){.localId = lid, .x = 10, .y = 10, .movementRangeX = 7,
+            .trainerRange_berryTreeId = ITEM_MAX_POTION};
+        gSaveBlock1Ptr->pos = (struct Coords16){10, 10};
+        TrySpawnObjectEvent(lid, num, group);
+        EXPECT_LT(GetObjectEventIdByLocalIdAndMap(lid, num, group), OBJECT_EVENTS_COUNT);
+        bool8 retired = rom->flagId == 0x270 || rom->flagId == 0x29E
+                     || rom->flagId == 0x8E7 || rom->flagId == 0x3028;
+        if (!retired)
+            gSaveBlock1Ptr->pos = (struct Coords16){rom->x ? rom->x - 1 : 1, rom->y};
+        HorizonM5_RestoreContinueObjects();
+        EXPECT_EQ(saved->flagId, rom->flagId);
+        EXPECT_EQ(saved->graphicsId, rom->graphicsId);
+        EXPECT_EQ(saved->script, rom->script);
+        EXPECT_EQ((u8)saved->movementRangeX, rom->movementRangeX);
+        EXPECT_EQ(saved->trainerRange_berryTreeId, rom->trainerRange_berryTreeId);
+        EXPECT_EQ(saved->x, rom->x);
+        EXPECT_EQ(saved->y, rom->y);
+        if (retired)
+        {
+            EXPECT(saved->script == NULL);
+            EXPECT_EQ(saved->x, -128);
+        }
+        else
+        {
+            EXPECT_LT(GetObjectEventIdByLocalIdAndMap(lid, num, group), OBJECT_EVENTS_COUNT);
+            if (rom->flagId == 0)
+            {
+                FlagSet(0x10FF);
+                HorizonM5_RestoreContinueObjects();
+                EXPECT_LT(GetObjectEventIdByLocalIdAndMap(lid, num, group), OBJECT_EVENTS_COUNT);
+                continue;
+            }
+            FlagSet(rom->flagId);
+            HorizonM5_RestoreContinueObjects();
+        }
+        EXPECT_EQ(GetObjectEventIdByLocalIdAndMap(lid, num, group), OBJECT_EVENTS_COUNT);
+    }
+}
+
+extern u16 HorizonSinnoh_CanWakeRegigigas(void);
+
+extern int GameClear(void);
+
+TEST("Horizon M9.7: Marts and story opponents follow one career target")
+{
+    StartWorldFixture();
+    EXPECT_EQ(TRAINER_HORIZON_BARRY, 864);
+    EXPECT_EQ(TRAINER_HORIZON_KANTO_MENTOR, 889);
+    EXPECT_EQ(TRAINER_STEVEN, 804);
+    for (u8 count = 0; count <= 8; count++)
+    {
+        u8 target = 5 + count * 4;
+        EXPECT_EQ(HorizonM5_MartTarget(), target);
+        EXPECT_EQ(HorizonRules_ScaleTrainerLevel(864, 0, 1), target + 2);
+        EXPECT_EQ(HorizonRules_ScaleTrainerLevel(889, 1, 2), target + 2);
+        EXPECT_EQ(HorizonRules_ScaleTrainerLevel(804, 5, 6), target + 11);
+        if (count < 8)
+            EXPECT(HorizonSave_GrantBadge(count % 4, count / 4));
+    }
+    EXPECT(HorizonSave_GrantQualification(HORIZON_QUALIFICATION_SINNOH));
+    EXPECT_EQ(HorizonM5_MartTarget(), 41);
+}
+
+TEST("Horizon M9.7: Indigo earns a regional title without Red qualification")
+{
+    StartWorldFixture();
+    for (u8 badge = 0; badge < 8; badge++)
+        EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_KANTO, badge));
+    EXPECT(!HorizonM4_RecordIndigoVictory());
+    EXPECT_EQ(HorizonM5_CareerTitleTier(), 0);
+    for (u16 trainer = 876; trainer <= 880; trainer++)
+        EXPECT(HorizonSave_SetTrainerDefeated(HORIZON_REGION_JOHTO, trainer, TRUE));
+    EXPECT(HorizonM4_RecordIndigoVictory());
+    EXPECT_EQ(HorizonM5_CareerTitleTier(), 1);
+    EXPECT_EQ(HorizonSave_GetQualificationMask(), 0);
+    EXPECT_EQ(HorizonM5_GetMissingQualificationMask(), 7);
+}
+
+TEST("Horizon M9.7: Route 110 Jasmine is independent of Olivine and its rematch")
+{
+    StartWorldFixture();
+    EXPECT_EQ(TRAINER_JASMINE, 359);
+    EXPECT_EQ(TRAINER_HORIZON_JASMINE, 869);
+    EXPECT_EQ(TRAINER_HORIZON_JOHTO_JASMINE_REMATCH, 2978);
+    EXPECT(HorizonRules_GetTrainerTeam(359) == NULL);
+    EXPECT_EQ(HorizonRules_ScaleTrainerLevel(359, 0, 1),
+              HorizonRules_OpponentLevel(0, 0, HORIZON_OPPONENT_REGULAR, FALSE, 0));
+    EXPECT(HorizonRules_GetTrainerTeam(869) != NULL);
+    EXPECT(HorizonRules_GetTrainerTeam(869) == HorizonRules_GetTrainerTeam(2978));
+}
+
+TEST("Horizon M9.7: Sinnoh Hall history survives the first Hoenn GameClear")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    for (u8 i = 0; i < 8; i++)
+        HorizonSave_GrantBadge(HORIZON_REGION_SINNOH, i);
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = 0x51, .mapNum = 0x14};
+    VarSet(0x40DC, 0x8105);
+    EXPECT(!HorizonM5_HasHallOfFameRecords());
+    gSaveBlock2Ptr->playTimeHours = 12;
+    gSaveBlock2Ptr->playTimeMinutes = 34;
+    gSaveBlock2Ptr->playTimeSeconds = 56;
+    EXPECT(HorizonSinnoh_PrepareHall());
+    EXPECT_EQ(GetGameStat(GAME_STAT_FIRST_HOF_PLAY_TIME), (12 << 16) | (34 << 8) | 56);
+    gSaveBlock2Ptr->playTimeHours = 13;
+    EXPECT(!gHasHallOfFameRecords);
+    EXPECT(!FlagGet(FLAG_SYS_GAME_CLEAR));
+    EXPECT(HorizonM5_HasHallOfFameRecords());
+    MainCallback saved = gMain.callback2;
+    GameClear();
+    SetMainCallback2(saved);
+    EXPECT_EQ(GetGameStat(GAME_STAT_FIRST_HOF_PLAY_TIME), (12 << 16) | (34 << 8) | 56);
+    EXPECT(gHasHallOfFameRecords);
+    EXPECT(FlagGet(FLAG_SYS_GAME_CLEAR));
+    EXPECT(HorizonSave_GetFlag(HORIZON_REGION_SINNOH, 203));
+    EXPECT_EQ(HorizonSave_GetQualificationCount(), 2);
+}
+
+TEST("Horizon M9.7: Steven delivers Dive with 57 TMs and seven HMs")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    for (u16 item = ITEM_TM01; item <= ITEM_TM57; item++)
+        EXPECT(AddBagItem(item, 1));
+    for (u16 item = ITEM_HM01; item < ITEM_HM_DIVE; item++)
+        EXPECT(AddBagItem(item, 1));
+    EXPECT_EQ(GetFreeSpaceForItemInBag(ITEM_HM_DIVE), 0);
+    EXPECT(!HorizonSave_HasFieldAction(HORIZON_ACTION_DIVE));
+    gSpecialVar_0x8000 = ITEM_HM_DIVE;
+    EXPECT_EQ(HorizonM4_HoennGift(), ITEM_HM_DIVE);
+    EXPECT(CheckBagHasSpace(ITEM_HM_DIVE, 1));
+    gSpecialVar_0x8006 = ITEM_HM_DIVE;
+    gSpecialVar_0x8007 = AddBagItem(ITEM_HM_DIVE, 1);
+    EXPECT_EQ(gSpecialVar_0x8007, TRUE);
+    EXPECT(!HorizonM5_IsFieldActionOnly());
+    EXPECT(HorizonSave_HasFieldAction(HORIZON_ACTION_DIVE));
+    EXPECT(CheckBagHasItem(ITEM_HM_DIVE, 1));
+    EXPECT(CheckPCHasItem(ITEM_TM01, 1));
+    EXPECT(HorizonM5_CanDeposit(ITEM_TM02));
+    EXPECT(!HorizonM5_CanDeposit(ITEM_HM_DIVE));
+    EXPECT_EQ(HorizonM4_HoennGift(), ITEM_RARE_CANDY);
+}
+
+TEST("Horizon M9.7: full Key Items retire completed keys only and keep registered gear")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    EXPECT(AddBagItem(ITEM_HORIZON_SINNOH_WORKS_KEY, 1));
+    EXPECT(AddBagItem(ITEM_OLD_ROD, 1));
+    for (u16 item = ITEM_MACH_BIKE; item < ITEM_HORIZON_SINNOH_WORKS_KEY
+         && CheckBagHasSpace(ITEM_HORIZON_SINNOH_GALACTIC_KEY, 1); item++)
+        if (GetItemPocket(item) == POCKET_KEY_ITEMS && item != ITEM_OLD_ROD)
+            EXPECT(AddBagItem(item, 1));
+    EXPECT(!CheckBagHasSpace(ITEM_HORIZON_SINNOH_GALACTIC_KEY, 1));
+    EXPECT(HorizonM5_CanDeposit(ITEM_OLD_ROD));
+    gSaveBlock1Ptr->registeredItem = ITEM_OLD_ROD;
+    EXPECT(!HorizonM5_CanDeposit(ITEM_OLD_ROD));
+    EXPECT(!HorizonM5_CanDeposit(ITEM_HORIZON_SINNOH_WORKS_KEY));
+    HorizonM5_RetireKeys();
+    EXPECT(CheckBagHasItem(ITEM_HORIZON_SINNOH_WORKS_KEY, 1));
+    HorizonSave_SetFlag(HORIZON_REGION_SINNOH, 135, TRUE);
+    HorizonM5_RetireKeys();
+    EXPECT(!CheckBagHasItem(ITEM_HORIZON_SINNOH_WORKS_KEY, 1));
+    EXPECT(AddBagItem(ITEM_HORIZON_SINNOH_GALACTIC_KEY, 1));
+    EXPECT(CheckBagHasItem(ITEM_OLD_ROD, 1));
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_OLD_ROD);
+}
+
+TEST("Horizon M9.7: consuming the last quest item clears SELECT immediately")
+{
+    static const u16 items[] = {
+        ITEM_STORAGE_KEY, ITEM_HORIZON_SECRET_POTION, ITEM_MYSTERY_EGG, ITEM_HORIZON_MACHINE_PART,
+        ITEM_HORIZON_SINNOH_SECRET_POTION, ITEM_HORIZON_SINNOH_OLD_CHARM, ITEM_HORIZON_LUNAR_WING,
+    };
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    EXPECT(AddBagItem(ITEM_OLD_ROD, 1));
+    for (u8 i = 0; i < ARRAY_COUNT(items); i++)
+    {
+        u16 item = items[i];
+        EXPECT(AddBagItem(item, 1));
+        gSaveBlock1Ptr->registeredItem = ITEM_OLD_ROD;
+        EXPECT(RemoveBagItem(item, 1));
+        EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_OLD_ROD);
+
+        EXPECT(AddBagItem(item, 2));
+        gSaveBlock1Ptr->registeredItem = item;
+        EXPECT(!RemoveBagItem(item, 3));
+        EXPECT_EQ(gSaveBlock1Ptr->registeredItem, item);
+        EXPECT(RemoveBagItem(item, 1));
+        EXPECT(CheckBagHasItem(item, 1));
+        EXPECT_EQ(gSaveBlock1Ptr->registeredItem, item);
+        EXPECT(RemoveBagItem(item, 1));
+        EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_NONE);
+        EXPECT(!CheckBagHasItem(item, 1));
+    }
+}
+
+TEST("Horizon M10.5: retiring one of two quest keys keeps the remaining copy on SELECT")
+{
+    const u16 item = ITEM_HORIZON_SINNOH_OLD_CHARM;
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    EXPECT(AddBagItem(item, 2));
+    gSaveBlock1Ptr->registeredItem = item;
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_SINNOH, 146, TRUE));
+
+    HorizonM5_RetireKeys();
+    EXPECT(CheckBagHasItem(item, 1));
+    EXPECT(!CheckBagHasItem(item, 2));
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, item);
+    HorizonM5_RetireKeys();
+    EXPECT(!CheckBagHasItem(item, 1));
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_NONE);
+}
+
+TEST("Horizon M9.7: SELECT clears only when the registered quest key retires")
+{
+    static const struct { u16 item; u8 region, flag; } keys[] = {
+        {ITEM_HORIZON_SINNOH_WORKS_KEY, HORIZON_REGION_SINNOH, 135},
+        {ITEM_HORIZON_SINNOH_SECRET_POTION, HORIZON_REGION_SINNOH, 142},
+        {ITEM_HORIZON_SINNOH_OLD_CHARM, HORIZON_REGION_SINNOH, 146},
+        {ITEM_HORIZON_SINNOH_STORAGE_KEY, HORIZON_REGION_SINNOH, 156},
+        {ITEM_HORIZON_SINNOH_GALACTIC_KEY, HORIZON_REGION_SINNOH, 157},
+        {ITEM_LIFT_KEY, HORIZON_REGION_KANTO, HORIZON_KANTO_HIDEOUT},
+        {ITEM_CARD_KEY, HORIZON_REGION_KANTO, HORIZON_KANTO_SILPH},
+    };
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    EXPECT(AddBagItem(ITEM_BASEMENT_KEY, 1));
+    gSaveBlock1Ptr->registeredItem = ITEM_BASEMENT_KEY;
+    VarSet(VAR_NEW_MAUVILLE_STATE, 0);
+    HorizonM5_RetireKeys();
+    EXPECT(CheckBagHasItem(ITEM_BASEMENT_KEY, 1));
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_BASEMENT_KEY);
+    VarSet(VAR_NEW_MAUVILLE_STATE, 2);
+    HorizonM5_RetireKeys();
+    EXPECT(!CheckBagHasItem(ITEM_BASEMENT_KEY, 1));
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_NONE);
+
+    for (u8 i = 0; i < ARRAY_COUNT(keys); i++)
+    {
+        u16 item = keys[i].item;
+        EXPECT(AddBagItem(item, 1));
+        gSaveBlock1Ptr->registeredItem = item;
+        HorizonM5_RetireKeys();
+        EXPECT(CheckBagHasItem(item, 1));
+        EXPECT_EQ(gSaveBlock1Ptr->registeredItem, item);
+        EXPECT(HorizonSave_SetFlag(keys[i].region, keys[i].flag, TRUE));
+        HorizonM5_RetireKeys();
+        EXPECT(!CheckBagHasItem(item, 1));
+        EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_NONE);
+    }
+}
+
+TEST("Horizon M9.7: Route 23 keeps s16 coordinates and repairs the signed south-arrow exit")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    u8 group = MAP_GROUP(MAP_ROUTE23), number = MAP_NUM(MAP_ROUTE23);
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = number};
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, number);
+    SetEscapeWarp(group, number, WARP_ID_NONE, 8, 154);
+    EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.y, 154);
+    SetEscapeWarp(group, number, WARP_ID_NONE, 8, -102);
+    HorizonM5_RepairEscapeWarp();
+    EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.y, 152);
+    InitMap();
+    HorizonM5_SetEscapeApproach(8 + MAP_OFFSET, 153 + MAP_OFFSET, MB_SOUTH_ARROW_WARP);
+    EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.x, 8);
+    EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.y, 152);
+    EXPECT(!HorizonM5_MapExists(255, 255));
+    EXPECT(!HorizonM5_MapExists(MAP_GROUP(MAP_INDIGO_PLATEAU_EXTERIOR), MAP_NUM(MAP_INDIGO_PLATEAU_EXTERIOR)));
+    HorizonSave_RecordHealLocation(HORIZON_REGION_KANTO, HEAL_LOCATION_INDIGO_PLATEAU);
+    EXPECT_EQ(HorizonSave_GetHealLocation(HORIZON_REGION_KANTO), HEAL_LOCATION_KANTO_VIRIDIAN_CITY);
+}
+
+TEST("Horizon M9.7: every affected south arrow retains its dry approach")
+{
+    static const u16 maps[] = {
+        MAP_ROUTE2, MAP_VIRIDIAN_FOREST, MAP_JOHTO_MT_SILVER_SNOW,
+        MAP_SINNOH_OREBURGH_CITY, MAP_SINNOH_FUEGO_IRONWORKS_OUTSIDE,
+        MAP_SINNOH_SPEAR_PILLAR, MAP_SINNOH_SPEAR_PILLAR_DISTORTED,
+    };
+    NewGameInitData();
+    StartWorldFixture();
+    u8 tested = 0;
+    for (u8 i = 0; i < ARRAY_COUNT(maps); i++)
+    {
+        u8 group = MAP_GROUP(maps[i]), number = MAP_NUM(maps[i]);
+        gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = number};
+        gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, number);
+        InitMap();
+        for (u8 j = 0; j < gMapHeader.events->warpCount; j++)
+        {
+            const struct WarpEvent *event = &gMapHeader.events->warps[j];
+            s16 x = event->x + MAP_OFFSET, y = event->y + MAP_OFFSET;
+            if (MapGridGetMetatileBehaviorAt(x, y) != MB_SOUTH_ARROW_WARP)
+                continue;
+            HorizonM5_SetEscapeApproach(x, y, MB_SOUTH_ARROW_WARP);
+            EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.mapGroup, group);
+            EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.mapNum, number);
+            EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.x, event->x);
+            EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.y, event->y - 1);
+            tested++;
+        }
+    }
+    EXPECT_EQ(tested, 16);
+}
+
+TEST("Horizon M9.7: Johto cave entrances set local escape destinations")
+{
+    static const u16 entrances[] = {
+        MAP_JOHTO_AZALEA_TOWN, MAP_JOHTO_ROUTE32, MAP_JOHTO_ROUTE33, MAP_JOHTO_ROUTE42,
+        MAP_JOHTO_MT_SILVER_OUTSIDE, MAP_JOHTO_MT_SILVER_MOUNTAIN_SIDE, MAP_JOHTO_MT_SILVER_SNOW,
+    };
+    NewGameInitData();
+    StartWorldFixture();
+    u8 tested = 0;
+    for (u8 i = 0; i < ARRAY_COUNT(entrances); i++)
+    {
+        u8 group = MAP_GROUP(entrances[i]), number = MAP_NUM(entrances[i]);
+        gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = number};
+        gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, number);
+        InitMap();
+        for (u8 j = 0; j < gMapHeader.events->warpCount; j++)
+        {
+            const struct WarpEvent *event = &gMapHeader.events->warps[j];
+            u16 destination = HorizonWorld_PackMapId(event->mapGroup, event->mapNum);
+            if (destination != MAP_JOHTO_UNION_CAVE_1F && destination != MAP_JOHTO_SLOWPOKE_WELL_ENTRANCE
+             && destination != MAP_JOHTO_MT_MORTAR_1F && destination != MAP_JOHTO_MT_SILVER_1F_WATERFALL_ROOM
+             && destination != MAP_JOHTO_MT_SILVER_2F && destination != MAP_JOHTO_MT_SILVER_3F)
+                continue;
+            SetEscapeWarp(-1, -1, WARP_ID_NONE, -1, -1);
+            SetWarpDestinationToMapWarp(event->mapGroup, event->mapNum, event->warpId);
+            UpdateEscapeWarp(event->x + MAP_OFFSET, event->y + MAP_OFFSET);
+            const struct WarpData *warp = &gSaveBlock1Ptr->escapeWarp;
+            EXPECT_EQ(warp->mapGroup, group);
+            EXPECT_EQ(warp->mapNum, number);
+            EXPECT_EQ(abs(warp->x - event->x) + abs(warp->y - event->y), 1);
+            EXPECT_EQ(MapGridGetCollisionAt(warp->x + MAP_OFFSET, warp->y + MAP_OFFSET), 0);
+            tested++;
+        }
+    }
+    EXPECT_EQ(tested, 18);
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(
+        MAP_GROUP(MAP_JOHTO_MT_SILVER_3F), MAP_NUM(MAP_JOHTO_MT_SILVER_3F));
+    SetEscapeWarp(MAP_GROUP(MAP_ROUTE23), MAP_NUM(MAP_ROUTE23), WARP_ID_NONE, 8, 152);
+    HorizonM5_RepairEscapeWarp();
+    EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.mapGroup, MAP_GROUP(MAP_JOHTO_MT_SILVER_OUTSIDE));
+    EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.mapNum, MAP_NUM(MAP_JOHTO_MT_SILVER_OUTSIDE));
+    EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.x, 17);
+    EXPECT_EQ(gSaveBlock1Ptr->escapeWarp.y, 8);
+}
+
+TEST("Horizon M9.7: Magnet Train restores both regional healing locations")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    SetLastHealLocationWarp(HEAL_LOCATION_JOHTO_GOLDENROD_CITY);
+    SetLastHealLocationWarp(HEAL_LOCATION_KANTO_SAFFRON_CITY);
+    gSaveBlock1Ptr->location = (struct WarpData){
+        .mapGroup = MAP_GROUP(MAP_KANTO_SAFFRON_CITY_MAGNET_TRAIN_STATION_1F),
+        .mapNum = MAP_NUM(MAP_KANTO_SAFFRON_CITY_MAGNET_TRAIN_STATION_1F)};
+    HorizonM5_TrainDeparture();
+    EXPECT_EQ(GetHealLocationIndexByWarpData(&gSaveBlock1Ptr->lastHealLocation), HEAL_LOCATION_JOHTO_GOLDENROD_CITY);
+    gSaveBlock1Ptr->location = (struct WarpData){
+        .mapGroup = MAP_GROUP(MAP_JOHTO_GOLDENROD_CITY_MAGNET_TRAIN_STATION),
+        .mapNum = MAP_NUM(MAP_JOHTO_GOLDENROD_CITY_MAGNET_TRAIN_STATION)};
+    HorizonM5_TrainDeparture();
+    EXPECT_EQ(GetHealLocationIndexByWarpData(&gSaveBlock1Ptr->lastHealLocation), HEAL_LOCATION_KANTO_SAFFRON_CITY);
+}
+
+TEST("Horizon M9.7: battle, Save menu and Trainer Card use career progress")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    EXPECT_EQ(HorizonM5_ObedienceLevel(), 10);
+    for (u8 i = 0; i < 4; i++)
+        HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, i);
+    EXPECT_EQ(HorizonM5_BattleBadgeCount(), 4);
+    EXPECT_EQ(HorizonM5_ObedienceLevel(), 50);
+    for (u8 region = 0; region < HORIZON_REGION_COUNT; region++)
+        for (u8 i = 0; i < 8; i++)
+            HorizonSave_GrantBadge(region, i);
+    u8 badges[16];
+    BufferSaveMenuText(SAVE_MENU_BADGES, badges, 1);
+    EXPECT_EQ(StringCompare(badges + 6, COMPOUND_STRING("32")), 0);
+    EXPECT_EQ(HorizonM5_BattleBadgeCount(), 8);
+    EXPECT_EQ(HorizonM5_ObedienceLevel(), MAX_LEVEL);
+    for (u8 i = 0; i < HORIZON_QUALIFICATION_COUNT; i++)
+        HorizonSave_GrantQualification(i);
+    HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION, TRUE);
+    EXPECT_EQ(CountPlayerTrainerStars(), 4);
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    static const u16 bosses[] = {
+        TRAINER_HORIZON_KANTO_RED, TRAINER_HORIZON_SINNOH_CYNTHIA, TRAINER_LANCE, TRAINER_HORIZON_KANTO_BLUE,
+    };
+    for (u8 i = 0; i < ARRAY_COUNT(bosses); i++)
+    {
+        u8 side = i % 2 ? B_TRAINER_OPPONENT_B : B_TRAINER_OPPONENT_A;
+        struct Pokemon *party = gParties[side];
+        Test_CreateNPCTrainerParty(party, bosses[i]);
+        u8 ace = HorizonM5_TrainerAceLevel(side);
+        u8 size = HorizonRules_GetTrainerTeam(bosses[i])->size;
+        EXPECT_GT(ace, 5);
+        EXPECT_EQ(ace, HorizonRules_ScaleTrainerLevel(bosses[i], size - 1, size));
+    }
+}
+
+TEST("Horizon M9.7: no fishing header and out-of-bank story operands are safe")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = HORIZON_M5_STADIUM_GROUP};
+    EXPECT_EQ(GetCurrentMapWildMonHeaderId(), HEADER_NONE);
+    EXPECT(!DoesCurrentMapHaveFishingMons());
+    gSpecialVar_0x8004 = 256;
+    HorizonM2b_SetStoryFlag();
+    EXPECT(!HorizonSave_GetFlag(HORIZON_REGION_JOHTO, 0));
+    HorizonSave_SetFlag(HORIZON_REGION_JOHTO, 0, TRUE);
+    EXPECT(!HorizonM2b_GetStoryFlag());
+}
+
+TEST("Horizon M9.7: Rydel's remove, give and swap sequence keeps SELECT in both directions")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    EXPECT(AddBagItem(ITEM_MACH_BIKE, 1));
+    gSaveBlock1Ptr->registeredItem = ITEM_MACH_BIKE;
+    for (u8 i = 0; i < 2; i++)
+    {
+        u16 old = i == 0 ? ITEM_MACH_BIKE : ITEM_ACRO_BIKE;
+        u16 next = i == 0 ? ITEM_ACRO_BIKE : ITEM_MACH_BIKE;
+        EXPECT(RemoveBagItem(old, 1));
+        EXPECT_EQ(gSaveBlock1Ptr->registeredItem, old);
+        EXPECT(AddBagItem(next, 1));
+        SwapRegisteredBike();
+        EXPECT_EQ(gSaveBlock1Ptr->registeredItem, next);
+    }
+}
+
+TEST("Horizon M16.5: Flash requires acquisition and the local badge in each region")
+{
+    static const u16 maps[] = {MAP_JOHTO_DARK_CAVE_SOUTH_SIDE, MAP_ROCK_TUNNEL_1F,
+                               MAP_GRANITE_CAVE_B1F, MAP_SINNOH_WAYWARD_CAVE_1F};
+    NewGameInitData();
+    for (u8 region = 0; region < ARRAY_COUNT(maps); region++)
+    {
+        StartWorldFixture();
+        u8 group = MAP_GROUP(maps[region]), num = MAP_NUM(maps[region]);
+        u8 badge = region == HORIZON_REGION_HOENN ? 1 : 0;
+        EXPECT(HorizonSave_GrantBadge(region, badge));
+        EXPECT(!HorizonField_CanUseActionInMap(HORIZON_ACTION_FLASH, group, num));
+        HorizonSave_GrantFieldAction(HORIZON_ACTION_FLASH);
+        EXPECT(HorizonField_CanUseActionInMap(HORIZON_ACTION_FLASH, group, num));
+        EXPECT(HorizonSave_ClearBadge(region, badge));
+        EXPECT(!HorizonField_CanUseActionInMap(HORIZON_ACTION_FLASH, group, num));
+    }
+}
+
+TEST("Horizon M16.5: every second switch is in bounds and adjacent, including edge cans")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    for (u8 first = 1; first <= 15; first++)
+    {
+        for (u8 i = 0; i < 16; i++)
+        {
+            VarSet(VAR_TEMP_C, first);
+            VarSet(VAR_TEMP_D, 0);
+            gSpecialVar_0x8004 = first;
+            EXPECT_EQ(HorizonM5_CheckCan(), 1);
+            u16 second = VarGet(VAR_TEMP_D);
+            EXPECT(second >= 1 && second <= 15);
+            EXPECT(second + 5 == first || first + 5 == second
+                || ((first - 1) / 5 == (second - 1) / 5 && (first + 1 == second || second + 1 == first)));
+            gSpecialVar_0x8004 = i & 1 ? first : second;
+            EXPECT_EQ(HorizonM5_CheckCan(), i & 1 ? 3 : 2);
+            EXPECT_EQ(VarGet(VAR_TEMP_C), 0);
+            EXPECT_EQ(VarGet(VAR_TEMP_D), 0);
+        }
+    }
+}
+
+TEST("Horizon M16.5: Fly and Teleport clear the cycling restriction")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_ROUTE17);
+    gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_ROUTE17);
+    EXPECT_EQ(HorizonM5_CyclingArrival(), 0);
+    EXPECT(AddBagItem(ITEM_ACRO_BIKE, 1));
+    EXPECT_EQ(HorizonM5_CyclingArrival(), PLAYER_AVATAR_FLAG_ACRO_BIKE);
+    EXPECT(FlagGet(FLAG_SYS_CYCLING_ROAD));
+    Overworld_ResetStateAfterFly();
+    EXPECT(!FlagGet(FLAG_SYS_CYCLING_ROAD));
+    EXPECT_EQ(HorizonM5_CyclingArrival(), PLAYER_AVATAR_FLAG_ACRO_BIKE);
+    Overworld_ResetStateAfterTeleport();
+    EXPECT(!FlagGet(FLAG_SYS_CYCLING_ROAD));
+}
+
+TEST("Horizon M9.7: bike exchange follows SELECT and preserves dual ownership")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    EXPECT(HorizonM5_ExchangeBike());
+    EXPECT(FlagGet(FLAG_RECEIVED_BIKE));
+    gSaveBlock1Ptr->registeredItem = ITEM_MACH_BIKE;
+    EXPECT(HorizonM5_ExchangeBike());
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_ACRO_BIKE);
+    EXPECT_EQ(HorizonM5_BikeOwnership(), 2);
+    EXPECT(HorizonM5_ExchangeBike());
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_MACH_BIKE);
+    EXPECT_EQ(HorizonM5_BikeOwnership(), 1);
+    EXPECT(AddBagItem(ITEM_ACRO_BIKE, 1));
+    EXPECT(HorizonM5_ExchangeBike());
+    EXPECT_EQ(HorizonM5_BikeOwnership(), 3);
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_MACH_BIKE);
+}
+
+TEST("Horizon M9.7: failed exchange restores the bike stack and preserves SELECT")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    // Removing one of two bikes leaves the slot occupied, so the new bike cannot fit.
+    EXPECT(AddBagItem(ITEM_MACH_BIKE, 2));
+    EXPECT(AddBagItem(ITEM_OLD_ROD, (BAG_KEYITEMS_COUNT - 1) * MAX_BAG_ITEM_CAPACITY));
+    gSaveBlock1Ptr->registeredItem = ITEM_MACH_BIKE;
+    EXPECT(!CheckBagHasSpace(ITEM_ACRO_BIKE, 1));
+    EXPECT(!HorizonM5_ExchangeBike());
+    EXPECT(CheckBagHasItem(ITEM_MACH_BIKE, 2));
+    EXPECT(!CheckBagHasItem(ITEM_ACRO_BIKE, 1));
+    EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_MACH_BIKE);
+    EXPECT_EQ(GetGameStat(GAME_STAT_TRADED_BIKES), 0);
+}
+
+TEST("Horizon M9.7: Continue respects empty and short object lists")
+{
+    static const u8 sentinel[] = {0};
+    static const struct ObjectEventTemplate templates[] = {{.localId = 1, .script = sentinel}};
+    static const struct MapEvents empty = {0};
+    static const struct MapEvents single = {.objectEventCount = 1, .objectEvents = templates};
+    gSaveBlock1Ptr->objectEventTemplates[0].script = NULL;
+    gSaveBlock1Ptr->objectEventTemplates[1].script = sentinel;
+    gMapHeader.events = &empty;
+    LoadSaveblockObjEventScripts();
+    EXPECT(gSaveBlock1Ptr->objectEventTemplates[0].script == NULL);
+    gMapHeader.events = &single;
+    LoadSaveblockObjEventScripts();
+    EXPECT(gSaveBlock1Ptr->objectEventTemplates[0].script == sentinel);
+    EXPECT(gSaveBlock1Ptr->objectEventTemplates[1].script == sentinel);
+}
+
+TEST("Horizon M9.7: Oreburgh B1F allows land encounters on both cave floors")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    u8 group = MAP_GROUP(MAP_SINNOH_OREBURGH_MINE_B1F), number = MAP_NUM(MAP_SINNOH_OREBURGH_MINE_B1F);
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = number};
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, number);
+    InitMap();
+    EXPECT_NE(GetCurrentMapWildMonHeaderId(), HEADER_NONE);
+    EXPECT(HorizonM4_IsWildEncounterAt(9 + MAP_OFFSET, 2 + MAP_OFFSET, 1, FALSE));
+    EXPECT(HorizonM4_IsWildEncounterAt(5 + MAP_OFFSET, 1 + MAP_OFFSET, 1, FALSE));
+    EXPECT(!HorizonM4_IsWildEncounterAt(9 + MAP_OFFSET, 2 + MAP_OFFSET, 2, FALSE));
+}
+
+TEST("Horizon M9.7: Dive survives a full bag and full PC without losing a TM")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    SetBagItemsPointers();
+    ClearBag();
+    for (u16 i = 0; i < BAG_TMHM_COUNT; i++)
+        EXPECT(AddBagItem(ITEM_TM01 + i, 1));
+    for (u16 i = 0; i < PC_ITEMS_COUNT; i++)
+        gSaveBlock1Ptr->pcItems[i] = (struct ItemSlot){ITEM_POTION, 99};
+    gSpecialVar_0x8006 = ITEM_HM_DIVE;
+    gSpecialVar_0x8007 = FALSE;
+    EXPECT(!HorizonM5_IsFieldActionOnly());
+    gSpecialVar_0x8007 = AddBagItem(ITEM_HM_DIVE, 1);
+    EXPECT_EQ(gSpecialVar_0x8007, TRUE);
+    EXPECT(HorizonM5_IsFieldActionOnly());
+    EXPECT(HorizonSave_HasFieldAction(HORIZON_ACTION_DIVE));
+    EXPECT(!CheckBagHasItem(ITEM_HM_DIVE, 1));
+    EXPECT(!CheckPCHasItem(ITEM_HM_DIVE, 1));
+    gSpecialVar_0x8006 = ITEM_RARE_CANDY;
+    EXPECT(!HorizonM5_IsFieldActionOnly());
+    for (u16 i = 0; i < BAG_TMHM_COUNT; i++)
+        EXPECT(CheckBagHasItem(ITEM_TM01 + i, 1));
+}
+
+TEST("Horizon M9.7: caught Lati and unchanged Continue keep the same checksummed career")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    FlagSet(FLAG_LATIOS_OR_LATIAS_ROAMING);
+    GetSetPokedexFlag(NATIONAL_DEX_LATIOS, FLAG_SET_CAUGHT);
+    struct Roamer *roamer = &gSaveBlock1Ptr->roamer[0];
+    roamer->species = SPECIES_LATIOS;
+    roamer->active = FALSE;
+    HorizonSave_PrepareForCommit();
+    HorizonM5_MigrateHoennEncounters();
+    EXPECT(!roamer->active);
+    EXPECT(!HorizonSave_GetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_HOENN_RETRIES));
+    EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+}
+
+TEST("Horizon M9.7: old Hoenn KOs retry once while catches stay retired")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    FlagSet(FLAG_DEFEATED_RAYQUAZA);
+    FlagSet(FLAG_DEFEATED_REGICE);
+    GetSetPokedexFlag(NATIONAL_DEX_REGICE, FLAG_SET_CAUGHT);
+    FlagSet(FLAG_LATIOS_OR_LATIAS_ROAMING);
+    struct Roamer *roamer = &gSaveBlock1Ptr->roamer[0];
+    roamer->species = SPECIES_LATIAS;
+    roamer->active = FALSE;
+    roamer->hp = 0;
+    HorizonM5_MigrateHoennEncounters();
+    EXPECT(!FlagGet(FLAG_DEFEATED_RAYQUAZA));
+    EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+    EXPECT(FlagGet(FLAG_DEFEATED_REGICE));
+    EXPECT(roamer->active);
+    EXPECT_GT(roamer->hp, 0);
+    EXPECT_EQ(roamer->level, HorizonM5_HoennRoamerLevel());
+    roamer->active = FALSE;
+    FlagSet(FLAG_DEFEATED_RAYQUAZA);
+    HorizonM5_MigrateHoennEncounters();
+    EXPECT(FlagGet(FLAG_DEFEATED_RAYQUAZA));
+    EXPECT(!roamer->active);
+}
+
+TEST("Horizon M12.1: Silver, Diglett and Blackthorn gates leave escape routes open")
+{
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_KANTO);
+    EXPECT(HorizonKanto_BlocksTransition(MAP_JOHTO_VICTORY_ROAD_GATEHOUSE, MAP_KANTO_ROUTE28_LINK));
+    EXPECT(!HorizonKanto_BlocksTransition(MAP_KANTO_ROUTE28_LINK, MAP_JOHTO_VICTORY_ROAD_GATEHOUSE));
+    EXPECT(HorizonKanto_BlocksTransition(MAP_KANTO_ROUTE28_LINK, MAP_JOHTO_MT_SILVER_OUTSIDE));
+    EXPECT(HorizonKanto_BlocksTransition(MAP_ROUTE2, MAP_DIGLETTS_CAVE_NORTH_ENTRANCE));
+    EXPECT(HorizonKanto_BlocksTransition(MAP_ROUTE11, MAP_DIGLETTS_CAVE_SOUTH_ENTRANCE));
+    EXPECT(HorizonKanto_BlocksTransition(MAP_DIGLETTS_CAVE_SOUTH_ENTRANCE, MAP_ROUTE11));
+    EXPECT(!HorizonKanto_BlocksTransition(MAP_DIGLETTS_CAVE_B1F, MAP_DIGLETTS_CAVE_NORTH_ENTRANCE));
+    EXPECT(!HorizonKanto_BlocksTransition(MAP_DIGLETTS_CAVE_NORTH_ENTRANCE, MAP_ROUTE2));
+    EXPECT(HorizonM4_BlocksJohtoTransition(MAP_JOHTO_ROUTE45, MAP_JOHTO_BLACKTHORN_CITY));
+    EXPECT(!HorizonM4_BlocksJohtoTransition(MAP_JOHTO_BLACKTHORN_CITY, MAP_JOHTO_ROUTE45));
+    EXPECT(!HorizonM4_BlocksJohtoTransition(MAP_JOHTO_DARK_CAVE_NORTH_SIDE, MAP_JOHTO_ROUTE45));
+
+    HorizonSave_SetFlag(HORIZON_REGION_KANTO, HORIZON_KANTO_SNORLAX, TRUE);
+    HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_ROCKET_CLIMAX, TRUE);
+    EXPECT(!HorizonKanto_BlocksTransition(MAP_ROUTE2, MAP_DIGLETTS_CAVE_NORTH_ENTRANCE));
+    EXPECT(!HorizonKanto_BlocksTransition(MAP_DIGLETTS_CAVE_SOUTH_ENTRANCE, MAP_ROUTE11));
+    EXPECT(!HorizonM4_BlocksJohtoTransition(MAP_JOHTO_ROUTE45, MAP_JOHTO_BLACKTHORN_CITY));
+    for (u8 i = 0; i < 8; i++)
+    {
+        HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, i);
+        HorizonSave_GrantBadge(HORIZON_REGION_KANTO, i);
+    }
+    EXPECT(HorizonKanto_BlocksTransition(MAP_JOHTO_VICTORY_ROAD_GATEHOUSE, MAP_KANTO_ROUTE28_LINK));
+    HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, TRUE);
+    EXPECT(!HorizonKanto_BlocksTransition(MAP_JOHTO_VICTORY_ROAD_GATEHOUSE, MAP_KANTO_ROUTE28_LINK));
+}
+
+TEST("Horizon M12.1: Sinnoh campaign locks are directional")
+{
+    static const struct { u16 from, to, flag; } gates[] = {
+        {MAP_SINNOH_ETERNA_FOREST, MAP_SINNOH_ROUTE_205_NORTH, 136},
+        {MAP_SINNOH_ETERNA_FOREST_OUTSIDE, MAP_SINNOH_ROUTE_205_NORTH, 136},
+        {MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_1, MAP_SINNOH_ROUTE_211_EAST, 143},
+        {MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_1, MAP_SINNOH_MT_CORONET_1F_TUNNEL_ROOM, 159},
+        {MAP_SINNOH_VICTORY_ROAD_1F, MAP_SINNOH_ROUTE224, 203},
+        {MAP_SINNOH_TURNBACK_CAVE_ENTRANCE, MAP_SINNOH_TURNBACK_CAVE_PILLAR1, 203},
+        {MAP_SINNOH_TURNBACK_CAVE_ENTRANCE, MAP_SINNOH_TURNBACK_CAVE_ROOM1, 203},
+    };
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_SINNOH);
+    for (u8 i = 0; i < ARRAY_COUNT(gates); i++)
+    {
+        HorizonSave_SetFlag(HORIZON_REGION_SINNOH, gates[i].flag, FALSE);
+        EXPECT(HorizonM3_BlocksTransition(gates[i].from, gates[i].to));
+        EXPECT(!HorizonM3_BlocksTransition(gates[i].to, gates[i].from));
+        HorizonSave_SetFlag(HORIZON_REGION_SINNOH, gates[i].flag, TRUE);
+        EXPECT(!HorizonM3_BlocksTransition(gates[i].from, gates[i].to));
+    }
+}
+
+TEST("Horizon M12.1: Route 218 and Coronet require both the field action and the local badge")
+{
+    static const struct { u16 from, to; u8 action, badge; } gates[] = {
+        {MAP_SINNOH_JUBILIFE_CITY, MAP_SINNOH_ROUTE_218, HORIZON_ACTION_SURF, 4},
+        {MAP_SINNOH_ROUTE_218_GATE_TO_JUBILIFE_CITY, MAP_SINNOH_ROUTE_218, HORIZON_ACTION_SURF, 4},
+        {MAP_SINNOH_MT_CORONET_1F_NORTH_ROOM_1, MAP_SINNOH_MT_CORONET_B1F, HORIZON_ACTION_STRENGTH, 5},
+    };
+    NewGameInitData();
+    for (u8 i = 0; i < ARRAY_COUNT(gates); i++)
+    {
+        HorizonSave_InitNewGame(HORIZON_REGION_SINNOH);
+        HorizonSave_GrantBadge(HORIZON_REGION_SINNOH, gates[i].badge);
+        EXPECT(HorizonM3_BlocksTransition(gates[i].from, gates[i].to));
+        HorizonSave_InitNewGame(HORIZON_REGION_SINNOH);
+        HorizonSave_GrantFieldAction(gates[i].action);
+        HorizonSave_GrantBadge(HORIZON_REGION_KANTO, gates[i].action == HORIZON_ACTION_SURF ? 4 : 3);
+        EXPECT(HorizonM3_BlocksTransition(gates[i].from, gates[i].to));
+        EXPECT(!HorizonM3_BlocksTransition(gates[i].to, gates[i].from));
+        HorizonSave_GrantBadge(HORIZON_REGION_SINNOH, gates[i].badge);
+        EXPECT(!HorizonM3_BlocksTransition(gates[i].from, gates[i].to));
+    }
+}
+
+TEST("Horizon M9.4a: Sinnoh stable IDs, transitions and chart pins")
+{
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_SINNOH);
+    EXPECT_EQ(MAP_SINNOH_SNOWPOINT_TEMPLE_1F, 0x5400);
+    EXPECT_EQ(MAP_SINNOH_FULLMOON_ISLAND_FOREST, 0x540F);
+    EXPECT_EQ(MAP_SINNOH_FIGHT_AREA, 0x5410);
+    EXPECT_EQ(MAP_SINNOH_ROUTE224, 0x5437);
+    EXPECT_EQ(HORIZON_M5_SINNOH_COUNT, 59);
+    EXPECT(HorizonM3_BlocksTransition(MAP_SINNOH_SNOWPOINT_CITY, 0x5400));
+    HorizonSave_SetFlag(HORIZON_REGION_SINNOH, 203, TRUE);
+    for (u8 i = 0; i < HORIZON_M5_SINNOH_COUNT; i++)
+    {
+        u8 group, number, region, text[64];
+        u32 stable = HorizonWorld_GetStableIdForMap(0x54, i);
+        EXPECT_EQ(stable, 0x04025400u + i);
+        EXPECT_EQ(HorizonWorld_GetRegionForMap(0x54, i), HORIZON_REGION_SINNOH);
+        EXPECT(HorizonWorld_ResolveStableId(stable, &group, &number, &region));
+        EXPECT_EQ(group, 0x54);
+        EXPECT_EQ(number, i);
+        EXPECT_EQ(region, HORIZON_REGION_SINNOH);
+        EXPECT(HorizonM4_IsSinnohMap(0x5400 + i));
+        EXPECT(!HorizonM3_BlocksTransition(MAP_SINNOH_SNOWPOINT_CITY, 0x5400 + i));
+        EXPECT(!HorizonM3_BlocksTransition(0x5400 + i, MAP_SINNOH_SNOWPOINT_CITY));
+        EXPECT(HorizonM3_BlocksTransition(0x5400 + i, MAP_PALLET_TOWN));
+        mapsec_u16_t section = Overworld_GetMapHeaderByGroupAndId(group, number)->regionMapSectionId;
+        EXPECT_EQ(GetRegionMapType(section), REGION_MAP_SINNOH);
+        if (section == MAPSEC_SINNOH_CANALAVE_CITY)
+            EXPECT_EQ(gRegionMapEntries[section].x, 0);
+        else
+            EXPECT_GT(gRegionMapEntries[section].x, 0);
+        EXPECT_LT(gRegionMapEntries[section].y, 15);
+        GetMapName(text, section, 0);
+        EXPECT_LE(GetStringWidth(GetFontIdToFit(text, FONT_NORMAL, -1, 80), text, 0), 80);
+    }
+    EXPECT(!HorizonWorld_ResolveStableId(0x0402543Bu, NULL, NULL, NULL));
+    EXPECT_EQ(HorizonWorld_GetRegionForMap(0x54, 59), HORIZON_REGION_INVALID);
+}
+
+TEST("Horizon M9.4a: Sinnoh virtual event bits survive daily resets without aliasing")
+{
+    NewGameInitData();
+    for (u16 i = 0x3000; i < 0x3030; i++)
+    {
+        FlagSet(i);
+        ClearDailyFlags();
+        ClearTempFieldEventData();
+        for (u16 j = 0x3000; j < 0x3030; j++)
+            EXPECT_EQ(FlagGet(j), i == j);
+        FlagClear(i);
+    }
+}
+
+TEST("Horizon M14: all 700 Sinnoh party members scale independently of the 56 retired victories")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_SINNOH_ROUTE_202),
+                                                 .mapNum = MAP_NUM(MAP_SINNOH_ROUTE_202)};
+    EXPECT_EQ(MAX_TRAINERS_COUNT, 3152);
+    for (u16 id = 1972; id <= 2027; id++)
+    {
+        EXPECT(GetTrainerPartySizeFromId(id) > 0);
+        SetTrainerFlag(id);
+        EXPECT(HorizonSave_GetTrainerDefeated(HORIZON_REGION_SINNOH, id - 1903));
+    }
+    for (u8 tier = 0; tier < 2; tier++)
+    {
+        u16 total = 0;
+        for (u16 id = 1967; id <= 2370; id++)
+        {
+            if (id == 1972)
+                id = 2028;
+            u8 size = GetTrainerPartySizeFromId(id);
+            total += size;
+            EXPECT(size && size <= PARTY_SIZE);
+            EXPECT(!HasTrainerBeenFought(id));
+            SetTrainerFlag(id);
+            EXPECT(HorizonSave_GetTrainerDefeated(HORIZON_REGION_SINNOH, id - 1903));
+            for (u8 i = 0; i < size; i++)
+            {
+                struct TrainerMon mon = GetTrainerStructFromId(id)->party[i];
+                HorizonRules_PrepareTrainerMon(&mon, id, i, size);
+                EXPECT_EQ(mon.lvl, (tier ? 37 : 5) - min(3, size - i - 1));
+            }
+        }
+        EXPECT_EQ(total, 700);
+        for (u16 id = 1967; id <= 2370; id++)
+        {
+            EXPECT(HasTrainerBeenFought(id));
+            if (id < 1972 || id > 2027)
+                ClearTrainerFlag(id);
+        }
+        if (!tier)
+            for (u8 i = 0; i < 8; i++)
+                EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_SINNOH, i));
+    }
+}
+
+TEST("Horizon M14: Johto scales 377 party members and keeps legacy victories and Barry independent")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_JOHTO_ROUTE30),
+                                                 .mapNum = MAP_NUM(MAP_JOHTO_ROUTE30)};
+    EXPECT_EQ(MAX_TRAINERS_COUNT, 3152);
+    EXPECT_EQ(TRAINER_PARTNER(PARTNER_HORIZON_BARRY), 3155);
+    EXPECT(IsPartnerTrainerId(3155));
+    EXPECT_EQ(GetPartnerIdFromTrainerId(3155), PARTNER_HORIZON_BARRY);
+    for (u16 id = 2933; id <= 2969; id++)
+    {
+        SetTrainerFlag(id);
+        EXPECT(HorizonSave_GetTrainerDefeated(HORIZON_REGION_JOHTO, 900 + id - 2933));
+    }
+    for (u8 tier = 0; tier < 2; tier++)
+    {
+        u16 total = 0;
+        for (u16 id = 858; id <= 3151; id++)
+        {
+            if (id == 864)
+                id = 2982;
+            u8 size = GetTrainerPartySizeFromId(id);
+            total += size;
+            EXPECT(size && size <= PARTY_SIZE);
+            EXPECT(!HasTrainerBeenFought(id));
+            SetTrainerFlag(id);
+            EXPECT(HorizonSave_GetTrainerDefeated(HORIZON_REGION_JOHTO,
+                id < 864 ? id : id < 2989 ? 961 + id - 2982 : 512 + id - 2989));
+            for (u8 i = 0; i < size; i++)
+            {
+                struct TrainerMon mon = GetTrainerStructFromId(id)->party[i];
+                HorizonRules_PrepareTrainerMon(&mon, id, i, size);
+                EXPECT_EQ(mon.lvl, (tier ? 37 : 5) - min(3, size - i - 1));
+            }
+        }
+        EXPECT_EQ(total, 377);
+        for (u16 id = 2989; id <= 3151; id++)
+            ClearTrainerFlag(id);
+        for (u16 id = 858; id <= 2988; id++)
+        {
+            if (id == 864)
+                id = 2982;
+            EXPECT(HasTrainerBeenFought(id));
+            ClearTrainerFlag(id);
+        }
+        if (!tier)
+            for (u8 i = 0; i < 8; i++)
+                EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, i));
+    }
+    for (u16 id = 2933; id <= 2969; id++)
+        EXPECT(HasTrainerBeenFought(id));
+}
+
+TEST("Horizon M14: all original Kanto opponents scale independently of the retired defeat bits")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_ROUTE3), .mapNum = MAP_NUM(MAP_ROUTE3)};
+    // TESTING keeps 132 extra bytes. The release ELF is checked separately.
+    EXPECT_EQ(sizeof(struct SaveBlock1), 14144 + 132);
+    EXPECT_EQ(sizeof(gSaveBlock1Ptr->horizonSave), 1024);
+    for (u16 id = 940; id <= 976; id++)
+    {
+        SetTrainerFlag(id);
+        EXPECT(HorizonSave_GetTrainerDefeated(HORIZON_REGION_KANTO, id - 880));
+    }
+    for (u8 tier = 0; tier < 2; tier++)
+    {
+        u16 total = 0;
+        for (u16 id = 979; id <= 1200; id++)
+        {
+            u8 size = GetTrainerPartySizeFromId(id);
+            total += size;
+            EXPECT(size && size <= PARTY_SIZE);
+            EXPECT(!HasTrainerBeenFought(id));
+            SetTrainerFlag(id);
+            EXPECT(HorizonSave_GetTrainerDefeated(HORIZON_REGION_KANTO, id - 880));
+            ClearTrainerFlag(id);
+            for (u8 i = 0; i < size; i++)
+            {
+                struct TrainerMon mon = GetTrainerStructFromId(id)->party[i];
+                HorizonRules_PrepareTrainerMon(&mon, id, i, size);
+                EXPECT_EQ(mon.lvl, (tier ? 37 : 5) - min(3, size - i - 1));
+            }
+        }
+        EXPECT_EQ(total, 543);
+        if (!tier)
+            for (u8 i = 0; i < 8; i++)
+                EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_KANTO, i));
+    }
+    for (u16 id = 940; id <= 976; id++)
+        EXPECT(HasTrainerBeenFought(id));
+}
+
+TEST("Horizon M14: Route 3 Continue refreshes residents and keeps the pickup before seven appended trainers")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    ResetSpriteData();
+    ResetObjectEvents();
+    u8 group = MAP_GROUP(MAP_ROUTE3), num = MAP_NUM(MAP_ROUTE3);
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = num};
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, num);
+    gSaveBlock1Ptr->mapLayoutId = gMapHeader.mapLayoutId;
+    LoadObjEventTemplatesFromHeader();
+    InitMap();
+    EXPECT_EQ(gMapHeader.events->objectEventCount, 10);
+    const struct ObjectEventTemplate *rom = gMapHeader.events->objectEvents;
+    struct ObjectEventTemplate *saved = gSaveBlock1Ptr->objectEventTemplates;
+    FlagSet(rom[2].flagId);
+    memset(saved, 0, 10 * sizeof(*saved));
+    // The pickup must be restored by the original append boundary (index 1),
+    // even though its index is outside the donor refresh mask.
+    gSaveBlock1Ptr->pos = (struct Coords16){rom[1].x, rom[1].y};
+    gPlayerAvatar.objectEventId = 0;
+    gObjectEvents[0] = (struct ObjectEvent){
+        .active = TRUE, .isPlayer = TRUE, .localId = OBJ_EVENT_ID_PLAYER,
+        .currentCoords = {rom[1].x + MAP_OFFSET, rom[1].y + MAP_OFFSET},
+    };
+    HorizonM5_RestoreContinueObjects();
+    for (u8 i = 0; i < 10; i++)
+        EXPECT_EQ(memcmp(&saved[i], &rom[i], sizeof(*saved)), 0);
+    EXPECT(FlagGet(rom[2].flagId));
+    EXPECT_EQ(GetObjectEventIdByLocalIdAndMap(2, num, group), OBJECT_EVENTS_COUNT);
+    EXPECT_EQ(GetObjectEventIdByLocalIdAndMap(3, num, group), OBJECT_EVENTS_COUNT);
+    FlagClear(rom[2].flagId);
+    ResetObjectEvents();
+}
+
+TEST("Horizon M9.4b: Battle Zone trainers own independent Sinnoh defeat slots")
+{
+    static const u16 trainers[] = {
+        TRAINER_HORIZON_SINNOH_ROUTE_2020, TRAINER_HORIZON_SINNOH_ROUTE_2021,
+        TRAINER_HORIZON_SINNOH_ROUTE_2022, TRAINER_HORIZON_SINNOH_ROUTE_2023,
+        TRAINER_HORIZON_SINNOH_ROUTE_2024, TRAINER_HORIZON_SINNOH_ROUTE_2025,
+        TRAINER_HORIZON_SINNOH_ROUTE_2026, TRAINER_HORIZON_SINNOH_ROUTE_2027,
+    };
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_SINNOH);
+    gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_SINNOH_ROUTE225);
+    gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_SINNOH_ROUTE225);
+    for (u8 i = 0; i < ARRAY_COUNT(trainers); i++)
+    {
+        EXPECT_EQ(GetTrainerPartySizeFromId(trainers[i]), 3);
+        SetTrainerFlag(trainers[i]);
+        EXPECT(HasTrainerBeenFought(trainers[i]));
+        for (u8 j = 0; j < ARRAY_COUNT(trainers); j++)
+            EXPECT_EQ(HorizonSave_GetTrainerDefeated(HORIZON_REGION_SINNOH, 117 + j), i == j);
+        EXPECT(!HorizonSave_GetTrainerDefeated(HORIZON_REGION_SINNOH, TRAINER_HORIZON_SINNOH_BARRY_LEGACY_SLOT));
+        ClearTrainerFlag(trainers[i]);
+        EXPECT(!HasTrainerBeenFought(trainers[i]));
+    }
+}
+
+TEST("Horizon M9.4a: Regigigas accepts mixed party and storage, Ancient Key or world title after Sinnoh")
+{
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_SINNOH);
+    ZeroPlayerPartyMons();
+    FlagSet(FLAG_HORIZON_M94_ANCIENT_KEY);
+    EXPECT(!HorizonSinnoh_CanWakeRegigigas());
+    HorizonSave_SetFlag(HORIZON_REGION_SINNOH, 203, TRUE);
+    EXPECT(HorizonSinnoh_CanWakeRegigigas());
+    FlagClear(FLAG_HORIZON_M94_ANCIENT_KEY);
+    HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION, TRUE);
+    EXPECT(HorizonSinnoh_CanWakeRegigigas());
+    HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION, FALSE);
+    CreateMon(&gParties[B_TRAINER_PLAYER][0], SPECIES_REGIROCK, 40, 1, OTID_STRUCT_PLAYER_ID);
+    CreateMon(&gParties[B_TRAINER_PLAYER][1], SPECIES_REGICE, 40, 1, OTID_STRUCT_PLAYER_ID);
+    EXPECT(!HorizonSinnoh_CanWakeRegigigas());
+    CreateMon(&gParties[B_TRAINER_PLAYER][2], SPECIES_REGISTEEL, 40, 1, OTID_STRUCT_PLAYER_ID);
+    *GetBoxedMonPtr(0, 0) = gParties[B_TRAINER_PLAYER][2].box;
+    ZeroMonData(&gParties[B_TRAINER_PLAYER][2]);
+    EXPECT(HorizonSinnoh_CanWakeRegigigas());
+}
+
+TEST("Horizon M16.6: Berry storage and cabin crossings preserve M5 limits")
+{
+    // TESTING has a larger SaveBlock1. The release size probe checks the
+    // cartridge ABI, while both builds share the same Berry array.
+    EXPECT_EQ(sizeof(gSaveBlock1Ptr->horizonSave), 1024);
+    EXPECT_EQ(__builtin_offsetof(struct SaveBlock1, berryTrees), 0x1668);
+    EXPECT_EQ(sizeof(struct BerryTree), 8);
+    EXPECT_EQ(ARRAY_COUNT(gSaveBlock1Ptr->berryTrees), 128);
+    EXPECT_EQ(HORIZON_M5_JOHTO2_COUNT, 90);
+    EXPECT_EQ(MAP_JOHTO_SSAQUA_PLAYERS_ROOM, 0x4E4D);
+    EXPECT_EQ(MAP_JOHTO_SSAQUA_ROOM_SE, 0x4E52);
+    EXPECT_EQ(MAP_SINNOH_OLD_CHATEAU_SIDE_ROOM_2, 0x5438);
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_KANTO);
+    for (u16 room = MAP_JOHTO_SSAQUA_PLAYERS_ROOM; room <= MAP_JOHTO_SSAQUA_ROOM_SE; room++)
+    {
+        EXPECT(!HorizonM3_BlocksTransition(MAP_SSANNE_2F_CORRIDOR, room));
+        EXPECT(!HorizonM3_BlocksTransition(room, MAP_SSANNE_2F_CORRIDOR));
+    }
+    EXPECT(HorizonM3_BlocksTransition(MAP_SSANNE_2F_CORRIDOR, MAP_JOHTO_ROUTE39_FARM_HOUSE));
+}
+
+TEST("Horizon M9.3: appended dungeon map IDs round trip through the Johto registry")
+{
+    for (u8 number = 24; number < HORIZON_M5_JOHTO2_COUNT; number++)
+    {
+        u8 group, map, region;
+        EXPECT_EQ(HorizonWorld_GetRegionForMap(0x4E, number), HORIZON_REGION_JOHTO);
+        u32 stable = HorizonWorld_GetStableIdForMap(0x4E, number);
+        EXPECT(HorizonWorld_ResolveStableId(stable, &group, &map, &region));
+        EXPECT_EQ(group, 0x4E);
+        EXPECT_EQ(map, number);
+        EXPECT_EQ(region, HORIZON_REGION_JOHTO);
+    }
+    EXPECT_EQ(HorizonWorld_GetRegionForMap(0x4E, 90), HORIZON_REGION_INVALID);
+    EXPECT_EQ(HorizonWorld_GetStableIdForMap(0x4E, 90), HORIZON_STABLE_ID_INVALID);
+    EXPECT(!HorizonWorld_ResolveStableId(0x01024E5Au, NULL, NULL, NULL));
+}
+
+TEST("Horizon M9.3: every appended dungeon selects Johto with chart coordinates and bounded popup")
+{
+    u8 name[64];
+    for (u8 number = 24; number < HORIZON_M5_JOHTO2_COUNT; number++)
+    {
+        const struct MapHeader *header = Overworld_GetMapHeaderByGroupAndId(0x4E, number);
+        mapsec_u16_t section = header->regionMapSectionId;
+        EXPECT_EQ(GetRegionMapType(section), REGION_MAP_JOHTO);
+        EXPECT_GT(gRegionMapEntries[section].x, 0);
+        if (section == MAPSEC_JOHTO_LAKE_OF_RAGE)
+            EXPECT_EQ(gRegionMapEntries[section].y, 0);
+        else
+            EXPECT_GT(gRegionMapEntries[section].y, 0);
+        EXPECT_LT(gRegionMapEntries[section].x, 28);
+        EXPECT_LT(gRegionMapEntries[section].y, 15);
+        EXPECT_EQ(gRegionMapEntries[section].width, section == MAPSEC_JOHTO_DARK_CAVE ? 2 : 1);
+        bool32 tall = section == MAPSEC_JOHTO_RUINS_OF_ALPH || section == MAPSEC_JOHTO_UNION_CAVE
+                   || section == MAPSEC_JOHTO_GOLDENROD_CITY || section == MAPSEC_JOHTO_ROUTE_39;
+        EXPECT_EQ(gRegionMapEntries[section].height, tall ? 2 : 1);
+        GetMapName(name, section, 0);
+        EXPECT_LE(GetStringWidth(GetFontIdToFit(name, FONT_NORMAL, -1, 80), name, 0), 80);
+    }
+    EXPECT_EQ(gRegionMapEntries[MAPSEC_JOHTO_DARK_CAVE].x, 15);
+    EXPECT_EQ(gRegionMapEntries[MAPSEC_JOHTO_DARK_CAVE].y, 4);
+    EXPECT_EQ(gRegionMapEntries[MAPSEC_JOHTO_RUINS_OF_ALPH].x, 10);
+    EXPECT_EQ(gRegionMapEntries[MAPSEC_JOHTO_RUINS_OF_ALPH].y, 5);
+}
+
+TEST("Horizon M10: Sinnoh landmarks follow the released section sentinel")
+{
+    EXPECT_EQ(MAPSEC_NONE, 440);
+    EXPECT_EQ(MAPSEC_SINNOH_GREAT_MARSH_GATE, 441);
+    EXPECT_EQ(MAPSEC_SINNOH_LOST_TOWER, 442);
+    EXPECT_EQ(GetRegionMapType(MAPSEC_SINNOH_GREAT_MARSH_GATE), REGION_MAP_SINNOH);
+    EXPECT_EQ(GetRegionMapType(MAPSEC_SINNOH_LOST_TOWER), REGION_MAP_SINNOH);
+    EXPECT_EQ(gRegionMapEntries[MAPSEC_SINNOH_STARK_MOUNTAIN].y, 0);
+    EXPECT_EQ(gRegionMapEntries[MAPSEC_SINNOH_FULLMOON_ISLAND].x, 2);
+    EXPECT_EQ(gRegionMapEntries[MAPSEC_SINNOH_ROUTE_224].x, 22);
+}
+
+TEST("Horizon M9.2: grooming skips eggs, probes without mutation and caps friendship safely")
+{
+    u8 friendship = 70, egg = TRUE;
+    NewGameInitData();
+    ZeroPlayerPartyMons();
+    gPartiesCount[B_TRAINER_PLAYER] = 0;
+    gSpecialVar_0x8004 = 1;
+    EXPECT_EQ(HorizonM5_GroomPartner(), 0);
+    CreateMon(&gParties[B_TRAINER_PLAYER][0], SPECIES_TOGEPI, 5, 1, OTID_STRUCT_PLAYER_ID);
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_IS_EGG, &egg);
+    SetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_FRIENDSHIP, &friendship);
+    gPartiesCount[B_TRAINER_PLAYER] = 1;
+    EXPECT_EQ(HorizonM5_GroomPartner(), 0);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_FRIENDSHIP), 70);
+    CreateMon(&gParties[B_TRAINER_PLAYER][1], SPECIES_CHIKORITA, 5, 1, OTID_STRUCT_PLAYER_ID);
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_FRIENDSHIP, &friendship);
+    gPartiesCount[B_TRAINER_PLAYER] = 2;
+    gSpecialVar_0x8004 = 0;
+    EXPECT_EQ(HorizonM5_GroomPartner(), 2);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_FRIENDSHIP), 70);
+    gSpecialVar_0x8004 = 1;
+    EXPECT_EQ(HorizonM5_GroomPartner(), 2);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_FRIENDSHIP), 70);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_FRIENDSHIP), 80);
+    friendship = 250;
+    SetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_FRIENDSHIP, &friendship);
+    EXPECT_EQ(HorizonM5_GroomPartner(), 2);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_FRIENDSHIP), 255);
+    EXPECT_EQ(HorizonM5_GroomPartner(), 1);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_FRIENDSHIP), 255);
+}
+
+TEST("Horizon M9.3: dungeon transitions open without weakening the Mt Silver gate")
+{
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+    EXPECT(HorizonM2b_GetApproachScript(MAP_JOHTO_ROUTE31, 48, 9) == NULL);
+    for (u8 number = 24; number < HORIZON_M5_JOHTO2_COUNT; number++)
+    {
+        u16 map = 0x4E00 | number;
+        EXPECT(!HorizonM2b_BlocksMap(map));
+        EXPECT(!HorizonM3_BlocksTransition(MAP_JOHTO_ROUTE31, map));
+        EXPECT(!HorizonM3_BlocksTransition(map, MAP_JOHTO_ROUTE31));
+    }
+    EXPECT(!HorizonM3_BlocksTransition(MAP_KANTO_ROUTE28_LINK, MAP_JOHTO_MT_SILVER_OUTSIDE));
+    EXPECT(!HorizonM3_BlocksTransition(MAP_JOHTO_MT_SILVER_OUTSIDE, MAP_KANTO_ROUTE28_LINK));
+    EXPECT(!HorizonM3_BlocksTransition(MAP_JOHTO_MT_SILVER_3F, MAP_JOHTO_MT_SILVER_SUMMIT));
+    EXPECT(!HorizonM3_BlocksTransition(MAP_JOHTO_MT_SILVER_SUMMIT, MAP_JOHTO_MT_SILVER_3F));
+    EXPECT(HorizonKanto_BlocksTransition(MAP_KANTO_ROUTE28_LINK, MAP_JOHTO_MT_SILVER_OUTSIDE));
+    for (u8 region = 0; region < 2; region++)
+        for (u8 badge = 0; badge < 8; badge++)
+            EXPECT(HorizonSave_GrantBadge(region, badge));
+    EXPECT(HorizonKanto_BlocksTransition(MAP_KANTO_ROUTE28_LINK, MAP_JOHTO_MT_SILVER_OUTSIDE));
+    HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, TRUE);
+    EXPECT(!HorizonKanto_BlocksTransition(MAP_KANTO_ROUTE28_LINK, MAP_JOHTO_MT_SILVER_OUTSIDE));
+}
+
+TEST("Horizon M5: World Map reads landmark badges, pier visits, qualifications and titles")
+{
+    struct HorizonM5WorldMapStatus status;
+    StartWorldFixture();
+    HorizonM5_FormatWorldMapStatus(HORIZON_M5_LANDMARK_JOHTO, &status);
+    EXPECT_EQ(StringCompare(status.title, COMPOUND_STRING("JOHTO  BADGES 0/8")), 0);
+    EXPECT_EQ(StringCompare(status.detail, COMPOUND_STRING("HARBOR --")), 0);
+    HorizonM5_FormatWorldMapStatus(HORIZON_M5_LANDMARK_STADIUM, &status);
+    EXPECT_EQ(StringCompare(status.title, COMPOUND_STRING("WORLD STADIUM  LOCKED")), 0);
+    EXPECT_EQ(StringCompare(status.detail, COMPOUND_STRING("QUALS 0/3  TITLES 0")), 0);
+
+    EXPECT(HorizonEntry_InitFresh());
+    static const u16 piers[] =
+    {
+        MAP_JOHTO_OLIVINE_HARBOR, MAP_SSANNE_EXTERIOR, MAP_SLATEPORT_CITY_HARBOR, MAP_SINNOH_CANALAVE_HARBOR
+    };
+    static const u8 *const titles[] =
+    {
+        COMPOUND_STRING("JOHTO  BADGES 4/8"), COMPOUND_STRING("KANTO  BADGES 5/8"),
+        COMPOUND_STRING("HOENN  BADGES 6/8"), COMPOUND_STRING("SINNOH  BADGES 7/8")
+    };
+    static const u8 *const details[] =
+    {
+        COMPOUND_STRING("OLIVINE OK"), COMPOUND_STRING("VERMILION OK"),
+        COMPOUND_STRING("SLATEPORT OK  HOENN OK"), COMPOUND_STRING("CANALAVE OK  SINNOH --")
+    };
+    EXPECT(HorizonSave_GrantQualification(HORIZON_QUALIFICATION_HOENN));
+    for (u8 region = 0; region < HORIZON_REGION_COUNT; region++)
+    {
+        for (u8 badge = 0; badge < 4 + region; badge++)
+            EXPECT(HorizonSave_GrantBadge(region, badge));
+        EXPECT(HorizonSave_SetFlag(region, HORIZON_ENTRY_ARRIVED, TRUE));
+        EXPECT(HorizonSave_SetFlag(region, HORIZON_ENTRY_PROLOGUE, TRUE));
+        EXPECT(HorizonEntry_DiscoverPier(piers[region]));
+        HorizonM5_FormatWorldMapStatus(region, &status);
+        EXPECT_EQ(StringCompare(status.title, titles[region]), 0);
+        EXPECT_EQ(StringCompare(status.detail, details[region]), 0);
+    }
+
+    EXPECT(HorizonSave_GrantQualification(HORIZON_QUALIFICATION_RED));
+    EXPECT(HorizonSave_GrantQualification(HORIZON_QUALIFICATION_SINNOH));
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_TITLE_COUNT_FIRST_BIT + 2, TRUE));
+    HorizonM5_FormatWorldMapStatus(HORIZON_M5_LANDMARK_INDIGO, &status);
+    EXPECT_EQ(StringCompare(status.title, COMPOUND_STRING("INDIGO LEAGUE  J+K 9/16")), 0);
+    EXPECT_EQ(StringCompare(status.detail, COMPOUND_STRING("RED OK")), 0);
+    HorizonM5_FormatWorldMapStatus(HORIZON_M5_LANDMARK_STADIUM, &status);
+    EXPECT_EQ(StringCompare(status.title, COMPOUND_STRING("WORLD STADIUM  OPEN")), 0);
+    EXPECT_EQ(StringCompare(status.detail, COMPOUND_STRING("QUALS 3/3  TITLES 4")), 0);
+}
+
+TEST("Horizon M5: Long map names are terminated within the regional map buffer")
+{
+    const mapsec_u16_t section = MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_1F;
+    const u8 *name = COMPOUND_STRING("ETERNA GALACTIC 1F");
+    u8 guarded[sizeof(((struct RegionMap *)0)->mapSecName) + 2];
+    const u8 capacities[] = {0, 1, 6, sizeof(guarded) - 2};
+
+    EXPECT_LT(StringLength(name), sizeof(guarded) - 2);
+    for (u8 test = 0; test < ARRAY_COUNT(capacities); test++)
+    {
+        u8 capacity = capacities[test];
+        memset(guarded, 0xA5, sizeof(guarded));
+        CopyBoundedMapName(guarded + 1, section, capacity);
+
+        EXPECT_EQ(guarded[0], 0xA5);
+        if (capacity > 0)
+        {
+            u8 length = min(capacity - 1, StringLength(name));
+            EXPECT_EQ(memcmp(guarded + 1, name, length), 0);
+            EXPECT_EQ(guarded[length + 1], EOS);
+        }
+        for (u8 i = capacity + 1; i < sizeof(guarded); i++)
+            EXPECT_EQ(guarded[i], 0xA5);
+    }
+}
+
+TEST("Horizon M5: World Map resolves all player landmarks and keeps Fly within the actual region")
+{
+    static const u16 maps[] =
+    {
+        [HORIZON_M5_LANDMARK_JOHTO] = MAP_JOHTO_NEW_BARK_TOWN,
+        [HORIZON_M5_LANDMARK_KANTO] = MAP_PALLET_TOWN,
+        [HORIZON_M5_LANDMARK_HOENN] = MAP_LITTLEROOT_TOWN,
+        [HORIZON_M5_LANDMARK_SINNOH] = MAP_SINNOH_TWINLEAF_TOWN,
+        [HORIZON_M5_LANDMARK_INDIGO] = MAP_JOHTO_INDIGO_PLATEAU,
+        [HORIZON_M5_LANDMARK_STADIUM] = MAP_HORIZON_WORLD_STADIUM_PLAZA,
+    };
+    for (u8 from = 0; from < ARRAY_COUNT(maps); from++)
+    {
+        EXPECT_EQ(HorizonM5_WorldPlayerLandmark(MAP_GROUP(maps[from]), MAP_NUM(maps[from])), from);
+        u8 region = from == HORIZON_M5_LANDMARK_INDIGO ? HORIZON_REGION_JOHTO : from;
+        for (u8 to = 0; to < HORIZON_REGION_COUNT; to++)
+            EXPECT_EQ(HorizonM5_IsLocalFlyDestination(maps[from], maps[to]), region == to);
+        EXPECT(!HorizonM5_IsLocalFlyDestination(maps[from], maps[HORIZON_M5_LANDMARK_STADIUM]));
+    }
+    EXPECT_EQ(HorizonM5_WorldPlayerLandmark(MAP_GROUP(MAP_INDIGO_PLATEAU_EXTERIOR),
+                                         MAP_NUM(MAP_INDIGO_PLATEAU_EXTERIOR)), HORIZON_M5_LANDMARK_INDIGO);
+    EXPECT_EQ(HorizonM5_WorldPlayerLandmark(0xFF, 0xFF), HORIZON_REGION_INVALID);
+}
+
+TEST("Horizon M5: Fly refuses a visited remote town and treats regional browsing as read-only")
+{
+    static EWRAM_DATA struct RegionMap map = {0};
+    NewGameInitData();
+    StartWorldFixture();
+    HorizonSave_GrantFieldAction(HORIZON_ACTION_FLY);
+    EXPECT(HorizonSave_HasFieldAction(HORIZON_ACTION_FLY));
+    EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_HOENN, 5));
+    gSaveBlock1Ptr->location = (struct WarpData){
+        .mapGroup = MAP_GROUP(MAP_LITTLEROOT_TOWN), .mapNum = MAP_NUM(MAP_LITTLEROOT_TOWN)
+    };
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(MAP_GROUP(MAP_LITTLEROOT_TOWN), MAP_NUM(MAP_LITTLEROOT_TOWN));
+    map.mapSecId = MAPSEC_LITTLEROOT_TOWN;
+    map.horizonM5Browse = FALSE;
+    FlagClear(FLAG_VISITED_LITTLEROOT_TOWN);
+    EXPECT(!CanFlyToRegionMapDestination(&map));
+    FlagSet(FLAG_VISITED_LITTLEROOT_TOWN);
+    EXPECT(CanFlyToRegionMapDestination(&map));
+    map.horizonM5Browse = TRUE;
+    EXPECT(!CanFlyToRegionMapDestination(&map));
+    map.horizonM5Browse = FALSE;
+    map.mapSecId = MAPSEC_PALLET_TOWN;
+    FlagSet(FLAG_VISITED_KANTO_PALLET_TOWN);
+    EXPECT(!CanFlyToRegionMapDestination(&map));
+}
+
+TEST("Horizon M5: an M4 save restores the live Envoy on all five departure maps")
+{
+    static const u16 maps[] = {
+        MAP_JOHTO_OLIVINE_HARBOR, MAP_KANTO_VERMILION_CITY_HARBOR_GATE, MAP_SLATEPORT_CITY_HARBOR,
+        MAP_SINNOH_CANALAVE_HARBOR, MAP_JOHTO_INDIGO_PLATEAU_POKEMON_CENTER_1F,
+    };
+    NewGameInitData();
+    StartWorldFixture();
+    for (u32 i = 0; i < ARRAY_COUNT(maps); i++)
+    {
+        u8 group = MAP_GROUP(maps[i]);
+        u8 number = MAP_NUM(maps[i]);
+        gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = number};
+        gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, number);
+        gSaveBlock1Ptr->mapLayoutId = gMapHeader.mapLayoutId;
+        LoadObjEventTemplatesFromHeader();
+        u8 index = gMapHeader.events->objectEventCount - 1;
+        const struct ObjectEventTemplate *envoy = &gMapHeader.events->objectEvents[index];
+        struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[index];
+        InitMap();
+
+        for (u8 scenario = 0; scenario < 4; scenario++)
+        {
+            bool8 templateRestored = scenario == 3;
+            u8 blocker = templateRestored ? 0 : scenario;
+            ResetSpriteData();
+            ResetObjectEvents();
+            // Some regional Continue hooks load the new templates first.
+            *saved = templateRestored ? *envoy : (struct ObjectEventTemplate){0};
+            gSaveBlock1Ptr->pos.x = envoy->x - (blocker != 1);
+            gSaveBlock1Ptr->pos.y = envoy->y;
+            gObjectEvents[0].active = TRUE;
+            gObjectEvents[0].isPlayer = blocker != 2;
+            gObjectEvents[0].localId = blocker == 2 ? envoy->localId + 1 : OBJ_EVENT_ID_PLAYER;
+            gObjectEvents[0].currentCoords.x = envoy->x + MAP_OFFSET - (blocker == 0);
+            gObjectEvents[0].currentCoords.y = envoy->y + MAP_OFFSET;
+
+            HorizonM5_RestoreContinueObjects();
+            EXPECT_EQ(saved->localId, envoy->localId);
+            EXPECT_EQ(saved->script, envoy->script);
+            u8 live = GetObjectEventIdByLocalIdAndMap(envoy->localId, number, group);
+            if (blocker != 0)
+            {
+                EXPECT_EQ(live, OBJECT_EVENTS_COUNT);
+                continue;
+            }
+            EXPECT_LT(live, OBJECT_EVENTS_COUNT);
+            EXPECT_EQ(gObjectEvents[live].currentCoords.x, envoy->x + MAP_OFFSET);
+            EXPECT_EQ(gObjectEvents[live].currentCoords.y, envoy->y + MAP_OFFSET);
+            EXPECT(gSprites[gObjectEvents[live].spriteId].inUse);
+
+            *saved = (struct ObjectEventTemplate){0};
+            HorizonM5_RestoreContinueObjects();
+            EXPECT_EQ(GetObjectEventIdByLocalIdAndMap(envoy->localId, number, group), live);
+            EXPECT_EQ(saved->localId, envoy->localId);
+        }
+    }
+}
+
+TEST("Horizon M5: a retired Canalave attendant does not move onto the saved player")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    ResetObjectEvents();
+    u8 group = MAP_GROUP(MAP_SINNOH_CANALAVE_HARBOR);
+    u8 number = MAP_NUM(MAP_SINNOH_CANALAVE_HARBOR);
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, number);
+    gSaveBlock1Ptr->mapLayoutId = gMapHeader.mapLayoutId;
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = number};
+    gSaveBlock1Ptr->pos = (struct Coords16){9, 10};
+    gObjectEvents[0] = (struct ObjectEvent){
+        .active = TRUE, .isPlayer = TRUE, .localId = OBJ_EVENT_ID_PLAYER,
+        .currentCoords = {9 + MAP_OFFSET, 10 + MAP_OFFSET},
+    };
+    gObjectEvents[1] = (struct ObjectEvent){
+        .active = TRUE, .localId = 2, .mapGroup = group, .mapNum = number,
+        .currentCoords = {10 + MAP_OFFSET, 12 + MAP_OFFSET},
+    };
+
+    HorizonM4_SyncSinnohMapObjects();
+
+    EXPECT(!gObjectEvents[1].active);
+    EXPECT_EQ(GetObjectEventIdByXY(9 + MAP_OFFSET, 10 + MAP_OFFSET), 0);
+}
+
+TEST("Horizon M5: Battle Pyramid Rest and Continue preserve generated trainer and item ball templates")
+{
+    const IntrFunc savedTimer3 = gIntrTable[2];
+    const struct MapHeader previousHeader = gMapHeader;
+    const struct WarpData previousLocation = gSaveBlock1Ptr->location;
+    const u16 previousLayout = gSaveBlock1Ptr->mapLayoutId;
+    IntrFunc unused;
+    EXPECT(gFlashMemoryPresent);
+    EXPECT_EQ(SetFlashTimerIntr(3, &gIntrTable[2]), 0);
+    ClearSaveData();
+    Save_ResetSaveCounters();
+    NewGameInitData();
+    StartWorldFixture();
+    ResetObjectEvents();
+    gSaveFileStatus = SAVE_STATUS_EMPTY;
+
+    u8 group = MAP_GROUP(MAP_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR);
+    u8 number = MAP_NUM(MAP_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR);
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = number};
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, number);
+    gSaveBlock1Ptr->mapLayoutId = gMapHeader.mapLayoutId;
+    const u16 seeds[] = {0x1234, 0x5678, 0x9ABC, 0xDEF0};
+    memcpy(gSaveBlock2Ptr->frontier.pyramidRandoms, seeds, sizeof(seeds));
+    for (u8 i = 0; i < FRONTIER_PARTY_SIZE; i++)
+        gSaveBlock2Ptr->frontier.selectedPartyMons[i] = i + 1;
+    LoadBattlePyramidObjectEventTemplates();
+    InitBattlePyramidMap(FALSE);
+
+    struct ObjectEventTemplate before[OBJECT_EVENTS_COUNT];
+    u8 count = GetNumBattlePyramidObjectEvents();
+    EXPECT_LE(count, gMapHeader.events->objectEventCount);
+    memcpy(before, gSaveBlock1Ptr->objectEventTemplates, count * sizeof(*before));
+
+    // Rest pauses the challenge and writes a normal save.
+    SaveMapView();
+    PausePyramidChallenge();
+    EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
+    ClearSav1();
+    ClearSav2();
+    Save_ResetSaveCounters();
+    EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
+    EXPECT_EQ(gSaveBlock2Ptr->frontier.challengeStatus, CHALLENGE_STATUS_PAUSED);
+
+    LoadBattlePyramidFloorObjectEventScripts();
+    HorizonM5_RestoreContinueObjects();
+    bool8 sawTrainer = FALSE;
+    bool8 sawItemBall = FALSE;
+    for (u8 i = 0; i < count; i++)
+    {
+        const struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[i];
+        const struct ObjectEventTemplate *placeholder = &gMapHeader.events->objectEvents[i];
+        EXPECT_EQ(before[i].localId, placeholder->localId);
+        EXPECT_NE(before[i].script, placeholder->script);
+        EXPECT_EQ(saved->graphicsId, before[i].graphicsId);
+        EXPECT_EQ(saved->script, before[i].script);
+        if (before[i].graphicsId == OBJ_EVENT_GFX_ITEM_BALL)
+            sawItemBall = TRUE;
+        else if (before[i].graphicsId != placeholder->graphicsId)
+            sawTrainer = TRUE;
+    }
+    EXPECT(sawItemBall);
+    EXPECT(sawTrainer);
+    SetFlashTimerIntr(2, &unused);
+    gIntrTable[2] = savedTimer3;
+    gSaveFileStatus = SAVE_STATUS_EMPTY;
+    // The test runner reuses the map header within a shard. Leaving the
+    // Pyramid layout active redirects subsequent tests to the Pyramid Bag.
+    gMapHeader = previousHeader;
+    gSaveBlock1Ptr->location = previousLocation;
+    gSaveBlock1Ptr->mapLayoutId = previousLayout;
+}
+
+TEST("Horizon M5: Canalave tucks the follower even when the Envoy is already spawned")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    ResetSpriteData();
+    ResetObjectEvents();
+    u8 group = MAP_GROUP(MAP_SINNOH_CANALAVE_HARBOR);
+    u8 number = MAP_NUM(MAP_SINNOH_CANALAVE_HARBOR);
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, number);
+    gSaveBlock1Ptr->mapLayoutId = gMapHeader.mapLayoutId;
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = number};
+    LoadObjEventTemplatesFromHeader();
+    InitMap();
+    const struct ObjectEventTemplate *envoy = &gMapHeader.events->objectEvents[gMapHeader.events->objectEventCount - 1];
+    struct Coords16 pier = {envoy->x + MAP_OFFSET, envoy->y + MAP_OFFSET};
+    struct Coords16 approach = {pier.x - 1, pier.y};
+    gPlayerAvatar.objectEventId = 0;
+    gObjectEvents[0] = (struct ObjectEvent){
+        .active = TRUE, .isPlayer = TRUE, .localId = OBJ_EVENT_ID_PLAYER,
+        .currentCoords = pier, .currentElevation = 3,
+    };
+    gObjectEvents[1] = (struct ObjectEvent){
+        .active = TRUE, .localId = envoy->localId, .mapGroup = group, .mapNum = number,
+        .currentCoords = pier,
+    };
+    struct ObjectEvent *follower = &gObjectEvents[2];
+    *follower = (struct ObjectEvent){
+        .active = TRUE, .localId = OBJ_EVENT_ID_FOLLOWER, .graphicsId = OBJ_EVENT_GFX_ZIGZAGOON_1,
+        .spriteId = 1, .currentCoords = pier, .previousCoords = pier,
+    };
+
+    HorizonM5_RestoreContinueObjects();
+    EXPECT(!follower->invisible);
+    EXPECT_EQ(follower->currentCoords.x, pier.x);
+    EXPECT_EQ(follower->currentCoords.y, pier.y);
+
+    gObjectEvents[0].currentCoords = approach;
+    HorizonM5_RestoreContinueObjects();
+    EXPECT(follower->invisible);
+    EXPECT_EQ(follower->currentCoords.x, approach.x);
+    EXPECT_EQ(follower->currentCoords.y, approach.y);
+    EXPECT_EQ(follower->initialCoords.x, approach.x);
+    EXPECT(follower->currentElevation == gObjectEvents[0].currentElevation);
+    EXPECT_EQ(GetObjectEventIdByLocalIdAndMap(envoy->localId, number, group), 1);
+    EXPECT_EQ(gObjectEvents[1].currentCoords.x, pier.x);
+    EXPECT_EQ(gObjectEvents[1].currentCoords.y, pier.y);
+}
+
+TEST("Horizon M5: the Exp. Share describes the Bag toggle within the description window")
+{
+    static const struct WindowTemplate windows[] = {
+        {.bg = 0, .width = 14, .height = 6, .baseBlock = 1},
+        {.bg = 0, .width = 14, .height = 7, .baseBlock = 85},
+        DUMMY_WIN_TEMPLATE
+    };
+    static const u8 colors[] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY};
+    const u8 *description = GetItemDescription(ITEM_EXP_SHARE);
+    EXPECT_EQ(StringCompare(description, COMPOUND_STRING("Use from Bag to\ntoggle party Exp.\nsharing ON or OFF.")), 0);
+    // The Bag prints at (3, 1) in a 14x6 tile window with normal lettering.
+    EXPECT_LE(GetStringWidth(FONT_NORMAL, description, 0), 14 * 8 - 3);
+    EXPECT(InitWindows(windows));
+    SetDefaultFontsPointer();
+    for (u8 id = 0; id < 2; id++)
+    {
+        FillWindowPixelBuffer(id, PIXEL_FILL(0));
+        AddTextPrinterParameterized4(id, FONT_NORMAL, 3, 1, 0, 0, colors, TEXT_SKIP_DRAW, description);
+    }
+    // The full-size render must match, with no pixels reaching the extra row.
+    bool8 matched = memcmp(gWindows[0].tileData, gWindows[1].tileData, 14 * 6 * 32) == 0;
+    bool8 lastLineDrawn = FALSE;
+    for (u32 i = 14 * 5 * 32; i < 14 * 6 * 32; i++)
+        lastLineDrawn |= gWindows[0].tileData[i] != 0;
+    bool8 overflow = FALSE;
+    for (u32 i = 14 * 6 * 32; i < 14 * 7 * 32; i++)
+        overflow |= gWindows[1].tileData[i] != 0;
+    FreeAllWindowBuffers();
+    EXPECT(matched);
+    EXPECT(lastLineDrawn);
+    EXPECT(!overflow);
+}
+
+TEST("Horizon M5: Trainer Card career lines track badges, qualifications, titles and Exp. Share")
+{
+    SetBagItemsPointers();
+    gSaveBlock2Ptr->encryptionKey = 0;
+    ClearBag();
+    StartWorldFixture();
+    u8 lines[HORIZON_M5_CAREER_LINE_COUNT][HORIZON_M5_CAREER_LINE_LENGTH];
+    HorizonM5_FormatCareerSummary(lines);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_BADGES], COMPOUND_STRING("BADGES  0/32")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_JOHTO_KANTO], COMPOUND_STRING("JOHTO 0/8   KANTO 0/8")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_HOENN_SINNOH], COMPOUND_STRING("HOENN 0/8   SINNOH 0/8")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_TARGET], COMPOUND_STRING("TARGET LEVEL   T = 5")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_QUALIFICATIONS], COMPOUND_STRING("QUALIFICATIONS  0/3")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EARNED], COMPOUND_STRING("RED --   HOENN --   SINNOH --")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_WORLD_TITLES], COMPOUND_STRING("WORLD TITLES  0")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EXP_SHARE], COMPOUND_STRING("EXP. SHARE  OFF")), 0);
+    EXPECT_EQ(HorizonM5_CareerTitleTier(), 0);
+
+    for (u8 region = 0; region < HORIZON_REGION_COUNT; region++)
+        for (u8 badge = 0; badge <= region; badge++)
+            EXPECT(HorizonSave_GrantBadge(region, 7 - badge));
+    EXPECT(HorizonSave_GrantQualification(HORIZON_QUALIFICATION_HOENN));
+    HorizonM5_FormatCareerSummary(lines);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_BADGES], COMPOUND_STRING("BADGES  10/32")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_JOHTO_KANTO], COMPOUND_STRING("JOHTO 1/8   KANTO 2/8")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_HOENN_SINNOH], COMPOUND_STRING("HOENN 3/8   SINNOH 4/8")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_TARGET], COMPOUND_STRING("TARGET LEVEL   T = 43")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_QUALIFICATIONS], COMPOUND_STRING("QUALIFICATIONS  1/3")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EARNED], COMPOUND_STRING("RED --   HOENN OK   SINNOH --")), 0);
+    EXPECT_EQ(HorizonM5_CareerTitleTier(), 1);
+
+    EXPECT(HorizonSave_GrantQualification(HORIZON_QUALIFICATION_RED));
+    HorizonM5_FormatCareerSummary(lines);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_TARGET], COMPOUND_STRING("TARGET LEVEL   T = 47")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_QUALIFICATIONS], COMPOUND_STRING("QUALIFICATIONS  2/3")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EARNED], COMPOUND_STRING("RED OK   HOENN OK   SINNOH --")), 0);
+    EXPECT_EQ(HorizonM5_CareerTitleTier(), 1);
+
+    for (u8 region = 0; region < HORIZON_REGION_COUNT; region++)
+        for (u8 badge = 0; badge < 8; badge++)
+            EXPECT(HorizonSave_GrantBadge(region, badge));
+    EXPECT(HorizonSave_GrantQualification(HORIZON_QUALIFICATION_SINNOH));
+    EXPECT_EQ(HorizonM5_CareerTitleTier(), 1);
+    EXPECT(AddBagItem(ITEM_EXP_SHARE, 1));
+    HorizonSave_SetExpShareEnabled(TRUE);
+    HorizonM5_FormatCareerSummary(lines);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_BADGES], COMPOUND_STRING("BADGES  32/32")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_JOHTO_KANTO], COMPOUND_STRING("JOHTO 8/8   KANTO 8/8")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_HOENN_SINNOH], COMPOUND_STRING("HOENN 8/8   SINNOH 8/8")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_TARGET], COMPOUND_STRING("TARGET LEVEL   T = 78")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_QUALIFICATIONS], COMPOUND_STRING("QUALIFICATIONS  3/3")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EARNED], COMPOUND_STRING("RED OK   HOENN OK   SINNOH OK")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EXP_SHARE], COMPOUND_STRING("EXP. SHARE  ON")), 0);
+
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION, TRUE));
+    for (u8 bit = 0; bit < HORIZON_M5_TITLE_COUNT_BITS; bit++)
+        EXPECT(HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_TITLE_COUNT_FIRST_BIT + bit, TRUE));
+    HorizonSave_SetExpShareEnabled(FALSE);
+    HorizonM5_FormatCareerSummary(lines);
+    EXPECT_EQ(HorizonM5_CareerTitleTier(), 2);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_WORLD_TITLES], COMPOUND_STRING("WORLD TITLES  255")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EXP_SHARE], COMPOUND_STRING("EXP. SHARE  OFF")), 0);
+    for (u8 i = 0; i < ARRAY_COUNT(lines); i++)
+        EXPECT_LE(GetStringWidth(FONT_NORMAL, lines[i], 0), 224 - 27);
+}
+
+TEST("Horizon M5: all six World contenders retain their authored competitive parties")
+{
+    static const u8 levels[][PARTY_SIZE] = {
+        {80, 80, 81, 81, 82, 82}, {80, 80, 81, 81, 82, 82},
+        {83, 83, 84, 84, 85, 85}, {83, 83, 84, 84, 85, 85},
+        {86, 86, 87, 87, 87, 88}, {88, 88, 89, 89, 89, 90},
+    };
+    const u64 ai = AI_FLAG_SMART_TRAINER | AI_FLAG_ACE_POKEMON | AI_FLAG_HP_AWARE | AI_FLAG_TRY_TO_2HKO;
+    struct Pokemon party[PARTY_SIZE] = {0};
+    StartWorldFixture();
+    gSaveBlock1Ptr->location.mapGroup = 0;
+    gSaveBlock1Ptr->location.mapNum = 0;
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    for (u16 id = TRAINER_HORIZON_WORLD_FIRST; id <= TRAINER_HORIZON_WORLD_LAST; id++)
+    {
+        const struct Trainer *trainer = GetTrainerStructFromId(id);
+        EXPECT_EQ(GetTrainerPartySizeFromId(id), PARTY_SIZE);
+        EXPECT_EQ(GetTrainerBattleType(id), TRAINER_BATTLE_TYPE_SINGLES);
+        EXPECT_EQ(trainer->aiFlags & ai, ai);
+        for (u8 i = 0; i < ARRAY_COUNT(trainer->items); i++)
+            EXPECT_EQ(trainer->items[i], ITEM_NONE);
+        SetTrainerFlag(id);
+        EXPECT(!HasTrainerBeenFought(id));
+        Test_CreateNPCTrainerParty(party, id);
+        for (u8 slot = 0; slot < PARTY_SIZE; slot++)
+        {
+            const struct TrainerMon *authored = &trainer->party[slot];
+            struct Pokemon *mon = &party[slot];
+            u16 species = GetMonData(mon, MON_DATA_SPECIES);
+            EXPECT_EQ(species, authored->species);
+            EXPECT_EQ(species, NationalPokedexNumToSpecies(SpeciesToNationalPokedexNum(species)));
+            EXPECT(HorizonRules_IsAllowedSpecies(species));
+            EXPECT(!gSpeciesInfo[species].isSubLegendary);
+            EXPECT(!gSpeciesInfo[species].isRestrictedLegendary);
+            EXPECT(!gSpeciesInfo[species].isMythical);
+            EXPECT_EQ(GetMonData(mon, MON_DATA_LEVEL), levels[id - TRAINER_HORIZON_WORLD_FIRST][slot]);
+            EXPECT_EQ(authored->lvl, GetMonData(mon, MON_DATA_LEVEL));
+            EXPECT_EQ(GetMonData(mon, MON_DATA_FRIENDSHIP), MAX_FRIENDSHIP);
+            EXPECT_NE(GetItemHoldEffect(authored->heldItem), HOLD_EFFECT_NONE);
+            EXPECT_EQ(GetMonData(mon, MON_DATA_HELD_ITEM), authored->heldItem);
+            EXPECT_EQ(GetNature(mon), authored->nature);
+            EXPECT_NE(authored->ability, ABILITY_NONE);
+            EXPECT_LT(authored->ability, ABILITIES_COUNT_GEN4);
+            EXPECT_EQ(GetMonAbility(mon), authored->ability);
+            EXPECT(gSpeciesInfo[species].abilities[0] == authored->ability
+                || gSpeciesInfo[species].abilities[1] == authored->ability);
+            for (u8 move = 0; move < MAX_MON_MOVES; move++)
+            {
+                EXPECT_GT(authored->moves[move], MOVE_NONE);
+                EXPECT_LT(authored->moves[move], MOVES_COUNT_GEN4);
+                EXPECT_EQ(GetMonData(mon, MON_DATA_MOVE1 + move), authored->moves[move]);
+                EXPECT_EQ(GetMonData(mon, MON_DATA_PP1 + move), GetMovePP(authored->moves[move]));
+            }
+            static const u8 evFields[] = {
+                MON_DATA_HP_EV, MON_DATA_ATK_EV, MON_DATA_DEF_EV, MON_DATA_SPATK_EV, MON_DATA_SPDEF_EV, MON_DATA_SPEED_EV
+            };
+            u16 totalEvs = 0;
+            EXPECT(authored->ev != NULL);
+            for (u8 stat = 0; stat < ARRAY_COUNT(evFields); stat++)
+            {
+                EXPECT_EQ(GetMonData(mon, MON_DATA_HP_IV + stat), 31);
+                EXPECT_EQ(GetMonData(mon, evFields[stat]), authored->ev[stat]);
+                totalEvs += authored->ev[stat];
+            }
+            EXPECT_LE(totalEvs, 510);
+        }
+    }
+
+    // The species guard also covers a malformed native template.
+    struct TrainerMon illegal = {
+        .species = SPECIES_PIKACHU_STARTER, .heldItem = ITEM_LIGHT_BALL, .moves = {MOVE_VOLT_TACKLE}
+    };
+    HorizonRules_PrepareTrainerMon(&illegal, TRAINER_HORIZON_WORLD_RED, 5, PARTY_SIZE);
+    EXPECT(HorizonRules_IsAllowedSpecies(illegal.species));
+    EXPECT_EQ(illegal.lvl, 90);
+    EXPECT_EQ(illegal.heldItem, ITEM_LIGHT_BALL);
+    EXPECT_EQ(illegal.moves[0], MOVE_VOLT_TACKLE);
+}
+
+TEST("Horizon M5: the 13 Hoenn trainers scale parties in all five badge tiers")
+{
+    static const u16 ids[] = {
+        TRAINER_ROXANNE_1, TRAINER_BRAWLY_1, TRAINER_WATTSON_1, TRAINER_FLANNERY_1,
+        TRAINER_NORMAN_1, TRAINER_WINONA_1, TRAINER_TATE_AND_LIZA_1, TRAINER_JUAN_1,
+        TRAINER_SIDNEY, TRAINER_PHOEBE, TRAINER_GLACIA, TRAINER_DRAKE, TRAINER_WALLACE
+    };
+    static const u8 tierBadges[] = {0, 4, 8, 16, 24};
+    static const u8 regions[] = {HORIZON_REGION_KANTO, HORIZON_REGION_SINNOH, HORIZON_REGION_JOHTO};
+    for (u8 tier = 0; tier < ARRAY_COUNT(tierBadges); tier++)
+    {
+        StartWorldFixture();
+        for (u8 badge = 0; badge < tierBadges[tier]; badge++)
+            EXPECT(HorizonSave_GrantBadge(regions[badge / 8], badge % 8));
+        EXPECT_EQ(HorizonSave_GetTotalBadges(), tierBadges[tier]);
+        EXPECT_EQ(HorizonSave_GetBadges(HORIZON_REGION_HOENN), 0);
+
+        for (u8 i = 0; i < ARRAY_COUNT(ids); i++)
+        {
+            struct Pokemon party[PARTY_SIZE] = {0};
+            u16 id = ids[i];
+            bool8 doubles = id == TRAINER_TATE_AND_LIZA_1;
+            gBattleTypeFlags = BATTLE_TYPE_TRAINER | (doubles ? BATTLE_TYPE_DOUBLE : 0);
+            const struct HorizonTrainerRoster *roster = HorizonM5_GetHoennRoster(id);
+            EXPECT(roster != NULL);
+            const struct HorizonTrainerTeam *team = &roster->teams[tier];
+            EXPECT_EQ(team->size, tier + 2);
+            Test_CreateNPCTrainerParty(party, id);
+            if (doubles)
+                EXPECT_EQ(GetTrainerBattleType(id), TRAINER_BATTLE_TYPE_DOUBLES);
+            for (u8 slot = 0; slot < team->size; slot++)
+            {
+                u16 species = GetMonData(&party[slot], MON_DATA_SPECIES);
+                EXPECT(HorizonRules_IsAllowedSpecies(species));
+                EXPECT_EQ(SpeciesToNationalPokedexNum(species), team->nationalDex[slot]);
+                u8 distance = min(3, team->size - slot - 1);
+                EXPECT_EQ(GetMonData(&party[slot], MON_DATA_LEVEL),
+                          HorizonRules_OpponentLevel(tierBadges[tier], 0, roster->role, i < 8, distance));
+            }
+            for (u8 slot = team->size; slot < PARTY_SIZE; slot++)
+                EXPECT_EQ(GetMonData(&party[slot], MON_DATA_SPECIES), SPECIES_NONE);
+        }
+    }
+}
+
+TEST("Horizon M5: Hoenn gym rematches use the leader rosters and owned badges")
+{
+    StartWorldFixture();
+    for (u8 badge = 0; badge < 8; badge++)
+    {
+        EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_HOENN, badge));
+        EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_SINNOH, badge));
+        EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, badge));
+    }
+
+    // At 25 badges, the prospective and non-prospective Gym levels differ.
+    for (u8 count = 24; count <= 25; count++)
+    {
+        EXPECT_EQ(HorizonSave_GetTotalBadges(), count);
+        for (u16 id = TRAINER_ROXANNE_2; id <= TRAINER_JUAN_5; id++)
+        {
+            u16 leader = TRAINER_ROXANNE_1 + (id - TRAINER_ROXANNE_2) / 4;
+            EXPECT_EQ(HorizonM5_GetHoennRoster(id), HorizonM5_GetHoennRoster(leader));
+            const struct HorizonTrainerTeam *team = HorizonRules_GetTrainerTeam(id);
+            EXPECT(team != NULL);
+            EXPECT_EQ(team->size, PARTY_SIZE);
+            bool8 doubles = GetTrainerBattleType(id) == TRAINER_BATTLE_TYPE_DOUBLES;
+            if (leader == TRAINER_TATE_AND_LIZA_1)
+                EXPECT(doubles);
+            gBattleTypeFlags = BATTLE_TYPE_TRAINER | (doubles ? BATTLE_TYPE_DOUBLE : 0);
+            struct Pokemon party[PARTY_SIZE] = {0};
+            Test_CreateNPCTrainerParty(party, id);
+            for (u8 slot = 0; slot < PARTY_SIZE; slot++)
+            {
+                u16 species = GetMonData(&party[slot], MON_DATA_SPECIES);
+                EXPECT_EQ(SpeciesToNationalPokedexNum(species), team->nationalDex[slot]);
+                u8 distance = min(3, PARTY_SIZE - slot - 1);
+                EXPECT_EQ(GetMonData(&party[slot], MON_DATA_LEVEL),
+                          HorizonRules_OpponentLevel(count, 0, HORIZON_OPPONENT_GYM, FALSE, distance));
+            }
+        }
+        if (count == 24)
+            EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_KANTO, 0));
+    }
+}
+
+TEST("Horizon M5: regional league AI uses Ace Pokemon, HP Aware and Smart Mon Choices and Sidney keeps Force Setup First Turn")
+{
+    static const u16 ids[] = {
+        TRAINER_SIDNEY, TRAINER_PHOEBE, TRAINER_GLACIA, TRAINER_DRAKE, TRAINER_WALLACE,
+        TRAINER_WILL, TRAINER_KOGA, TRAINER_BRUNO, TRAINER_KAREN, TRAINER_LANCE,
+        TRAINER_HORIZON_SINNOH_AARON, TRAINER_HORIZON_SINNOH_BERTHA, TRAINER_HORIZON_SINNOH_FLINT,
+        TRAINER_HORIZON_SINNOH_LUCIAN, TRAINER_HORIZON_SINNOH_CYNTHIA, TRAINER_HORIZON_KANTO_RED
+    };
+    const u64 expected = AI_FLAG_BASIC_TRAINER | AI_FLAG_ACE_POKEMON | AI_FLAG_HP_AWARE | AI_FLAG_SMART_MON_CHOICES;
+    for (u8 i = 0; i < ARRAY_COUNT(ids); i++)
+        EXPECT_EQ(GetTrainerAIFlagsFromId(ids[i]) & expected, expected);
+    EXPECT(GetTrainerAIFlagsFromId(TRAINER_SIDNEY) & AI_FLAG_FORCE_SETUP_FIRST_TURN);
+}
+
+static void FinishRounds(bool8 alternate)
+{
+    const u16 opponents[] = {
+        alternate ? TRAINER_HORIZON_WORLD_BLUE : TRAINER_HORIZON_WORLD_STEVEN,
+        alternate ? TRAINER_HORIZON_WORLD_WALLACE : TRAINER_HORIZON_WORLD_LANCE,
+        TRAINER_HORIZON_WORLD_CYNTHIA, TRAINER_HORIZON_WORLD_RED
+    };
+    for (u8 i = 0; i < ARRAY_COUNT(opponents); i++)
+    {
+        EXPECT_EQ(HorizonM5_GetBracketState(), i + 1);
+        EXPECT_EQ(HorizonM5_CurrentOpponent(), opponents[i]);
+        EXPECT(!HorizonM5_RecordRoundWin(TRAINER_NONE));
+        EXPECT(HorizonM5_RecordRoundWin(opponents[i]));
+        EXPECT(!HorizonM5_RecordRoundWin(opponents[i]));
+    }
+    EXPECT_EQ(HorizonM5_GetBracketState(), HORIZON_M5_HALL_PENDING);
+    EXPECT_EQ(HorizonM5_CurrentOpponent(), TRAINER_NONE);
+}
+
+TEST("Horizon M5: every qualification order unlocks T 78 and the canonical first bracket")
+{
+    for (u8 first = 0; first < HORIZON_QUALIFICATION_COUNT; first++)
+    {
+        for (u8 step = 1; step <= 2; step++)
+        {
+            StartWorldFixture();
+            u8 mask = 0;
+            for (u8 i = 0; i < HORIZON_QUALIFICATION_COUNT; i++)
+            {
+                EXPECT_EQ(HorizonM5_GetMissingQualificationMask(), 7 ^ mask);
+                EXPECT(!HorizonM5_HasAllQualifications());
+                EXPECT(!HorizonM5_CanEnterChampionship());
+                EXPECT(!HorizonM5_BeginBracket(HORIZON_M5_SEED_AUTO));
+                EXPECT_NE(HorizonRules_Target(0, i), 78);
+                u8 qual = (first + step * i) % HORIZON_QUALIFICATION_COUNT;
+                EXPECT(HorizonSave_GrantQualification(qual));
+                mask |= 1 << qual;
+            }
+            EXPECT(HorizonM5_HasAllQualifications());
+            EXPECT(HorizonM5_CanEnterChampionship());
+            EXPECT_EQ(HorizonM5_GetMissingQualificationMask(), 0);
+            EXPECT_EQ(HorizonRules_Target(0, HorizonSave_GetQualificationCount()), 78);
+            gSpecialVar_0x8004 = HORIZON_M5_SEED_ALTERNATE;
+            EXPECT(HorizonM5_SpecialBeginBracket());
+            EXPECT_EQ(VarGet(VAR_HORIZON_WORLD_STATE), HORIZON_M5_ROUND_1);
+            EXPECT_EQ(VarGet(VAR_HORIZON_WORLD_SEED), HORIZON_M5_SEED_CANONICAL);
+            EXPECT(!HorizonM5_CanEnterChampionship());
+            EXPECT(!HorizonM5_CompleteChampionship());
+            FinishRounds(FALSE);
+            EXPECT(!HorizonM5_IsWorldChampion());
+            EXPECT(HorizonM5_CompleteChampionship());
+            EXPECT(!HorizonM5_CompleteChampionship());
+            EXPECT(HorizonM5_IsWorldChampion());
+            EXPECT_EQ(HorizonM5_GetTitleCount(), 1);
+        }
+    }
+}
+
+TEST("Horizon M5: recording a World round win requires the native outcome and opponent")
+{
+    StartWorldFixture();
+    gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_HORIZON_WORLD_STADIUM_QUARTERFINAL);
+    gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_HORIZON_WORLD_STADIUM_QUARTERFINAL);
+    for (u8 qual = 0; qual < HORIZON_QUALIFICATION_COUNT; qual++)
+        EXPECT(HorizonSave_GrantQualification(qual));
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_CANONICAL));
+    u16 opponent = HorizonM5_CurrentOpponent();
+    gSpecialVar_0x8004 = opponent;
+    TRAINER_BATTLE_PARAM.opponentA = opponent;
+    gBattleOutcome = B_OUTCOME_LOST;
+    EXPECT(!HorizonM5_SpecialRecordRoundWin());
+    EXPECT_EQ(HorizonM5_GetBracketState(), HORIZON_M5_ROUND_1);
+
+    gBattleOutcome = B_OUTCOME_WON;
+    TRAINER_BATTLE_PARAM.opponentA = TRAINER_HORIZON_WORLD_BLUE;
+    EXPECT(!HorizonM5_SpecialRecordRoundWin());
+    EXPECT_EQ(HorizonM5_GetBracketState(), HORIZON_M5_ROUND_1);
+
+    gSpecialVar_0x8004 = TRAINER_NONE;
+    TRAINER_BATTLE_PARAM.opponentA = opponent;
+    EXPECT(HorizonM5_SpecialRecordRoundWin());
+    EXPECT_EQ(HorizonM5_GetBracketState(), HORIZON_M5_ROUND_2);
+    EXPECT(!HorizonM5_SpecialRecordRoundWin());
+}
+
+TEST("Horizon M5: the Plaza appends at 0x5306 and opens with three qualifications")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    EXPECT_EQ(MAP_HORIZON_WORLD_STADIUM_PLAZA, 0x5306);
+    EXPECT(HorizonM5_IsStadiumMap(0x53, 6));
+    EXPECT(!HorizonM5_IsStadiumMap(0x53, 7));
+    EXPECT_EQ(HorizonWorld_GetRegionForMap(0x53, 6), HORIZON_REGION_INVALID);
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = 0x53, .mapNum = 6};
+    EXPECT(HorizonM4_ShouldSkipSavedMapView());
+
+    for (u8 qual = 0; qual < HORIZON_QUALIFICATION_COUNT; qual++)
+    {
+        EXPECT(HorizonM5_BlocksStadiumEntry(MAP_HORIZON_WORLD_STADIUM_PLAZA));
+        EXPECT(HorizonM5_BlocksStadiumEntry(MAP_HORIZON_WORLD_STADIUM_LOBBY));
+        EXPECT(HorizonSave_GrantQualification(qual));
+    }
+    EXPECT(!HorizonM5_BlocksStadiumEntry(MAP_HORIZON_WORLD_STADIUM_PLAZA));
+    EXPECT(!HorizonM5_BlocksStadiumEntry(MAP_HORIZON_WORLD_STADIUM_LOBBY));
+    EXPECT(HorizonM5_BlocksStadiumEntry(MAP_HORIZON_WORLD_STADIUM_QUARTERFINAL));
+}
+
+TEST("Horizon M5: both Stadium captains charter back to the recorded departure")
+{
+    static const u16 maps[] = {MAP_HORIZON_WORLD_STADIUM_LOBBY, MAP_HORIZON_WORLD_STADIUM_PLAZA};
+    const u16 departure = MAP_JOHTO_INDIGO_PLATEAU_POKEMON_CENTER_1F;
+
+    for (u32 i = 0; i < ARRAY_COUNT(maps); i++)
+    {
+        NewGameInitData();
+        StartWorldFixture();
+        u8 number = MAP_NUM(maps[i]);
+        gMapHeader = *Overworld_GetMapHeaderByGroupAndId(HORIZON_M5_STADIUM_GROUP, number);
+        gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = HORIZON_M5_STADIUM_GROUP, .mapNum = number};
+        VarSet(VAR_HORIZON_WORLD_RETURN, departure);
+        gSpecialVar_0x8004 = 4;
+        EXPECT(HorizonM5_SpecialCharterReturn());
+        EXPECT(GetDestinationWarpMapHeader() == Overworld_GetMapHeaderByGroupAndId(MAP_GROUP(departure), MAP_NUM(departure)));
+        // The script-driven release verifier completes the queued warp.
+        ResetTasks();
+    }
+}
+
+TEST("Horizon M5: trainer whiteout resets the bracket and allows immediate re-entry")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    for (u8 qual = 0; qual < HORIZON_QUALIFICATION_COUNT; qual++)
+        EXPECT(HorizonSave_GrantQualification(qual));
+    EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_SINNOH, 0));
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_CANONICAL));
+    FinishRounds(FALSE);
+    EXPECT(HorizonM5_CompleteChampionship());
+    EXPECT(HorizonM5_MarkFirstRewardClaimed());
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_ALTERNATE));
+    EXPECT(HorizonM5_RecordRoundWin(TRAINER_HORIZON_WORLD_BLUE));
+    EXPECT_EQ(VarGet(VAR_HORIZON_WORLD_STATE), HORIZON_M5_ROUND_2);
+    EXPECT_EQ(VarGet(VAR_HORIZON_WORLD_SEED), HORIZON_M5_SEED_ALTERNATE);
+    EXPECT(!HorizonM5_CanEnterChampionship());
+
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    TRAINER_BATTLE_PARAM.opponentA = TRAINER_HORIZON_WORLD_WALLACE;
+    gBattleOutcome = B_OUTCOME_LOST;
+    gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(MAP_HORIZON_WORLD_STADIUM_SEMIFINAL);
+    gSaveBlock1Ptr->location.mapNum = MAP_NUM(MAP_HORIZON_WORLD_STADIUM_SEMIFINAL);
+    SetLastHealLocationWarp(HEAL_LOCATION_OLDALE_TOWN);
+    DoWhiteOut();
+
+    EXPECT_EQ(gSaveBlock1Ptr->location.mapGroup, MAP_GROUP(MAP_HORIZON_WORLD_STADIUM_LOBBY));
+    EXPECT_EQ(gSaveBlock1Ptr->location.mapNum, MAP_NUM(MAP_HORIZON_WORLD_STADIUM_LOBBY));
+    EXPECT_EQ(HorizonSave_GetHealLocation(HORIZON_REGION_HOENN), HEAL_LOCATION_OLDALE_TOWN);
+    EXPECT_EQ(VarGet(VAR_HORIZON_WORLD_STATE), HORIZON_M5_IDLE);
+    EXPECT_EQ(VarGet(VAR_HORIZON_WORLD_SEED), HORIZON_M5_SEED_CANONICAL);
+    EXPECT_EQ(HorizonM5_GetTitleCount(), 1);
+    EXPECT(HorizonM5_IsWorldChampion());
+    EXPECT(HorizonM5_HasClaimedFirstReward());
+    EXPECT_EQ(HorizonSave_GetQualificationMask(), 7);
+    EXPECT(HorizonSave_HasBadge(HORIZON_REGION_SINNOH, 0));
+    EXPECT(HorizonM5_CanEnterChampionship());
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_AUTO));
+    EXPECT_EQ(HorizonM5_CurrentOpponent(), TRAINER_HORIZON_WORLD_BLUE);
+}
+
+TEST("Horizon M5: forfeiting clears the bracket and preserves earlier titles")
+{
+    StartWorldFixture();
+    for (u8 qual = 0; qual < HORIZON_QUALIFICATION_COUNT; qual++)
+        EXPECT(HorizonSave_GrantQualification(qual));
+    EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_SINNOH, 0));
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_CANONICAL));
+    EXPECT(HorizonM5_RecordRoundWin(TRAINER_HORIZON_WORLD_STEVEN));
+    EXPECT(!HorizonM5_BeginBracket(HORIZON_M5_SEED_CANONICAL));
+    HorizonM5_AbortOrLoseBracket();
+    EXPECT_EQ(HorizonM5_GetBracketState(), HORIZON_M5_IDLE);
+    EXPECT_EQ(HorizonM5_GetTitleCount(), 0);
+    EXPECT(!HorizonM5_MarkFirstRewardClaimed());
+
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_AUTO));
+    FinishRounds(FALSE);
+    EXPECT(HorizonM5_CompleteChampionship());
+    EXPECT(HorizonM5_MarkFirstRewardClaimed());
+    EXPECT(!HorizonM5_MarkFirstRewardClaimed());
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_AUTO));
+    EXPECT_EQ(VarGet(VAR_HORIZON_WORLD_SEED), HORIZON_M5_SEED_ALTERNATE);
+    FinishRounds(TRUE);
+    HorizonM5_AbortOrLoseBracket();
+    EXPECT_EQ(VarGet(VAR_HORIZON_WORLD_STATE), HORIZON_M5_IDLE);
+    EXPECT_EQ(VarGet(VAR_HORIZON_WORLD_SEED), HORIZON_M5_SEED_CANONICAL);
+    EXPECT(!HorizonM5_CompleteChampionship());
+    EXPECT_EQ(HorizonM5_GetTitleCount(), 1);
+    EXPECT(HorizonM5_IsWorldChampion());
+    EXPECT(HorizonM5_HasClaimedFirstReward());
+    EXPECT_EQ(HorizonSave_GetQualificationMask(), 7);
+    EXPECT(HorizonSave_HasBadge(HORIZON_REGION_SINNOH, 0));
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_ALTERNATE));
+    FinishRounds(TRUE);
+    EXPECT(HorizonM5_CompleteChampionship());
+    EXPECT_EQ(HorizonM5_GetTitleCount(), 2);
+}
+
+TEST("HZSV v3 FLASH round-trips the World Champion title, reward, and active bracket")
+{
+    const IntrFunc savedTimer3 = gIntrTable[2];
+    IntrFunc unused;
+    EXPECT(gFlashMemoryPresent);
+    EXPECT_EQ(SetFlashTimerIntr(3, &gIntrTable[2]), 0);
+    ClearSaveData();
+    Save_ResetSaveCounters();
+    NewGameInitData();
+    gSaveFileStatus = SAVE_STATUS_EMPTY;
+    StartWorldFixture();
+    for (u8 qual = 0; qual < HORIZON_QUALIFICATION_COUNT; qual++)
+        EXPECT(HorizonSave_GrantQualification(qual));
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M5_FLAG_WORLD_CHAMPION, TRUE));
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_SINNOH, HORIZON_M5_TITLE_COUNT_FIRST_BIT, TRUE));
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_CANONICAL));
+    FinishRounds(FALSE);
+    EXPECT(HorizonM5_CompleteChampionship());
+    EXPECT(HorizonM5_MarkFirstRewardClaimed());
+    EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_AUTO));
+    EXPECT(HorizonM5_RecordRoundWin(TRAINER_HORIZON_WORLD_BLUE));
+    EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
+    ClearSav1();
+    Save_ResetSaveCounters();
+    EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
+    EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+    EXPECT_EQ(sizeof(gSaveBlock1Ptr->horizonSave), 1024);
+    EXPECT(HorizonM5_IsWorldChampion());
+    EXPECT(HorizonM5_HasClaimedFirstReward());
+    EXPECT_EQ(HorizonM5_GetTitleCount(), 1);
+    EXPECT_EQ(HorizonM5_CurrentOpponent(), TRAINER_HORIZON_WORLD_WALLACE);
+    EXPECT(HorizonSave_GetFlag(HORIZON_REGION_JOHTO, HORIZON_M5_FLAG_WORLD_CHAMPION));
+    EXPECT(HorizonSave_GetFlag(HORIZON_REGION_SINNOH, HORIZON_M5_TITLE_COUNT_FIRST_BIT));
+    SetFlashTimerIntr(2, &unused);
+    gIntrTable[2] = savedTimer3;
+    gSaveFileStatus = SAVE_STATUS_EMPTY;
+}
+#endif

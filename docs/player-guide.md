@@ -1,0 +1,173 @@
+# Player guide
+
+Choose Johto or Kanto, then visit the other regions with your original team. The **alpha-2.2.0 Public Alpha** spans 1,354 maps and 32 Gyms. The game is in English. Use the [four-ROM patcher](multirom-patcher.md) and bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
+
+## Choose a home region
+
+Choose **New Game** at the animated Horizon title screen to meet Professor Oak
+and Pikachu. Oak asks you to choose Johto or Kanto after naming your trainer.
+Both starts lead to the same four-region career.
+
+- **Johto.** Start upstairs in New Bark Town. Visit Professor Elm to choose Chikorita, Cyndaquil, or Totodile and begin the Mystery Egg errand. Falkner in Violet City is your first Gym challenge.
+- **Kanto.** Start upstairs in the third house in Pallet Town. Visit Professor Oak to choose Bulbasaur, Charmander, or Squirtle and get your Pokédex. Brock in Pewter City is your first Gym challenge.
+
+## Travel and maps
+
+After earning **four total badges**, speak to your home professor for the Travel Pass. Ferries run from Olivine Harbor in Johto, Vermilion Harbor in Kanto, Slateport Harbor in Hoenn, and Canalave Harbor in Sinnoh. Your first crossing takes you into the destination's opening story. Talk to the harbor attendant once you reach the harbor so later ferries can drop you there. A guest-house host can help you return to a region you have already reached while a local route is still closed.
+
+The **Magnet Train** links Goldenrod and Saffron in both directions. After repairing Kanto's Power Plant, bring Copycat a Poké Doll from the Celadon Department Store to get the separate **Train Pass**.
+
+Open **START → WORLD MAP** at any point in the career. Press **SELECT** on the PokéNav Region Map or Fly map to switch to the world overview. The overview can open any of the four regional maps. To Fly, choose an unlocked landing in your current region after obtaining Fly and the local badge. Use the train or a ferry to change regions. The Trainer Card tracks all 32 badges and shows regional totals and career progress on the back.
+
+## Four-region walkthrough
+
+- **Johto.** Take the egg back to Elm. Follow Violet, Azalea and Goldenrod to Ecruteak. Wake the Beasts in Burned Tower, cross to Cianwood for Amphy’s medicine, then finish the Lake of Rage, Mahogany HQ and Goldenrod Radio Tower. Pass Clair’s trial in Dragon’s Den. Head east via Tohjo Falls to Victory Road and the shared Indigo League.
+- **Kanto.** Go north through Viridian Forest to Brock. Cross Mt. Moon to Cerulean and visit the Cape. Follow the Gym circuit through Vermilion, Celadon, Fuchsia and Saffron. Recover the Machine Part, restore power and check the Lavender radio service. Finish Cinnabar and Viridian. With both sets of eight badges and an Indigo win, take Route 28 and climb Mt. Silver to face Red.
+- **Hoenn.** Meet Birch as a visiting trainer. From Rustboro, cross to Dewford and Slateport. Continue through Mauville and Lavaridge, return to Norman in Petalburg, then head through Fortree to the coast. Follow Magma and Aqua, use Dive to reach the Seafloor Cavern, resolve the Sootopolis crisis and challenge Wallace at Ever Grande.
+- **Sinnoh.** Start at Twinleaf and Lake Verity. Visit Rowan, then head through Jubilife to Oreburgh. Free the Valley Windworks, reach Eterna and follow Galactic through the lakes and Veilstone HQ. Climb Mt. Coronet to Spear Pillar. Follow Cynthia through the Distortion World, report to Rowan in Sandgem and finish Sunyshore and the League. After Cynthia, explore Route 224 and sail from Snowpoint to the Battle Zone and Routes 225–230.
+
+Five outdoor Fly stops reward exploration. Visit Mt. Silver in Johto and the Fight, Survival and Resort Areas in Sinnoh. The fifth stop is the north side of the Sinnoh Pokémon League. Reaching the southern entrance alone leaves it locked.
+
+## Field actions
+
+Use Flash to light dark caves and Defog to clear Sinnoh fog. In Hearthome Gym, look for the illuminated floor pad. In Canalave Gym, use the lifts to find a way to the leader. In Vermilion, the second switch is next to the first.
+
+Find each action's item once to unlock it for the entire career. Then earn the listed badge to use it in a region. Use the indicated obstacle, Bag action, or menu entry. Your Pokémon keep all their battle move slots.
+
+| Action | Johto | Kanto | Hoenn | Sinnoh |
+| --- | --- | --- | --- | --- |
+| Cut | Hive | Cascade | Stone | Forest |
+| Fly | Storm | Thunder | Feather | Cobble |
+| Surf | Fog | Soul | Balance | Fen |
+| Strength | Plain | Rainbow | Heat | Mine |
+| Flash | Zephyr | Boulder | Knuckle | Coal |
+| Rock Smash | Zephyr | Boulder | Dynamo | Coal |
+| Waterfall | Rising | Volcano | Rain | Beacon |
+| Dive | — | — | Mind | — |
+| Whirlpool | Glacier | Marsh | — | — |
+| Rock Climb | Kanto's Earth | Earth | — | Icicle |
+| Defog | — | — | — | Relic |
+
+A dash means the action has no local authorization. On shared **Johto–Kanto border maps** such as Routes 26–28, Tohjo Falls, Victory Road, and Indigo Plateau, either region's eligible badge works. On those shared maps, Johto's **Rising Badge** also authorizes Rock Climb. In ordinary Johto maps, Rock Climb requires **Kanto's Earth Badge**. You still need to acquire Rock Climb, and the 16-badge Mt. Silver entry gate is separate.
+
+[Field-action decision](decisions.md#d022-eleven-team-slot-free-unified-field-actions)
+
+## Training and services
+
+- **Target Level (`T`).** At 8, 16, 24 and 32 badges, the base target is 37, 47, 56 and 66. Your first two qualifications each add four levels. With 32 badges, the last qualification takes you from 74 to 78. Your team keeps its levels when traveling. [Full target table](progression-rules.md#target-and-story-state)
+- **Trainer Hill.** The challenge on Hoenn Route 111 is closed. If you load an older save upstairs, you return to the lobby and can exit to the route.
+- **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. First battles cap at Lv. 60. All 32 Leaders offer rematches up to Lv. 76, three levels above your current target until they reach the cap. Regional Champions top out at Lv. 85. Stadium teams range from Lv. 80 to 90.
+- **Day Care.** Walking accrues Day Care experience. After a League win or later badge milestones, Pokémon below `T` can earn a full level on a walking interval, up to the target. At or above `T`, they earn one experience point per step. If a level-up move was held back to protect the current moveset, check the Move Reminder after withdrawing the Pokémon.
+- **Exp. Share.** When you visit another region, the professor points you to the local source if you still need it. Turn it on in your Bag and check the setting on your Trainer Card. Keep new recruits healthy in the party while stronger teammates battle trainers. A Pokémon at least 15 levels below `T` gets triple catch-up experience on its share.
+  - **Kanto** · Go upstairs in Route 15's west gate.
+  - **Johto** · Visit Mr. Pokémon on Route 30 after the Lake of Rage event or once you have four Johto badges.
+  - **Hoenn** · Visit Devon Corp. 3F in Rustboro City.
+  - **Sinnoh** · Talk to the scientist at Route 206's south gate.
+- **Move Reminder and Tutors.** Speak to a Move Reminder to recover eligible level-up or egg moves for free. Tutors teach eligible moves from their own lists. The World Stadium lobby offers a free Move Reminder and tutors that charge ₽4,000 per move.
+- **Regional services.** Take the Goldenrod Department Store elevator to 2F–6F or B1F. Look for Move Deleters and tutors with 42 distinct moves across the regions. Bring Apricorns to Kurt in Azalea Town for seven kinds of Poké Balls.
+- **Sinnoh Berries.** Start at the soil outside Floaroma’s flower shop. Plant a Berry from your Bag, water with the Wailmer Pail and return after time passes on the real-time clock. Sinnoh has 38 plots.
+
+## Completing the Pokédex
+
+**484/484 National and 209/209 Hoenn** are obtainable in one save. The [linked Pokédex audit](gba-m16-parity-evidence.md#m168-verification-matrix) checks all 81 starter combinations with both Dojo choices.
+
+- Talk to Bill and Bebe about Eevee, and leave room for Riley’s Riolu Egg and Cynthia’s Togepi Egg. Revisit the labs later to adopt the other starters.
+- Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime. League Marts stock the Linking Cord for trade evolutions. Look for the Prism Scale at an evolution-item counter for Feebas.
+- **M17.3** protects all seven fossils and the Odd Keystone from sale and disposal. If you lost a Root or Claw Fossil on an older save, ask the Fossil Maniac in the tunnel behind his Route 114 house. He replaces one previously collected fossil per visit, unless Devon is reviving it or you already registered its Pokémon. Check items held by Pokémon in PC boxes and Day Care first.
+- Before releasing your last starter, revived fossil Pokémon, Porygon or Riolu, evolve it for the Pokédex or breed a spare once it can breed.
+- If you lose a gift fossil before getting its Pokémon, ask the giver again at Mt. Moon (Helix or Dome), Pewter Museum (Old Amber) or Oreburgh Mining Museum (Skull or Armor). Return to Route 208 for a lost Odd Keystone while you still need Spiritomb. Celadon Department Store 4F sells all nine Incenses and the Ice Stone.
+- Level up Eevee in Eterna Forest for Leafeon or on Route 217 for Glaceon. The Moss Rock and Ice Rock take priority over friendship, even if Eevee would otherwise evolve into Espeon or Umbreon. Try Magneton and Nosepass at Mt. Coronet for Magnezone and Probopass.
+
+**v2.1 backlog.** Dedicated Mythical Island quests are planned for Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin and Arceus. These nine are excluded from the current completion targets.
+
+## Itemfinder and ground items
+
+M14 restores 767 trainers across Kanto, Johto and Sinnoh. Their teams scale with Target Level T. Bring two battle-ready Pokémon for the 21 double-battle pairs. Talk to the 581 residents and visit the six clerks on floors 1–3 of the Veilstone Department Store.
+
+M15 restores 878 pickups. Look for visible item balls and use the **Itemfinder** to locate hidden items. You only need one for the entire journey.
+
+| Region | Visible balls restored | Hidden items | Where to get the Itemfinder |
+| --- | ---: | ---: | --- |
+| Kanto | 77 | 99 | Route 11, upstairs at the east entrance |
+| Johto | 150 | 66 | Ecruteak Pokémon Center, 2F |
+| Sinnoh | 265 | 221 | Route 207, north of Oreburgh |
+| Hoenn | — | 112 unchanged | Route 110, from your rival |
+
+The three imports account for 492 visible and 386 hidden items. With Hoenn, there are 498 hidden items. If your Bag is full, make room and try again. If you already received the Itemfinder, check your Bag and PC.
+
+## Legendary and special encounter guide
+
+Model B uses your career Target Level T, based on badges and qualifications. Add the tier bonus, raise to the encounter minimum if needed, then apply the cap. Special encounters use T up to 65, with floors such as 20 for Rotom and 25 for Lapras. Birds, Beasts, lake guardians, the Regis, Latias, Latios and Cresselia use T + 3 up to 82. The Regis and roaming Lati start at 40, the others at 50.
+
+Ho-Oh uses T + 6 with a minimum of 45 and a maximum of 80. Giratina starts at 47. Lugia, the Hoenn weather trio, Dialga, Palkia, Regigigas and Heatran start at 70. Giratina and the Lv. 70 group use T + 6. The configured cap is Lv. 85, but T reaches 78, so the highest encounter level is 84. Mewtwo uses T + 10, minimum 70 and maximum 88.
+
+Only a catch retires a Legendary. After a KO, escape or Teleport, leave the encounter map and re-enter it. Story events may still advance and clear a road. Some older saves already recorded cleared story encounters. Event Mythicals such as Darkrai, Shaymin and Arceus are outside this playtest.
+
+### Kanto
+
+- **Mewtwo.** With 16 career badges, enter Cerulean Cave. Use Rock Smash on 2F and descend to B1F.
+- **Articuno.** Drop Strength boulders to tame the Seafoam Islands currents. Surf to the B4F ice shelf.
+- **Zapdos · Electrode.** Surf from Route 10 to the Power Plant. Search the generator room and check the two moving item balls.
+- **Moltres.** Search the shared Victory Road 2F on the Indigo approach.
+- **Snorlax.** Restore power, pick up the Lavender radio upgrade and tune to the Poké Flute by Diglett’s Cave on Route 11.
+
+### Johto
+
+- **Raikou · Entei · Suicune.** After the Burned Tower B1F awakening, ask Eusine. Raikou waits south of the middle cave on Route 42, Entei west of the Route 37 path and Suicune on Cianwood’s north shore. All three stay in fixed spots.
+- **Ho-Oh (Lv. 45–80).** Save Goldenrod Radio Tower and ask the sage north of Ecruteak for the Rainbow Wing. Follow Bellchime Trail and climb to the Tin Tower roof.
+- **Lugia (Lv. 70–84).** After saving the Radio Tower and winning the Indigo League, visit the same sage for the Silver Wing. Surf on Route 41, use Whirlpool and descend through the Whirl Islands to Lugia’s chamber. If you already earned the Silver Wing on an earlier save, you can go straight there.
+- **Lapras · Tyrogue · Unown.** Surf to Union Cave B2F any day. Beat Kiyo in Mt. Mortar B1F for his gift. Visit the Ruins of Alph lab and Unown chamber. Explore Dark Cave between Routes 31, 45 and 46, and use Surf and Strength in Slowpoke Well for the King’s Rock.
+- **Sudowoodo · Gyarados · Electrode.** Water the tree on Route 36. Surf to the red Gyarados at the Lake of Rage, then help Lance with the six Rocket HQ generators. Check beside a cleared path when returning.
+
+### Hoenn
+
+- **Rayquaza · Groudon · Kyogre.** Return to the Sky Pillar summit after the crisis. After Wallace, ask the Route 119 Weather Institute about drought or rain to locate Terra Cave or Marine Cave. Follow the current report and Dive for the marine entrance.
+- **Regirock · Regice · Registeel.** Solve the Sealed Chamber on Route 134 with Relicanth and Wailord. Visit Desert Ruins (111), Island Cave (105) and Ancient Tomb (120). Read each inscription for the local puzzle.
+- **Latias · Latios.** After Wallace, visit Lilycove Harbor for the roaming choice and Eon Ticket. Track one across Hoenn and take the ferry to Southern Island for the other. The roamer relocates after escape and recovers after a KO.
+- **Voltorb · Electrode · Kecleon · Sudowoodo.** Inspect item balls in New Mauville and Aqua Hideout. After Steven’s Route 120 demonstration use the Devon Scope on invisible obstacles. Water the odd tree at the Battle Frontier.
+
+### Sinnoh
+
+- **Rotom.** Inspect the Old Chateau TV upstairs in Eterna Forest.
+- **Giratina.** Follow the gravity nodes through the Distortion World. If you leave without a catch, return via Sendoff Spring and Turnback Cave. Go north or east past the pillars and check the rift. Both forms share one catch.
+- **Uxie · Mesprit · Azelf.** After Mt. Coronet’s crisis, enter the caverns at Lake Acuity, Lake Verity and Lake Valor respectively. Mesprit stays in its cavern.
+- **Dialga · Palkia.** Report back to Rowan for the Adamant and Lustrous Orbs. Return to Spear Pillar for the west and east rifts respectively.
+- **Regigigas.** After Cynthia, enter Snowpoint Temple B5F. Keep all three Regis in your party or PC, or ask the keeper outside for Candice’s Ancient Key.
+- **Cresselia.** After Cynthia and Rowan’s debrief, talk to Eldritch at Canalave’s dock. Sail to Fullmoon Island and bring the Lunar Wing to his family just west of the pier.
+- **Heatran.** Take the Snowpoint ferry after Cynthia. Meet Buck at Stark Mountain’s Magma Stone, find him again at the Survival Area Battleground and return to the deepest chamber once he replaces it.
+
+## Horizon World Stadium
+
+Earn all three qualifications in any order by defeating **Red** on Mt. Silver, **Wallace** in the Hoenn League, and **Cynthia** in the Sinnoh League. The shared Indigo League is part of the Johto and Kanto career. The Stadium qualification for that part of the world comes from Red. With all three qualifications, `T` becomes 78. Speak to a World Championship Envoy at one of the four harbors or Indigo Plateau to charter to the island. Use the lobby to heal and prepare, then register for the bracket.
+
+Win the Grand Final and Red steps aside. Walk through the open door to meet Oak, Elm, Birch and Rowan. If your Bag is full, make space and return for the reward. Come back to defend your title.
+
+## Emulator settings
+
+Use standalone mGBA for the tested GBA runtime. Let it detect the save hardware and use the host's local clock for day and night. VBA-M is another option with GBA RTC and Flash size overrides. If your emulator or flashcart needs manual settings, choose **Flash 128 KiB (1 Mbit)** and enable RTC. Use the in-game Save command for portable progress.
+
+Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0. Close the emulator and back up your .sav or .srm. Check it in the local inspector, then download the unchanged copy as pokemon-horizon-world-champion-alpha-2.2.0.sav. Place it beside the matching .gba or import it and choose Continue. Confirm your party and badges before saving again. Both 128 KiB and 128 KiB plus 16 RTC bytes are supported.
+
+## Troubleshooting FAQ
+
+### Why is my ROM rejected?
+
+Check the game code, US Rev 0, byte count and SHA-1 in the slot. Extract archives first. A correct header with a different hash calls for a fresh, unmodified dump. Both listed Platinum signatures work.
+
+### Why does the patch fail?
+
+Check that the patcher and HZMP1 both say alpha-2.2.0. Use the paired files from the [Public Alpha kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/alpha-2.2.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
+
+### Why is Continue missing?
+
+Close the old emulator, check the save directory and remove any double extension such as .sav.sav. Import the battery save if necessary. Keep backups. Save states and retail Emerald saves cannot transfer a Horizon career.
+
+### Why is a field action locked?
+
+Check the destination badge in the D022 table and confirm you collected the action. Fly stays within a region. Use the Travel Pass for ferries and the separate Train Pass for the Magnet Train.
+
+### Why is the Stadium locked?
+
+Check the Trainer Card for Red, Wallace and Cynthia. Indigo alone does not count for Red. Visit an Envoy at a harbor or Indigo Plateau with all three wins.
+
+[mGBA downloads](https://mgba.io/downloads.html) · [VBA-M releases](https://github.com/visualboyadvance-m/visualboyadvance-m/releases) · [Save compatibility and migration](save-compatibility.md) · [Build and patch guide](build-and-release.md)

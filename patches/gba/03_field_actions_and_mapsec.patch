@@ -1,0 +1,1951 @@
+diff --git a/asm/macros/event.inc b/asm/macros/event.inc
+index e88ceb72..bb7b9dd6 100644
+--- a/asm/macros/event.inc
++++ b/asm/macros/event.inc
+@@ -1198,9 +1198,9 @@
+ 	.2byte \move
+ 	.endm
+ 
+-	@ Checks if at least one Pokemon in the player's party knows the specified field move and if the field move is unlocked. If so, VAR_RESULT is set to the
+-	@ (zero-indexed) slot number of the first Pokemon that knows the move. If not, VAR_RESULT is set to PARTY_SIZE.
+-	@ VAR_0x8004 is also set to this Pokemon's species.
++	@ For a Horizon action, checks acquisition and regional authorization and selects a party member for animation.
++	@ For other moves, finds a party member that knows the move, optionally requiring the usual unlock.
++	@ VAR_RESULT is the animation slot or PARTY_SIZE on failure. VAR_0x8004 holds the user's species.
+ 	.macro checkfieldmove fieldMove:req, checkUnlocked=FALSE
+ 	.byte SCR_OP_CHECKFIELDMOVE
+ 	.byte \fieldMove
+@@ -1810,7 +1810,7 @@
+ 	.macro setmonmetlocation slot:req, location:req
+ 	.byte SCR_OP_SETMONMETLOCATION
+ 	.2byte \slot
+-	.byte \location
++	.2byte \location
+ 	.endm
+ 
+ 	@ For the rotating tile puzzles in Mossdeep Gym / Trick House Room 7. Moves the objects one rotation
+diff --git a/data/maps/GraniteCave_1F/scripts.inc b/data/maps/GraniteCave_1F/scripts.inc
+index ab0ccac..022b351 100644
+--- a/data/maps/GraniteCave_1F/scripts.inc
++++ b/data/maps/GraniteCave_1F/scripts.inc
+@@ -7,6 +7,7 @@ GraniteCave_1F_EventScript_Hiker::
+ 	goto_if_set FLAG_RECEIVED_HM_FLASH, GraniteCave_1F_EventScript_ReceivedFlash
+ 	msgbox GraniteCave_1F_Text_GetsDarkAheadHereYouGo, MSGBOX_DEFAULT
+ 	giveitem ITEM_HM_FLASH
++	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_HM_FLASH
+ 	msgbox GraniteCave_1F_Text_ExplainFlash, MSGBOX_DEFAULT
+ 	release
+diff --git a/data/maps/MauvilleCity_House1/scripts.inc b/data/maps/MauvilleCity_House1/scripts.inc
+index 2e4e9ab..e43e56b 100644
+--- a/data/maps/MauvilleCity_House1/scripts.inc
++++ b/data/maps/MauvilleCity_House1/scripts.inc
+@@ -7,6 +7,7 @@ MauvilleCity_House1_EventScript_RockSmashDude::
+ 	goto_if_set FLAG_RECEIVED_HM_ROCK_SMASH, MauvilleCity_House1_EventScript_ReceivedRockSmash
+ 	msgbox MauvilleCity_House1_Text_ImRockSmashDudeTakeThis, MSGBOX_DEFAULT
+ 	giveitem ITEM_HM_ROCK_SMASH
++	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_HM_ROCK_SMASH
+ 	setflag FLAG_HIDE_ROUTE_111_ROCK_SMASH_TIP_GUY
+ 	msgbox MauvilleCity_House1_Text_ExplainRockSmash, MSGBOX_DEFAULT
+diff --git a/data/maps/MossdeepCity_StevensHouse/scripts.inc b/data/maps/MossdeepCity_StevensHouse/scripts.inc
+index cf69bfe..746a93b 100644
+--- a/data/maps/MossdeepCity_StevensHouse/scripts.inc
++++ b/data/maps/MossdeepCity_StevensHouse/scripts.inc
+@@ -37,20 +37,25 @@ MossdeepCity_StevensHouse_EventScript_StevenGivesDive::
+ 	applymovement LOCALID_STEVENS_HOUSE_STEVEN, MossdeepCity_StevensHouse_Movement_StevenApproachPlayer
+ 	waitmovement 0
+ 	msgbox MossdeepCity_StevensHouse_Text_YouveEarnedHMDive, MSGBOX_DEFAULT
+-	giveitem ITEM_HM_DIVE
+-	setflag FLAG_RECEIVED_HM_DIVE
+-	setflag FLAG_OMIT_DIVE_FROM_STEVEN_LETTER
+-	msgbox MossdeepCity_StevensHouse_Text_ExplainDive, MSGBOX_DEFAULT
++	call MossdeepCity_StevensHouse_EventScript_TryGiveDive
+ 	closemessage
+ 	delay 20
+ 	applymovement LOCALID_STEVENS_HOUSE_STEVEN, MossdeepCity_StevensHouse_Movement_StevenReturn
+ 	waitmovement 0
+-	setflag FLAG_HIDE_MOSSDEEP_CITY_SCOTT
+-	setflag FLAG_HIDE_SEAFLOOR_CAVERN_ENTRANCE_AQUA_GRUNT
+ 	setvar VAR_STEVENS_HOUSE_STATE, 2
+ 	releaseall
+ 	end
+ 
++MossdeepCity_StevensHouse_EventScript_TryGiveDive::
++	giveitem ITEM_HM_DIVE
++	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_BagIsFull
++	setflag FLAG_RECEIVED_HM_DIVE
++	setflag FLAG_OMIT_DIVE_FROM_STEVEN_LETTER
++	setflag FLAG_HIDE_MOSSDEEP_CITY_SCOTT
++	setflag FLAG_HIDE_SEAFLOOR_CAVERN_ENTRANCE_AQUA_GRUNT
++	msgbox MossdeepCity_StevensHouse_Text_ExplainDive, MSGBOX_DEFAULT
++	return
++
+ MossdeepCity_StevensHouse_Movement_StevenApproachPlayer:
+ 	walk_left
+ 	walk_left
+@@ -132,7 +137,16 @@ MossdeepCity_StevensHouse_EventScript_RockDisplay::
+ 	end
+ 
+ MossdeepCity_StevensHouse_EventScript_Steven::
+-	msgbox MossdeepCity_StevensHouse_Text_UnderwateCavernBetweenMossdeepSootopolis, MSGBOX_NPC
++	lock
++	faceplayer
++	goto_if_unset FLAG_RECEIVED_HM_DIVE, MossdeepCity_StevensHouse_EventScript_RetryDive
++	msgbox MossdeepCity_StevensHouse_Text_UnderwateCavernBetweenMossdeepSootopolis, MSGBOX_DEFAULT
++	release
++	end
++
++MossdeepCity_StevensHouse_EventScript_RetryDive::
++	call MossdeepCity_StevensHouse_EventScript_TryGiveDive
++	release
+ 	end
+ 
+ MossdeepCity_StevensHouse_EventScript_Letter::
+diff --git a/data/maps/PetalburgCity_WallysHouse/scripts.inc b/data/maps/PetalburgCity_WallysHouse/scripts.inc
+index fd88960..78d057c 100644
+--- a/data/maps/PetalburgCity_WallysHouse/scripts.inc
++++ b/data/maps/PetalburgCity_WallysHouse/scripts.inc
+@@ -19,16 +19,23 @@ PetalburgCity_WallysHouse_OnFrame:
+ PetalburgCity_WallysHouse_EventScript_GiveHMSurf::
+ 	lockall
+ 	msgbox PetalburgCity_WallysHouse_Text_PleaseExcuseUs, MSGBOX_DEFAULT
+-	giveitem ITEM_HM_SURF
+-	setflag FLAG_RECEIVED_HM_SURF
+-	msgbox PetalburgCity_WallysHouse_Text_SurfGoAllSortsOfPlaces, MSGBOX_DEFAULT
++	call PetalburgCity_WallysHouse_EventScript_TryGiveSurf
+ 	setvar VAR_PETALBURG_CITY_STATE, 5
+ 	releaseall
+ 	end
+ 
++PetalburgCity_WallysHouse_EventScript_TryGiveSurf::
++	giveitem ITEM_HM_SURF
++	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_BagIsFull
++	setflag FLAG_RECEIVED_HM_SURF
++	msgbox PetalburgCity_WallysHouse_Text_SurfGoAllSortsOfPlaces, MSGBOX_DEFAULT
++	return
++
+ PetalburgCity_WallysHouse_EventScript_WallysDad::
+ 	lock
+ 	faceplayer
++	goto_if_eq VAR_PETALBURG_CITY_STATE, 5, PetalburgCity_WallysHouse_EventScript_CheckPendingSurf
++PetalburgCity_WallysHouse_EventScript_WallysDadDialogue::
+ 	goto_if_set FLAG_DEFEATED_WALLY_VICTORY_ROAD, PetalburgCity_WallysHouse_EventScript_DefeatedWallyInVictoryRoad
+ 	goto_if_set FLAG_RECEIVED_HM_SURF, PetalburgCity_WallysHouse_EventScript_ReceievedHMSurf
+ 	goto_if_set FLAG_THANKED_FOR_PLAYING_WITH_WALLY, PetalburgCity_WallysHouse_EventScript_PlayedWithWally
+@@ -37,6 +44,12 @@ PetalburgCity_WallysHouse_EventScript_WallysDad::
+ 	release
+ 	end
+ 
++PetalburgCity_WallysHouse_EventScript_CheckPendingSurf::
++	goto_if_set FLAG_RECEIVED_HM_SURF, PetalburgCity_WallysHouse_EventScript_WallysDadDialogue
++	call PetalburgCity_WallysHouse_EventScript_TryGiveSurf
++	release
++	end
++
+ PetalburgCity_WallysHouse_EventScript_ReceievedHMSurf::
+ 	msgbox PetalburgCity_WallysHouse_Text_WallyIsComingHomeSoon, MSGBOX_DEFAULT
+ 	release
+diff --git a/data/maps/Route119/map.json b/data/maps/Route119/map.json
+index 481302c..a61b304 100644
+--- a/data/maps/Route119/map.json
++++ b/data/maps/Route119/map.json
+@@ -232,7 +232,7 @@
+       "movement_range_y": 0,
+       "trainer_type": "TRAINER_TYPE_NONE",
+       "trainer_sight_or_berry_tree_id": "0",
+-      "script": "0x0",
++      "script": "Route119_EventScript_Rival",
+       "flag": "FLAG_HIDE_ROUTE_119_RIVAL"
+     },
+     {
+diff --git a/data/maps/Route119/scripts.inc b/data/maps/Route119/scripts.inc
+index d218fb6..5f06d0d 100644
+--- a/data/maps/Route119/scripts.inc
++++ b/data/maps/Route119/scripts.inc
+@@ -1,3 +1,8 @@
++@ VAR_ROUTE119_STATE values after the rival battle. The coord triggers only match 0.
++	.set ROUTE119_RIVAL_DONE, 1
++	.set ROUTE119_FLY_PENDING_WEST, 2
++	.set ROUTE119_FLY_PENDING_EAST, 3
++
+ Route119_MapScripts::
+ 	map_script MAP_SCRIPT_ON_RESUME, Route119_OnResume
+ 	map_script MAP_SCRIPT_ON_TRANSITION, Route119_OnTransition
+@@ -16,6 +21,7 @@ Route119_EventScript_TryRemoveKecleon::
+ Route119_OnTransition:
+ 	call Common_EventScript_SetupRivalGfxId
+ 	call Common_EventScript_SetupRivalOnBikeGfxId
++	call_if_eq VAR_ROUTE119_STATE, ROUTE119_FLY_PENDING_EAST, Route119_EventScript_SetRivalPos2
+ 	call_if_eq VAR_WEATHER_INSTITUTE_STATE, 1, Route119_EventScript_MoveInstituteWorkersDownstairs
+ 	special SetRoute119Weather
+ 	end
+@@ -92,10 +98,7 @@ Route119_EventScript_BattleMayMudkip::
+ 
+ Route119_EventScript_DefeatedMay::
+ 	msgbox Route119_Text_MayPresentForYou, MSGBOX_DEFAULT
+-	call Route119_EventScript_GiveFlyHM
+-	msgbox Route119_Text_MayExplainFly, MSGBOX_DEFAULT
+-	goto Route119_EventScript_RivalExitScottArrive
+-	end
++	goto Route119_EventScript_GiveFlyHM
+ 
+ Route119_EventScript_BattleBrendan::
+ 	msgbox Route119_Text_BrendanIntro, MSGBOX_DEFAULT
+@@ -122,14 +125,51 @@ Route119_EventScript_BattleBrendanMudkip::
+ 
+ Route119_EventScript_DefeatedBrendan::
+ 	msgbox Route119_Text_BrendanIllGiveYouThis, MSGBOX_DEFAULT
+-	call Route119_EventScript_GiveFlyHM
+-	msgbox Route119_Text_BrendanExplainFly, MSGBOX_DEFAULT
+-	goto Route119_EventScript_RivalExitScottArrive
+-	end
++	goto Route119_EventScript_GiveFlyHM
++
++Route119_EventScript_Rival::
++	lockall
++	faceplayer
++	@ Restore the exit path even after a map reload clears VAR_TEMP_1.
++	setvar VAR_TEMP_1, 1
++	call_if_eq VAR_ROUTE119_STATE, ROUTE119_FLY_PENDING_EAST, Route119_EventScript_UseEastRivalPath
++	checkplayergender
++	goto_if_eq VAR_RESULT, MALE, Route119_EventScript_DefeatedMay
++	goto Route119_EventScript_DefeatedBrendan
++
++Route119_EventScript_UseEastRivalPath::
++	setvar VAR_TEMP_1, 2
++	return
+ 
+ Route119_EventScript_GiveFlyHM::
+ 	giveitem ITEM_HM_FLY
++	goto_if_eq VAR_RESULT, FALSE, Route119_EventScript_FlyBagFull
+ 	setflag FLAG_RECEIVED_HM_FLY
++	checkplayergender
++	call_if_eq VAR_RESULT, MALE, Route119_EventScript_MayExplainFly
++	call_if_eq VAR_RESULT, FEMALE, Route119_EventScript_BrendanExplainFly
++	goto Route119_EventScript_RivalExitScottArrive
++
++Route119_EventScript_MayExplainFly::
++	msgbox Route119_Text_MayExplainFly, MSGBOX_DEFAULT
++	return
++
++Route119_EventScript_BrendanExplainFly::
++	msgbox Route119_Text_BrendanExplainFly, MSGBOX_DEFAULT
++	return
++
++Route119_EventScript_FlyBagFull::
++	call Common_EventScript_BagIsFull
++	setvar VAR_ROUTE119_STATE, ROUTE119_FLY_PENDING_WEST
++	call_if_eq VAR_TEMP_1, 2, Route119_EventScript_SetFlyPendingEast
++	clearflag FLAG_HIDE_ROUTE_119_RIVAL
++	savebgm MUS_DUMMY
++	fadedefaultbgm
++	releaseall
++	end
++
++Route119_EventScript_SetFlyPendingEast::
++	setvar VAR_ROUTE119_STATE, ROUTE119_FLY_PENDING_EAST
+ 	return
+ 
+ Route119_EventScript_RivalExitScottArrive::
+@@ -142,7 +182,7 @@ Route119_EventScript_RivalExitScottArrive::
+ 	call_if_eq VAR_TEMP_1, 1, Route119_EventScript_RivalExit1
+ 	call_if_eq VAR_TEMP_1, 2, Route119_EventScript_RivalExit2
+ 	removeobject LOCALID_ROUTE119_RIVAL_ON_BIKE
+-	setvar VAR_ROUTE119_STATE, 1
++	setvar VAR_ROUTE119_STATE, ROUTE119_RIVAL_DONE
+ 	savebgm MUS_DUMMY
+ 	fadedefaultbgm
+ 	delay 60
+diff --git a/data/maps/RustboroCity_CuttersHouse/scripts.inc b/data/maps/RustboroCity_CuttersHouse/scripts.inc
+index 11cd0f6..b32b17d 100644
+--- a/data/maps/RustboroCity_CuttersHouse/scripts.inc
++++ b/data/maps/RustboroCity_CuttersHouse/scripts.inc
+@@ -7,6 +7,7 @@ RustboroCity_CuttersHouse_EventScript_Cutter::
+ 	goto_if_set FLAG_RECEIVED_HM_CUT, RustboroCity_CuttersHouse_EventScript_ExplainCut
+ 	msgbox RustboroCity_CuttersHouse_Text_YouCanPutThisHMToGoodUse, MSGBOX_DEFAULT
+ 	giveitem ITEM_HM_CUT
++	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_HM_CUT
+ 	msgbox RustboroCity_CuttersHouse_Text_ExplainCut, MSGBOX_DEFAULT
+ 	release
+diff --git a/data/maps/RusturfTunnel/scripts.inc b/data/maps/RusturfTunnel/scripts.inc
+index 943fbf2..24f3bb0 100644
+--- a/data/maps/RusturfTunnel/scripts.inc
++++ b/data/maps/RusturfTunnel/scripts.inc
+@@ -30,6 +30,7 @@ RusturfTunnel_EventScript_Wanda::
+ RusturfTunnel_EventScript_WandasBoyfriend::
+ 	lock
+ 	faceplayer
++	goto_if_eq VAR_RUSTURF_TUNNEL_STATE, RUSTURF_TUNNEL_STATE_STRENGTH_PENDING, RusturfTunnel_EventScript_RetryStrength
+ 	goto_if_set FLAG_TEMP_1, RusturfTunnel_EventScript_AlreadySpokenTo
+ 	setflag FLAG_TEMP_1
+ 	msgbox RusturfTunnel_Text_WhyCantTheyKeepDigging, MSGBOX_DEFAULT
+@@ -56,7 +57,9 @@ RusturfTunnel_EventScript_ClearTunnelScene::
+ 	msgbox RusturfTunnel_Text_YouShatteredBoulderTakeHM, MSGBOX_DEFAULT
+ 	call_if_eq VAR_TEMP_1, 2, RusturfTunnel_EventScript_WandasBoyfriendApproachPlayer
+ 	call_if_eq VAR_TEMP_1, 3, RusturfTunnel_EventScript_WandasBoyfriendApproachPlayer
++RusturfTunnel_EventScript_GiveStrength::
+ 	giveitem ITEM_HM_STRENGTH
++	goto_if_eq VAR_RESULT, FALSE, RusturfTunnel_EventScript_StrengthBagFull
+ 	setflag FLAG_RECEIVED_HM_STRENGTH
+ 	msgbox RusturfTunnel_Text_ExplainStrength, MSGBOX_DEFAULT
+ 	closemessage
+@@ -72,14 +75,38 @@ RusturfTunnel_EventScript_ClearTunnelScene::
+ 	releaseall
+ 	end
+ 
++RusturfTunnel_EventScript_StrengthBagFull::
++	call Common_EventScript_BagIsFull
++	closemessage
++	@ Put him back at his map position so the retry has the same staging after re-entry.
++	setobjectxy LOCALID_RUSTURF_TUNNEL_WANDAS_BF, 23, 5
++	turnobject LOCALID_RUSTURF_TUNNEL_WANDAS_BF, DIR_EAST
++	setvar VAR_RUSTURF_TUNNEL_STATE, RUSTURF_TUNNEL_STATE_STRENGTH_PENDING
++	releaseall
++	end
++
++RusturfTunnel_EventScript_RetryStrength::
++	@ Use a reunion path through a cleared tile, regardless of where the player talks to him.
++	setvar VAR_TEMP_1, 1
++	call_if_unset FLAG_HIDE_RUSTURF_TUNNEL_ROCK_2, RusturfTunnel_EventScript_UseLowerReunionPath
++	msgbox RusturfTunnel_Text_YouShatteredBoulderTakeHM, MSGBOX_DEFAULT
++	goto RusturfTunnel_EventScript_GiveStrength
++
++RusturfTunnel_EventScript_UseLowerReunionPath::
++	setvar VAR_TEMP_1, 3
++	return
++
+ RusturfTunnel_EventScript_BoyfriendApproachWanda1::
++	goto_if_eq VAR_RUSTURF_TUNNEL_STATE, RUSTURF_TUNNEL_STATE_STRENGTH_PENDING, RusturfTunnel_EventScript_MoveBoyfriendThroughUpperTile
+ 	applymovement LOCALID_PLAYER, RusturfTunnel_Movement_PlayerWatchBoyfriend1
++RusturfTunnel_EventScript_MoveBoyfriendThroughUpperTile::
+ 	applymovement LOCALID_RUSTURF_TUNNEL_WANDAS_BF, RusturfTunnel_Movement_BoyfriendApproachWanda1
+ 	waitmovement 0
+ 	return
+ 
+ RusturfTunnel_EventScript_BoyfriendApproachWanda2::
+ 	applymovement LOCALID_PLAYER, RusturfTunnel_Movement_PlayerWatchBoyfriend
++RusturfTunnel_EventScript_MoveBoyfriendThroughLowerTile::
+ 	applymovement LOCALID_RUSTURF_TUNNEL_WANDAS_BF, RusturfTunnel_Movement_BoyfriendApproachWanda
+ 	waitmovement 0
+ 	applymovement LOCALID_RUSTURF_TUNNEL_WANDA, Common_Movement_WalkInPlaceFasterDown
+@@ -87,12 +114,9 @@ RusturfTunnel_EventScript_BoyfriendApproachWanda2::
+ 	return
+ 
+ RusturfTunnel_EventScript_BoyfriendApproachWanda3::
+-	applymovement LOCALID_PLAYER, RusturfTunnel_Movement_PlayerWatchBoyfriend
+-	applymovement LOCALID_RUSTURF_TUNNEL_WANDAS_BF, RusturfTunnel_Movement_BoyfriendApproachWanda
+-	waitmovement 0
+-	applymovement LOCALID_RUSTURF_TUNNEL_WANDA, Common_Movement_WalkInPlaceFasterDown
+-	waitmovement 0
+-	return
++	goto_if_ne VAR_RUSTURF_TUNNEL_STATE, RUSTURF_TUNNEL_STATE_STRENGTH_PENDING, RusturfTunnel_EventScript_BoyfriendApproachWanda2
++	call RusturfTunnel_EventScript_WandasBoyfriendApproachPlayer
++	goto RusturfTunnel_EventScript_MoveBoyfriendThroughLowerTile
+ 
+ RusturfTunnel_EventScript_FaceWandasBoyfriend1::
+ 	applymovement LOCALID_RUSTURF_TUNNEL_WANDAS_BF, Common_Movement_WalkInPlaceFasterUp
+diff --git a/data/maps/SootopolisCity/scripts.inc b/data/maps/SootopolisCity/scripts.inc
+index 3a13433..a80ddf1 100644
+--- a/data/maps/SootopolisCity/scripts.inc
++++ b/data/maps/SootopolisCity/scripts.inc
+@@ -1283,6 +1283,7 @@ SootopolisCity_EventScript_Wallace::
+ SootopolisCity_EventScript_GiveWaterfall::
+ 	msgbox SootopolisCity_Text_ThankYouForHelpAcceptThis, MSGBOX_DEFAULT
+ 	giveitem ITEM_HM_WATERFALL
++	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_HM_WATERFALL
+ 	msgbox SootopolisCity_Text_ExplainWaterfallGoToGym, MSGBOX_DEFAULT
+ 	closemessage
+diff --git a/data/scripts/field_move_scripts.inc b/data/scripts/field_move_scripts.inc
+index 0aeaa23a..ae2f08e0 100644
+--- a/data/scripts/field_move_scripts.inc
++++ b/data/scripts/field_move_scripts.inc
+@@ -4,11 +4,10 @@ EventScript_CutTree::
+ 	checkfieldmove FIELD_MOVE_CUT, TRUE
+ 	goto_if_eq VAR_RESULT, PARTY_SIZE, EventScript_CheckTreeCantCut
+ 	setfieldeffectargument 0, VAR_RESULT
+-	bufferpartymonnick STR_VAR_1, VAR_RESULT
+ 	buffermovename STR_VAR_2, MOVE_CUT
+ 	msgbox Text_WantToCut, MSGBOX_YESNO
+ 	goto_if_eq VAR_RESULT, NO, EventScript_CancelCut
+-	msgbox Text_MonUsedFieldMove, MSGBOX_DEFAULT
++	msgbox Text_PlayerUsedFieldMove, MSGBOX_DEFAULT
+ 	closemessage
+ EventScript_CutTreeCommon:
+ 	isfollowerfieldmoveuser VAR_0x8004
+@@ -48,6 +47,9 @@ Text_WantToCut:
+ 	.string "CUT down!\p"
+ 	.string "Would you like to CUT it?$"
+ 
++Text_PlayerUsedFieldMove:
++	.string "You used {STR_VAR_2}!$"
++
+ Text_MonUsedFieldMove:
+ 	.string "{STR_VAR_1} used {STR_VAR_2}!$"
+ 
+@@ -66,11 +68,10 @@ EventScript_RockSmash::
+ 	checkfieldmove FIELD_MOVE_ROCK_SMASH, TRUE
+ 	goto_if_eq VAR_RESULT, PARTY_SIZE, EventScript_CantSmashRock
+ 	setfieldeffectargument 0, VAR_RESULT
+-	bufferpartymonnick STR_VAR_1, VAR_RESULT
+ 	buffermovename STR_VAR_2, MOVE_ROCK_SMASH
+ 	msgbox Text_WantToSmash, MSGBOX_YESNO
+ 	goto_if_eq VAR_RESULT, NO, EventScript_CancelSmash
+-	msgbox Text_MonUsedFieldMove, MSGBOX_DEFAULT
++	msgbox Text_PlayerUsedFieldMove, MSGBOX_DEFAULT
+ 	closemessage
+ EventScript_RockSmashCommon:
+ 	@ check if follower should use the field move
+@@ -269,9 +270,8 @@ Text_WantToStrength:
+ 	.string "Would you like to use STRENGTH?$"
+ 
+ Text_MonUsedStrength:
+-	.string "{STR_VAR_1} used STRENGTH!\p"
+-	.string "{STR_VAR_1}'s STRENGTH made it\n"
+-	.string "possible to move boulders around!$"
++	.string "You used STRENGTH!\p"
++	.string "You can now move boulders around!$"
+ 
+ Text_CantStrength:
+ 	.string "It's a big boulder, but a POKéMON\n"
+@@ -285,7 +285,6 @@ EventScript_UseWaterfall::
+ 	lockall
+ 	checkfieldmove FIELD_MOVE_WATERFALL
+ 	goto_if_eq VAR_RESULT, PARTY_SIZE, EventScript_CantWaterfall
+-	bufferpartymonnick STR_VAR_1, VAR_RESULT
+ 	setfieldeffectargument 0, VAR_RESULT
+ 	msgbox Text_WantToWaterfall, MSGBOX_YESNO
+ 	goto_if_eq VAR_RESULT, NO, EventScript_EndWaterfall
+@@ -314,14 +313,13 @@ Text_WantToWaterfall:
+ 	.string "Would you like to use WATERFALL?$"
+ 
+ Text_MonUsedWaterfall:
+-	.string "{STR_VAR_1} used WATERFALL.$"
++	.string "You used WATERFALL.$"
+ 
+ EventScript_UseDive::
+ 	lockall
+ 	checkfieldmove FIELD_MOVE_DIVE
+ 	goto_if_eq VAR_RESULT, PARTY_SIZE, EventScript_CantDive
+ 	copyvar 0x8004 VAR_RESULT
+-	bufferpartymonnick STR_VAR_1, VAR_RESULT
+ 	setfieldeffectargument 0, VAR_RESULT
+ 	setfieldeffectargument 1, 1
+ 	msgbox Text_WantToDive, MSGBOX_YESNO
+@@ -347,7 +345,6 @@ EventScript_UseDiveUnderwater::
+ 	lockall
+ 	checkfieldmove FIELD_MOVE_DIVE
+ 	goto_if_eq VAR_RESULT, PARTY_SIZE, EventScript_CantSurface
+-	bufferpartymonnick STR_VAR_1, VAR_RESULT
+ 	setfieldeffectargument 0, VAR_RESULT
+ 	setfieldeffectargument 1, 1
+ 	msgbox Text_WantToSurface, MSGBOX_YESNO
+@@ -408,7 +405,7 @@ Text_WantToDive:
+ 	.string "Would you like to use DIVE?$"
+ 
+ Text_MonUsedDive:
+-	.string "{STR_VAR_1} used DIVE.$"
++	.string "You used DIVE.$"
+ 
+ Text_CantSurface:
+ 	.string "Light is filtering down from above.\n"
+@@ -427,9 +424,11 @@ Text_FailSweetScent:
+ 
+ EventScript_UseDefog::
+ 	lockall
+-	bufferpartymonnick STR_VAR_1, VAR_RESULT
++	checkfieldmove FIELD_MOVE_DEFOG
++	goto_if_eq VAR_RESULT, PARTY_SIZE, EventScript_EndDefog
++	setfieldeffectargument 0, VAR_RESULT
+ 	buffermovename STR_VAR_2, MOVE_DEFOG
+-	msgbox Text_MonUsedFieldMove, MSGBOX_DEFAULT
++	msgbox Text_PlayerUsedFieldMove, MSGBOX_DEFAULT
+ 	closemessage
+ 	isfollowerfieldmoveuser VAR_0x8004
+ 	setfieldeffectargument 3, VAR_0x8004 @ skip pose if so
+@@ -439,6 +438,7 @@ EventScript_UseDefog::
+ 	setfieldeffectargument 0, VAR_RESULT
+ 	dofieldeffect FLDEFF_DEFOG
+ 	waitstate
++EventScript_EndDefog:
+ 	releaseall
+ 	end
+ 
+@@ -446,7 +446,6 @@ EventScript_UseRockClimb::
+ 	lockall
+ 	checkfieldmove FIELD_MOVE_ROCK_CLIMB
+ 	goto_if_eq VAR_RESULT, PARTY_SIZE, EventScript_CantRockClimb
+-	bufferpartymonnick STR_VAR_1, VAR_RESULT
+ 	setfieldeffectargument 0, VAR_RESULT
+ 	msgbox Text_WantToRockClimb, MSGBOX_YESNO
+ 	goto_if_eq VAR_RESULT, NO, EventScript_EndRockClimb
+@@ -469,8 +468,30 @@ Text_WantToRockClimb:
+ 	.string "Would you like to use Rock Climb?$"
+ 
+ Text_MonUsedRockClimb:
+-	.string "{STR_VAR_1} used Rock Climb!$"
++	.string "You used Rock Climb!$"
+ 
+ Text_CantRockClimb:
+ 	.string "The cliff is steep.\n"
+ 	.string "A Pokémon may be able to climb it.$"
++
++@ Collision object for Whirlpool obstacles on imported water routes.
++EventScript_Whirlpool::
++	lockall
++	checkfieldmove FIELD_MOVE_WHIRLPOOL
++	goto_if_eq VAR_RESULT, PARTY_SIZE, EventScript_CantClearWhirlpool
++	msgbox Text_WantToClearWhirlpool, MSGBOX_YESNO
++	goto_if_eq VAR_RESULT, NO, EventScript_EndWhirlpool
++	playse SE_M_SURF
++	removeobject VAR_LAST_TALKED
++	goto EventScript_EndWhirlpool
++EventScript_CantClearWhirlpool:
++	msgbox Text_CantClearWhirlpool, MSGBOX_DEFAULT
++EventScript_EndWhirlpool:
++	releaseall
++	end
++
++Text_WantToClearWhirlpool:
++	.string "Would you like to use WHIRLPOOL?$"
++
++Text_CantClearWhirlpool:
++	.string "A whirlpool blocks the way.$"
+diff --git a/data/scripts/surf.inc b/data/scripts/surf.inc
+index 9be01953..6c0382e0 100644
+--- a/data/scripts/surf.inc
++++ b/data/scripts/surf.inc
+@@ -1,7 +1,6 @@
+ EventScript_UseSurf::
+ 	checkfieldmove FIELD_MOVE_SURF
+ 	goto_if_eq VAR_RESULT, PARTY_SIZE, EventScript_EndUseSurf
+-	bufferpartymonnick STR_VAR_1, VAR_RESULT
+ 	setfieldeffectargument 0, VAR_RESULT
+ 	lockall
+ 	msgbox gText_WantToUseSurf, MSGBOX_YESNO
+diff --git a/data/text/surf.inc b/data/text/surf.inc
+index 80a4dc66..3af5e319 100644
+--- a/data/text/surf.inc
++++ b/data/text/surf.inc
+@@ -3,7 +3,7 @@ gText_WantToUseSurf::
+ 	.string "Would you like to SURF?$"
+ 
+ gText_PlayerUsedSurf::
+-	.string "{STR_VAR_1} used SURF!$"
++	.string "You used SURF!$"
+ 
+ Text_CurrentTooFast::
+ 	.string "The current is much too fast!\n"
+diff --git a/include/constants/field_move.h b/include/constants/field_move.h
+index 08a5a186..72cebde9 100644
+--- a/include/constants/field_move.h
++++ b/include/constants/field_move.h
+@@ -20,7 +20,9 @@ enum FieldMove
+     FIELD_MOVE_SWEET_SCENT,
+     FIELD_MOVE_ROCK_CLIMB,
+     FIELD_MOVE_DEFOG,
+-    FIELD_MOVES_COUNT
++    FIELD_MOVES_COUNT,
++    // Script interaction only. This action has no party menu entry.
++    FIELD_MOVE_WHIRLPOOL = FIELD_MOVES_COUNT,
+ };
+ 
+ 
+diff --git a/include/constants/vars.h b/include/constants/vars.h
+index 7992ae0..b4f3081 100644
+--- a/include/constants/vars.h
++++ b/include/constants/vars.h
+@@ -338,4 +338,6 @@
+ #define TESTING_VAR_UNUSED_7                (TESTING_VARS_START + 0x7)
+ #endif // TESTING
+ 
++#define RUSTURF_TUNNEL_STATE_STRENGTH_PENDING 7
++
+ #endif // GUARD_CONSTANTS_VARS_H
+diff --git a/include/field_move.h b/include/field_move.h
+index d73867ce..fc2bea30 100644
+--- a/include/field_move.h
++++ b/include/field_move.h
+@@ -2,6 +2,7 @@
+ #define GUARD_FIELD_MOVE_H
+ 
+ #include "global.h"
++#include "horizon_gba_field_actions.h"
+ #include "constants/field_move.h"
+ 
+ struct FieldMoveUnlock
+@@ -39,6 +40,10 @@ static inline bool32 SetUpFieldMove(enum FieldMove fieldMove)
+ 
+ static inline bool32 IsFieldMoveUnlocked(enum FieldMove fieldMove)
+ {
++    u8 action = HorizonField_ActionForMove(fieldMove);
++    if (action != HORIZON_ACTION_COUNT)
++        return HorizonField_CanUseActionHere(action);
++
+     return gFieldMoveUnlocks[gFieldMoveInfo[fieldMove].unlockType].isUnlockedFunc(fieldMove);
+ }
+ 
+diff --git a/include/gametypes.h b/include/gametypes.h
+index 97e0533b..1f614966 100644
+--- a/include/gametypes.h
++++ b/include/gametypes.h
+@@ -62,6 +62,8 @@ typedef s32 mapsec_s32_t;
+ // greater than you expect due to how Pokemon substructs are laid out; you
+ // would have to rearrange the substructs' contents in order to minimize
+ // how much more space a wider Met Location would consume.
+-typedef mapsec_u8_t metloc_u8_t;
++typedef u16 metloc_u16_t;
++// Legacy spelling used by the Day Care egg constructor.
++typedef metloc_u16_t metloc_u8_t;
+ 
+ #endif //GUARD_GAMETYPES_H
+diff --git a/include/global.fieldmap.h b/include/global.fieldmap.h
+index 4fe25b2a..9f30d984 100644
+--- a/include/global.fieldmap.h
++++ b/include/global.fieldmap.h
+@@ -231,20 +231,20 @@ struct MapHeader
+     /* 0x0C */ const struct MapConnections *connections;
+     /* 0x10 */ u16 music;
+     /* 0x12 */ u16 mapLayoutId;
+-    /* 0x14 */ mapsec_u8_t regionMapSectionId;
+-    /* 0x15 */ u8 weather;
+-    /* 0x16 */ u8 mapType;
+-    /* 0x17 */ s8 floorNumber;
+-    /* 0x18 */ u16 nightMusic;
++    /* 0x14 */ mapsec_u16_t regionMapSectionId;
++    /* 0x16 */ u16 nightMusic;
++    /* 0x18 */ u8 weather;
++    /* 0x19 */ u8 mapType;
++    /* 0x1A */ s8 floorNumber;
+                // fields correspond to the arguments in the map_header_flags macro
+-    /* 0x1A */ bool8 allowCycling:1;
++    /* 0x1B */ bool8 allowCycling:1;
+                bool8 allowEscaping:1; // Escape Rope and Dig
+                bool8 allowRunning:1;
+                bool8 showMapName:1;
+                bool8 writeSpecialVarIsEffect:1;
+                bool8 cave:1;
+                bool8 unused:2;
+-    /* 0x1B */ u8 battleType;
++    /* 0x1C */ u8 battleType;
+ };
+ 
+ 
+diff --git a/include/landmark.h b/include/landmark.h
+index f5feb407..59882cbe 100644
+--- a/include/landmark.h
++++ b/include/landmark.h
+@@ -1,6 +1,6 @@
+ #ifndef GUARD_LANDMARK_H
+ #define GUARD_LANDMARK_H
+ 
+-const u8 *GetLandmarkName(mapsec_u8_t mapSection, u8 id, u8 count);
++const u8 *GetLandmarkName(mapsec_u16_t mapSection, u8 id, u8 count);
+ 
+ #endif // GUARD_LANDMARK_H
+diff --git a/include/map_preview_screen.h b/include/map_preview_screen.h
+index b69c7f21..d41d11be 100644
+--- a/include/map_preview_screen.h
++++ b/include/map_preview_screen.h
+@@ -46,7 +46,7 @@ enum MapPreviewScreenType
+ 
+ struct MapPreviewScreen
+ {
+-    mapsec_u8_t mapsec;
++    mapsec_u16_t mapsec;
+     enum MapPreviewScreenType type:2;
+     u8 usesAllPalettes:1;
+     u8 nameDisabled:1;
+@@ -58,16 +58,16 @@ struct MapPreviewScreen
+ };
+ 
+ bool32 ShouldRunMapPreview(void);
+-u16 MapPreview_CreateMapNameWindow(mapsec_u8_t mapsec);
+-u16 MapPreview_GetDuration(mapsec_u8_t mapsec);
++u16 MapPreview_CreateMapNameWindow(mapsec_u16_t mapsec);
++u16 MapPreview_GetDuration(mapsec_u16_t mapsec);
+ bool32 CurrentMapHasPreviewScreen(enum MapPreviewScreenType type);
+ bool32 FadeInMapPreviewScreenIsRunning(void);
+ void MapPreview_InitBgs(void);
+-void MapPreview_LoadGfx(mapsec_u8_t mapsec);
++void MapPreview_LoadGfx(mapsec_u16_t mapsec);
+ bool32 MapPreview_IsGfxLoadFinished(void);
+ void MapPreview_Unload(s32 windowId);
+-void RunMapPreviewScreenNonFade(u8 mapSecId);
+-void RunMapPreviewScreenFadeIn(mapsec_u8_t mapsec);
++void RunMapPreviewScreenNonFade(mapsec_u16_t mapSecId);
++void RunMapPreviewScreenFadeIn(mapsec_u16_t mapsec);
+ void Task_MapPreviewScreen_NonFade(u8 taskId);
+ void MapPreview_SetFlag(u16 flagId);
+ 
+diff --git a/include/overworld.h b/include/overworld.h
+index 5cb92494..82aa5684 100644
+--- a/include/overworld.h
++++ b/include/overworld.h
+@@ -147,12 +147,12 @@ enum MapType GetMapTypeByGroupAndId(s8 mapGroup, s8 mapNum);
+ enum MapType GetMapTypeByWarpData(struct WarpData *warp);
+ enum MapType GetCurrentMapType(void);
+ enum MapType GetLastUsedWarpMapType(void);
+-mapsec_u8_t GetLastUsedWarpMapSectionId(void);
++mapsec_u16_t GetLastUsedWarpMapSectionId(void);
+ bool8 IsMapTypeOutdoors(enum MapType mapType);
+ bool8 Overworld_MapTypeAllowsTeleportAndFly(enum MapType mapType);
+ bool8 IsMapTypeIndoors(enum MapType mapType);
+-mapsec_u8_t GetSavedWarpRegionMapSectionId(void);
+-mapsec_u8_t GetCurrentRegionMapSectionId(void);
++mapsec_u16_t GetSavedWarpRegionMapSectionId(void);
++mapsec_u16_t GetCurrentRegionMapSectionId(void);
+ enum MapBattleScene GetCurrentMapBattleScene(void);
+ void CleanupOverworldWindowsAndTilemaps(void);
+ bool32 IsOverworldLinkActive(void);
+diff --git a/include/pokemon.h b/include/pokemon.h
+index 09ddeaf2..1cb03269 100644
+--- a/include/pokemon.h
++++ b/include/pokemon.h
+@@ -134,7 +134,8 @@ struct PokemonSubstruct0
+     enum Species species:11; // 2047 species.
+     enum Type teraType:5; // 30 types.
+     enum Item heldItem:10; // 1023 items.
+-    u16 unused_02:6;
++    u16 metLocationHigh:4; // Upper bits of type3.metLocation, covered by the checksum.
++    u16 unused_02:2;
+     u32 experience:21;
+     u32 nickname11:8; // 11th character of nickname.
+     u32 unused_04:3;
+@@ -283,6 +284,8 @@ struct BoxPokemon
+     } secure;
+ };
+ 
++_Static_assert(sizeof(struct BoxPokemon) == 80, "BoxPokemon must retain its save layout");
++
+ struct Pokemon
+ {
+     struct BoxPokemon box;
+diff --git a/include/pokenav.h b/include/pokenav.h
+index 088f9afb..6d67cd6c 100644
+--- a/include/pokenav.h
++++ b/include/pokenav.h
+@@ -17,7 +17,7 @@ struct PokenavMonListItem
+ struct PokenavMatchCallEntry
+ {
+     bool8 isSpecialTrainer;
+-    mapsec_u8_t mapSec;
++    mapsec_u16_t mapSec;
+     u16 headerId;
+ };
+ 
+@@ -346,7 +346,7 @@ void PokenavList_ReshowListFromCheckPage(void);
+ 
+ // pokenav_match_call_data.c
+ bool32 MatchCall_HasCheckPage(u32 idx);
+-u8 MatchCall_GetMapSec(u32 idx);
++mapsec_u16_t MatchCall_GetMapSec(u32 idx);
+ bool32 MatchCall_HasRematchId(u32 idx);
+ bool32 MatchCall_GetEnabled(u32 idx);
+ u32 MatchCall_GetRematchTableIdx(u32 idx);
+@@ -422,7 +422,7 @@ const u8 *GetMatchCallMessageText(int index, bool8 *newRematchRequest);
+ u16 GetMatchCallOptionCursorPos(void);
+ u16 GetMatchCallOptionId(int optionId);
+ void BufferMatchCallNameAndDesc(struct PokenavMatchCallEntry *matchCallEntry, u8 *str);
+-mapsec_u8_t GetMatchTableMapSectionId(int rematchIndex);
++mapsec_u16_t GetMatchTableMapSectionId(int rematchIndex);
+ int GetIndexDeltaOfNextCheckPageDown(int index);
+ int GetIndexDeltaOfNextCheckPageUp(int index);
+ bool32 IsRematchEntryRegistered(int rematchIndex);
+diff --git a/include/region_map.h b/include/region_map.h
+index 5217006b..b6ca7ed3 100644
+--- a/include/region_map.h
++++ b/include/region_map.h
+@@ -123,7 +123,7 @@ void FreeRegionMapIconResources(void);
+ mapsec_u16_t GetRegionMapSecIdAt(u16 x, u16 y);
+ void CreateRegionMapPlayerIcon(u16 tileTag, u16 paletteTag);
+ void CreateRegionMapCursor(u16 tileTag, u16 paletteTag);
+-bool32 IsEventIslandMapSecId(mapsec_u8_t mapSecId);
++bool32 IsEventIslandMapSecId(mapsec_u16_t mapSecId);
+ u8 *GetMapName(u8 *dest, mapsec_u16_t regionMapId, u16 padLength);
+ u8 *GetMapNameGeneric(u8 *dest, mapsec_u16_t mapSecId);
+ u8 *GetMapNameHandleAquaHideout(u8 *dest, mapsec_u16_t mapSecId);
+@@ -131,6 +131,7 @@ mapsec_u16_t CorrectSpecialMapSecId(mapsec_u16_t mapSecId);
+ void ShowRegionMapForPokedexAreaScreen(struct RegionMap *regionMap);
+ void PokedexAreaScreen_UpdateRegionMapVariablesAndVideoRegs(s16 x, s16 y);
+ void CB2_OpenFlyMap(void);
++void CB2_OpenFlyMapFromStartMenu(void);
+ bool8 IsRegionMapZoomed(void);
+ void TrySetPlayerIconBlink(void);
+ void BlendRegionMap(u16 color, u32 coeff);
+@@ -139,6 +140,7 @@ enum RegionMapType GetRegionMapType(u32 mapSecId);
+ 
+ //Pokenav Fly funcs
+ u32 FilterFlyDestination(struct RegionMap* regionMap);
++bool32 CanFlyToRegionMapDestination(struct RegionMap *regionMap);
+ void SetFlyDestination(struct RegionMap* regionMap);
+ 
+ extern const struct RegionMapLocation gRegionMapEntries[];
+diff --git a/src/battle_controllers.c b/src/battle_controllers.c
+index 63c899bc..9cb940d3 100644
+--- a/src/battle_controllers.c
++++ b/src/battle_controllers.c
+@@ -1614,9 +1614,13 @@ static u32 GetBattlerMonData(enum BattlerId battler, struct Pokemon *party, u32
+         size = 1;
+         break;
+     case REQUEST_MET_LOCATION_BATTLE:
+-        dst[0] = GetMonData(&party[monId], MON_DATA_MET_LOCATION);
+-        size = 1;
++    {
++        u16 location = GetMonData(&party[monId], MON_DATA_MET_LOCATION);
++        dst[0] = location;
++        dst[1] = location >> 8;
++        size = 2;
+         break;
++    }
+     case REQUEST_MET_LEVEL_BATTLE:
+         dst[0] = GetMonData(&party[monId], MON_DATA_MET_LEVEL);
+         size = 1;
+diff --git a/src/data/region_map/region_map_layout.h b/src/data/region_map/region_map_layout.h
+index 32ce9172..f1fcaeac 100644
+--- a/src/data/region_map/region_map_layout.h
++++ b/src/data/region_map/region_map_layout.h
+@@ -1,4 +1,4 @@
+-static const mapsec_u8_t sRegionMap_MapSectionLayout[MAP_HEIGHT][MAP_WIDTH] = {
++static const mapsec_u16_t sRegionMap_MapSectionLayout[MAP_HEIGHT][MAP_WIDTH] = {
+     {MAPSEC_NONE, MAPSEC_ROUTE_114, MAPSEC_ROUTE_114, MAPSEC_FALLARBOR_TOWN, MAPSEC_ROUTE_113, MAPSEC_ROUTE_113, MAPSEC_ROUTE_113, MAPSEC_ROUTE_113, MAPSEC_ROUTE_111, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_ROUTE_119, MAPSEC_FORTREE_CITY, MAPSEC_ROUTE_120, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_NONE, MAPSEC_ROUTE_114, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_MT_CHIMNEY, MAPSEC_MT_CHIMNEY, MAPSEC_ROUTE_111, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_ROUTE_119, MAPSEC_NONE, MAPSEC_ROUTE_120, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_ROUTE_115, MAPSEC_ROUTE_114, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_MT_CHIMNEY, MAPSEC_MT_CHIMNEY, MAPSEC_ROUTE_111, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_ROUTE_119, MAPSEC_NONE, MAPSEC_ROUTE_120, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_SAFARI_ZONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+diff --git a/src/data/region_map/region_map_layout_kanto.h b/src/data/region_map/region_map_layout_kanto.h
+index 4cd6b1cc..37507635 100644
+--- a/src/data/region_map/region_map_layout_kanto.h
++++ b/src/data/region_map/region_map_layout_kanto.h
+@@ -1,4 +1,4 @@
+-static const u8 sRegionMapSections_Kanto[MAP_HEIGHT][MAP_WIDTH] = {
++static const mapsec_u16_t sRegionMapSections_Kanto[MAP_HEIGHT][MAP_WIDTH] = {
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_ROUTE_24, MAPSEC_ROUTE_25, MAPSEC_ROUTE_25, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_ROUTE_24, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+diff --git a/src/data/region_map/region_map_layout_sevii123.h b/src/data/region_map/region_map_layout_sevii123.h
+index 92cf1b72..f8de2287 100644
+--- a/src/data/region_map/region_map_layout_sevii123.h
++++ b/src/data/region_map/region_map_layout_sevii123.h
+@@ -1,4 +1,4 @@
+-static const u8 sRegionMapSections_Sevii123[MAP_HEIGHT][MAP_WIDTH] = {
++static const mapsec_u16_t sRegionMapSections_Sevii123[MAP_HEIGHT][MAP_WIDTH] = {
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+diff --git a/src/data/region_map/region_map_layout_sevii45.h b/src/data/region_map/region_map_layout_sevii45.h
+index 2bb63ccc..04857786 100644
+--- a/src/data/region_map/region_map_layout_sevii45.h
++++ b/src/data/region_map/region_map_layout_sevii45.h
+@@ -1,4 +1,4 @@
+-static const u8 sRegionMapSections_Sevii45[MAP_HEIGHT][MAP_WIDTH] = {
++static const mapsec_u16_t sRegionMapSections_Sevii45[MAP_HEIGHT][MAP_WIDTH] = {
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+diff --git a/src/data/region_map/region_map_layout_sevii67.h b/src/data/region_map/region_map_layout_sevii67.h
+index 84cfd124..12cf8b36 100644
+--- a/src/data/region_map/region_map_layout_sevii67.h
++++ b/src/data/region_map/region_map_layout_sevii67.h
+@@ -1,4 +1,4 @@
+-static const u8 sRegionMapSections_Sevii67[MAP_HEIGHT][MAP_WIDTH] = {
++static const mapsec_u16_t sRegionMapSections_Sevii67[MAP_HEIGHT][MAP_WIDTH] = {
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_OUTCAST_ISLAND, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_OUTCAST_ISLAND, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+     {MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_OUTCAST_ISLAND, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE, MAPSEC_NONE},
+diff --git a/src/data/region_map/region_map_sections.constants.json.txt b/src/data/region_map/region_map_sections.constants.json.txt
+index 340c29b3..b785c951 100644
+--- a/src/data/region_map/region_map_sections.constants.json.txt
++++ b/src/data/region_map/region_map_sections.constants.json.txt
+@@ -4,9 +4,17 @@
+ 
+ enum {
+ ## for map_section in map_sections
++{% if loop.index == 253 %}
++    {{ map_section.id }} = 0x100, // Skip the three legacy met-location sentinels.
++{% else %}
+     {{ map_section.id }},
++{% endif %}
+ ## endfor
++{% if length(map_sections) == 253 %}
++    MAPSEC_NONE = 0x100,
++{% else %}
+     MAPSEC_NONE,
++{% endif %}
+     MAPSEC_COUNT
+ };
+ 
+diff --git a/src/egg_hatch.c b/src/egg_hatch.c
+index a7841eda..e91057a1 100644
+--- a/src/egg_hatch.c
++++ b/src/egg_hatch.c
+@@ -311,7 +311,7 @@ static void AddHatchedMonToParty(u8 id)
+     u8 name[POKEMON_NAME_LENGTH + 1];
+     u32 metLevel, friendship;
+     enum Language language;
+-    metloc_u8_t metLocation;
++    metloc_u16_t metLocation;
+     struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][id];
+ 
+     bool32 isEgg = FALSE;
+diff --git a/src/field_control_avatar.c b/src/field_control_avatar.c
+index 0ca29931..84df24ee 100644
+--- a/src/field_control_avatar.c
++++ b/src/field_control_avatar.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#include "horizon_gba_field_actions.h"
++#include "field_weather.h"
++#include "constants/weather.h"
+ #include "battle_setup.h"
+ #include "bike.h"
+ #include "coord_event_weather.h"
+@@ -59,6 +62,7 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *, u8, en
+ static const u8 *GetInteractedMetatileScript(struct MapPosition *, u8, enum Direction);
+ static const u8 *GetInteractedWaterScript(struct MapPosition *, u8, enum Direction);
+ static bool32 TrySetupDiveDownScript(void);
++static bool8 TryUseVisibilityAction(void);
+ static bool32 TrySetupDiveEmergeScript(void);
+ static bool8 CheckStandardWildEncounter(u16);
+ static bool8 TryArrowWarp(struct MapPosition *, u16, enum Direction);
+@@ -221,7 +225,7 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
+         if (TryDoorWarp(&position, metatileBehavior, playerDirection) == TRUE)
+             return TRUE;
+     }
+-    if (input->pressedAButton && TrySetupDiveDownScript() == TRUE)
++    if (input->pressedAButton && (TrySetupDiveDownScript() || HorizonField_TryUseTombAction() || TryUseVisibilityAction()))
+         return TRUE;
+     if (input->pressedStartButton)
+     {
+@@ -640,7 +644,7 @@ static const u8 *GetInteractedWaterScript(struct MapPosition *unused1, u8 metati
+ {
+     if (MetatileBehavior_IsFastWater(metatileBehavior) == TRUE && !TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
+         return EventScript_CurrentTooFast;
+-    if (IsFieldMoveUnlocked(FIELD_MOVE_SURF) && PartyHasMonWithSurf() == TRUE && IsPlayerFacingSurfableFishableWater() == TRUE
++    if (IsFieldMoveUnlocked(FIELD_MOVE_SURF) && IsPlayerFacingSurfableFishableWater() == TRUE
+      && CheckFollowerNPCFlag(FOLLOWER_NPC_FLAG_CAN_SURF)
+      )
+         return EventScript_UseSurf;
+@@ -657,6 +661,26 @@ static const u8 *GetInteractedWaterScript(struct MapPosition *unused1, u8 metati
+     return NULL;
+ }
+ 
++static bool8 TryUseVisibilityAction(void)
++{
++    if (gMapHeader.cave && !FlagGet(FLAG_SYS_USE_FLASH) && HorizonField_CanUseActionHere(HORIZON_ACTION_FLASH))
++    {
++        FlagSet(FLAG_SYS_USE_FLASH);
++        PlaySE(SE_M_REFLECT);
++        ScriptContext_SetupScript(EventScript_UseFlash);
++        return TRUE;
++    }
++
++    u8 weather = GetCurrentWeather();
++    if ((weather == WEATHER_FOG_HORIZONTAL || weather == WEATHER_FOG_DIAGONAL)
++     && HorizonField_CanUseActionHere(HORIZON_ACTION_DEFOG))
++    {
++        ScriptContext_SetupScript(EventScript_UseDefog);
++        return TRUE;
++    }
++    return FALSE;
++}
++
+ static bool32 TrySetupDiveDownScript(void)
+ {
+     if (!CheckFollowerNPCFlag(FOLLOWER_NPC_FLAG_CAN_DIVE))
+diff --git a/src/field_effect.c b/src/field_effect.c
+index 8e03db31..6f698ea9 100644
+--- a/src/field_effect.c
++++ b/src/field_effect.c
+@@ -2932,19 +2932,25 @@ bool8 FldEff_FieldMoveShowMon(void)
+     return FALSE;
+ }
+ 
+-#define SHOW_MON_CRY_NO_DUCKING (1 << 31)
++#define SHOW_MON_CRY_NO_DUCKING (1u << 31)
+ 
+ bool8 FldEff_FieldMoveShowMonInit(void)
+ {
+-    struct Pokemon *pokemon;
++    u32 slot = gFieldEffectArguments[0] & ~SHOW_MON_CRY_NO_DUCKING;
+     bool32 noDucking = gFieldEffectArguments[0] & SHOW_MON_CRY_NO_DUCKING;
+-    pokemon = &gParties[B_TRAINER_PLAYER][(u8)gFieldEffectArguments[0]];
++    FieldEffectActiveListRemove(FLDEFF_FIELD_MOVE_SHOW_MON_INIT);
++    if (slot >= PARTY_SIZE)
++        return FALSE;
++
++    struct Pokemon *pokemon = &gParties[B_TRAINER_PLAYER][slot];
+     gFieldEffectArguments[0] = GetMonData(pokemon, MON_DATA_SPECIES);
++    if (gFieldEffectArguments[0] == SPECIES_NONE || GetMonData(pokemon, MON_DATA_IS_EGG))
++        return FALSE;
++
+     gFieldEffectArguments[1] = GetMonData(pokemon, MON_DATA_IS_SHINY);
+     gFieldEffectArguments[2] = GetMonData(pokemon, MON_DATA_PERSONALITY);
+     gFieldEffectArguments[0] |= noDucking;
+     FieldEffectStart(FLDEFF_FIELD_MOVE_SHOW_MON);
+-    FieldEffectActiveListRemove(FLDEFF_FIELD_MOVE_SHOW_MON_INIT);
+     return FALSE;
+ }
+ 
+diff --git a/src/field_region_map.c b/src/field_region_map.c
+index 7da62ac5..f90ee09e 100644
+--- a/src/field_region_map.c
++++ b/src/field_region_map.c
+@@ -187,8 +187,7 @@ static void FieldUpdateRegionMap(void)
+                 sFieldRegionMapHandler->state++;
+                 break;
+         case MAP_INPUT_R_BUTTON:
+-                if (sFieldRegionMapHandler->regionMap.mapSecType == MAPSECTYPE_CITY_CANFLY
+-                    && FlagGet(OW_FLAG_POKE_RIDER) && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) == TRUE)
++                if (CanFlyToRegionMapDestination(&sFieldRegionMapHandler->regionMap))
+                 {
+                     PlaySE(SE_SELECT);
+                     SetFlyDestination(&sFieldRegionMapHandler->regionMap);
+@@ -241,8 +240,7 @@ static void PrintTitleWindowText(void)
+ 
+     FillWindowPixelBuffer(WIN_TITLE, PIXEL_FILL(1));
+ 
+-    if (sFieldRegionMapHandler->regionMap.mapSecType == MAPSECTYPE_CITY_CANFLY
+-        && FlagGet(OW_FLAG_POKE_RIDER) && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) == TRUE)
++    if (CanFlyToRegionMapDestination(&sFieldRegionMapHandler->regionMap))
+     {
+         AddTextPrinterParameterized(WIN_TITLE, FONT_NORMAL, FlyPromptText, flyOffset, 1, 0, NULL);
+         ScheduleBgCopyTilemapToVram(WIN_TITLE);
+diff --git a/src/field_specials.c b/src/field_specials.c
+index 9e1b180..165c06c 100644
+--- a/src/field_specials.c
++++ b/src/field_specials.c
+@@ -1504,7 +1504,8 @@ u8 TryUpdateRusturfTunnelState(void)
+ {
+     if (!FlagGet(FLAG_RUSTURF_TUNNEL_OPENED)
+         && gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_RUSTURF_TUNNEL)
+-        && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_RUSTURF_TUNNEL))
++        && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_RUSTURF_TUNNEL)
++        && VarGet(VAR_RUSTURF_TUNNEL_STATE) != RUSTURF_TUNNEL_STATE_STRENGTH_PENDING)
+     {
+         if (FlagGet(FLAG_HIDE_RUSTURF_TUNNEL_ROCK_1))
+         {
+diff --git a/src/frontier_pass.c b/src/frontier_pass.c
+index 7916e345..2fe91afe 100644
+--- a/src/frontier_pass.c
++++ b/src/frontier_pass.c
+@@ -597,7 +597,7 @@ static u32 AllocateFrontierPassData(MainCallback callback)
+ {
+     // This variable is a MAPSEC initially, but is recycled as a
+     // bare integer near the end of the function.
+-    mapsec_u8_t i;
++    mapsec_u16_t i;
+ 
+     if (sPassData != NULL)
+         return ERR_ALREADY_DONE;
+diff --git a/src/item.c b/src/item.c
+index 919eb4b3..6a1ec9ec 100644
+--- a/src/item.c
++++ b/src/item.c
+@@ -1,5 +1,6 @@
+ #include "global.h"
+ #include "item.h"
++#include "horizon_gba_field_actions.h"
+ #include "berry.h"
+ #include "pokeball.h"
+ #include "string_util.h"
+@@ -357,7 +358,12 @@ bool32 AddBagItem(enum Item itemId, u16 count)
+     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
+         return AddPyramidBagItem(itemId, count);
+ 
+-    return BagPocket_AddItem(&gBagPockets[GetItemPocket(itemId)], itemId, count);
++    if (!BagPocket_AddItem(&gBagPockets[GetItemPocket(itemId)], itemId, count))
++        return FALSE;
++
++    if (count != 0)
++        HorizonField_OnItemReceived(itemId);
++    return TRUE;
+ }
+ 
+ static bool32 NONNULL BagPocket_RemoveItem(struct BagPocket *pocket, enum Item itemId, u16 count)
+diff --git a/src/landmark.c b/src/landmark.c
+index c26e61f4..58229e6e 100644
+--- a/src/landmark.c
++++ b/src/landmark.c
+@@ -10,7 +10,7 @@ struct Landmark
+ 
+ struct LandmarkList
+ {
+-    mapsec_u8_t mapSection;
++    mapsec_u16_t mapSection;
+     u8 id;
+     const struct Landmark *const *landmarks;
+ };
+@@ -351,9 +351,9 @@ static const struct LandmarkList sLandmarkLists[] =
+     {MAPSEC_NONE, 0, NULL},
+ };
+ 
+-static const struct Landmark *const *GetLandmarks(mapsec_u8_t mapSection, u8 id);
++static const struct Landmark *const *GetLandmarks(mapsec_u16_t mapSection, u8 id);
+ 
+-const u8 *GetLandmarkName(mapsec_u8_t mapSection, u8 id, u8 count)
++const u8 *GetLandmarkName(mapsec_u16_t mapSection, u8 id, u8 count)
+ {
+     const struct Landmark *const *landmarks = GetLandmarks(mapSection, id);
+ 
+@@ -380,7 +380,7 @@ const u8 *GetLandmarkName(mapsec_u8_t mapSection, u8 id, u8 count)
+     return (*landmarks)->name;
+ }
+ 
+-static const struct Landmark *const *GetLandmarks(mapsec_u8_t mapSection, u8 id)
++static const struct Landmark *const *GetLandmarks(mapsec_u16_t mapSection, u8 id)
+ {
+     u16 i = 0;
+ 
+diff --git a/src/map_name_popup.c b/src/map_name_popup.c
+index 92e36501..2a936624 100644
+--- a/src/map_name_popup.c
++++ b/src/map_name_popup.c
+@@ -689,7 +689,8 @@ static void LoadMapNamePopUpWindowBg(void)
+ 
+     if (OW_POPUP_GENERATION == GEN_5)
+     {
+-        popUpThemeId = sRegionMapSectionId_To_PopUpThemeIdMapping_BW[regionMapSectionId];
++        popUpThemeId = regionMapSectionId < ARRAY_COUNT(sRegionMapSectionId_To_PopUpThemeIdMapping_BW)
++                     ? sRegionMapSectionId_To_PopUpThemeIdMapping_BW[regionMapSectionId] : 0;
+         switch (popUpThemeId)
+         {
+         // add additional gen 5-style pop-up themes as cases here
+@@ -709,7 +710,8 @@ static void LoadMapNamePopUpWindowBg(void)
+     }
+     else
+     {
+-        popUpThemeId = sMapSectionToThemeId[regionMapSectionId];
++        popUpThemeId = regionMapSectionId < ARRAY_COUNT(sMapSectionToThemeId)
++                     ? sMapSectionToThemeId[regionMapSectionId] : 0;
+         LoadBgTiles(GetWindowAttribute(popupWindowId, WINDOW_BG), sMapPopUp_OutlineTable[popUpThemeId], 0x400, 0x21D);
+         CallWindowFunction(popupWindowId, DrawMapNamePopUpFrame);
+         PutWindowTilemap(popupWindowId);
+diff --git a/src/map_preview_screen.c b/src/map_preview_screen.c
+index 5d79e3f4..e6a2d40e 100644
+--- a/src/map_preview_screen.c
++++ b/src/map_preview_screen.c
+@@ -347,7 +347,7 @@ bool32 ShouldRunMapPreview(void)
+     return FALSE;
+ }
+ 
+-static u8 GetMapPreviewScreenIdx(mapsec_u8_t mapsec)
++static u8 GetMapPreviewScreenIdx(mapsec_u16_t mapsec)
+ {
+     s32 i;
+ 
+@@ -385,7 +385,7 @@ void MapPreview_InitBgs(void)
+     ShowBg(0);
+ }
+ 
+-void MapPreview_LoadGfx(mapsec_u8_t mapsec)
++void MapPreview_LoadGfx(mapsec_u16_t mapsec)
+ {
+     u8 idx;
+ 
+@@ -427,7 +427,7 @@ bool32 MapPreview_IsGfxLoadFinished(void)
+     return FreeTempTileDataBuffersIfPossible();
+ }
+ 
+-u16 MapPreview_CreateMapNameWindow(mapsec_u8_t mapsec)
++u16 MapPreview_CreateMapNameWindow(mapsec_u16_t mapsec)
+ {
+     u16 windowId;
+     u32 xctr;
+@@ -469,7 +469,7 @@ u16 MapPreview_CreateMapNameWindow(mapsec_u8_t mapsec)
+ #define tMapSecId   data[3]
+ #define tWindowId   data[4]
+ 
+-void RunMapPreviewScreenNonFade(u8 mapSecId)
++void RunMapPreviewScreenNonFade(mapsec_u16_t mapSecId)
+ {
+     u8 taskId = CreateTask(Task_MapPreviewScreen_NonFade, 0);
+     gTasks[taskId].tMapSecId = mapSecId;
+@@ -564,7 +564,7 @@ void Task_MapPreviewScreen_NonFade(u8 taskId)
+ #define tDuration       data[10]
+ #define tWindowId       data[11]
+ 
+-void RunMapPreviewScreenFadeIn(mapsec_u8_t mapsec)
++void RunMapPreviewScreenFadeIn(mapsec_u16_t mapsec)
+ {
+     u8 taskId;
+     u8 idx = GetMapPreviewScreenIdx(mapsec);
+@@ -686,7 +686,7 @@ static void Task_MapPreviewScreen_FadeIn(u8 taskId)
+ #undef tDuration
+ #undef tWindowId
+ 
+-u16 MapPreview_GetDuration(mapsec_u8_t mapsec)
++u16 MapPreview_GetDuration(mapsec_u16_t mapsec)
+ {
+     u8 idx;
+     u16 flagId;
+diff --git a/src/overworld.c b/src/overworld.c
+index 4d01b45e..4c5e9e63 100644
+--- a/src/overworld.c
++++ b/src/overworld.c
+@@ -1545,7 +1545,7 @@ enum MapType GetLastUsedWarpMapType(void)
+     return GetMapTypeByWarpData(&gLastUsedWarp);
+ }
+ 
+-mapsec_u8_t GetLastUsedWarpMapSectionId(void)
++mapsec_u16_t GetLastUsedWarpMapSectionId(void)
+ {
+     return Overworld_GetMapHeaderByGroupAndId(gLastUsedWarp.mapGroup, gLastUsedWarp.mapNum)->regionMapSectionId;
+ }
+@@ -1582,12 +1582,12 @@ bool8 IsMapTypeIndoors(enum MapType mapType)
+         return FALSE;
+ }
+ 
+-mapsec_u8_t GetSavedWarpRegionMapSectionId(void)
++mapsec_u16_t GetSavedWarpRegionMapSectionId(void)
+ {
+     return Overworld_GetMapHeaderByGroupAndId(gSaveBlock1Ptr->dynamicWarp.mapGroup, gSaveBlock1Ptr->dynamicWarp.mapNum)->regionMapSectionId;
+ }
+ 
+-mapsec_u8_t GetCurrentRegionMapSectionId(void)
++mapsec_u16_t GetCurrentRegionMapSectionId(void)
+ {
+     return Overworld_GetMapHeaderByGroupAndId(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum)->regionMapSectionId;
+ }
+diff --git a/src/party_menu.c b/src/party_menu.c
+index 7c6393d6..b77db9e3 100644
+--- a/src/party_menu.c
++++ b/src/party_menu.c
+@@ -4287,7 +4287,7 @@ bool32 SetUpFieldMove_Surf(void)
+     if (!CheckFollowerNPCFlag(FOLLOWER_NPC_FLAG_CAN_SURF))
+         return FALSE;
+ 
+-    if (PartyHasMonWithSurf() == TRUE && IsPlayerFacingSurfableFishableWater() == TRUE)
++    if (IsPlayerFacingSurfableFishableWater() == TRUE)
+     {
+         gFieldCallback2 = FieldCallback_PrepareFadeInFromMenu;
+         gPostMenuFieldCallback = FieldCallback_Surf;
+diff --git a/src/pokedex_area_screen.c b/src/pokedex_area_screen.c
+index 79201e93..b511e979 100644
+--- a/src/pokedex_area_screen.c
++++ b/src/pokedex_area_screen.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_mapsec.h"
+ #include "bg.h"
+ #include "decompress.h"
+ #include "event_data.h"
+@@ -391,7 +392,7 @@ static void SetSpecialMapHasMon(u16 mapGroup, u16 mapNum)
+     if (sPokedexAreaScreen->numSpecialAreas < MAX_AREA_MARKERS)
+     {
+         mapsec_u16_t regionMapSectionId = GetRegionMapSectionId(mapGroup, mapNum);
+-        if (regionMapSectionId < MAPSEC_NONE)
++        if (HorizonMapsec_IsNamedLocation(regionMapSectionId))
+         {
+             // Don't highlight the area if it's a moving area (Marine/Terra Cave)
+             for (i = 0; i < ARRAY_COUNT(sMovingRegionMapSections); i++)
+diff --git a/src/pokemon.c b/src/pokemon.c
+index 4f75db15..acefa6b4 100644
+--- a/src/pokemon.c
++++ b/src/pokemon.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_mapsec.h"
+ #include "malloc.h"
+ #include "apprentice.h"
+ #include "battle.h"
+@@ -1005,8 +1006,8 @@ void CreateBoxMon(struct BoxPokemon *boxMon, enum Species species, u8 level, u32
+     SetBoxMonData(boxMon, MON_DATA_SPECIES, &species);
+     SetBoxMonData(boxMon, MON_DATA_EXP, &gExperienceTables[gSpeciesInfo[species].growthRate][level]);
+     SetBoxMonData(boxMon, MON_DATA_FRIENDSHIP, &gSpeciesInfo[species].friendship);
+-    value = GetCurrentRegionMapSectionId();
+-    SetBoxMonData(boxMon, MON_DATA_MET_LOCATION, &value);
++    u16 metLocation = GetCurrentRegionMapSectionId();
++    SetBoxMonData(boxMon, MON_DATA_MET_LOCATION, &metLocation);
+     SetBoxMonData(boxMon, MON_DATA_MET_LEVEL, &level);
+     SetBoxMonData(boxMon, MON_DATA_MET_GAME, &gGameVersion);
+     value = BALL_POKE;
+@@ -2198,7 +2199,8 @@ u32 GetBoxMonData3(struct BoxPokemon *boxMon, s32 field, u8 *data)
+             retVal = (GetSubstruct3(boxMon)->pokerus & 0x0F);
+             break;
+         case MON_DATA_MET_LOCATION:
+-            retVal = GetSubstruct3(boxMon)->metLocation;
++            retVal = HorizonMapsec_DecodeMetLocation(GetSubstruct3(boxMon)->metLocation,
++                                                     GetSubstruct0(boxMon)->metLocationHigh);
+             break;
+         case MON_DATA_MET_LEVEL:
+             retVal = GetSubstruct3(boxMon)->metLevel;
+@@ -2713,8 +2715,15 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
+             GetSubstruct3(boxMon)->pokerus = (GetSubstruct3(boxMon)->pokerus & 0xF0) | *data;
+             break;
+         case MON_DATA_MET_LOCATION:
+-            SET8(GetSubstruct3(boxMon)->metLocation);
++        {
++            u16 metLocation;
++            u8 low, high;
++            SET16(metLocation);
++            HorizonMapsec_EncodeMetLocation(metLocation, &low, &high);
++            GetSubstruct3(boxMon)->metLocation = low;
++            GetSubstruct0(boxMon)->metLocationHigh = high;
+             break;
++        }
+         case MON_DATA_MET_LEVEL:
+             SET8(GetSubstruct3(boxMon)->metLevel);
+             break;
+diff --git a/src/pokemon_summary_screen.c b/src/pokemon_summary_screen.c
+index 801dfe07..47c9f09c 100644
+--- a/src/pokemon_summary_screen.c
++++ b/src/pokemon_summary_screen.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_mapsec.h"
+ #include "main.h"
+ #include "battle.h"
+ #include "battle_anim.h"
+@@ -142,7 +143,7 @@ static EWRAM_DATA struct PokemonSummaryScreenData
+         u8 ribbonCount; // 0x6
+         u8 ailment; // 0x7
+         u8 abilityNum; // 0x8
+-        metloc_u8_t metLocation; // 0x9
++        metloc_u16_t metLocation; // 0x9
+         u8 metLevel; // 0xA
+         u8 metGame; // 0xB
+         u32 pid; // 0xC
+@@ -3556,7 +3557,8 @@ static void BufferMonTrainerMemo(void)
+         u8 *metLocationString = Alloc(32);
+         GetMetLevelString(metLevelString);
+ 
+-        if (sum->metLocation < MAPSEC_NONE)
++        bool8 namedLocation = HorizonMapsec_IsNamedLocation(sum->metLocation);
++        if (namedLocation)
+         {
+             GetMapNameHandleAquaHideout(metLocationString, sum->metLocation);
+             DynamicPlaceholderTextUtil_SetPlaceholderPtr(4, metLocationString);
+@@ -3565,9 +3567,9 @@ static void BufferMonTrainerMemo(void)
+         if (DoesMonOTMatchOwner() == TRUE)
+         {
+             if (sum->metLevel == 0)
+-                text = (sum->metLocation >= MAPSEC_NONE) ? gText_XNatureHatchedSomewhereAt : gText_XNatureHatchedAtYZ;
++                text = namedLocation ? gText_XNatureHatchedAtYZ : gText_XNatureHatchedSomewhereAt;
+             else
+-                text = (sum->metLocation >= MAPSEC_NONE) ? gText_XNatureMetSomewhereAt : gText_XNatureMetAtYZ;
++                text = namedLocation ? gText_XNatureMetAtYZ : gText_XNatureMetSomewhereAt;
+         }
+         else if (sum->metLocation == METLOC_FATEFUL_ENCOUNTER)
+         {
+@@ -3575,7 +3577,7 @@ static void BufferMonTrainerMemo(void)
+         }
+         else if (sum->metLocation != METLOC_IN_GAME_TRADE && DidMonComeFromGBAGames())
+         {
+-            text = (sum->metLocation >= MAPSEC_NONE) ? gText_XNatureObtainedInTrade : gText_XNatureProbablyMetAt;
++            text = namedLocation ? gText_XNatureProbablyMetAt : gText_XNatureObtainedInTrade;
+         }
+         else
+         {
+diff --git a/src/pokenav_match_call_data.c b/src/pokenav_match_call_data.c
+index 0b48fe4d..b4b70dcc 100644
+--- a/src/pokenav_match_call_data.c
++++ b/src/pokenav_match_call_data.c
+@@ -34,13 +34,13 @@ typedef struct MatchCallTextDataStruct {
+ 
+ struct MatchCallStructCommon {
+     u8 type;
+-    mapsec_u8_t mapSec;
++    mapsec_u16_t mapSec;
+     u16 flag;
+ };
+ 
+ struct MatchCallStructNPC {
+     u8 type;
+-    mapsec_u8_t mapSec;
++    mapsec_u16_t mapSec;
+     u16 flag;
+     const u8 *desc;
+     const u8 *name;
+@@ -50,7 +50,7 @@ struct MatchCallStructNPC {
+ // Shared by MC_TYPE_TRAINER and MC_TYPE_LEADER
+ struct MatchCallStructTrainer {
+     u8 type;
+-    mapsec_u8_t mapSec;
++    mapsec_u16_t mapSec;
+     u16 flag;
+     u16 rematchTableIdx;
+     const u8 *desc;
+@@ -60,12 +60,12 @@ struct MatchCallStructTrainer {
+ 
+ struct MatchCallLocationOverride {
+     u16 flag;
+-    mapsec_u8_t mapSec;
++    mapsec_u16_t mapSec;
+ };
+ 
+ struct MatchCallWally {
+     u8 type;
+-    mapsec_u8_t mapSec;
++    mapsec_u16_t mapSec;
+     u16 flag;
+     u16 rematchTableIdx;
+     const u8 *desc;
+@@ -75,7 +75,7 @@ struct MatchCallWally {
+ 
+ struct MatchCallBirch {
+     u8 type;
+-    mapsec_u8_t mapSec;
++    mapsec_u16_t mapSec;
+     u16 flag;
+     const u8 *desc;
+     const u8 *name;
+@@ -117,11 +117,11 @@ static bool32 MatchCall_GetEnabled_Wally(match_call_t);
+ static bool32 MatchCall_GetEnabled_Birch(match_call_t);
+ static bool32 MatchCall_GetEnabled_Rival(match_call_t);
+ 
+-static mapsec_u8_t MatchCall_GetMapSec_NPC(match_call_t);
+-static mapsec_u8_t MatchCall_GetMapSec_Trainer(match_call_t);
+-static mapsec_u8_t MatchCall_GetMapSec_Wally(match_call_t);
+-static mapsec_u8_t MatchCall_GetMapSec_Birch(match_call_t);
+-static mapsec_u8_t MatchCall_GetMapSec_Rival(match_call_t);
++static mapsec_u16_t MatchCall_GetMapSec_NPC(match_call_t);
++static mapsec_u16_t MatchCall_GetMapSec_Trainer(match_call_t);
++static mapsec_u16_t MatchCall_GetMapSec_Wally(match_call_t);
++static mapsec_u16_t MatchCall_GetMapSec_Birch(match_call_t);
++static mapsec_u16_t MatchCall_GetMapSec_Rival(match_call_t);
+ 
+ static bool32 MatchCall_IsRematchable_NPC(match_call_t);
+ static bool32 MatchCall_IsRematchable_Trainer(match_call_t);
+@@ -594,7 +594,7 @@ static bool32 (*const sMatchCallGetEnabledFuncs[])(match_call_t) = {
+     MatchCall_GetEnabled_Birch
+ };
+ 
+-static mapsec_u8_t (*const sMatchCallGetMapSecFuncs[])(match_call_t) = {
++static mapsec_u16_t (*const sMatchCallGetMapSecFuncs[])(match_call_t) = {
+     MatchCall_GetMapSec_NPC,
+     MatchCall_GetMapSec_Trainer,
+     MatchCall_GetMapSec_Wally,
+@@ -777,7 +777,7 @@ static bool32 MatchCall_GetEnabled_Birch(match_call_t matchCall)
+     return FlagGet(matchCall.birch->flag);
+ }
+ 
+-mapsec_u8_t MatchCall_GetMapSec(u32 idx)
++mapsec_u16_t MatchCall_GetMapSec(u32 idx)
+ {
+     match_call_t matchCall;
+     u32 i;
+@@ -789,17 +789,17 @@ mapsec_u8_t MatchCall_GetMapSec(u32 idx)
+     return sMatchCallGetMapSecFuncs[i](matchCall);
+ }
+ 
+-static mapsec_u8_t MatchCall_GetMapSec_NPC(match_call_t matchCall)
++static mapsec_u16_t MatchCall_GetMapSec_NPC(match_call_t matchCall)
+ {
+     return matchCall.npc->mapSec;
+ }
+ 
+-static mapsec_u8_t MatchCall_GetMapSec_Trainer(match_call_t matchCall)
++static mapsec_u16_t MatchCall_GetMapSec_Trainer(match_call_t matchCall)
+ {
+     return matchCall.trainer->mapSec;
+ }
+ 
+-static mapsec_u8_t MatchCall_GetMapSec_Wally(match_call_t matchCall)
++static mapsec_u16_t MatchCall_GetMapSec_Wally(match_call_t matchCall)
+ {
+     s32 i;
+ 
+@@ -811,12 +811,12 @@ static mapsec_u8_t MatchCall_GetMapSec_Wally(match_call_t matchCall)
+     return matchCall.wally->locationData[i].mapSec;
+ }
+ 
+-static mapsec_u8_t MatchCall_GetMapSec_Rival(match_call_t matchCall)
++static mapsec_u16_t MatchCall_GetMapSec_Rival(match_call_t matchCall)
+ {
+     return MAPSEC_NONE;
+ }
+ 
+-static mapsec_u8_t MatchCall_GetMapSec_Birch(match_call_t matchCall)
++static mapsec_u16_t MatchCall_GetMapSec_Birch(match_call_t matchCall)
+ {
+     return MAPSEC_NONE;
+ }
+diff --git a/src/pokenav_match_call_list.c b/src/pokenav_match_call_list.c
+index 48640432..3a8c4a47 100755
+--- a/src/pokenav_match_call_list.c
++++ b/src/pokenav_match_call_list.c
+@@ -430,7 +430,7 @@ void BufferMatchCallNameAndDesc(struct PokenavMatchCallEntry *matchCallEntry, u8
+     }
+ }
+ 
+-mapsec_u8_t GetMatchTableMapSectionId(int rematchIndex)
++mapsec_u16_t GetMatchTableMapSectionId(int rematchIndex)
+ {
+     int mapGroup = gRematchTable[rematchIndex].mapGroup;
+     int mapNum = gRematchTable[rematchIndex].mapNum;
+diff --git a/src/pokenav_region_map.c b/src/pokenav_region_map.c
+index f5a91739..37465b2a 100755
+--- a/src/pokenav_region_map.c
++++ b/src/pokenav_region_map.c
+@@ -220,8 +220,7 @@ static u32 HandleRegionMapInput(struct Pokenav_RegionMapMenu *state)
+         state->callback = GetExitRegionMapMenuId;
+         return POKENAV_MAP_FUNC_EXIT;
+     case MAP_INPUT_R_BUTTON:
+-        if (regionMap->mapSecType == MAPSECTYPE_CITY_CANFLY && FlagGet(OW_FLAG_POKE_RIDER)
+-        && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) == TRUE)
++        if (CanFlyToRegionMapDestination(regionMap))
+             return POKENAV_MAP_FUNC_FLY;
+     }
+ 
+@@ -772,8 +771,7 @@ void UpdateRegionMapHelpBarText(void)
+ {
+     struct RegionMap* regionMap = GetSubstructPtr(POKENAV_SUBSTRUCT_REGION_MAP);
+ 
+-    if (regionMap->mapSecType == MAPSECTYPE_CITY_CANFLY && FlagGet(OW_FLAG_POKE_RIDER)
+-        && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType) == TRUE)
++    if (CanFlyToRegionMapDestination(regionMap))
+     {
+         if (IsRegionMapZoomed())
+             PrintHelpBarText(HELPBAR_MAP_ZOOMED_IN_CANFLY);
+diff --git a/src/region_map.c b/src/region_map.c
+index e6e91752..d525d8c3 100644
+--- a/src/region_map.c
++++ b/src/region_map.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#include "horizon_gba_mapsec.h"
++#include "horizon_gba_field_actions.h"
++#include "horizon_gba_world.h"
+ #include "main.h"
+ #include "text.h"
+ #include "menu.h"
+@@ -95,7 +98,7 @@ static u8 GetMapsecType(mapsec_u16_t mapSecId);
+ static mapsec_u16_t CorrectSpecialMapSecId_Internal(mapsec_u16_t mapSecId);
+ static mapsec_u16_t GetTerraOrMarineCaveMapSecId(void);
+ static void GetMarineCaveCoords(u16 *x, u16 *y);
+-static bool32 IsPlayerInAquaHideout(mapsec_u8_t mapSecId);
++static bool32 IsPlayerInAquaHideout(mapsec_u16_t mapSecId);
+ static void GetPositionOfCursorWithinMapSec(void);
+ static bool8 RegionMap_IsMapSecIdInNextRow(u16 y);
+ static void SpriteCB_CursorMapFull(struct Sprite *sprite);
+@@ -212,7 +215,7 @@ static const struct UCoords16 sMarineCaveLocationCoords[MARINE_CAVE_LOCATIONS] =
+     [MARINE_CAVE_COORD(ROUTE_129_EAST)]  = {24, 10}
+ };
+ 
+-static const mapsec_u8_t sMapSecAquaHideoutOld[] =
++static const mapsec_u16_t sMapSecAquaHideoutOld[] =
+ {
+     MAPSEC_AQUA_HIDEOUT_OLD
+ };
+@@ -280,7 +283,7 @@ static const union AnimCmd *const sRegionMapPlayerIconAnimTable[] =
+ };
+ 
+ // Event islands that don't appear on map. (Southern Island does)
+-static const mapsec_u8_t sMapSecIdsOffMap[] =
++static const mapsec_u16_t sMapSecIdsOffMap[] =
+ {
+     MAPSEC_BIRTH_ISLAND,
+     MAPSEC_FARAWAY_ISLAND,
+@@ -1562,7 +1565,7 @@ static void GetMarineCaveCoords(u16 *x, u16 *y)
+ 
+ // Probably meant to be an "IsPlayerInIndoorDungeon" function, but in practice it only has the one mapsec
+ // Additionally, because the mapsec doesnt exist in Emerald, this function always returns FALSE
+-static bool32 IsPlayerInAquaHideout(mapsec_u8_t mapSecId)
++static bool32 IsPlayerInAquaHideout(mapsec_u16_t mapSecId)
+ {
+     u32 i;
+ 
+@@ -1872,7 +1875,8 @@ u8 *GetMapName(u8 *dest, mapsec_u16_t regionMapId, u16 padLength)
+     {
+         str = GetSecretBaseMapName(dest);
+     }
+-    else if (regionMapId < MAPSEC_NONE)
++    else if (HorizonMapsec_IsNamedLocation(regionMapId)
++          && regionMapId < ARRAY_COUNT(gRegionMapEntries) && gRegionMapEntries[regionMapId].name != NULL)
+     {
+         str = StringCopy(dest, gRegionMapEntries[regionMapId].name);
+     }
+@@ -1930,7 +1934,7 @@ bool8 IsRegionMapZoomed(void)
+     return sRegionMap->zoomed;
+ }
+ 
+-bool32 IsEventIslandMapSecId(mapsec_u8_t mapSecId)
++bool32 IsEventIslandMapSecId(mapsec_u16_t mapSecId)
+ {
+     u32 i;
+ 
+@@ -1942,7 +1946,22 @@ bool32 IsEventIslandMapSecId(mapsec_u8_t mapSecId)
+     return FALSE;
+ }
+ 
++static EWRAM_DATA bool8 sFlyFromStartMenu = FALSE;
++static void CB2_OpenFlyMapContinue(void);
++
++void CB2_OpenFlyMapFromStartMenu(void)
++{
++    sFlyFromStartMenu = TRUE;
++    SetMainCallback2(CB2_OpenFlyMapContinue);
++}
++
+ void CB2_OpenFlyMap(void)
++{
++    sFlyFromStartMenu = FALSE;
++    SetMainCallback2(CB2_OpenFlyMapContinue);
++}
++
++static void CB2_OpenFlyMapContinue(void)
+ {
+     switch (gMain.state)
+     {
+@@ -2453,7 +2472,7 @@ static void CB_HandleFlyMapInput(void)
+             DrawFlyDestTextWindow();
+             break;
+         case MAP_INPUT_A_BUTTON:
+-            if (sFlyMap->regionMap.mapSecType == MAPSECTYPE_CITY_CANFLY || sFlyMap->regionMap.mapSecType == MAPSECTYPE_BATTLE_FRONTIER)
++            if (CanFlyToRegionMapDestination(&sFlyMap->regionMap))
+             {
+                 m4aSongNumStart(SE_SELECT);
+                 sFlyMap->choseFlyLocation = TRUE;
+@@ -2486,11 +2505,13 @@ static void CB_ExitFlyMap(void)
+                 struct RegionMap* tempRegionMap = &sFlyMap->regionMap;
+ 
+                 SetFlyDestination(tempRegionMap);
++                if (sFlyFromStartMenu)
++                    gSkipShowMonAnim = TRUE;
+                 ReturnToFieldFromFlyMapSelect();
+             }
+             else
+             {
+-                SetMainCallback2(CB2_ReturnToPartyMenuFromFlyMap);
++                SetMainCallback2(sFlyFromStartMenu ? CB2_ReturnToFieldWithOpenMenu : CB2_ReturnToPartyMenuFromFlyMap);
+             }
+             TRY_FREE_AND_SET_NULL(sFlyMap);
+             FreeAllWindowBuffers();
+@@ -2512,13 +2533,44 @@ u32 FilterFlyDestination(struct RegionMap* regionMap)
+     case MAPSEC_EVER_GRANDE_CITY:
+         return (FlagGet(FLAG_LANDMARK_POKEMON_LEAGUE) && regionMap->posWithinMapSec == 0 ? HEAL_LOCATION_EVER_GRANDE_CITY_POKEMON_LEAGUE : HEAL_LOCATION_EVER_GRANDE_CITY);
+     default:
+-        if (sMapHealLocations[regionMap->mapSecId][2] != HEAL_LOCATION_NONE)
++        if (regionMap->mapSecId < ARRAY_COUNT(sMapHealLocations)
++         && sMapHealLocations[regionMap->mapSecId][2] != HEAL_LOCATION_NONE)
+             return sMapHealLocations[regionMap->mapSecId][2];
+         else
+             return WARP_ID_NONE;
+     }
+ }
+ 
++bool32 CanFlyToRegionMapDestination(struct RegionMap *regionMap)
++{
++    if (!(regionMap->mapSecType == MAPSECTYPE_CITY_CANFLY || regionMap->mapSecType == MAPSECTYPE_BATTLE_FRONTIER)
++     || !HorizonField_CanUseActionHere(HORIZON_ACTION_FLY) || !SetUpFieldMove_Fly())
++        return FALSE;
++
++    u32 destination = FilterFlyDestination(regionMap);
++    u16 section = regionMap->mapSecId;
++    u8 group, map;
++    if (destination != WARP_ID_NONE)
++    {
++        const struct HealLocation *heal = GetHealLocation(destination);
++        if (heal == NULL)
++            return FALSE;
++        group = heal->mapGroup;
++        map = heal->mapNum;
++    }
++    else
++    {
++        if (section >= ARRAY_COUNT(sMapHealLocations))
++            return FALSE;
++        group = sMapHealLocations[section][0];
++        map = sMapHealLocations[section][1];
++    }
++
++    u8 region = HorizonWorld_GetRegionForMap(group, map);
++    return region != HORIZON_REGION_INVALID
++        && region == HorizonWorld_GetRegionForMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
++}
++
+ void SetFlyDestination(struct RegionMap* regionMap)
+ {
+     u32 flyDestination = FilterFlyDestination(regionMap);
+diff --git a/src/scrcmd.c b/src/scrcmd.c
+index cd797fbf..e6865586 100644
+--- a/src/scrcmd.c
++++ b/src/scrcmd.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_field_actions.h"
+ #include "frontier_util.h"
+ #include "battle_setup.h"
+ #include "battle_util.h"
+@@ -2300,7 +2301,32 @@ bool8 ScrCmd_checkfieldmove(struct ScriptContext *ctx)
+     Script_RequestEffects(SCREFF_V1);
+ 
+     gSpecialVar_Result = PARTY_SIZE;
+-    if (doUnlockedCheck && !IsFieldMoveUnlocked(fieldMove))
++    u8 action = HorizonField_ActionForMove(fieldMove);
++    if (action != HORIZON_ACTION_COUNT)
++    {
++        if (!HorizonField_CanUseActionHere(action))
++            return FALSE;
++
++        // A party member can animate an action without knowing the move.
++        // An empty party uses slot 0 and skips the Pokémon animation.
++        gSpecialVar_Result = 0;
++        gSpecialVar_0x8004 = SPECIES_NONE;
++        for (u32 i = 0; i < PARTY_SIZE; i++)
++        {
++            struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
++            enum Species species = GetMonData(mon, MON_DATA_SPECIES);
++            if (species != SPECIES_NONE && !GetMonData(mon, MON_DATA_IS_EGG))
++            {
++                gSpecialVar_Result = i;
++                gSpecialVar_0x8004 = species;
++                break;
++            }
++        }
++        return FALSE;
++    }
++    // Only the fallback indexes the party move table. Script-only actions
++    // such as Whirlpool have already been resolved through their action ID.
++    if (fieldMove >= FIELD_MOVES_COUNT || (doUnlockedCheck && !IsFieldMoveUnlocked(fieldMove)))
+         return FALSE;
+ 
+     move = FieldMove_GetMoveId(fieldMove);
+@@ -2996,7 +3022,7 @@ bool8 ScrCmd_warpspinenter(struct ScriptContext *ctx)
+ bool8 ScrCmd_setmonmetlocation(struct ScriptContext *ctx)
+ {
+     u16 partyIndex = VarGet(ScriptReadHalfword(ctx));
+-    u8 location = ScriptReadByte(ctx);
++    u16 location = ScriptReadHalfword(ctx);
+ 
+     Script_RequestEffects(SCREFF_V1 | SCREFF_SAVE);
+ 
+diff --git a/src/start_menu.c b/src/start_menu.c
+index 648fa837..4ed6c8ef 100644
+--- a/src/start_menu.c
++++ b/src/start_menu.c
+@@ -1,4 +1,6 @@
+ #include "global.h"
++#include "horizon_gba_field_actions.h"
++#include "region_map.h"
+ #include "config/save.h"
+ #include "battle_pike.h"
+ #include "battle_pyramid.h"
+@@ -69,6 +71,7 @@ enum
+     MENU_ACTION_PYRAMID_BAG,
+     MENU_ACTION_DEBUG,
+     MENU_ACTION_DEXNAV,
++    MENU_ACTION_FLY,
+ };
+ 
+ // Save status
+@@ -111,6 +114,7 @@ static bool8 StartMenuBattlePyramidRetireCallback(void);
+ static bool8 StartMenuBattlePyramidBagCallback(void);
+ static bool8 StartMenuDebugCallback(void);
+ static bool8 StartMenuDexNavCallback(void);
++static bool8 StartMenuFlyCallback(void);
+ 
+ // Menu callbacks
+ static bool8 SaveStartCallback(void);
+@@ -187,6 +191,7 @@ static const struct WindowTemplate sWindowTemplate_PyramidPeak = {
+     .baseBlock = 0x8
+ };
+ 
++static const u8 sText_MenuFly[] = _("FLY");
+ static const u8 sText_MenuDebug[] = _("DEBUG");
+ 
+ static const struct MenuAction sStartMenuItems[] =
+@@ -205,6 +210,7 @@ static const struct MenuAction sStartMenuItems[] =
+     [MENU_ACTION_RETIRE_FRONTIER] = {gText_MenuRetire,  {.u8_void = StartMenuBattlePyramidRetireCallback}},
+     [MENU_ACTION_PYRAMID_BAG]     = {gText_MenuBag,     {.u8_void = StartMenuBattlePyramidBagCallback}},
+     [MENU_ACTION_DEBUG]           = {sText_MenuDebug,   {.u8_void = StartMenuDebugCallback}},
++    [MENU_ACTION_FLY]             = {sText_MenuFly,     {.u8_void = StartMenuFlyCallback}},
+     [MENU_ACTION_DEXNAV]          = {gText_MenuDexNav,  {.u8_void = StartMenuDexNavCallback}},
+ };
+ 
+@@ -338,10 +344,14 @@ static void BuildNormalStartMenu(void)
+     if (FlagGet(FLAG_SYS_POKENAV_GET) == TRUE)
+         AddStartMenuAction(MENU_ACTION_POKENAV);
+ 
++    if (HorizonField_CanUseActionHere(HORIZON_ACTION_FLY) && SetUpFieldMove_Fly())
++        AddStartMenuAction(MENU_ACTION_FLY);
++
+     AddStartMenuAction(MENU_ACTION_PLAYER);
+     AddStartMenuAction(MENU_ACTION_SAVE);
+     AddStartMenuAction(MENU_ACTION_OPTION);
+-    AddStartMenuAction(MENU_ACTION_EXIT);
++    if (sNumStartMenuActions < ARRAY_COUNT(sCurrentStartMenuActions))
++        AddStartMenuAction(MENU_ACTION_EXIT);
+ }
+ 
+ static void BuildDebugStartMenu(void)
+@@ -705,6 +715,18 @@ static bool8 StartMenuPokemonCallback(void)
+     return FALSE;
+ }
+ 
++static bool8 StartMenuFlyCallback(void)
++{
++    if (gPaletteFade.active)
++        return FALSE;
++
++    PlayRainStoppingSoundEffect();
++    RemoveExtraStartMenuWindows();
++    CleanupOverworldWindowsAndTilemaps();
++    SetMainCallback2(CB2_OpenFlyMapFromStartMenu);
++    return TRUE;
++}
++
+ static bool8 StartMenuBagCallback(void)
+ {
+     if (!gPaletteFade.active)
+diff --git a/src/trade.c b/src/trade.c
+index ece527d2..7cb61436 100644
+--- a/src/trade.c
++++ b/src/trade.c
+@@ -4566,7 +4566,7 @@ static void CreateInGameTradePokemonInternal(u8 whichPlayerMon, u8 whichInGameTr
+     u32 level = GetLevelFromBoxMonExp(boxmon);
+ 
+     struct Mail mail;
+-    metloc_u8_t metLocation = METLOC_IN_GAME_TRADE;
++    metloc_u16_t metLocation = METLOC_IN_GAME_TRADE;
+     u8 mailNum;
+     struct Pokemon *pokemon = &gParties[B_TRAINER_OPPONENT_A][0];
+ 
+diff --git a/src/tv.c b/src/tv.c
+index 4487e636..2e337013 100644
+--- a/src/tv.c
++++ b/src/tv.c
+@@ -690,6 +690,12 @@ static const u8 sTVSecretBaseSecretsActions[NUM_SECRET_BASE_FLAGS] =
+     SBSECRETS_NUM_STATES                    // SECRET_BASE_UNUSED_FLAG. Odd that this is included, if it were used it would overflow sTVSecretBaseSecretsTextGroup
+ };
+ 
++// TV records retain their one-byte save and link format.
++static mapsec_u8_t GetLegacyTvMapSection(void)
++{
++    return gMapHeader.regionMapSectionId <= 0xFF ? gMapHeader.regionMapSectionId : MAPSEC_DYNAMIC;
++}
++
+ void ClearTVShowData(void)
+ {
+     u8 i, j;
+@@ -879,7 +885,7 @@ void GabbyAndTyAfterInterview(void)
+     gSaveBlock1Ptr->gabbyAndTyData.playerUsedHealingItem2 = gSaveBlock1Ptr->gabbyAndTyData.playerUsedHealingItem;
+     gSaveBlock1Ptr->gabbyAndTyData.playerThrewABall2 = gSaveBlock1Ptr->gabbyAndTyData.playerThrewABall;
+     gSaveBlock1Ptr->gabbyAndTyData.onAir = TRUE;
+-    gSaveBlock1Ptr->gabbyAndTyData.mapnum = gMapHeader.regionMapSectionId;
++    gSaveBlock1Ptr->gabbyAndTyData.mapnum = GetLegacyTvMapSection();
+     IncrementGameStat(GAME_STAT_GOT_INTERVIEWED);
+ }
+ 
+@@ -1066,7 +1072,7 @@ static void InitWorldOfMastersShowAttempt(void)
+     show->worldOfMasters.numPokeCaught++;
+     show->worldOfMasters.caughtPoke = gBattleResults.caughtMonSpecies;
+     show->worldOfMasters.species = gBattleResults.playerMon1Species;
+-    show->worldOfMasters.location = gMapHeader.regionMapSectionId;
++    show->worldOfMasters.location = GetLegacyTvMapSection();
+ }
+ 
+ static void TryPutPokemonTodayFailedOnTheAir(void)
+@@ -1092,7 +1098,7 @@ static void TryPutPokemonTodayFailedOnTheAir(void)
+             show->pokemonTodayFailed.species2 = gBattleResults.lastOpponentSpecies;
+             show->pokemonTodayFailed.nBallsUsed = ballsUsed;
+             show->pokemonTodayFailed.outcome = gBattleOutcome;
+-            show->pokemonTodayFailed.location = gMapHeader.regionMapSectionId;
++            show->pokemonTodayFailed.location = GetLegacyTvMapSection();
+             StringCopy(show->pokemonTodayFailed.playerName, gSaveBlock2Ptr->playerName);
+             StorePlayerIdInRecordMixShow(show);
+             show->pokemonTodayFailed.language = gGameLanguage;
+@@ -1407,7 +1413,7 @@ void TryPutSmartShopperOnAir(void)
+                 show = &gSaveBlock1Ptr->tvShows[sCurTVShowSlot];
+                 show->smartshopperShow.kind = TVSHOW_SMART_SHOPPER;
+                 show->smartshopperShow.active = FALSE; // NOTE: Show is not active until passed via Record Mix.
+-                show->smartshopperShow.shopLocation = gMapHeader.regionMapSectionId;
++                show->smartshopperShow.shopLocation = GetLegacyTvMapSection();
+                 for (i = 0; i < SMARTSHOPPER_NUM_ITEMS; i++)
+                 {
+                     show->smartshopperShow.itemIds[i] = gMartPurchaseHistory[i].itemId;
+@@ -1696,7 +1702,7 @@ void TryPutTodaysRivalTrainerOnAir(void)
+             show->rivalTrainer.dexCount = GetNationalPokedexCount(FLAG_GET_CAUGHT);
+         else
+             show->rivalTrainer.dexCount = GetRegionalPokedexCount(FLAG_GET_CAUGHT);
+-        show->rivalTrainer.location = gMapHeader.regionMapSectionId;
++        show->rivalTrainer.location = GetLegacyTvMapSection();
+         show->rivalTrainer.mapLayoutId = gMapHeader.mapLayoutId;
+         show->rivalTrainer.nSilverSymbols = 0;
+         show->rivalTrainer.nGoldSymbols = 0;
+@@ -1745,7 +1751,7 @@ void TryPutTreasureInvestigatorsOnAir(void)
+         show->treasureInvestigators.kind = TVSHOW_TREASURE_INVESTIGATORS;
+         show->treasureInvestigators.active = FALSE; // NOTE: Show is not active until passed via Record Mix.
+         show->treasureInvestigators.item = gSpecialVar_0x8005;
+-        show->treasureInvestigators.location = gMapHeader.regionMapSectionId;
++        show->treasureInvestigators.location = GetLegacyTvMapSection();
+         show->treasureInvestigators.mapLayoutId = gMapHeader.mapLayoutId;
+         StringCopy(show->treasureInvestigators.playerName, gSaveBlock2Ptr->playerName);
+         StorePlayerIdInRecordMixShow(show);
+@@ -1957,7 +1963,7 @@ void TryPutBreakingNewsOnAir(void)
+         balls = 0;
+         for (i = 0; i < POKEBALL_COUNT; i++)
+             balls += gBattleResults.catchAttempts[i];
+-        show->breakingNews.location = gMapHeader.regionMapSectionId;
++        show->breakingNews.location = GetLegacyTvMapSection();
+         StringCopy(show->breakingNews.playerName, gSaveBlock2Ptr->playerName);
+         show->breakingNews.poke1Species = gBattleResults.playerMon1Species;
+         switch (gBattleOutcome)
+diff --git a/test/battle/item_effect/increase_stat.c b/test/battle/item_effect/increase_stat.c
+index 28d769b7..97771fbe 100644
+--- a/test/battle/item_effect/increase_stat.c
++++ b/test/battle/item_effect/increase_stat.c
+@@ -293,7 +293,7 @@ SINGLE_BATTLE_TEST("Max Mushrooms raises battler's Speed stat", s16 damage)
+ SINGLE_BATTLE_TEST("Using X items in battle raises Friendship", s16 damage)
+ {
+     u32 startingFriendship;
+-    u8 metLocation = GetCurrentRegionMapSectionId() + 1;
++    u16 metLocation = GetCurrentRegionMapSectionId() + 1;
+ 
+     PARAMETRIZE { startingFriendship = 0; }
+     PARAMETRIZE { startingFriendship = X_ITEM_MAX_FRIENDSHIP; }
+@@ -316,7 +316,7 @@ SINGLE_BATTLE_TEST("Using X items in battle raises Friendship", s16 damage)
+ SINGLE_BATTLE_TEST("Using X items in battle where Pokemon was met raises Friendship with a bonus", s16 damage)
+ {
+     u32 startingFriendship;
+-    u8 metLocation = GetCurrentRegionMapSectionId();
++    u16 metLocation = GetCurrentRegionMapSectionId();
+ 
+     PARAMETRIZE { startingFriendship = 0; }
+     PARAMETRIZE { startingFriendship = X_ITEM_MAX_FRIENDSHIP; }
+diff --git a/tools/mapjson/mapjson.cpp b/tools/mapjson/mapjson.cpp
+index d05467ab..c066fafe 100644
+--- a/tools/mapjson/mapjson.cpp
++++ b/tools/mapjson/mapjson.cpp
+@@ -165,9 +165,15 @@ string generate_map_header_text(Json map_data, Json layouts_data) {
+     text << "\t.2byte " << json_to_string(map_data, "music") << "\n";
+ 
+     text << "\t.2byte " << json_to_string(layout, "id") << "\n"
+-         << "\t.byte "  << json_to_string(map_data, "region_map_section") << "\n"
+-         << "\t.byte "  << json_to_string(map_data, "weather") << "\n"
+-         << "\t.byte "  << json_to_string(map_data, "map_type") << "\n";
++         << "\t.2byte " << json_to_string(map_data, "region_map_section") << "\n";
++
++    if (!map_data["night_music"].is_null())
++        text << "\t.2byte " << json_to_string(map_data, "night_music") << "\n";
++    else
++        text << "\t.2byte MUS_NONE\n";
++
++    text << "\t.byte " << json_to_string(map_data, "weather") << "\n"
++         << "\t.byte " << json_to_string(map_data, "map_type") << "\n";
+ 
+     string floor_number = json_to_string(map_data, "floor_number", true);
+     if (floor_number.empty())
+@@ -175,11 +181,6 @@ string generate_map_header_text(Json map_data, Json layouts_data) {
+     else
+         text << "\t.byte " << floor_number << "\n";
+ 
+-    if (!map_data["night_music"].is_null())
+-        text << "\t.2byte " << json_to_string(map_data, "night_music") << "\n";
+-    else
+-        text << "\t.2byte MUS_NONE\n";
+-
+     if (version == "ruby")
+         text << "\t.byte " << json_to_string(map_data, "show_map_name") << "\n";
+     else if (version == "emerald" || version == "firered")
+@@ -196,7 +197,8 @@ string generate_map_header_text(Json map_data, Json layouts_data) {
+         text << "requires_flash=" << json_to_string(map_data, "requires_flash") << "\n";
+     }
+ 
+-     text << "\t.byte " << json_to_string(map_data, "battle_scene") << "\n\n";
++    text << "\t.byte " << json_to_string(map_data, "battle_scene") << "\n"
++         << "\t.balign 4, 0\n\n";
+ 
+     return text.str();
+ }

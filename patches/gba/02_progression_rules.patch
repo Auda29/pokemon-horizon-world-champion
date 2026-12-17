@@ -1,0 +1,1103 @@
+diff --git a/include/battle_util.h b/include/battle_util.h
+index 1473c7e..4b7e945 100644
+--- a/include/battle_util.h
++++ b/include/battle_util.h
+@@ -80,6 +80,7 @@ void CancelMultiTurnMoves(enum BattlerId battler);
+ bool32 IsLastMonToMove(enum BattlerId battler);
+ void PrepareStringBattleWithWait(enum StringID stringId, enum BattlerId battler);
+ void PrepareStringBattle(enum StringID stringId, enum BattlerId battler);
++enum BattlerId GetBattlerFromPlayerPartyId(u32 partyId);
+ void ResetSentPokesToOpponentValue(void);
+ void OpponentSwitchInResetSentPokesToOpponentValue(enum BattlerId battler);
+ void UpdateSentPokesToOpponentValue(enum BattlerId battler);
+diff --git a/include/constants/move_relearner.h b/include/constants/move_relearner.h
+index 61aeaa84..75c557c4 100644
+--- a/include/constants/move_relearner.h
++++ b/include/constants/move_relearner.h
+@@ -13,6 +13,7 @@ enum MoveRelearnerStates
+     MOVE_RELEARNER_EGG_MOVES,
+     MOVE_RELEARNER_TM_MOVES,
+     MOVE_RELEARNER_TUTOR_MOVES,
++    MOVE_RELEARNER_DAYCARE_EGG_MOVES,
+     MOVE_RELEARNER_COUNT,
+ };
+ 
+diff --git a/src/battle_controller_player.c b/src/battle_controller_player.c
+index 7553ca6..1a3ff22 100644
+--- a/src/battle_controller_player.c
++++ b/src/battle_controller_player.c
+@@ -1384,6 +1384,7 @@ void Task_PlayerController_RestoreBgmAfterCry(u8 taskId)
+ #define tExpTask_battler        data[2]
+ #define tExpTask_gainedExp_1    data[3]
+ #define tExpTask_gainedExp_2    data[4] // Stored as two half-words containing a word.
++#define tExpTask_expBattler     data[5]
+ #define tExpTask_frames         data[10]
+ 
+ static void DynamaxModifyHPLevelUp(struct Pokemon *mon, enum BattlerId battler, u32 oldMaxHP)
+@@ -1404,8 +1405,11 @@ static void Task_GiveExpToMon(u8 taskId)
+     u32 monId = (u8)(gTasks[taskId].tExpTask_monId);
+     enum BattlerId battler = gTasks[taskId].tExpTask_battler;
+     s32 gainedExp = GetTaskExpValue(taskId);
++    enum BattlerId expBattler = GetBattlerFromPlayerPartyId(monId);
+ 
+-    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES || monId != gBattlerPartyIndexes[battler]) // Give exp without moving the expbar.
++    gTasks[taskId].tExpTask_expBattler = expBattler;
++
++    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES || expBattler != battler) // Give exp without moving the expbar.
+     {
+         struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][monId];
+         enum Species species = GetMonData(mon, MON_DATA_SPECIES);
+@@ -1422,14 +1426,13 @@ static void Task_GiveExpToMon(u8 taskId)
+             CalculateMonStats(mon);
+ 
+             // Reapply Dynamax HP multiplier after stats are recalculated.
+-            if (GetActiveGimmick(battler) == GIMMICK_DYNAMAX && monId == gBattlerPartyIndexes[battler])
+-                DynamaxModifyHPLevelUp(mon, battler, oldMaxHP);
++            if (expBattler != MAX_BATTLERS_COUNT && GetActiveGimmick(expBattler) == GIMMICK_DYNAMAX)
++                DynamaxModifyHPLevelUp(mon, expBattler, oldMaxHP);
+ 
+             gainedExp -= nextLvlExp - currExp;
+             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, RET_VALUE_LEVELED_UP, (B_LEVEL_UP_NOTIFICATION >= GEN_9) ? 0 : gainedExp);
+ 
+-            if (IsDoubleBattle() == TRUE
+-             && (monId == gBattlerPartyIndexes[battler] || monId == gBattlerPartyIndexes[GetPartnerBattler(battler)]))
++            if (IsDoubleBattle() && expBattler != MAX_BATTLERS_COUNT)
+                 gTasks[taskId].func = Task_LaunchLvlUpAnim;
+             else
+                 gTasks[taskId].func = Task_SetControllerToWaitForString;
+@@ -1508,7 +1511,7 @@ static void Task_GiveExpWithExpBar(u8 taskId)
+                 CalculateMonStats(mon);
+ 
+                 // Reapply Dynamax HP multiplier after stats are recalculated.
+-                if (GetActiveGimmick(battler) == GIMMICK_DYNAMAX && monId == gBattlerPartyIndexes[battler])
++                if (GetActiveGimmick(battler) == GIMMICK_DYNAMAX)
+                     DynamaxModifyHPLevelUp(mon, battler, oldMaxHP);
+ 
+                 gainedExp -= expOnNextLvl - currExp;
+@@ -1528,11 +1531,7 @@ static void Task_GiveExpWithExpBar(u8 taskId)
+ 
+ static void Task_LaunchLvlUpAnim(u8 taskId)
+ {
+-    enum BattlerId battler = gTasks[taskId].tExpTask_battler;
+-    u8 monIndex = gTasks[taskId].tExpTask_monId;
+-
+-    if (IsDoubleBattle() == TRUE && monIndex == gBattlerPartyIndexes[GetPartnerBattler(battler)])
+-        battler ^= BIT_FLANK;
++    enum BattlerId battler = gTasks[taskId].tExpTask_expBattler;
+ 
+     InitAndLaunchSpecialAnimation(battler, battler, battler, B_ANIM_LVL_UP);
+     gTasks[taskId].func = Task_UpdateLvlInHealthbox;
+@@ -1540,16 +1539,12 @@ static void Task_LaunchLvlUpAnim(u8 taskId)
+ 
+ static void Task_UpdateLvlInHealthbox(u8 taskId)
+ {
+-    enum BattlerId battler = gTasks[taskId].tExpTask_battler;
++    u8 monIndex = gTasks[taskId].tExpTask_monId;
++    enum BattlerId battler = gTasks[taskId].tExpTask_expBattler;
+ 
+     if (!gBattleSpritesDataPtr->healthBoxesData[battler].specialAnimActive)
+     {
+-        u8 monIndex = gTasks[taskId].tExpTask_monId;
+-
+-        if (IsDoubleBattle() == TRUE && monIndex == gBattlerPartyIndexes[GetPartnerBattler(battler)])
+-            UpdateHealthboxAttribute(gHealthboxSpriteIds[GetPartnerBattler(battler)], &gParties[B_TRAINER_PLAYER][monIndex], HEALTHBOX_ALL);
+-        else
+-            UpdateHealthboxAttribute(gHealthboxSpriteIds[battler], &gParties[B_TRAINER_PLAYER][monIndex], HEALTHBOX_ALL);
++        UpdateHealthboxAttribute(gHealthboxSpriteIds[battler], &gParties[B_TRAINER_PLAYER][monIndex], HEALTHBOX_ALL);
+ 
+         gTasks[taskId].func = Task_SetControllerToWaitForString;
+     }
+@@ -2214,6 +2209,7 @@ void PlayerHandleExpUpdate(enum BattlerId battler)
+ #undef tExpTask_battler
+ #undef tExpTask_gainedExp_1
+ #undef tExpTask_gainedExp_2
++#undef tExpTask_expBattler
+ #undef tExpTask_frames
+ 
+ static void PlayerHandleStatusXor(enum BattlerId battler)
+diff --git a/src/battle_script_commands.c b/src/battle_script_commands.c
+index c2cbdb8..e8dd560 100644
+--- a/src/battle_script_commands.c
++++ b/src/battle_script_commands.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_rules.h"
+ #include "battle.h"
+ #include "battle_hold_effects.h"
+ #include "battle_message.h"
+@@ -2094,8 +2095,6 @@ static void Cmd_jumpbasedontype(void)
+     }
+ }
+ 
+-FEATURE_FLAG_ASSERT(I_EXP_SHARE_FLAG, YouNeedToSetTheExpShareFlagToAnUnusedFlag);
+-
+ static bool32 BattleTypeAllowsExp(void)
+ {
+     if (RECORDED_WILD_BATTLE)
+@@ -2119,24 +2118,10 @@ static enum HoldEffect GetMonHoldEffect(struct Pokemon *mon)
+     return GetItemHoldEffect(item);
+ }
+ 
+-static enum BattlerId GetBattlerFromPlayerPartyId(u32 partyId)
+-{
+-    if (gBattlerPartyIndexes[B_BATTLER_0] == partyId && !(gAbsentBattlerFlags & 1))
+-        return B_BATTLER_0;
+-    if (!IsDoubleBattle())
+-        return MAX_BATTLERS_COUNT;
+-    if (!BattlerIsPlayer(B_BATTLER_2))
+-        return MAX_BATTLERS_COUNT;
+-    if (gBattlerPartyIndexes[B_BATTLER_2] == partyId && !(gAbsentBattlerFlags & 4))
+-        return B_BATTLER_2;
+-    return MAX_BATTLERS_COUNT;
+-}
+-
+ static void Cmd_getexp(void)
+ {
+     CMD_ARGS(u8 battler);
+ 
+-    enum HoldEffect holdEffect;
+     s32 stringId;
+     u8 *expMonId = &gBattleStruct->expGetterMonId;
+     u32 currLvl;
+@@ -2169,102 +2154,49 @@ static void Cmd_getexp(void)
+     case 1: // calculate experience points to redistribute
+         {
+             u32 orderId = 0;
+-            u32 calculatedExp = 0;
+-            u32 *exp = &gBattleStruct->expValue;
+             u32 sentInBits = gSentPokesToOpponent[(gBattlerFainted & 2) >> 1];
+-            u32 expShareBits = 0;
+-            s32 viaSentIn = 0;
+-            s32 viaExpShare = 0;
++            bool8 sharing = HorizonRules_IsExpShareActive();
+ 
++            // Participants keep native message/level-up ordering ahead of party sharing.
+             for (u32 i = 0; i < PARTY_SIZE; i++)
+             {
+-                if (!IsValidForBattle(&gParties[B_TRAINER_PLAYER][i]))
+-                    continue;
+-                if ((1u << i) & sentInBits)
+-                    viaSentIn++;
+-
+-                holdEffect = GetMonHoldEffect(&gParties[B_TRAINER_PLAYER][i]);
+-                if (holdEffect == HOLD_EFFECT_EXP_SHARE || IsGen6ExpShareEnabled())
+-                {
+-                    expShareBits |= 1u << i;
+-                    viaExpShare++;
+-                }
+-            }
+-            // Get order of mons getting exp: 1. all mons via sent in, 2. all mons via exp share
+-            for (u32 i = 0; i < PARTY_SIZE; i++)
+-            {
+-                if ((1u << i) & sentInBits)
++                if ((sentInBits & (1u << i)) && IsValidForBattle(&gParties[B_TRAINER_PLAYER][i]))
+                     gBattleStruct->expGettersOrder[orderId++] = i;
+             }
+-            for (u32 i = 0; i < PARTY_SIZE; i++)
++            for (u32 i = 0; sharing && i < PARTY_SIZE; i++)
+             {
+-                if (!((1u << i) & sentInBits) && (1u << i) & expShareBits)
++                if (!(sentInBits & (1u << i)) && IsValidForBattle(&gParties[B_TRAINER_PLAYER][i]))
+                     gBattleStruct->expGettersOrder[orderId++] = i;
+             }
+             if (orderId < PARTY_SIZE)
+                 gBattleStruct->expGettersOrder[orderId] = PARTY_SIZE;
+ 
+-            calculatedExp = gSpeciesInfo[faintedSpecies].expYield * gBattleMons[gBattlerFainted].level;
+-            if (GetConfig(B_SCALED_EXP) >= GEN_5 && GetConfig(B_SCALED_EXP) != GEN_6)
+-                calculatedExp /= 5;
+-            else
+-                calculatedExp /= 7;
+-
+-            if (GetConfig(B_TRAINER_EXP_MULTIPLIER) <= GEN_7 && gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+-                calculatedExp = (calculatedExp * 150) / 100;
+-
+-            if (GetConfig(B_SPLIT_EXP) < GEN_6)
+-            {
+-                if (viaExpShare) // at least one mon is getting exp via exp share
+-                {
+-                    *exp = SAFE_DIV(calculatedExp / 2, viaSentIn);
+-                    if (*exp == 0)
+-                        *exp = 1;
+-
+-                    gBattleStruct->expShareExpValue = calculatedExp / 2 / viaExpShare;
+-                    if (gBattleStruct->expShareExpValue == 0)
+-                        gBattleStruct->expShareExpValue = 1;
+-                }
+-                else
+-                {
+-                    *exp = SAFE_DIV(calculatedExp, viaSentIn);
+-                    if (*exp == 0)
+-                        *exp = 1;
+-                    gBattleStruct->expShareExpValue = 0;
+-                }
+-            }
+-            else
+-            {
+-                *exp = calculatedExp;
+-                gBattleStruct->expShareExpValue = calculatedExp / 2;
+-                if (gBattleStruct->expShareExpValue == 0)
+-                    gBattleStruct->expShareExpValue = 1;
+-            }
+-
++            gBattleStruct->expValue = gSpeciesInfo[faintedSpecies].expYield * gBattleMons[gBattlerFainted].level / 7;
+             gBattleScripting.getexpState++;
+             gBattleStruct->expOrderId = 0;
+             *expMonId = gBattleStruct->expGettersOrder[0];
+             gBattleStruct->expSentInMons = sentInBits;
++            if (orderId == 0)
++            {
++                gBattleScripting.getexpState = 6;
++                break;
++            }
+         }
+         // fall through
+     case 2: // set exp value to the poke in expgetter_id and print message
+         if (gBattleControllerExecFlags == 0)
+         {
+             bool32 wasSentOut = (gBattleStruct->expSentInMons & (1u << *expMonId)) != 0;
+-            holdEffect = GetMonHoldEffect(&gParties[B_TRAINER_PLAYER][*expMonId]);
++            struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][*expMonId];
++            gBattleStruct->battlerExpReward = HorizonRules_ComputeBattleExpGain(
++                mon, gBattleStruct->expValue, wasSentOut, TRUE, (gBattleTypeFlags & BATTLE_TYPE_TRAINER) != 0);
+ 
+-            if ((holdEffect != HOLD_EFFECT_EXP_SHARE && !wasSentOut && !IsGen6ExpShareEnabled())
+-             || GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_SPECIES_OR_EGG) == SPECIES_EGG)
+-            {
+-                gBattleScripting.getexpState = 5;
+-                gBattleStruct->battlerExpReward = 0;
+-            }
+-            else if (GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_LEVEL) == MAX_LEVEL)
++            if (GetMonData(mon, MON_DATA_LEVEL) < MAX_LEVEL)
++                MonGainEVs(mon, faintedSpecies);
++
++            if (gBattleStruct->battlerExpReward == 0)
+             {
+                 gBattleScripting.getexpState = 5;
+-                gBattleStruct->battlerExpReward = 0;
+-                if (B_MAX_LEVEL_EV_GAINS >= GEN_5)
+-                    MonGainEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
+             }
+             else
+             {
+@@ -2280,60 +2212,22 @@ static void Cmd_getexp(void)
+                     gBattleStruct->wildVictorySong++;
+                 }
+ 
+-                if (IsValidForBattle(&gParties[B_TRAINER_PLAYER][*expMonId]))
+-                {
+-                    if (wasSentOut)
+-                        gBattleStruct->battlerExpReward = GetSoftLevelCapExpValue(gParties[B_TRAINER_PLAYER][*expMonId].level, gBattleStruct->expValue);
+-                    else
+-                        gBattleStruct->battlerExpReward = 0;
+-
+-                    if ((holdEffect == HOLD_EFFECT_EXP_SHARE || IsGen6ExpShareEnabled())
+-                        && (B_SPLIT_EXP < GEN_6 || gBattleStruct->battlerExpReward == 0)) // only give exp share bonus in later gens if the mon wasn't sent out
+-                    {
+-                        gBattleStruct->battlerExpReward += GetSoftLevelCapExpValue(gParties[B_TRAINER_PLAYER][*expMonId].level, gBattleStruct->expShareExpValue);
+-                    }
+-
+-                    ApplyExperienceMultipliers(&gBattleStruct->battlerExpReward, *expMonId, gBattlerFainted);
+-
+-                    if (B_EXP_CAP_TYPE == EXP_CAP_HARD && gBattleStruct->battlerExpReward != 0)
+-                    {
+-                        enum GrowthRate growthRate = gSpeciesInfo[GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_SPECIES)].growthRate;
+-                        u32 currentExp = GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_EXP);
+-                        u32 levelCap = GetCurrentLevelCap();
+-
+-                        if (GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_LEVEL) >= levelCap)
+-                            gBattleStruct->battlerExpReward = 0;
+-                        else if (gExperienceTables[growthRate][levelCap] < currentExp + gBattleStruct->battlerExpReward)
+-                            gBattleStruct->battlerExpReward = gExperienceTables[growthRate][levelCap] - currentExp;
+-                    }
+-
+-                    if (IsTradedMon(&gParties[B_TRAINER_PLAYER][*expMonId]))
+-                    {
+-                        stringId = STRINGID_ABOOSTED;
+-                    }
+-                    else
+-                    {
+-                        stringId = STRINGID_EMPTYSTRING4;
+-                    }
+-
+-                    PREPARE_MON_NICK_WITH_PREFIX_BUFFER(gBattleTextBuff1, 0, *expMonId);
+-                    // buffer 'gained' or 'gained a boosted'
+-                    PREPARE_STRING_BUFFER(gBattleTextBuff2, stringId);
+-                    PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff3, 6, gBattleStruct->battlerExpReward);
+-
+-                    if (wasSentOut || holdEffect == HOLD_EFFECT_EXP_SHARE)
+-                    {
+-                        PrepareStringBattle(STRINGID_PKMNGAINEDEXP, 0);
+-                    }
+-                    else if (IsGen6ExpShareEnabled() && !gBattleStruct->teamGotExpMsgPrinted) // Print 'the rest of your team got exp' message once, when all of the sent-in mons were given experience
+-                    {
+-                        gLastUsedItem = ITEM_EXP_SHARE;
+-                        PrepareStringBattle(STRINGID_TEAMGAINEDEXP, 0);
+-                        gBattleStruct->teamGotExpMsgPrinted = TRUE;
+-                    }
++                stringId = IsTradedMon(mon) ? STRINGID_ABOOSTED : STRINGID_EMPTYSTRING4;
++                PREPARE_MON_NICK_WITH_PREFIX_BUFFER(gBattleTextBuff1, 0, *expMonId);
++                PREPARE_STRING_BUFFER(gBattleTextBuff2, stringId);
++                PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff3, 6, gBattleStruct->battlerExpReward);
+ 
+-                    MonGainEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
++                if (wasSentOut)
++                {
++                    PrepareStringBattle(STRINGID_PKMNGAINEDEXP, 0);
++                }
++                else if (!gBattleStruct->teamGotExpMsgPrinted)
++                {
++                    gLastUsedItem = ITEM_EXP_SHARE;
++                    PrepareStringBattle(STRINGID_TEAMGAINEDEXP, 0);
++                    gBattleStruct->teamGotExpMsgPrinted = TRUE;
+                 }
++
+                 gBattleScripting.getexpState++;
+             }
+         }
+@@ -3802,22 +3696,10 @@ static void Cmd_handlelearnnewmove(void)
+     }
+     else
+     {
+-        enum BattlerId battler = GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
++        enum BattlerId battler = GetBattlerFromPlayerPartyId(monId);
+ 
+-        if (gBattlerPartyIndexes[battler] == monId
+-            && !(gBattleMons[battler].volatiles.transformed))
+-        {
++        if (battler != MAX_BATTLERS_COUNT && !gBattleMons[battler].volatiles.transformed)
+             GiveMoveToBattleMon(&gBattleMons[battler], learnMove);
+-        }
+-        if (IsDoubleBattle())
+-        {
+-            battler = GetBattlerAtPosition(B_POSITION_PLAYER_RIGHT);
+-            if (gBattlerPartyIndexes[battler] == monId
+-                && !(gBattleMons[battler].volatiles.transformed))
+-            {
+-                GiveMoveToBattleMon(&gBattleMons[battler], learnMove);
+-            }
+-        }
+ 
+         gBattlescriptCurrInstr = cmd->learnedMovePtr;
+     }
+@@ -3910,17 +3792,11 @@ static void Cmd_yesnoboxlearnmove(void)
+                     RemoveMonPPBonus(&gParties[B_TRAINER_PLAYER][gBattleStruct->expGetterMonId], movePosition);
+                     SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][gBattleStruct->expGetterMonId], gMoveToLearn, movePosition);
+ 
+-                    if (gBattlerPartyIndexes[0] == gBattleStruct->expGetterMonId && MOVE_IS_PERMANENT(0, movePosition))
++                    enum BattlerId battler = GetBattlerFromPlayerPartyId(gBattleStruct->expGetterMonId);
++                    if (battler != MAX_BATTLERS_COUNT && MOVE_IS_PERMANENT(battler, movePosition))
+                     {
+-                        RemoveBattleMonPPBonus(&gBattleMons[0], movePosition);
+-                        SetBattleMonMoveSlot(&gBattleMons[0], gMoveToLearn, movePosition);
+-                    }
+-                    if (IsDoubleBattle()
+-                        && gBattlerPartyIndexes[2] == gBattleStruct->expGetterMonId
+-                        && MOVE_IS_PERMANENT(2, movePosition))
+-                    {
+-                        RemoveBattleMonPPBonus(&gBattleMons[2], movePosition);
+-                        SetBattleMonMoveSlot(&gBattleMons[2], gMoveToLearn, movePosition);
++                        RemoveBattleMonPPBonus(&gBattleMons[battler], movePosition);
++                        SetBattleMonMoveSlot(&gBattleMons[battler], gMoveToLearn, movePosition);
+                     }
+                 }
+             }
+@@ -4712,12 +4588,7 @@ static void SpriteCB_MonIconOnLvlUpBanner(struct Sprite *sprite)
+ 
+ static bool32 IsMonGettingExpSentOut(void)
+ {
+-    if (gBattlerPartyIndexes[0] == gBattleStruct->expGetterMonId)
+-        return TRUE;
+-    if (IsDoubleBattle() && gBattlerPartyIndexes[2] == gBattleStruct->expGetterMonId)
+-        return TRUE;
+-
+-    return FALSE;
++    return GetBattlerFromPlayerPartyId(gBattleStruct->expGetterMonId) != MAX_BATTLERS_COUNT;
+ }
+ 
+ static void Cmd_resetsentmonsvalue(void)
+@@ -10594,14 +10465,9 @@ void BS_ResetSwitchInAbilityBits(void)
+ void BS_UpdateChoiceMoveOnLvlUp(void)
+ {
+     NATIVE_ARGS();
+-    if (gBattlerPartyIndexes[0] == gBattleStruct->expGetterMonId || gBattlerPartyIndexes[2] == gBattleStruct->expGetterMonId)
++    enum BattlerId battler = GetBattlerFromPlayerPartyId(gBattleStruct->expGetterMonId);
++    if (battler != MAX_BATTLERS_COUNT)
+     {
+-        enum BattlerId battler;
+-        if (gBattlerPartyIndexes[0] == gBattleStruct->expGetterMonId)
+-            battler = 0;
+-        else
+-            battler = 2;
+-
+         u32 moveIndex;
+         for (moveIndex = 0; moveIndex < MAX_MON_MOVES; moveIndex++)
+         {
+diff --git a/src/battle_setup.c b/src/battle_setup.c
+index 959a226a..052d9664 100644
+--- a/src/battle_setup.c
++++ b/src/battle_setup.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_rules.h"
+ #include "data.h"
+ #include "main.h"
+ #include "battle.h"
+@@ -2188,7 +2189,7 @@ void SetMultiTrainerBattle(struct ScriptContext *ctx)
+     gPartnerTrainerId = TRAINER_PARTNER(ScriptReadHalfword(ctx));
+ };
+ 
+-void CreateNPCTrainerPartyFromTrainer(struct Pokemon *party, const struct Trainer *trainer)
++static void CreateTrainerParty(struct Pokemon *party, const struct Trainer *trainer, u16 trainerNum, bool32 scale)
+ {
+     s32 i;
+     u8 monsCount;
+@@ -2207,19 +2208,51 @@ void CreateNPCTrainerPartyFromTrainer(struct Pokemon *party, const struct Traine
+     MakeTrainerGenerator(trainerGen, trainer);
+     DoTrainerPartyPool(trainer, monIndices, monsCount, gBattleTypeFlags);
+ 
+-    for (i = 0; i < monsCount; i++)
++    const struct HorizonTrainerTeam *team = scale ? HorizonRules_GetTrainerTeam(trainerNum) : NULL;
++    u8 partySize = team != NULL ? team->size : monsCount;
++    if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS && (B_MULTI_HALF_TEAMS || trainer->multiTeamSize == MULTI_TEAM_SIZE_HALF))
++        partySize = min(partySize, PARTY_SIZE / 2);
++
++    for (i = 0; i < partySize; i++)
+     {
+-        u32 monIndex = monIndices[i];
+-        GenerateMonFromTrainerMon(&party[i], &trainer->party[monIndex], trainerGen);
++        if (!scale)
++        {
++            GenerateMonFromTrainerMon(&party[i], &trainer->party[monIndices[i]], trainerGen);
++            continue;
++        }
++
++        struct TrainerMon entry = {0};
++        if (monsCount != 0)
++        {
++            u32 templateIdx = min(i, monsCount - 1);
++            if (team != NULL && i == partySize - 1)
++                templateIdx = monsCount - 1; // Preserve Silver's native counterstarter.
++            entry = trainer->party[monIndices[templateIdx]];
++        }
++        HorizonRules_PrepareTrainerMon(&entry, trainerNum, i, partySize);
++        GenerateMonFromTrainerMon(&party[i], &entry, trainerGen);
++        HorizonRules_ResetTrainerMovesForLevel(&party[i]);
++        if (i == partySize - 1)
++            HorizonRules_SetTrainerAceMove(&party[i], trainerNum);
+     }
+     Free(trainerGen);
+ }
+ 
++void CreateNPCTrainerPartyFromTrainer(struct Pokemon *party, const struct Trainer *trainer)
++{
++    CreateTrainerParty(party, trainer, TRAINER_NONE, FALSE);
++}
++
+ static void CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum)
+ {
++    bool32 scale = !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED
++        | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_CATCH_TUTORIAL | BATTLE_TYPE_FIRST_BATTLE
++        | BATTLE_TYPE_SAFARI | BATTLE_TYPE_TRAINER_HILL | BATTLE_TYPE_EREADER_TRAINER
++        | BATTLE_TYPE_SECRET_BASE));
++
+     if (!GetTrainerStructFromId(trainerNum)->overrideTrainer)
+     {
+-        CreateNPCTrainerPartyFromTrainer(party, GetTrainerStructFromId(trainerNum));
++        CreateTrainerParty(party, GetTrainerStructFromId(trainerNum), trainerNum, scale);
+         return;
+     }
+ 
+@@ -2232,9 +2265,16 @@ static void CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum)
+     tempTrainer.poolSize = origTrainer->poolSize;
+     if (tempTrainer.partySize == 0)
+         tempTrainer.partySize = origTrainer->partySize;
+-    CreateNPCTrainerPartyFromTrainer(party, (const struct Trainer *)(&tempTrainer));
++    CreateTrainerParty(party, &tempTrainer, trainerNum, scale);
+ }
+ 
++#if TESTING
++void Test_CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum)
++{
++    CreateNPCTrainerParty(party, trainerNum);
++}
++#endif
++
+ void CreateTrainerPartyForPlayer(void)
+ {
+     Script_RequestEffects(SCREFF_V1);
+diff --git a/src/battle_util.c b/src/battle_util.c
+index acf90d6..37f2706 100644
+--- a/src/battle_util.c
++++ b/src/battle_util.c
+@@ -1280,6 +1280,19 @@ void PrepareStringBattle(enum StringID stringId, enum BattlerId battler)
+     MarkBattlerForControllerExec(battler);
+ }
+ 
++enum BattlerId GetBattlerFromPlayerPartyId(u32 partyId)
++{
++    // Party indexes are local to each trainer, including an in-game partner.
++    for (enum BattlerId battler = 0; battler < gBattlersCount; battler++)
++    {
++        if (GetBattlerTrainer(battler) == B_TRAINER_PLAYER
++            && gBattlerPartyIndexes[battler] == partyId
++            && !(gAbsentBattlerFlags & (1u << battler)))
++            return battler;
++    }
++    return MAX_BATTLERS_COUNT;
++}
++
+ void ResetSentPokesToOpponentValue(void)
+ {
+     s32 i;
+@@ -1289,7 +1302,10 @@ void ResetSentPokesToOpponentValue(void)
+     gSentPokesToOpponent[1] = 0;
+ 
+     for (i = 0; i < gBattlersCount; i += 2)
+-        bits |= 1u << gBattlerPartyIndexes[i];
++    {
++        if (GetBattlerTrainer(i) == B_TRAINER_PLAYER)
++            bits |= 1u << gBattlerPartyIndexes[i];
++    }
+ 
+     for (i = 1; i < gBattlersCount; i += 2)
+         gSentPokesToOpponent[(i & BIT_FLANK) >> 1] = bits;
+@@ -1307,7 +1323,7 @@ void OpponentSwitchInResetSentPokesToOpponentValue(enum BattlerId battler)
+ 
+         for (i = 0; i < gBattlersCount; i += 2)
+         {
+-            if (!(gAbsentBattlerFlags & (1u << i)))
++            if (!(gAbsentBattlerFlags & (1u << i)) && GetBattlerTrainer(i) == B_TRAINER_PLAYER)
+                 bits |= 1u << gBattlerPartyIndexes[i];
+         }
+         gSentPokesToOpponent[flank] = bits;
+@@ -1320,10 +1336,10 @@ void UpdateSentPokesToOpponentValue(enum BattlerId battler)
+     {
+         OpponentSwitchInResetSentPokesToOpponentValue(battler);
+     }
+-    else
++    else if (GetBattlerTrainer(battler) == B_TRAINER_PLAYER)
+     {
+-        s32 i;
+-        for (i = 1; i < gBattlersCount; i++)
++        // Partners have their own party; their slot numbers do not index the player's.
++        for (s32 i = 1; i < gBattlersCount; i += 2)
+             gSentPokesToOpponent[(i & BIT_FLANK) >> 1] |= 1u << gBattlerPartyIndexes[battler];
+     }
+ }
+diff --git a/src/data/gimmicks.h b/src/data/gimmicks.h
+index 0ffcb6c7..9eb659aa 100644
+--- a/src/data/gimmicks.h
++++ b/src/data/gimmicks.h
+@@ -1,6 +1,9 @@
+ #include "graphics/gimmicks.h"
+ 
+-// Gimmick data
++// Horizon's Gen-IV profile has no selectable gimmicks. Leave both the
++// eligibility and activation callbacks unset, including for scripted AI.
++// Primal Reversion is a separate switch-in form change, disabled by the
++// profile's P_PRIMAL_REVERSIONS setting.
+ 
+ const struct GimmickInfo gGimmicksInfo[GIMMICKS_COUNT] =
+ {
+@@ -12,8 +15,6 @@ const struct GimmickInfo gGimmicksInfo[GIMMICKS_COUNT] =
+         .triggerTemplate = &sSpriteTemplate_GimmickTrigger,
+         .indicatorData = sMegaIndicatorGfx,
+         .indicatorPalTag = TAG_MEGA_INDICATOR_PAL,
+-        .CanActivate = CanMegaEvolve,
+-        .ActivateGimmick = ActivateMegaEvolution,
+         .attackerSlideType = TRAINER_SLIDE_ATTACKER_MEGA_EVOLUTION,
+         .opponentSlideType = TRAINER_SLIDE_OPPONENT_MEGA_EVOLUTION,
+     },
+@@ -22,8 +23,6 @@ const struct GimmickInfo gGimmicksInfo[GIMMICKS_COUNT] =
+         .triggerSheet = &sSpriteSheet_ZMoveTrigger,
+         .triggerPal = &sSpritePalette_ZMoveTrigger,
+         .triggerTemplate = &sSpriteTemplate_GimmickTrigger,
+-        .CanActivate = CanUseZMove,
+-        .ActivateGimmick = ActivateZMove,
+         .attackerSlideType = TRAINER_SLIDE_ATTACKER_Z_MOVE,
+         .opponentSlideType = TRAINER_SLIDE_OPPONENT_Z_MOVE,
+     },
+@@ -32,8 +31,6 @@ const struct GimmickInfo gGimmicksInfo[GIMMICKS_COUNT] =
+         .triggerSheet = &sSpriteSheet_BurstTrigger,
+         .triggerPal = &sSpritePalette_BurstTrigger,
+         .triggerTemplate = &sSpriteTemplate_GimmickTrigger,
+-        .CanActivate = CanUltraBurst,
+-        .ActivateGimmick = ActivateUltraBurst,
+         .attackerSlideType = TRAINER_SLIDE_ATTACKER_MEGA_EVOLUTION,
+         .opponentSlideType = TRAINER_SLIDE_OPPONENT_MEGA_EVOLUTION,
+     },
+@@ -44,8 +41,6 @@ const struct GimmickInfo gGimmicksInfo[GIMMICKS_COUNT] =
+         .triggerTemplate = &sSpriteTemplate_GimmickTrigger,
+         .indicatorData = sDynamaxIndicatorGfx,
+         .indicatorPalTag = TAG_MISC_INDICATOR_PAL,
+-        .CanActivate = CanDynamax,
+-        .ActivateGimmick = ActivateDynamax,
+         .attackerSlideType = TRAINER_SLIDE_ATTACKER_DYNAMAX,
+         .opponentSlideType = TRAINER_SLIDE_OPPONENT_DYNAMAX,
+     },
+@@ -56,8 +51,6 @@ const struct GimmickInfo gGimmicksInfo[GIMMICKS_COUNT] =
+         .triggerTemplate = &sSpriteTemplate_GimmickTrigger,
+         .indicatorData = NULL, // handled separately
+         .indicatorPalTag = TAG_TERA_INDICATOR_PAL,
+-        .CanActivate = CanTerastallize,
+-        .ActivateGimmick = ActivateTera,
+         .attackerSlideType = TRAINER_SLIDE_ATTACKER_TERA,
+         .opponentSlideType = TRAINER_SLIDE_OPPONENT_TERA,
+     }
+diff --git a/src/data/pokemon/form_change_tables.h b/src/data/pokemon/form_change_tables.h
+index 3e1d3b71..be363bc3 100644
+--- a/src/data/pokemon/form_change_tables.h
++++ b/src/data/pokemon/form_change_tables.h
+@@ -914,7 +914,6 @@ static const struct FormChange sRotomFormChangeTable[] =
+ static const struct FormChange sDialgaFormChangeTable[] =
+ {
+     {FORM_CHANGE_ITEM_HOLD, SPECIES_DIALGA, ITEM_NONE},
+-    {FORM_CHANGE_ITEM_HOLD, SPECIES_DIALGA_ORIGIN, ITEM_ADAMANT_CRYSTAL},
+     {FORM_CHANGE_TERMINATOR},
+ };
+ #endif //P_FAMILY_DIALGA
+@@ -923,7 +922,6 @@ static const struct FormChange sDialgaFormChangeTable[] =
+ static const struct FormChange sPalkiaFormChangeTable[] =
+ {
+     {FORM_CHANGE_ITEM_HOLD, SPECIES_PALKIA, ITEM_NONE},
+-    {FORM_CHANGE_ITEM_HOLD, SPECIES_PALKIA_ORIGIN, ITEM_LUSTROUS_GLOBE},
+     {FORM_CHANGE_TERMINATOR},
+ };
+ #endif //P_FAMILY_PALKIA
+@@ -1009,8 +1007,6 @@ static const struct FormChange sArceusFormChangeTable[] =
+     {FORM_CHANGE_ITEM_HOLD, SPECIES_ARCEUS_DRAGON,   ITEM_DRAGONIUM_Z,  ABILITY_MULTITYPE},
+     {FORM_CHANGE_ITEM_HOLD, SPECIES_ARCEUS_DARK,     ITEM_DREAD_PLATE,  ABILITY_MULTITYPE},
+     {FORM_CHANGE_ITEM_HOLD, SPECIES_ARCEUS_DARK,     ITEM_DARKINIUM_Z,  ABILITY_MULTITYPE},
+-    {FORM_CHANGE_ITEM_HOLD, SPECIES_ARCEUS_FAIRY,    ITEM_PIXIE_PLATE,  ABILITY_MULTITYPE},
+-    {FORM_CHANGE_ITEM_HOLD, SPECIES_ARCEUS_FAIRY,    ITEM_FAIRIUM_Z,    ABILITY_MULTITYPE},
+     {FORM_CHANGE_TERMINATOR},
+ };
+ #endif //P_FAMILY_ARCEUS
+diff --git a/src/daycare.c b/src/daycare.c
+index 85efcc56..3a5b0aaf 100644
+--- a/src/daycare.c
++++ b/src/daycare.c
+@@ -1,4 +1,6 @@
+ #include "global.h"
++#include "horizon_gba_rules.h"
++#include "horizon_gba_save.h"
+ #include "pokemon.h"
+ #include "battle.h"
+ #include "daycare.h"
+@@ -237,6 +239,11 @@ void StorePokemonInDaycare(struct Pokemon *mon, struct DaycareMon *daycareMon)
+ 
+     daycareMon->mon = mon->box;
+     daycareMon->steps = 0;
++    for (u8 slot = 0; slot < DAYCARE_MON_COUNT; slot++)
++    {
++        if (daycareMon == &gSaveBlock1Ptr->daycare.mons[slot])
++            HorizonSave_SetDaycareCredit(slot, 0);
++    }
+     ZeroMonData(mon);
+     CompactPartySlots();
+     CalculatePlayerPartyCount();
+@@ -286,39 +293,11 @@ static void ShiftDaycareSlots(struct DayCare *daycare)
+         daycare->mons[0].steps = daycare->mons[1].steps;
+         daycare->mons[1].steps = 0;
+         ClearDaycareMonMail(&daycare->mons[1].mail);
++        HorizonSave_SetDaycareCredit(0, HorizonSave_GetDaycareCredit(1));
++        HorizonSave_SetDaycareCredit(1, 0);
+     }
+ }
+ 
+-static void ApplyDaycareExperience(struct Pokemon *mon)
+-{
+-    s32 i;
+-    bool8 firstMove;
+-    enum Move learnedMove;
+-
+-    for (i = 0; i < MAX_LEVEL; i++)
+-    {
+-        // Add the mon's gained daycare experience level by level until it can't level up anymore.
+-        if (TryIncrementMonLevel(mon))
+-        {
+-            // Teach the mon new moves it learned while in the daycare.
+-            firstMove = TRUE;
+-            while ((learnedMove = MonTryLearningNewMove(mon, firstMove)) != 0)
+-            {
+-                firstMove = FALSE;
+-                if (learnedMove == MON_HAS_MAX_MOVES)
+-                    DeleteFirstMoveAndGiveMoveToMon(mon, gMoveToLearn);
+-            }
+-        }
+-        else
+-        {
+-            break;
+-        }
+-    }
+-
+-    // Re-calculate the mons stats at its new level.
+-    CalculateMonStats(mon);
+-}
+-
+ static u32 GetExpAtLevelCap(struct Pokemon *mon)
+ {
+     return gExperienceTables[gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES)].growthRate][GetCurrentLevelCap()];
+@@ -336,12 +315,12 @@ static u16 TakeSelectedPokemonFromDaycare(struct DaycareMon *daycareMon)
+ 
+     if (GetMonData(&pokemon, MON_DATA_LEVEL) < GetCurrentLevelCap())
+     {
+-        experience = GetMonData(&pokemon, MON_DATA_EXP) + daycareMon->steps;
++        experience = GetMonData(&pokemon, MON_DATA_EXP);
+         u32 maxExp = GetExpAtLevelCap(&pokemon);
+-        if (experience > maxExp)
+-            experience = maxExp;
++        experience = experience < maxExp ? experience + min(daycareMon->steps, maxExp - experience) : maxExp;
+         SetMonData(&pokemon, MON_DATA_EXP, &experience);
+-        ApplyDaycareExperience(&pokemon);
++        // CalculateMonStats also sets the level, while preserving moves and PP.
++        CalculateMonStats(&pokemon);
+     }
+ 
+     gParties[B_TRAINER_PLAYER][PARTY_SIZE - 1] = pokemon;
+@@ -360,8 +339,12 @@ static u16 TakeSelectedPokemonFromDaycare(struct DaycareMon *daycareMon)
+ 
+ static u16 TakeSelectedPokemonMonFromDaycareShiftSlots(struct DayCare *daycare, u8 slotId)
+ {
+-    enum Species species = TakeSelectedPokemonFromDaycare(&daycare->mons[slotId]);
++    struct DaycareMon *stored = &daycare->mons[slotId];
++    enum Species species = TakeSelectedPokemonFromDaycare(stored);
++    HorizonSave_SetDaycareCredit(slotId, 0);
+     ShiftDaycareSlots(daycare);
++
++    HorizonRules_QueueDaycarePickup(gPartiesCount[B_TRAINER_PLAYER] - 1);
+     return species;
+ }
+ 
+@@ -1073,15 +1056,15 @@ static void _IncrementDaycareSteps(struct DayCare *daycare)
+     {
+         if (GetBoxMonData(&daycare->mons[i].mon, MON_DATA_SANITY_HAS_SPECIES))
+         {
+-            daycare->mons[i].steps++;
++            daycare->mons[i].steps += HorizonRules_ComputeDaycareStepExp(i, &daycare->mons[i].mon);
+             daycareParentCount++;
+         }
+     }
+ 
+-    if (daycareParentCount != DAYCARE_MON_COUNT || IsEggPending(daycare))
++    if (daycareParentCount != DAYCARE_MON_COUNT)
+         return;
+ 
+-    if ((daycare->mons[1].steps & 0xFF) == 0xFF)
++    if (HorizonRules_AdvanceBreedingPhase() && !IsEggPending(daycare))
+     {
+         u8 compatibility = ModifyBreedingScoreForOvalCharm(GetDaycareCompatibilityScore(daycare));
+         if (RandomPercentage(RNG_DAYCARE_MAKE_EGG, compatibility))
+diff --git a/src/evolution_scene.c b/src/evolution_scene.c
+index 3f1b9f8a..51e9ddc3 100644
+--- a/src/evolution_scene.c
++++ b/src/evolution_scene.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_rules.h"
+ #include "malloc.h"
+ #include "battle.h"
+ #include "battle_message.h"
+@@ -784,6 +785,7 @@ static void Task_EvolutionScene(u8 taskId)
+             BattlePutTextOnWindow(gStringVar4, B_WIN_MSG);
+             PlayBGM(MUS_EVOLVED);
+             gTasks[taskId].tState++;
++            HorizonRules_CommitDaycareEvolution(mon);
+             SetMonData(mon, MON_DATA_SPECIES, (void *)(&gTasks[taskId].tPostEvoSpecies));
+             SetMonData(mon, MON_DATA_EVOLUTION_TRACKER, &zero);
+             CalculateMonStats(mon);
+diff --git a/src/item_use.c b/src/item_use.c
+index d6ab7971..0f4b248d 100644
+--- a/src/item_use.c
++++ b/src/item_use.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_save.h"
+ #include "item_use.h"
+ #include "battle.h"
+ #include "battle_anim.h"
+@@ -245,12 +246,11 @@ void ItemUseOutOfBattle_Mail(u8 taskId)
+     Task_FadeAndCloseBagMenu(taskId);
+ }
+ 
+-STATIC_ASSERT(I_EXP_SHARE_ITEM < GEN_6 || I_EXP_SHARE_FLAG > TEMP_FLAGS_END, YouNeedToSetAFlagToUseGen6ExpShare);
+-
+ void ItemUseOutOfBattle_ExpShare(u8 taskId)
+ {
+ #if I_EXP_SHARE_ITEM >= GEN_6
+-    if (IsGen6ExpShareEnabled())
++    bool8 enabled = HorizonSave_GetExpShareEnabled();
++    if (enabled)
+     {
+         PlaySE(SE_PC_OFF);
+         if (!gTasks[taskId].data[2]) // to account for pressing select in the overworld
+@@ -266,7 +266,7 @@ void ItemUseOutOfBattle_ExpShare(u8 taskId)
+         else
+             DisplayItemMessage(taskId, FONT_NORMAL, gText_ExpShareOn, CloseItemMessage);
+     }
+-    FlagToggle(I_EXP_SHARE_FLAG);
++    HorizonSave_SetExpShareEnabled(!enabled);
+ #else
+     DisplayDadsAdviceCannotUseItemMessage(taskId, gTasks[taskId].tUsingRegisteredKeyItem);
+ #endif
+diff --git a/src/move_relearner.c b/src/move_relearner.c
+index 20199f76..dfb0ff8c 100644
+--- a/src/move_relearner.c
++++ b/src/move_relearner.c
+@@ -266,6 +266,9 @@ static bool32 HasRelearnerTMMoves(struct BoxPokemon *boxMon);
+ static bool32 HasRelearnerTutorMoves(struct BoxPokemon *boxMon);
+ static u32 GetRelearnerLevelUpMoves(struct BoxPokemon *mon, u16 *moves);
+ static u32 GetRelearnerEggMoves(struct BoxPokemon *mon, u16 *moves);
++static u32 GetDaycareEggMoves(struct BoxPokemon *mon, u16 *moves);
++static bool32 HasDaycareEggMoves(struct BoxPokemon *mon);
++static bool32 IsDaycareEggRelearnerActive(void);
+ static u32 GetRelearnerTMMoves(struct BoxPokemon *mon, u16 *moves);
+ static u32 GetRelearnerTutorMoves(struct BoxPokemon *mon, u16 *moves);
+ 
+@@ -289,6 +292,12 @@ static const struct RelearnType sRelearnTypes[MOVE_RELEARNER_COUNT] =
+         .getMoves = GetRelearnerEggMoves,
+         .moveText = MoveRelearner_Text_EggMoveLWR
+     },
++    [MOVE_RELEARNER_DAYCARE_EGG_MOVES] = {
++        .isActive = IsDaycareEggRelearnerActive,
++        .hasMoveToRelearn = HasDaycareEggMoves,
++        .getMoves = GetDaycareEggMoves,
++        .moveText = MoveRelearner_Text_EggMoveLWR
++    },
+     [MOVE_RELEARNER_TM_MOVES] = {
+         .isActive = IsTMMoveRelearnerActive,
+         .hasMoveToRelearn = HasRelearnerTMMoves,
+@@ -965,6 +974,46 @@ static u32 GetRelearnerEggMoves(struct BoxPokemon *mon, u16 *moves)
+     return numMoves;
+ }
+ 
++static u32 GetDaycareEggMoves(struct BoxPokemon *mon, u16 *moves)
++{
++    u16 levelMoves[MAX_RELEARNER_MOVES];
++    u32 numLevelMoves = GetRelearnerLevelUpMoves(mon, levelMoves);
++    u32 numEggMoves = GetRelearnerEggMoves(mon, moves);
++    u32 kept = 0;
++
++    for (u32 i = 0; i < numEggMoves; i++)
++    {
++        u32 j;
++        for (j = 0; j < numLevelMoves; j++)
++        {
++            if (levelMoves[j] == moves[i])
++                break;
++        }
++        if (j == numLevelMoves)
++            moves[kept++] = moves[i];
++    }
++    return kept;
++}
++
++static bool32 HasDaycareEggMoves(struct BoxPokemon *mon)
++{
++    u16 moves[MAX_RELEARNER_MOVES];
++    return GetDaycareEggMoves(mon, moves) != 0;
++}
++
++static bool32 IsDaycareEggRelearnerActive(void)
++{
++    // This list is only opened by the scripted Day Care reminder.
++    return FALSE;
++}
++
++#if TESTING
++u32 Test_GetRelearnerMoves(struct BoxPokemon *mon, enum MoveRelearnerStates state, u16 *moves)
++{
++    return sRelearnTypes[state].getMoves(mon, moves);
++}
++#endif
++
+ static u32 GetRelearnerTMMoves(struct BoxPokemon *mon, u16 *moves)
+ {
+     enum Species species = GetBoxMonData(mon, MON_DATA_SPECIES);
+diff --git a/src/party_menu.c b/src/party_menu.c
+index 7c6393d6..da3fb8f6 100644
+--- a/src/party_menu.c
++++ b/src/party_menu.c
+@@ -1,4 +1,5 @@
+ #include "global.h"
++#include "horizon_gba_rules.h"
+ #include "malloc.h"
+ #include "battle.h"
+ #include "battle_anim.h"
+@@ -6656,7 +6657,10 @@ void ItemUseCB_Fusion(u8 taskId, TaskFunc taskFunc)
+         {
+             if (gPokemonStoragePtr->fusions[itemFusion[i].fusionStorageIndex].level == 0)
+                 continue;
+-            if (itemFusion[i].itemId == gSpecialVar_ItemId && GetMonData(&gPokemonStoragePtr->fusions[itemFusion[i].fusionStorageIndex], MON_DATA_SPECIES) == itemFusion[i].targetSpecies2)
++            if (itemFusion[i].itemId == gSpecialVar_ItemId
++             && GetMonData(&gPokemonStoragePtr->fusions[itemFusion[i].fusionStorageIndex], MON_DATA_SPECIES) == itemFusion[i].targetSpecies2
++             && HorizonRules_IsAllowedSpecies(itemFusion[i].targetSpecies1)
++             && HorizonRules_IsAllowedSpecies(itemFusion[i].targetSpecies2))
+             {
+                 task->fusionType = UNFUSE_MON;
+                 task->firstFusion = species;
+@@ -6698,7 +6702,9 @@ void ItemUseCB_Fusion(u8 taskId, TaskFunc taskFunc)
+             {
+                 if (gPokemonStoragePtr->fusions[itemFusion[i].fusionStorageIndex].level != 0)
+                     continue;
+-                if (itemFusion[i].itemId == gSpecialVar_ItemId && itemFusion[i].targetSpecies1 == task->firstFusion && itemFusion[i].targetSpecies2 == species)
++                if (itemFusion[i].itemId == gSpecialVar_ItemId
++                 && itemFusion[i].targetSpecies1 == task->firstFusion && itemFusion[i].targetSpecies2 == species
++                 && HorizonRules_IsAllowedSpecies(itemFusion[i].fusingIntoMon))
+                 {
+                     task->storageIndex = itemFusion[i].fusionStorageIndex;
+                     task->fusionResult = itemFusion[i].fusingIntoMon;
+@@ -6825,11 +6831,19 @@ static void Task_TryItemUseFormChange(u8 taskId)
+     }
+ }
+ 
++enum Species GetFormChangeTargetSpecies(struct Pokemon *mon, enum FormChanges method);
++
++static bool32 TryAllowedPartyFormChange(struct Pokemon *mon, enum FormChanges method, enum BattleTrainer trainer)
++{
++    return HorizonRules_IsAllowedSpecies(GetFormChangeTargetSpecies(mon, method))
++        && TryFormChange(mon, method, trainer);
++}
++
+ bool32 TryItemUseFormChange(u8 taskId, TaskFunc task)
+ {
+     struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gPartyMenu.slotId];
+ 
+-    if (TryFormChange(mon, FORM_CHANGE_ITEM_USE, B_TRAINER_PLAYER))
++    if (TryAllowedPartyFormChange(mon, FORM_CHANGE_ITEM_USE, B_TRAINER_PLAYER))
+     {
+         gPartyMenuUseExitCallback = TRUE;
+         SetWordTaskArg(taskId, tNextFunc, (u32)task);
+@@ -6879,7 +6893,7 @@ bool32 TryMultichoiceFormChange(u8 taskId)
+     PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[0]);
+     PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+ 
+-    if (TryFormChange(mon, FORM_CHANGE_ITEM_USE_MULTICHOICE, B_TRAINER_PLAYER))
++    if (TryAllowedPartyFormChange(mon, FORM_CHANGE_ITEM_USE_MULTICHOICE, B_TRAINER_PLAYER))
+     {
+         gPartyMenuUseExitCallback = TRUE;
+         SetWordTaskArg(taskId, tNextFunc, (u32)Task_ClosePartyMenuAfterText);
+@@ -6966,7 +6980,7 @@ static void CursorCb_ChangeAbility(u8 taskId)
+ 
+ void TryItemHoldFormChange(struct Pokemon *mon, s8 slotId, enum BattleTrainer trainer)
+ {
+-    if (TryFormChange(mon, FORM_CHANGE_ITEM_HOLD, trainer))
++    if (TryAllowedPartyFormChange(mon, FORM_CHANGE_ITEM_HOLD, trainer))
+     {
+         enum Species species = GetMonData(mon, MON_DATA_SPECIES);
+         PlayCry_NormalNoDucking(species, 0, CRY_VOLUME_RS, CRY_VOLUME_RS);
+@@ -8609,6 +8623,17 @@ static u8 IndividualToCombinedPartyId(u8 index, enum BattlerId battler)
+ }
+ 
+ #if TESTING
++void Test_OpenPartyMenuForTM(MainCallback callback)
++{
++    InitPartyMenu(PARTY_MENU_TYPE_FIELD, PARTY_LAYOUT_SINGLE, PARTY_ACTION_USE_ITEM,
++                  FALSE, PARTY_MSG_TEACH_WHICH_MON, Task_HandleChooseMonInput, callback);
++}
++
++bool32 Test_IsTMReplacementPrompt(void)
++{
++    return FuncIsActiveTask(Task_HandleReplaceMoveYesNoInput);
++}
++
+ s8 Test_UpdatePartySelectionSingleLayout(s8 slotId, s8 movementDir, bool8 chooseHalf, u8 lastSelectedSlot)
+ {
+     struct PartyMenuInternal internal = {0};
+diff --git a/test/battle/trainer_control.party b/test/battle/trainer_control.party
+index e7b3186..2a8918c 100644
+--- a/test/battle/trainer_control.party
++++ b/test/battle/trainer_control.party
+@@ -307,3 +307,91 @@ Battle Type: Singles
+ Party Size: 1
+ 
+ Wynaut
++
++=== TRAINER_MATT ===
++Name: MATT
++Class: Aqua Admin
++Pic: Aqua Admin M
++Gender: Male
++Music: Aqua
++Items: Super Potion
++Double Battle: No
++AI: Basic Trainer
++
++Mightyena
++Level: 34
++IVs: 6 HP / 6 Atk / 6 Def / 6 SpA / 6 SpD / 6 Spe
++
++Golbat
++Level: 34
++IVs: 6 HP / 6 Atk / 6 Def / 6 SpA / 6 SpD / 6 Spe
++
++=== TRAINER_SHELLY_WEATHER_INSTITUTE ===
++Name: SHELLY
++Class: Aqua Admin
++Pic: Aqua Admin F
++Gender: Female
++Music: Aqua
++Double Battle: No
++AI: Basic Trainer
++
++Carvanha
++Level: 28
++IVs: 6 HP / 6 Atk / 6 Def / 6 SpA / 6 SpD / 6 Spe
++
++Mightyena
++Level: 28
++IVs: 6 HP / 6 Atk / 6 Def / 6 SpA / 6 SpD / 6 Spe
++
++=== TRAINER_TABITHA_MAGMA_HIDEOUT ===
++Name: TABITHA
++Class: Magma Admin
++Pic: Magma Admin
++Gender: Male
++Music: Magma
++Double Battle: No
++AI: Check Bad Move
++
++Numel
++Level: 26
++IVs: 9 HP / 9 Atk / 9 Def / 9 SpA / 9 SpD / 9 Spe
++
++Mightyena
++Level: 28
++IVs: 9 HP / 9 Atk / 9 Def / 9 SpA / 9 SpD / 9 Spe
++
++Zubat
++Level: 30
++IVs: 9 HP / 9 Atk / 9 Def / 9 SpA / 9 SpD / 9 Spe
++
++Camerupt
++Level: 33
++IVs: 9 HP / 9 Atk / 9 Def / 9 SpA / 9 SpD / 9 Spe
++
++=== TRAINER_BRENDAN_ROUTE_103_MUDKIP ===
++Name: BRENDAN
++Class: Rival
++Pic: Brendan
++Gender: Male
++Music: Male
++Double Battle: No
++AI: Basic Trainer
++
++Treecko
++Level: 5
++IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
++
++=== TRAINER_RIVAL_OAKS_LAB_SQUIRTLE ===
++Name: TERRY
++Class: Rival Early Frlg
++Pic: Rival Early Frlg
++Gender: Male
++Music: Serious
++Double Battle: No
++AI: Check Bad Move / Try To Faint / Check Viability
++
++Squirtle
++Level: 5
++IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
++- Tackle
++- Tail Whip

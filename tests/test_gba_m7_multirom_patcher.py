@@ -1,0 +1,1071 @@
+"""Asset-free codec, CLI and browser parity tests for the standalone patcher."""
+
+from __future__ import annotations
+
+import copy
+from contextlib import redirect_stderr, redirect_stdout
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+import zlib
+
+from tools import bps, gba_release, hzmp, multirom_patcher as cli
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = ROOT / "patcher/horizon-patcher.html"
+NODE = shutil.which("node")
+PINS = gba_release.read_json(cli.MANIFEST_PATH)
+
+
+def fixture_rom(pin: dict) -> bytes:
+    data = bytearray(hashlib.shake_256(pin["id"].encode()).digest(512))
+    code, revision = (0xAC, 0xBC) if pin["platform"] == "gba" else (0x0C, 0x1E)
+    data[code:code + 4] = pin["game_code"].encode("ascii")
+    data[revision] = pin["revision"]
+    return bytes(data)
+
+
+SOURCES = tuple(fixture_rom(pin) for pin in PINS["sources"])
+TARGET = b"literal!" + b"".join(source[33:209] + b"|" for source in SOURCES) + b"Q!" * 350
+
+
+def create(compression: int = hzmp.ZLIB, *, custom: bool = True) -> bytes:
+    return hzmp.create_hzmp(
+        SOURCES, TARGET, PINS["sources"], release_version=PINS["release_version"],
+        target_filename="fixture.gba", custom_inputs=custom, compression=compression,
+    )
+
+
+def with_trailer(body: bytes) -> bytes:
+    through_crc = body + struct.pack("<I", zlib.crc32(body))
+    return through_crc + hashlib.sha256(through_crc).digest()
+
+
+def wire(manifest: dict | bytes, payload: bytes, compression: int = 0) -> bytes:
+    if isinstance(manifest, dict):
+        manifest = hzmp.canonical_json(manifest)
+    body = struct.pack("<6sHI", b"HZMP1\0", 1 | (compression << 8), len(manifest))
+    return with_trailer(body + manifest + struct.pack("<I", len(payload)) + payload)
+
+
+def parts(patch: bytes) -> tuple[dict, bytes]:
+    manifest_size, = struct.unpack_from("<I", patch, 8)
+    return json.loads(patch[12:12 + manifest_size]), patch[16 + manifest_size:-36]
+
+
+def action(opcode: int, *fields: int) -> bytes:
+    return bytes([opcode]) + b"".join(hzmp.encode_varint(field) for field in fields)
+
+
+def changed(source: bytes, offset: int) -> bytes:
+    data = bytearray(source)
+    data[offset] ^= 1
+    return bytes(data)
+
+
+class HzmpCodecTests(unittest.TestCase):
+    def assert_rejected(self, patch: bytes, error: str) -> None:
+        for reader in (hzmp.inspect_hzmp, lambda bundle: hzmp.apply_hzmp(SOURCES, bundle)):
+            with self.assertRaisesRegex(hzmp.HzmpError, error):
+                reader(patch)
+
+    def test_round_trip_four_source_attribution_and_determinism(self):
+        for compression in (hzmp.RAW, hzmp.ZLIB):
+            with self.subTest(compression=compression):
+                patch = create(compression)
+                self.assertEqual(patch, create(compression))
+                self.assertEqual(struct.unpack_from("<H", patch, 6)[0], 1 | (compression << 8))
+                info = hzmp.inspect_hzmp(patch)
+                self.assertEqual(info.compression, compression)
+                self.assertEqual(info.manifest["target"]["sha256"], hashlib.sha256(TARGET).hexdigest())
+                self.assertEqual(info.manifest["custom_inputs"], True)
+                self.assertTrue(all(length >= 176 for length in info.source_copy_bytes))
+                self.assertGreater(info.insert_bytes, 0)
+                self.assertGreater(info.target_copy_bytes, 600)
+                self.assertEqual(info.insert_bytes + info.target_copy_bytes + sum(info.source_copy_bytes), len(TARGET))
+                self.assertEqual(hzmp.apply_hzmp(SOURCES, patch), TARGET)
+                if compression == hzmp.RAW:
+                    self.assertEqual(info.payload_bytes, info.action_bytes)
+                else:
+                    self.assertLess(info.payload_bytes, info.action_bytes)
+
+    def test_unaligned_retail_spans_and_duplicate_prefixes(self):
+        lengths = (216, 221, 31, 16)
+        spans = [data[:n] for data, n in zip(SOURCES, lengths)]
+        # Keep each span strictly between old 256/2048-byte samples.
+        # Both surrounding decoys have the same aligned 12-byte prefix.
+        donors = []
+        for span in spans:
+            decoy = span[7:19].ljust(12, b"!") + b"!" * 4
+            donors.append(decoy + b"?" + span + bytes(256 - 17 - len(span)) + decoy)
+        target = b"|".join(spans)
+
+        def encode():
+            return hzmp.create_hzmp(donors, target, PINS["sources"], release_version="test",
+                                    target_filename="fixture.gba")
+
+        patch = encode()
+        self.assertEqual(patch, encode())
+        self.assertEqual(hzmp.inspect_hzmp(patch).source_copy_bytes, lengths)
+        self.assertEqual(hzmp.apply_hzmp(donors, patch), target)
+        self.assertEqual(hzmp.audit_literals(patch, donors, 16), [])
+
+    def test_all_seed_alignments_and_source_priority(self):
+        for start in range(8):
+            with self.subTest(start=start):
+                span = SOURCES[0][start:start + 16]
+                patch = hzmp.create_hzmp(SOURCES, span, PINS["sources"], release_version="test",
+                                         target_filename="fixture.gba")
+                self.assertEqual(hzmp.inspect_hzmp(patch).source_copy_bytes, (16, 0, 0, 0))
+        repeated = SOURCES[0][:64] * 2
+        patch = hzmp.create_hzmp(SOURCES, repeated, PINS["sources"], release_version="test",
+                                 target_filename="fixture.gba")
+        self.assertEqual(hzmp.inspect_hzmp(patch).source_copy_bytes, (128, 0, 0, 0))
+
+    def test_short_repeats_reuse_a_source_copy_and_audit_exhausts_decoys(self):
+        span = SOURCES[0][:16]
+        patch = hzmp.create_hzmp(SOURCES, span * 3, PINS["sources"], release_version="test",
+                                 target_filename="fixture.gba")
+        info = hzmp.inspect_hzmp(patch)
+        self.assertEqual((info.source_copy_bytes[0], info.target_copy_bytes, info.insert_bytes), (16, 32, 0))
+        self.assertEqual(hzmp.apply_hzmp(SOURCES, patch), span * 3)
+        manifest, _ = parts(patch)
+        literal = wire(manifest, action(hzmp.INSERT, 48) + span * 3)
+        decoys = (span[:12] + bytes(3)) * 20
+        self.assertEqual(hzmp.audit_literals(literal, [span + bytes(4) + decoys], 16),
+                         [hzmp.LiteralMatch(0, 0, pos, 16) for pos in (0, 16, 32)])
+
+    def test_audit_reports_maximal_literal_intervals_and_respects_boundaries(self):
+        manifest, _ = parts(create())
+        span = SOURCES[1][17:238]
+        # Include both copy opcodes and split a second match between two inserts.
+        actions = (action(hzmp.SOURCE_COPY, 0, 0, 12) + action(hzmp.TARGET_COPY, 12, 4)
+                   + action(hzmp.INSERT, len(span) + 1) + b"!" + span
+                   + action(hzmp.INSERT, 12) + span[:12] + action(hzmp.INSERT, 12) + span[12:24])
+        target = SOURCES[0][:12] + SOURCES[0][:4] + b"!" + span + span[:24]
+        manifest["target"].update(size_bytes=len(target), sha256=hashlib.sha256(target).hexdigest(),
+                                  crc32=zlib.crc32(target))
+        patch = wire(manifest, actions)
+        self.assertEqual(hzmp.apply_hzmp(SOURCES, patch), target)
+        self.assertEqual(hzmp.audit_literals(patch, SOURCES), [hzmp.LiteralMatch(1, 17, 17, 221)])
+        self.assertEqual(hzmp.audit_literals(patch, SOURCES, 222), [])
+        with self.assertRaises(ValueError):
+            hzmp.audit_literals(patch, SOURCES, 0)
+
+    def test_hand_written_overlapping_target_copy(self):
+        target = b"abc" * 59 + b"a"
+        manifest, _ = parts(create())
+        manifest["target"].update(
+            size_bytes=len(target), crc32=zlib.crc32(target), sha256=hashlib.sha256(target).hexdigest(),
+        )
+        patch = wire(manifest, b"\x00\x03abc\x02\x03\xaf\x01")
+        self.assertEqual(hzmp.apply_hzmp(SOURCES, patch), target)
+        self.assertEqual(hzmp.inspect_hzmp(patch).target_copy_bytes, 175)
+
+    def test_empty_target(self):
+        for compression in (hzmp.RAW, hzmp.ZLIB):
+            patch = hzmp.create_hzmp(SOURCES, b"", PINS["sources"], release_version="test",
+                                     target_filename="empty.gba", compression=compression)
+            self.assertEqual(hzmp.apply_hzmp(SOURCES, patch), b"")
+
+    def test_patch_checksums(self):
+        patch = create()
+        self.assert_rejected(changed(patch, -36), "Patch CRC32")
+        self.assert_rejected(changed(patch, -32), "Patch SHA-256")
+        self.assert_rejected(changed(patch, 0), "magic")
+
+    def test_container_limits(self):
+        patch = create()
+        for malformed, error in (
+            (patch[:10], "Truncated HZMP1 container"),
+            (patch[:-1], "payload length mismatch"),
+            (patch + b"extra", "payload length mismatch"),
+            (patch[:6] + b"\x02\x01" + patch[8:], "Unsupported"),
+            (patch[:6] + b"\x01\x02" + patch[8:], "Unsupported"),
+            (patch[:8] + struct.pack("<I", 2 ** 20 + 1) + patch[12:], "manifest length"),
+        ):
+            with self.subTest(error=error):
+                self.assert_rejected(malformed, error)
+
+    def test_oversized_buffer_is_rejected_before_parsing(self):
+        patch = mock.MagicMock(spec=bytes)
+        patch.__len__.return_value = hzmp.MAX_PATCH_BYTES + 1
+        self.assert_rejected(patch, "exceeds the 64 MiB stored size limit")
+        self.assertEqual(patch.mock_calls, [mock.call.__len__(), mock.call.__len__()])
+
+    def test_manifest_validation(self):
+        manifest, payload = parts(create(hzmp.RAW))
+        self.assert_rejected(wire(json.dumps(manifest, indent=2).encode(), payload), "Noncanonical")
+        encoded = hzmp.canonical_json(manifest)
+        self.assert_rejected(wire(b'{"format":"HZMP1",' + encoded[1:], payload), "Noncanonical")
+        self.assert_rejected(wire(b"\xff", payload), "manifest JSON")
+        malformed = copy.deepcopy(manifest)
+        malformed["sources"][1]["id"] = malformed["sources"][0]["id"]
+        self.assert_rejected(wire(malformed, payload), "Duplicate")
+        for size in (True, -1, 32 * 2 ** 20 + 1):
+            malformed = copy.deepcopy(manifest)
+            malformed["target"]["size_bytes"] = size
+            self.assert_rejected(wire(malformed, payload), "target size")
+
+    def test_invalid_zlib_streams(self):
+        manifest, payload = parts(create())
+        for malformed in (payload[:-1], payload + b"junk", payload + payload, b"not zlib"):
+            with self.subTest(malformed=malformed[:8]):
+                self.assert_rejected(wire(manifest, malformed, hzmp.ZLIB), "zlib")
+        self.assert_rejected(
+            wire(manifest, zlib.compress(bytes(9 * len(TARGET) + 1)), hzmp.ZLIB), "size limit",
+        )
+
+    def test_opcode_boundaries(self):
+        manifest, _ = parts(create())
+        for payload, error in (
+            (b"\x03", "Unknown HZMP1 opcode"),
+            (b"\x00\x80", "Truncated HZMP1 integer"),
+            (b"\x00\x81\x00", "noncanonical"),
+            (b"\x00\xff\xff\xff\xff\x10", "noncanonical"),
+            (b"\x00" + b"\xff" * 5 + b"\x01", "noncanonical"),
+            (action(hzmp.INSERT, 0), "action length"),
+            (action(hzmp.INSERT, 2) + b"x", "Truncated HZMP1 TargetInsert"),
+            (action(hzmp.INSERT, len(TARGET) + 1), "action length"),
+            (action(hzmp.SOURCE_COPY, len(SOURCES), 0, 1), "SourceCopy exceeds"),
+            (action(hzmp.SOURCE_COPY, 0, len(SOURCES[0]) - 1, 2), "SourceCopy exceeds"),
+            (action(hzmp.TARGET_COPY, 1, 4), "TargetCopy distance"),
+            (action(hzmp.INSERT, 1) + b"x" + action(hzmp.TARGET_COPY, 0, 4), "TargetCopy distance"),
+            (action(hzmp.INSERT, 1) + b"x", "target size mismatch"),
+        ):
+            with self.subTest(payload=payload, error=error):
+                self.assert_rejected(wire(manifest, payload), error)
+
+    def test_source_count_and_each_slot_size_and_hash(self):
+        patch = create()
+        with self.assertRaisesRegex(hzmp.HzmpError, "source count"):
+            hzmp.apply_hzmp(SOURCES[:-1], patch)
+        for slot, pin in enumerate(PINS["sources"]):
+            for altered, reason in ((SOURCES[slot][:-1], "size"), (changed(SOURCES[slot], -1), "SHA-1")):
+                with self.subTest(slot=pin["id"], reason=reason):
+                    inputs = list(SOURCES)
+                    inputs[slot] = altered
+                    with self.assertRaisesRegex(hzmp.HzmpError, pin["id"] + ": " + reason):
+                        hzmp.apply_hzmp(inputs, patch)
+
+    def test_bundle_sources_are_checked_before_actions(self):
+        manifest, payload = parts(create(hzmp.RAW))
+        for slot, pin in enumerate(manifest["sources"]):
+            for field, altered, error in (("sha256", "0" * 64, "SHA-256"), ("crc32", 0, "CRC32")):
+                with self.subTest(slot=slot, field=field):
+                    forged = copy.deepcopy(manifest)
+                    forged["sources"][slot][field] = altered
+                    with self.assertRaisesRegex(hzmp.HzmpError, pin["id"] + ": " + error):
+                        hzmp.apply_hzmp(SOURCES, wire(forged, b"\xff" + payload))
+
+    def test_target_checksums(self):
+        manifest, payload = parts(create(hzmp.RAW))
+        for field, altered, error in (("crc32", 0, "CRC32"), ("sha256", "0" * 64, "SHA-256")):
+            with self.subTest(field=field):
+                forged = copy.deepcopy(manifest)
+                forged["target"][field] = altered
+                patch = wire(forged, payload)
+                hzmp.inspect_hzmp(patch)
+                with self.assertRaisesRegex(hzmp.HzmpError, "Target " + error):
+                    hzmp.apply_hzmp(SOURCES, patch)
+
+
+class RetailPinTests(unittest.TestCase):
+    def test_manifest_agrees_with_lock_release_and_browser(self):
+        lock = gba_release.read_json(cli.LOCK_PATH)
+        release = gba_release.read_json(gba_release.MANIFEST_PATH)
+        cli.verify_pins(PINS, lock, release)
+        html = HTML.read_text(encoding="utf-8")
+        embedded = re.search(r'<script id="horizon-pins" type="application/json">(.*?)</script>', html, re.S)
+        self.assertEqual(json.loads(embedded[1]), PINS)
+        self.assertEqual(tuple(pin["sha1"] for pin in PINS["sources"]), (
+            "f3ae088181bf583e55daf962a92bb46f4f1d07b7",
+            "41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc",
+            "30793e274fb4c7ba070ae226edbdfe355504b1f5",
+            "c5072bf51a5ecc51ade99d3506c023f5bac3eeb3",
+        ))
+        self.assertEqual(tuple(pin.get("alt_sha1s") for pin in PINS["sources"]), (
+            None,
+            None,
+            ["4fcded0e2713dc03929845de631d0932ea2b5a37"],
+            ["ce81046eda7d232513069519cb2085349896dec7"],
+        ))
+        for field, value in (("release_version", "0.9.9"), ("target_rom_size_bytes", 12), ("target_rom_sha256", "a" * 64)):
+            altered = dict(PINS, **{field: value})
+            with self.subTest(field=field), self.assertRaisesRegex(hzmp.HzmpError, "target pins"):
+                cli.verify_pins(altered, lock, release)
+        altered = copy.deepcopy(PINS)
+        altered["sources"][0]["sha1"] = "0" * 40
+        with self.assertRaisesRegex(hzmp.HzmpError, "Emerald input pins"):
+            cli.verify_pins(altered, lock, release)
+
+    def test_nds_dsi_signature_normalization_accepts_pinned_alt_and_rejects_mutations(self):
+        base = bytearray(4096)
+        base[0x0C:0x10] = b"CPUE"
+        base[0x1E] = 0
+        base[0x1000 - 1] = 0  # inside RSA signature slice
+        canonical = bytes(base)
+        dsi_signed = bytearray(base)
+        for start, end in cli.NDS_DSI_SIGNATURE_RANGES:
+            dsi_signed[start:end] = bytes((i & 0xFF) or 1 for i in range(end - start))
+        dsi_bytes = bytes(dsi_signed)
+        pin = {
+            **PINS["sources"][3],
+            "size_bytes": len(canonical),
+            "sha1": hashlib.sha1(canonical).hexdigest(),
+            "alt_sha1s": [hashlib.sha1(dsi_bytes).hexdigest()],
+        }
+        self.assertEqual(cli.validate_rom(canonical, pin), canonical)
+        self.assertEqual(cli.validate_rom(dsi_bytes, pin), canonical)
+        with self.assertRaisesRegex(hzmp.HzmpError, "SHA-1 mismatch"):
+            cli.validate_rom(changed(dsi_bytes, 0x33C), pin)
+        with self.assertRaisesRegex(hzmp.HzmpError, "SHA-1 mismatch"):
+            cli.validate_rom(changed(canonical, 0x200), pin)
+
+    def test_all_slots_reject_wrong_size_game_code_revision_and_sha1(self):
+        for pin, source in zip(PINS["sources"], SOURCES):
+            expected = dict(pin, size_bytes=len(source), sha1=hashlib.sha1(source).hexdigest())
+            cli.validate_rom(source, expected)
+            code, revision = {"gba": (0xAC, 0xBC), "nds": (0x0C, 0x1E)}[pin["platform"]]
+            for data, error in (
+                (source[:-1], "Size mismatch"),
+                (changed(source, code), "Game code mismatch"),
+                (changed(source, revision), "Revision mismatch"),
+                (changed(source, -1), "SHA-1 mismatch"),
+            ):
+                with self.subTest(slot=pin["id"], reason=error), self.assertRaisesRegex(hzmp.HzmpError, error):
+                    cli.validate_rom(data, expected)
+            with self.subTest(slot=pin["id"]), self.assertRaisesRegex(hzmp.HzmpError, "Truncated"):
+                cli.validate_rom(source[:revision], pin, custom=True)
+
+
+class PatcherCliTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.temp = Path(temporary.name)
+        self.roms = []
+        self.slots = []
+        for source, pin in zip(SOURCES, PINS["sources"]):
+            path = self.temp / (pin["id"] + ".rom")
+            path.write_bytes(source)
+            self.roms.append(path)
+            self.slots += ["--" + pin["id"], str(path)]
+        self.target = self.temp / "target.gba"
+        self.target.write_bytes(TARGET)
+        self.out = self.temp / "result.gba"
+        self.patch = self.temp / "bundle.hzmp"
+
+    def run_cli(self, *args, with_slots=True, status=0):
+        result = subprocess.run(
+            [sys.executable, "-B", "-S", str(ROOT / "tools/multirom_patcher.py"),
+             *map(str, args), *(self.slots if with_slots else [])],
+            cwd=self.temp, capture_output=True, text=True, timeout=30,
+        )
+        combined = result.stdout + result.stderr
+        self.assertEqual(result.returncode, status, combined)
+        return combined
+
+    def test_audit_cli_checks_independent_retail_inputs_and_fails_on_a_match(self):
+        self.patch.write_bytes(create())
+        args = ["audit-literals", "--patch", str(self.patch), *self.slots]
+        output = io.StringIO()
+        with mock.patch.object(cli, "_read_rom", side_effect=SOURCES * 2), redirect_stdout(output):
+            self.assertEqual(cli.main(args), 0)
+            manifest, _ = parts(create())
+            self.patch.write_bytes(wire(manifest, action(hzmp.INSERT, len(TARGET)) + TARGET))
+            self.assertEqual(cli.main(args), 1)
+        self.assertIn("emerald source=33 target=8 length=176", output.getvalue())
+        self.assertIn("TargetInsert matches >= 24 bytes: 4", output.getvalue())
+
+    def test_validate_override_success_and_all_missing_slots(self):
+        manifest = dict(PINS, sources=[
+            dict(pin, size_bytes=len(data), sha1=hashlib.sha1(data).hexdigest())
+            for pin, data in zip(PINS["sources"], SOURCES)
+        ])
+        pins_path = self.temp / "pins.json"
+        pins_path.write_text(json.dumps(manifest), encoding="utf-8")
+        result = self.run_cli("validate-inputs", "--manifest", pins_path)
+        self.assertIn(f"Input pin manifest: {pins_path.resolve()}", result)
+        self.assertEqual(result.count("OK (custom manifest SHA-1 verified)"), 4)
+        self.assertNotIn("official retail", result)
+        for path in self.roms:
+            path.unlink()
+        result = self.run_cli("validate-inputs", "--manifest", pins_path, status=1)
+        self.assertEqual(result.count("ROM file missing or invalid"), 4)
+        for pin in PINS["sources"]:
+            self.assertIn(pin["id"], result)
+
+    def test_validate_official_label_requires_shipped_manifest_path(self):
+        copied_manifest = self.temp / "copied-pins.json"
+        shutil.copyfile(cli.MANIFEST_PATH, copied_manifest)
+        for path, label in (
+            (cli.MANIFEST_PATH, "official retail"),
+            (copied_manifest, "custom manifest"),
+        ):
+            with self.subTest(path=path), mock.patch.object(cli, "_read_rom"), redirect_stdout(io.StringIO()) as output:
+                status = cli.main(["validate-inputs", "--manifest", str(path), *self.slots])
+                self.assertEqual(status, 0)
+                self.assertIn(f"Input pin manifest: {path.resolve()}", output.getvalue())
+                self.assertEqual(output.getvalue().count(f"OK ({label} SHA-1 verified)"), 4)
+
+    def test_oversized_patch_file_is_rejected_before_reading(self):
+        with self.patch.open("wb") as stream:
+            stream.truncate(hzmp.MAX_PATCH_BYTES + 1)
+        open_path = Path.open
+
+        def guarded_open(path, *args, **kwargs):
+            self.assertNotEqual(path, self.patch, "Oversized patch was opened for reading")
+            return open_path(path, *args, **kwargs)
+
+        for command, args in (
+            ("inspect", []),
+            ("apply", ["--out", str(self.out), "--allow-custom-inputs", *self.slots]),
+        ):
+            with self.subTest(command=command), mock.patch.object(Path, "open", guarded_open):
+                with redirect_stderr(io.StringIO()) as errors:
+                    self.assertEqual(cli.main([command, "--patch", str(self.patch), *args]), 1)
+                self.assertIn("Patch exceeds the 64 MiB stored size limit", errors.getvalue())
+        self.assertFalse(self.out.exists())
+
+    def test_custom_create_inspect_apply(self):
+        result = self.run_cli("create", "--target-rom", self.target, "--out", self.patch, "--allow-custom-inputs")
+        self.assertEqual(result.count("one-bit mutation rejected"), 4)
+        result = self.run_cli("inspect", "--patch", self.patch, with_slots=False)
+        self.assertIn("HZMP1 version 1", result)
+        self.assertIn("custom inputs (non-official)", result)
+        self.assertIn("Payload (zlib)", result)
+        self.assertIn(hashlib.sha256(TARGET).hexdigest(), result)
+        self.run_cli("apply", "--patch", self.patch, "--out", self.out, "--allow-custom-inputs")
+        self.assertEqual(self.out.read_bytes(), TARGET)
+
+    def test_inspect_checks_declared_retail_source_and_target_pins(self):
+        def inspect(manifest, actions):
+            self.patch.write_bytes(wire(manifest, actions))
+            return self.run_cli("inspect", "--patch", self.patch, with_slots=False).splitlines()[0]
+
+        nonretail = "non-retail inputs (does not match shipped retail pins; manifest custom_inputs=false)"
+        manifest, actions = parts(create(hzmp.RAW, custom=False))
+        self.assertIn(nonretail, inspect(manifest, actions))
+
+        for declared, pin in zip(manifest["sources"], PINS["sources"]):
+            declared.update({k: v for k, v in pin.items() if k != "alt_sha1s"})
+        size = PINS["target_rom_size_bytes"]
+        manifest["target"].update(size_bytes=size, sha256=PINS["target_rom_sha256"])
+        actions = action(hzmp.INSERT, 1) + b"x" + action(hzmp.TARGET_COPY, 1, size - 1)
+        self.assertIn("official retail pins matched", inspect(manifest, actions))
+        self.assertIn("custom inputs (non-official)", inspect(dict(manifest, custom_inputs=True), actions))
+        self.assertIn(nonretail, inspect(dict(manifest, sources=manifest["sources"][:-1]), actions))
+        self.assertIn(nonretail, inspect(dict(manifest, target=dict(manifest["target"], sha256="0" * 64)), actions))
+        for field, altered in (
+            ("id", "other"), ("platform", "nds"), ("game_code", "TEST"), ("revision", 1),
+            ("size_bytes", 512), ("sha1", "0" * 40),
+        ):
+            with self.subTest(field=field):
+                forged = copy.deepcopy(manifest)
+                forged["sources"][0][field] = altered
+                self.assertIn(nonretail, inspect(forged, actions))
+
+    def test_default_cli_rejects_all_four_nonretail_sources_and_custom_bundle(self):
+        self.assertEqual(self.run_cli("validate-inputs", status=1).count("FAIL (Size mismatch"), 4)
+        result = self.run_cli("create", "--target-rom", self.target, "--out", self.patch, status=1)
+        self.assertEqual(result.count("FAIL (Size mismatch"), 4)
+        self.assertFalse(self.patch.exists())
+        self.patch.write_bytes(create())
+        result = self.run_cli("apply", "--patch", self.patch, "--out", self.out, status=1)
+        self.assertEqual(result.count("FAIL (Size mismatch"), 4)
+        self.assertIn("Custom-input bundle requires --allow-custom-inputs", result)
+        self.assertFalse(self.out.exists())
+
+    def test_each_wrong_base_keeps_output_absent_and_preserves_existing_file(self):
+        self.patch.write_bytes(create())
+        for pin, path, source in zip(PINS["sources"], self.roms, SOURCES):
+            path.write_bytes(changed(source, -1))
+            try:
+                with self.subTest(slot=pin["id"]):
+                    result = self.run_cli("apply", "--patch", self.patch, "--out", self.out,
+                                          "--allow-custom-inputs", status=1)
+                    self.assertIn(pin["id"] + ": SHA-1 mismatch", result)
+                    self.assertFalse(self.out.exists())
+                    self.out.write_bytes(b"previous")
+                    self.run_cli("apply", "--patch", self.patch, "--out", self.out, "--allow-custom-inputs", status=1)
+                    self.assertEqual(self.out.read_bytes(), b"previous")
+                    self.out.unlink()
+            finally:
+                path.write_bytes(source)
+
+    def test_apply_cannot_overwrite_input(self):
+        self.patch.write_bytes(create())
+        self.run_cli("apply", "--patch", self.patch, "--out", self.roms[0], "--allow-custom-inputs", status=1)
+        self.assertEqual(self.roms[0].read_bytes(), SOURCES[0])
+
+    def test_custom_flag_cannot_bypass_retail_policy_for_official_label(self):
+        self.patch.write_bytes(create(custom=False))
+        result = self.run_cli("apply", "--patch", self.patch, "--out", self.out, "--allow-custom-inputs", status=1)
+        self.assertEqual(result.count("FAIL (Size mismatch"), 4)
+        self.assertFalse(self.out.exists())
+
+
+def signed_bps_fixture() -> tuple[bytes, bytes, bytes]:
+    source = b"abcdefghij"
+    prefix = b"abXYhijcdXYhijc"
+    target = prefix + (prefix[2:] * 2)[:20]
+
+    def command(opcode, length):
+        return bps.encode_vlu((length - 1) * 4 + opcode)
+
+    def offset(delta):
+        return bps.encode_vlu(abs(delta) * 2 + (delta < 0))
+
+    patch = (b"BPS1" + bps.encode_vlu(len(source)) + bps.encode_vlu(len(target))
+             + bps.encode_vlu(2) + b"m7"
+             + command(0, 2) + command(1, 2) + b"XY"
+             + command(2, 3) + offset(7) + command(2, 2) + offset(-8)
+             + command(3, 6) + offset(2) + command(3, 20) + offset(-6)
+             + struct.pack("<II", zlib.crc32(source), zlib.crc32(target)))
+    return source, target, patch + struct.pack("<I", zlib.crc32(patch))
+
+
+@unittest.skipUnless(NODE, "Node.js is unavailable")
+class BrowserCodecTests(unittest.TestCase):
+    def run_inspection(self, script, fixtures):
+        harness = r"""
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash, webcrypto } from "node:crypto";
+import { runInThisContext } from "node:vm";
+import * as hosted from "./docs/patcher-app.js";
+globalThis.crypto ??= webcrypto;
+const html = readFileSync("patcher/horizon-patcher.html", "utf8");
+const offline = runInThisContext(html.match(/<script id="horizon-codecs">([\s\S]*?)<\/script>/)[1] + "\nHorizonCodecs");
+const fixtures = JSON.parse(readFileSync(0, "utf8"));
+for (const api of [hosted, offline]) {
+"""
+        result = subprocess.run([NODE, "--input-type=module", "--eval", harness + script + "\n}"],
+                                input=json.dumps(fixtures), cwd=ROOT, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_zip_wrong_slot_and_trimmed_nds_hints(self):
+        self.run_inspection(r"""
+for (const magic of ["504b0304", "504b0506", "504b0708"]) {
+    const bytes = Buffer.from(magic, "hex");
+    const file = new Blob([bytes]);
+    file.arrayBuffer = () => assert.fail("ZIP read in full");
+    const pin = hosted.PINS.sources[2];
+    await assert.rejects(api.validateRomFile(file, pin), {code: "romZip"});
+    for (const de of [true, false]) {
+        const expected = de ? "Entpacke zuerst die ZIP-Datei. Wähle die .gba- oder .nds-Datei." :
+            "Extract the ZIP first. Choose the .gba or .nds file.";
+        assert.equal(await api.diagnoseRom(bytes, pin, de), expected);
+        assert.equal(await api.diagnoseFile(file, pin, de), expected);
+    }
+}
+for (const [i, pin] of hosted.PINS.sources.entries()) {
+    const bytes = Buffer.from(fixtures[i], "hex");
+    for (const other of hosted.PINS.sources.filter(p => p !== pin)) {
+        for (const de of [true, false]) {
+            const hint = await api.diagnoseFile(new Blob([bytes]), other, de);
+            assert.ok(hint.includes(pin.game_code) && hint.includes(pin.title.split(" (")[0]));
+            assert.ok(hint.includes(de ? "Steckplatz" : "slot"));
+        }
+    }
+    if (pin.platform === "nds") {
+        assert.match(await api.diagnoseRom(bytes, pin), /Redump.*untrimmed 128 MiB/);
+        assert.match(await api.diagnoseRom(bytes, pin, true), /erneut.*ungekürzte 128-MiB/);
+    }
+}
+""", [s.hex() for s in SOURCES])
+
+    def test_sequential_files_overlap_replay_and_private_normalization(self):
+        sources = list(SOURCES)
+        sources[3] += bytes(4096 - len(sources[3]))
+        alternate = changed(sources[3], 0x33c)
+        manifest, _ = parts(hzmp.create_hzmp(
+            sources, TARGET, PINS["sources"], release_version=PINS["release_version"],
+            target_filename="fixture.gba", custom_inputs=False))
+        # Unordered, adjacent, nested and disjoint spans, with an overlapping repeat.
+        runs = [(3, 826, 8), (0, 100, 8), (1, 21, 1), (0, 12, 4), (0, 15, 5),
+                (2, 0, 3), (0, 20, 2), (0, 16, 2)]
+        actions = b"".join(action(1, *run) for run in runs) + action(0, 2) + b"ab" + action(2, 2, 86)
+        target = b"".join(sources[i][pos:pos+n] for i, pos, n in runs) + b"ab" * 44
+        manifest["target"].update(size_bytes=len(target), sha256=hashlib.sha256(target).hexdigest(),
+                                  crc32=zlib.crc32(target))
+        bundle = wire(manifest, zlib.compress(actions), hzmp.ZLIB)
+        self.assertEqual(hzmp.apply_hzmp(sources, bundle), target)
+        sources[3] = alternate
+        self.run_inspection(r"""
+const patch = Buffer.from(fixtures.bundle, "hex");
+const inputs = fixtures.sources.map(s => Uint8Array.from(Buffer.from(s, "hex")));
+const pins = {...hosted.PINS, sources: fixtures.manifest.sources,
+    target_rom_size_bytes: fixtures.manifest.target.size_bytes,
+    target_rom_sha256: fixtures.manifest.target.sha256};
+pins.sources[3].alt_sha1s = [createHash("sha1").update(inputs[3]).digest("hex")];
+const apply = (files, data = patch) => api.applyOfficial("hzmp", files, data, pins, "fixture.gba");
+const expected = Buffer.from(fixtures.target, "hex");
+assert.deepEqual(Buffer.from(await apply(inputs)), expected);
+assert.deepEqual(inputs.map(s => Buffer.from(s).toString("hex")), fixtures.sources);
+let active = 0, peak = 0, previous;
+const order = [];
+const files = inputs.map((bytes, slot) => ({
+    size: bytes.length,
+    slice: (a, b) => new Blob([bytes.slice(a, b)]),
+    async arrayBuffer() {
+        order.push(slot);
+        peak = Math.max(peak, ++active);
+        // Invalidate the previous donor. Replay must use private extracted bytes.
+        previous?.fill(0);
+        await new Promise(resolve => setImmediate(resolve));
+        active--;
+        previous = bytes.slice();
+        return previous.buffer;
+    }
+}));
+await assert.rejects(apply(files, Buffer.from(fixtures.bad, "hex")), /SourceCopy exceeds/);
+assert.deepEqual(order, []);
+assert.deepEqual(Buffer.from(await apply(files)), expected);
+assert.deepEqual(order, [0, 1, 2, 3]);
+assert.equal(peak, 1);
+assert.equal(previous[0x33c], 0);
+order.length = 0;
+const checks = files.map((file, i) => api.validateSelection(file, pins.sources[i], false, () => true));
+checks.push(api.validateSelection(files[3], pins.sources[3], false, () => false));
+await Promise.all(checks);
+assert.equal(peak, 1);
+assert.deepEqual(order, [0, 1, 2, 3]);
+""", dict(sources=[s.hex() for s in sources], manifest=manifest, bundle=bundle.hex(), target=target.hex(),
+          bad=wire(manifest, action(1, 4, 0, 1)).hex()))
+
+    def test_bilingual_diagnostics_on_both_platforms(self):
+        cases = []
+        for index, (pin, original) in enumerate(zip(PINS["sources"], SOURCES, strict=True)):
+            code, revision = (0xac, 0xbc) if pin["platform"] == "gba" else (0x0c, 0x1e)
+            for problem, en, de in (
+                ("D", "Wrong region (DE)", "Falsche Region (DE)"),
+                ("P", "Wrong region (EU)", "Falsche Region (EU)"),
+                ("game", "Wrong game", "Falsches Spiel"),
+                ("revision", "Wrong revision", "Falsche Revision"),
+                ("trim", "trimmed", "gekürzt"),
+                ("over", "overdump", "Overdump"),
+                ("bit", "corrupt", "beschädigt"),
+            ):
+                data = bytearray(original)
+                if len(problem) == 1:
+                    data[code + 3] = ord(problem)
+                elif problem == "game":
+                    data[code] = ord("X")
+                elif problem == "revision":
+                    data[revision] = 1
+                elif problem == "trim":
+                    data.pop()
+                elif problem == "over":
+                    data.append(0)
+                else:
+                    data[-1] ^= 1
+                cases.append([index, data.hex(), data[code:code+4].decode(), data[revision],
+                              hashlib.sha1(data).hexdigest(), f"{zlib.crc32(data):08x}", en, de])
+        self.run_inspection(r"""
+for (const [index, raw, code, rev, sha1, crc, en, de] of fixtures) {
+    const data = Buffer.from(raw, "hex");
+    const pin = hosted.PINS.sources[index];
+    const spec = api.dumpSpec(pin);
+    for (const value of [pin.game_code, "Rev 0", pin.size_bytes / 2**20 + " MiB", pin.sha1, ...(pin.alt_sha1s ?? [])])
+        assert.ok(spec.includes(value));
+    for (const german of [false, true]) {
+        const message = await api.diagnoseRom(data, {...pin, size_bytes: 512}, german);
+        for (const value of [german ? de : en, data.length, code, "Rev " + rev, sha1, crc])
+            assert.ok(message.includes(value), message);
+    }
+}
+assert.match(await api.diagnoseRom(new Uint8Array(), hosted.PINS.sources[0]), /unreadable header/);
+""", cases)
+
+    def test_oversized_diagnostics_hash_slices_across_sha1_padding_boundaries(self):
+        cases = []
+        for length in (512, 567, 568, 575, 576, 2**20, 2**20 + 59):
+            data = bytes([0xab]) * length
+            cases.append([length, hashlib.sha1(data).hexdigest(), f"{zlib.crc32(data):08x}"])
+        self.run_inspection(r"""
+for (const [length, sha1, crc] of fixtures) {
+    const file = new Blob([Buffer.alloc(length, 0xab)]);
+    file.arrayBuffer = () => assert.fail("overdump read in full");
+    const pin = {...hosted.PINS.sources[0], size_bytes: 256};
+    const message = await api.diagnoseFile(file, pin, false);
+    for (const part of [length, sha1, crc, "overdump"]) assert.ok(message.includes(part), message);
+}
+""", cases)
+
+    def test_flash_slots_checksums_and_untouched_download(self):
+        # Independent writer for rotated sectors, including Emerald's different
+        # final chunk lengths. Keep every generated byte in memory.
+        def slot(counter, *, retail=False, change=None, bad_crc=False):
+            lengths = (0xf2c, 0x3d88, 0x83d0) if retail else (2544, 14144, 34144)
+            blocks = [bytearray([i+1]) * size for i, size in enumerate(lengths)]
+            blocks[1][4:6] = bytes([83, 6])
+            if not retail:
+                record = bytearray(1024)
+                struct.pack_into("<4sHHIBBH", record, 0, b"HZSV", 3, 1024, 0, 1, 7, 1)
+                for bank in range(4):
+                    start = 16 + bank * 96
+                    record[start] = 255
+                    record[start+36:start+68] = b"\xff" * 32
+                record[237:239] = bytes([1, 3])
+                if change:
+                    record[change[0]] = change[1]
+                crc = zlib.crc32(record[:8] + record[12:])
+                struct.pack_into("<I", record, 8, crc ^ bad_crc)
+                blocks[1][0x3340:] = record
+            chunks = [block[i:i+3968] for block in blocks for i in range(0, len(block), 3968)]
+            result = bytearray(14 * 4096)
+            for index, chunk in enumerate(chunks):
+                offset = (index + 3) % 14 * 4096
+                result[offset:offset+len(chunk)] = chunk
+                value = sum(v for v, in struct.iter_unpack("<I", chunk)) & 0xffffffff
+                struct.pack_into("<HHII", result, offset+4084, index, (value + (value >> 16)) & 65535,
+                                 0x08012025, counter)
+            return result.hex()
+
+        self.run_inspection(r"""
+const flash = (first, second) => Buffer.concat([Buffer.from(first, "hex"), Buffer.from(second ?? "", "hex")], 131072);
+const original = flash(fixtures.newer, fixtures.older);
+const save = api.inspectSave(original);
+assert.equal(save.status, "horizon");
+assert.equal(save.counter, 8);
+assert.equal(save.home, "Kanto");
+assert.equal(save.current, "World Stadium");
+assert.equal(save.total, 32);
+assert.equal(save.titles, 3);
+assert.equal(save.champion, true);
+assert.equal(save.qualifications, 7);
+assert.match(api.saveReport(save), /World Champion · Titles 3/);
+assert.match(api.saveReport(save, true), /Weltmeister · Titel 3/);
+assert.equal(api.inspectSave(flash(fixtures.newer, fixtures.next)).counter, 9);
+assert.equal(api.inspectSave(flash(fixtures.zero, fixtures.last)).counter, 0);
+assert.equal(api.inspectSave(flash(fixtures.retail)).status, "emerald");
+for (const offset of [0, 4084, 4086, 4088, 4092]) {
+    const damaged = Buffer.from(original);
+    damaged[offset] ^= 1;
+    assert.equal(api.inspectSave(damaged).counter, 7);
+    damaged[14*4096 + offset] ^= 1;
+    assert.equal(api.inspectSave(damaged).status, "invalid");
+}
+for (const bad of fixtures.bad) {
+    assert.equal(api.inspectSave(flash(bad)).status, "invalid");
+    assert.equal(api.inspectSave(flash(bad, fixtures.older)).counter, 7);
+}
+assert.equal(api.inspectSave(flash(fixtures.unknown, fixtures.older)).status, "unsupported");
+assert.equal(api.inspectSave(flash(fixtures.older, fixtures.newer)).status, "invalid");
+for (const size of [0, 65536, 131071, 131073, 131089])
+    assert.equal(api.inspectSave(Buffer.alloc(size)).status, "invalid");
+// Sector 4 is rotated to physical slot 7. Repair both checksums after
+// each isolated edit, so the reserved-byte tests reach field validation.
+const span = (start, end) => Array.from({length: end-start}, (_, i) => start+i);
+const banks = [...span(85,112), ...span(181,208), ...span(373,400), ...span(408,479)];
+const reserved = [17,113,209,305, ...span(277,304), 406,407, ...span(479,512)];
+assert.equal(banks.length * 8, 1216);
+assert.equal(reserved.length, 66);
+for (const length of [131072, 131088]) {
+    const bytes = Buffer.concat([original], length);
+    const sector = bytes.subarray(7*4096, 8*4096);
+    const record = sector.subarray(0x3340 - 3*3968, 14144 - 3*3968);
+    function probe(offset, mask, valid, badCRC = false) {
+        record[offset] = mask;
+        let crc = -1;
+        for (let i = 0; i < record.length; i++) {
+            if (i >= 8 && i < 12) continue;
+            crc ^= record[i];
+            for (let b = 0; b < 8; b++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+        }
+        record.writeUInt32LE((~crc ^ Number(badCRC)) >>> 0, 8);
+        let sum = 0;
+        for (let i = 0; i < 14144 - 3*3968; i += 4) sum = (sum + sector.readUInt32LE(i)) >>> 0;
+        sector.writeUInt16LE((sum + (sum >>> 16)) & 65535, 4086);
+        assert.equal(api.inspectSave(bytes).counter, valid ? 8 : 7, length + "/" + offset + "/" + mask);
+        record[offset] = 0;
+    }
+    for (const pos of banks) for (let bit = 1; bit <= 128; bit *= 2) probe(pos, bit, true);
+    for (const pos of reserved) probe(pos, 1, false);
+    probe(85, 1, false, true);
+    probe(84, 128, true);
+    for (let id = 129; id <= 132; id++) probe(372, id, true);
+    probe(372, 133, false);
+    probe(84, 129, false);
+    const location = bytes.subarray(4*4096, 5*4096);
+    function move(group, number) {
+        location[4] = group;
+        location[5] = number;
+        let sum = 0;
+        for (let i = 0; i < 3968; i += 4) sum = (sum + location.readUInt32LE(i)) >>> 0;
+        location.writeUInt16LE((sum + (sum >>> 16)) & 65535, 4086);
+    }
+    for (const [region, group, start, end, offset, base] of [
+        ["Johto", 78, 0x45, 0x59, 52, 0x01024e00],
+        ["Sinnoh", 84, 0x37, 0x3a, 340, 0x04025400],
+    ]) {
+        record.writeUInt32LE(base, offset);
+        for (let id = start; id <= end; id++) {
+            move(group, id);
+            probe(offset, id, true);
+            record[offset] = id;
+            assert.equal(api.inspectSave(bytes).current, region);
+        }
+        probe(offset, end+1, false);
+        move(group, end+1);
+        probe(offset, end, false);
+        record.writeUInt32LE(0xffffffff, offset);
+    }
+}
+let change;
+const input = {addEventListener: (event, fn) => { change = fn; }};
+const report = {dataset: {}};
+const link = {hidden: true, removeAttribute: key => delete link[key]};
+const elements = {"#save-file": input, "#save-report": report, "#save-download": link};
+api.bindInspector({querySelector: id => elements[id]}, hosted.OUTPUT_FILENAME, () => false);
+for (const bytes of [original, Buffer.concat([original, Buffer.alloc(16, 0xa5)])]) {
+    for (const ext of ["sav", "srm"]) {
+        const file = Object.assign(new Blob([bytes]), {name: "battery." + ext});
+        for (let attempt = 0; attempt < 2; attempt++) {
+            input.files = [file];
+            input.value = file.name;
+            await change();
+            assert.equal(input.value, "");
+            assert.equal(report.dataset.state, "ok");
+            assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
+        }
+    }
+    assert.equal(link.hidden, false);
+    assert.equal(link.download, "pokemon-horizon-world-champion-alpha-2.2.0.sav");
+    assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
+    input.files = [{size: 923456, name: "emulator.state", arrayBuffer: () => assert.fail("read state")}];
+    await change();
+    assert.match(report.textContent, /923,456.*131,072.*131,088.*raw battery.*save states/);
+    assert.equal(link.hidden, true);
+    assert.equal(report.dataset.state, "error");
+    input.files = [new Blob([flash(fixtures.retail)])];
+    await change();
+    assert.equal(link.hidden, true);
+    assert.equal(link.href, undefined);
+    assert.match(report.textContent, /Non-Horizon Emerald/);
+}
+""", dict(newer=slot(8), older=slot(7), next=slot(9), zero=slot(0), last=slot(0xffffffff),
+          retail=slot(6, retail=True), unknown=slot(8, change=(4, 2)),
+          bad=[slot(8, bad_crc=True)] + [slot(8, change=pair) for pair in (
+              (0, 0), (7, 3), (12, 4), (13, 8), (14, 2), (17, 1), (52, 1), (84, 23),
+              (277, 1), (400, 2), (405, 8), (406, 1))]))
+
+    def test_real_mgba_legacy_batteries(self):
+        names = [f"{version}-{region.lower()}.sav" for version in ("v1.0.0", "v1.1.0")
+                 for region in ("Johto", "Kanto", "Hoenn", "Sinnoh")]
+        for directory in ("m11_alpha/release/smoke/saves", "m9_5/saves"):
+            paths = [ROOT / ".local/artifacts" / directory / name for name in names]
+            if all(p.is_file() for p in paths):
+                break
+        else:
+            self.skipTest("Private mGBA legacy save fixtures are unavailable")
+        self.run_inspection(r"""
+for (const [index, raw] of fixtures.entries()) {
+    const bytes = Buffer.from(raw, "hex");
+    const bank = index % 4;
+    const region = ["Johto", "Kanto", "Hoenn", "Sinnoh"][bank];
+    const save = api.inspectSave(bytes);
+    assert.equal(save.status, "horizon");
+    assert.equal(save.home, region);
+    assert.equal(save.current, region);
+    assert.equal(save.counter, 1);
+    assert.equal(save.badges[region], bank + 1);
+    assert.equal(save.total, bank + 1);
+    assert.equal(save.qualifications, 1 << (bank % 3));
+    assert.deepEqual(api.inspectSave(Buffer.concat([bytes, Buffer.alloc(16, 0x77)])), save);
+    assert.match(api.saveReport(save), /Compatible with alpha-2.2.0 via Continue/);
+    assert.match(api.saveReport(save, true), /Kompatibel mit alpha-2.2.0 über Continue/);
+}
+""", [p.read_bytes().hex() for p in paths])
+
+    def test_browser_rejects_oversized_files_before_array_buffer(self):
+        html = HTML.read_text(encoding="utf-8")
+        codecs = re.search(r'<script id="horizon-codecs">(.*?)</script>', html, re.S)[1]
+        ui = re.search(r'<script>(.*?)</script>', html, re.S)[1]
+        dom = r"""
+const assert = require("node:assert/strict");
+class Element {
+    constructor() {
+        this.children = new Map();
+        this.dataset = {};
+        this.handlers = {};
+    }
+    querySelector(selector) {
+        if (!this.children.has(selector)) this.children.set(selector, new Element());
+        return this.children.get(selector);
+    }
+    addEventListener(event, handler) { this.handlers[event] = handler; }
+    append() {}
+    removeAttribute() {}
+    setAttribute() {}
+}
+const page = new Element();
+const radios = ["hzmp", "bps"].map(value => Object.assign(new Element(), {value}));
+const document = {
+    querySelector: selector => page.querySelector(selector),
+    querySelectorAll: selector => selector === "input" ? [] : radios,
+    createElement: () => new Element()
+};
+document.querySelector("#horizon-pins").textContent = PINS_JSON;
+const {File} = require("node:buffer");
+document.querySelector("#horizon-bundle").textContent = "SFpNUDE=";
+"""
+        checks = r"""
+const limit = 64 * 2 ** 20;
+const noRead = () => { throw new Error("arrayBuffer() was called"); };
+const sizeError = /Patch exceeds the 64 MiB stored size limit/;
+function choose(input, file) {
+    input.files = [file];
+    input.handlers.change();
+}
+(async () => {
+    assert.equal(patches.get("hzmp").name, HOSTED_HZMP_PATCH.filename);
+    assert.equal(await patches.get("hzmp").text(), "HZMP1");
+    assert.equal(document.querySelector("#horizon-bundle").textContent, "");
+    assert.equal(patchStatus.textContent, "Included");
+    assert.equal(patchStatus.dataset.state, "ok");
+    for (const radio of radios) {
+        radio.handlers.change();
+        const file = {name: "patch." + radio.value, size: limit, arrayBuffer: noRead};
+        for (const entry of roms.values()) entry.verified = true;
+        choose(patchInput, file);
+        assert.equal(assemble.disabled, false);
+        file.size++;
+        await assemble.handlers.click();
+        assert.match(result.textContent, sizeError);
+        assert.equal(result.dataset.state, "error");
+        choose(patchInput, file);
+        assert.match(patchStatus.textContent, sizeError);
+        assert.equal(patchStatus.dataset.state, "error");
+        assert.equal(assemble.disabled, true);
+    }
+    let rejectRead;
+    choose(patchInput, {name: "pending.bps", size: 1, arrayBuffer() {
+        return new Promise((resolve, reject) => { rejectRead = reject; });
+    }});
+    const pending = assemble.handlers.click();
+    assert.equal(language.disabled, true);
+    const rom = roms.get("emerald");
+    const check = rom.check;
+    rom.file = {};
+    rom.verified = false;
+    rom.check = () => assert.fail("Language change restarted verification during assembly");
+    language.handlers.change();
+    rejectRead(new Error("Read interrupted"));
+    await pending;
+    assert.equal(language.disabled, false);
+    rom.check = check;
+    const zip = new File([Buffer.from("504b0304", "hex")], "archive.zip");
+    zip.arrayBuffer = noRead;
+    await rom.check(zip);
+    assert.match(rom.row.querySelector(".verification").textContent, /Extract the ZIP first/);
+    assert.equal(rom.verified, false);
+})().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});
+"""
+        script = "\n".join((codecs, f"const PINS_JSON = {json.dumps(json.dumps(PINS))};", dom, ui, checks))
+        result = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_extracted_browser_codecs_match_python_and_reject_wrong_inputs(self):
+        html = HTML.read_text(encoding="utf-8")
+        codecs = re.search(r'<script id="horizon-codecs">(.*?)</script>', html, re.S)[1]
+        source, target, signed = signed_bps_fixture()
+        self.assertEqual(bps.apply_bps(source, signed), target)
+        manifest, actions = parts(create(hzmp.RAW))
+        fixture = {
+            "sources": [data.hex() for data in SOURCES],
+            "target": TARGET.hex(),
+            "raw": create(hzmp.RAW).hex(),
+            "compressed": create().hex(),
+            "retail_branch": create(custom=False).hex(),
+            "bad_trailer": changed(create(), -1).hex(),
+            "bad_actions": wire(manifest, action(hzmp.SOURCE_COPY, 4, 0, 1) + actions).hex(),
+            "bad_zlib": wire(manifest, zlib.compress(actions)[:-1], hzmp.ZLIB).hex(),
+            "bps": bps.create_bps(SOURCES[0], TARGET, b"browser parity").hex(),
+            "signed_source": source.hex(),
+            "signed_target": target.hex(),
+            "signed_patch": signed.hex(),
+            "pins": PINS,
+        }
+        script = codecs + r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+if (!globalThis.crypto) globalThis.crypto = require("node:crypto").webcrypto;
+const fixtures = JSON.parse(fs.readFileSync(0, "utf8"));
+const bytes = text => Buffer.from(text, "hex");
+const inputs = fixtures.sources.map(bytes);
+const target = bytes(fixtures.target);
+const { applyHzmp, applyBps, applyOfficial } = HorizonCodecs;
+(async () => {
+    for (const name of ["raw", "compressed"]) {
+        const bundle = bytes(fixtures[name]);
+        assert.deepEqual(Buffer.from(await applyHzmp(inputs, bundle)), target);
+        for (const [slot, rom] of inputs.entries()) {
+            const wrong = [...inputs];
+            wrong[slot] = Buffer.from(rom);
+            wrong[slot][rom.length - 1] ^= 1;
+            await assert.rejects(applyHzmp(wrong, bundle), /SHA-1 mismatch/);
+        }
+    }
+    await assert.rejects(applyHzmp(inputs, bytes(fixtures.bad_trailer)), /Patch SHA-256/);
+    await assert.rejects(applyHzmp(inputs, bytes(fixtures.bad_actions)), /SourceCopy exceeds/);
+    await assert.rejects(applyHzmp(inputs, bytes(fixtures.bad_zlib)), /zlib stream/);
+    assert.deepEqual(Buffer.from(applyBps(inputs[0], bytes(fixtures.bps))), target);
+    assert.deepEqual(Buffer.from(applyBps(bytes(fixtures.signed_source), bytes(fixtures.signed_patch))),
+        bytes(fixtures.signed_target));
+    const wrong = Buffer.from(inputs[0]);
+    wrong[wrong.length - 1] ^= 1;
+    assert.throws(() => applyBps(wrong, bytes(fixtures.bps)), /source CRC32 mismatch/);
+    await assert.rejects(applyOfficial("hzmp", inputs, bytes(fixtures.compressed), fixtures.pins, "fixture.gba"),
+        /custom test inputs/);
+    await assert.rejects(applyOfficial("bps", [inputs[0]], bytes(fixtures.bps), fixtures.pins, "fixture.gba"),
+        /wrong size/);
+    // Exercise both successful policy paths with local fixture pins.
+    const crypto = require("node:crypto");
+    const checksum = (algorithm, data) => crypto.createHash(algorithm).update(data).digest("hex");
+    const testPins = {
+        ...fixtures.pins,
+        target_rom_size_bytes: target.length,
+        target_rom_sha256: checksum("sha256", target),
+        sources: fixtures.pins.sources.map((pin, index) => ({
+            ...pin, size_bytes: inputs[index].length, sha1: checksum("sha1", inputs[index])
+        }))
+    };
+    assert.deepEqual(Buffer.from(await applyOfficial("hzmp", inputs, bytes(fixtures.retail_branch),
+        testPins, "fixture.gba")), target);
+    assert.deepEqual(Buffer.from(await applyOfficial("bps", [inputs[0]], bytes(fixtures.bps),
+        testPins, "fixture.gba")), target);
+    testPins.target_rom_sha256 = "0".repeat(64);
+    await assert.rejects(applyOfficial("hzmp", inputs, bytes(fixtures.retail_branch), testPins, "fixture.gba"),
+        /target differs/);
+    await assert.rejects(applyOfficial("bps", [inputs[0]], bytes(fixtures.bps), testPins, "fixture.gba"),
+        /does not match the alpha-2.2.0 SHA-256/);
+})().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});
+"""
+        with tempfile.TemporaryDirectory() as temporary:
+            entry = Path(temporary) / "browser-parity.cjs"
+            entry.write_text(script, encoding="utf-8")
+            result = subprocess.run([NODE, str(entry)], input=json.dumps(fixture), capture_output=True,
+                                    text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

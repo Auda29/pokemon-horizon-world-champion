@@ -1,0 +1,1586 @@
+diff --git a/data/event_scripts.s b/data/event_scripts.s
+index bc9688b6..58543a51 100644
+--- a/data/event_scripts.s
++++ b/data/event_scripts.s
+@@ -1690,6 +1690,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
+ 	.include "data/scripts/berry_tree.inc"
+ 	.include "data/scripts/secret_base.inc"
+ 	.include "data/scripts/cable_club.inc"
++	.include "data/scripts/horizon_hoenn_alpha.inc"
+ 	.include "data/text/cable_club.inc"
+ 	.include "data/scripts/contest_hall.inc"
+ 	.include "data/scripts/tv.inc"
+diff --git a/data/maps/LittlerootTown/scripts.inc b/data/maps/LittlerootTown/scripts.inc
+index 6a2c6af4..b067f150 100644
+--- a/data/maps/LittlerootTown/scripts.inc
++++ b/data/maps/LittlerootTown/scripts.inc
+@@ -134,6 +134,7 @@ LittlerootTown_EventScript_GoInsideWithMom::
+ 	playse SE_LEDGE
+ 	applymovement LOCALID_PLAYER, LittlerootTown_Movement_PlayerStepOffTruck
+ 	waitmovement 0
++	special HorizonEntry_FinishHoennTruck
+ 	opendoor VAR_0x8004, VAR_0x8005
+ 	waitdooranim
+ 	addobject LOCALID_LITTLEROOT_MOM
+@@ -920,15 +921,10 @@ LittlerootTown_Text_WaitPlayer:
+ 	.string "MOM: Wait, {PLAYER}!$"
+ 
+ LittlerootTown_Text_WearTheseRunningShoes:
+-	.string "MOM: {PLAYER}! {PLAYER}! Did you\n"
+-	.string "introduce yourself to PROF. BIRCH?\p"
+-	.string "Oh! What an adorable POKéMON!\n"
+-	.string "You got it from PROF. BIRCH. How nice!\p"
+-	.string "You're your father's child, all right.\n"
+-	.string "You look good together with POKéMON!\p"
+-	.string "Here, honey! If you're going out on an\n"
+-	.string "adventure, wear these RUNNING SHOES.\p"
+-	.string "They'll put a zip in your step!$"
++	.string "MOM: Oh! What an adorable POKéMON!\n"
++	.string "You got it from PROF. BIRCH? How nice!\p"
++	.string "Here, honey! Try these RUNNING SHOES\n"
++	.string "on your way out of town.$"
+ 
+ LittlerootTown_Text_SwitchShoesWithRunningShoes:
+ 	.string "{PLAYER} switched shoes with the\n"
+@@ -943,14 +939,9 @@ LittlerootTown_Text_ExplainRunningShoes:
+ 	.string "in the great outdoors!”$"
+ 
+ LittlerootTown_Text_ComeHomeIfAnythingHappens:
+-	.string "… … … … … … … …\n"
+-	.string "… … … … … … … …\p"
+-	.string "To think that you have your very own\n"
+-	.string "POKéMON now…\l"
+-	.string "Your father will be overjoyed.\p"
+-	.string "…But please be careful.\n"
+-	.string "If anything happens, you can come home.\p"
+-	.string "Go on, go get them, honey!$"
++	.string "Your first POKéMON adventure…\p"
++	.string "Be careful out there, honey.\n"
++	.string "You can always come home to rest.$"
+ 
+ LittlerootTown_Text_CanUsePCToStoreItems:
+ 	.string "If you use a PC, you can store items\n"
+diff --git a/data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc b/data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc
+index 3b544fdf..bb850418 100644
+--- a/data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc
++++ b/data/maps/LittlerootTown_BrendansHouse_1F/scripts.inc
+@@ -288,13 +288,10 @@ PlayersHouse_1F_Text_IsntItNiceInHere:
+ 	.string "Isn't it nice in here, too?$"
+ 
+ PlayersHouse_1F_Text_MoversPokemonGoSetClock:
+-	.string "The mover's POKéMON do all the work\n"
+-	.string "of moving us in and cleaning up after.\l"
+-	.string "This is so convenient!\p"
+-	.string "{PLAYER}, your room is upstairs.\n"
+-	.string "Go check it out, dear!\p"
+-	.string "DAD bought you a new clock to mark\n"
+-	.string "our move here.\l"
++	.string "The movers and their POKéMON took\n"
++	.string "care of all the heavy lifting.\p"
++	.string "Your room is upstairs, {PLAYER}.\n"
++	.string "I put a clock in there for you.\p"
+ 	.string "Don't forget to set it!$"
+ 
+ PlayersHouse_1F_Text_ArentYouInterestedInRoom:
+@@ -312,19 +309,15 @@ PlayersHouse_1F_Text_OhComeQuickly:
+ 
+ PlayersHouse_1F_Text_MaybeDadWillBeOn:
+ 	.string "MOM: Look! It's PETALBURG GYM!\n"
+-	.string "Maybe DAD will be on!$"
++	.string "The GYM LEADER is on TV!$"
+ 
+ PlayersHouse_1F_Text_ItsOverWeMissedHim:
+-	.string "MOM: Oh… It's over.\p"
+-	.string "I think DAD was on, but we missed him.\n"
++	.string "MOM: Oh… We missed the interview.\n"
+ 	.string "Too bad.$"
+ 
+ PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor:
+-	.string "Oh, yes.\n"
+-	.string "One of DAD's friends lives in town.\p"
+-	.string "PROF. BIRCH is his name.\p"
+-	.string "He lives right next door, so you should\n"
+-	.string "go over and introduce yourself.$"
++	.string "Oh, yes. PROF. BIRCH lives next door.\p"
++	.string "You should go and introduce yourself.$"
+ 
+ PlayersHouse_1F_Text_SeeYouHoney:
+ 	.string "MOM: See you, honey!$"
+@@ -342,8 +335,8 @@ PlayersHouse_1F_Text_TakeCareHoney:
+ 	.string "MOM: Take care, honey!$"
+ 
+ PlayersHouse_1F_Text_GotDadsBadgeHeresSomethingFromMom:
+-	.string "MOM: Oh? Did DAD give you that BADGE?\p"
+-	.string "Then here's something from your MOM!$"
++	.string "MOM: You beat the PETALBURG GYM?\p"
++	.string "Here's something to celebrate!$"
+ 
+ PlayersHouse_1F_Text_DontPushYourselfTooHard:
+ 	.string "Don't push yourself too hard, dear.\n"
+diff --git a/data/maps/LittlerootTown_MaysHouse_1F/scripts.inc b/data/maps/LittlerootTown_MaysHouse_1F/scripts.inc
+index 6a7b6644..3455d592 100644
+--- a/data/maps/LittlerootTown_MaysHouse_1F/scripts.inc
++++ b/data/maps/LittlerootTown_MaysHouse_1F/scripts.inc
+@@ -386,9 +386,8 @@ RivalsHouse_1F_Text_BrendanWhoAreYou:
+ 	.string "Oh, you're {PLAYER}, aren't you?\n"
+ 	.string "Moved in next door, right?\p"
+ 	.string "I didn't know that you're a girl.\p"
+-	.string "Dad, PROF. BIRCH, said that our new\n"
+-	.string "next-door neighbor is a GYM LEADER's\l"
+-	.string "kid, so I assumed you'd be a guy.\p"
++	.string "Dad, PROF. BIRCH, told me someone\n"
++	.string "new was moving in next door.\p"
+ 	.string "My name's BRENDAN.\n"
+ 	.string "So, hi, neighbor!\p"
+ 	.string "Huh? Hey, {PLAYER}, don't you have\n"
+diff --git a/data/maps/LittlerootTown_MaysHouse_2F/scripts.inc b/data/maps/LittlerootTown_MaysHouse_2F/scripts.inc
+index 98f1a8b6..12098f13 100644
+--- a/data/maps/LittlerootTown_MaysHouse_2F/scripts.inc
++++ b/data/maps/LittlerootTown_MaysHouse_2F/scripts.inc
+@@ -342,9 +342,8 @@ RivalsHouse_2F_Text_BrendanWhoAreYou:
+ 	.string "Oh, you're {PLAYER}, aren't you?\n"
+ 	.string "Moved in next door, right?\p"
+ 	.string "I didn't know that you're a girl.\p"
+-	.string "Dad, PROF. BIRCH, said that our new\n"
+-	.string "next-door neighbor is a GYM LEADER's\l"
+-	.string "kid, so I assumed you'd be a guy.\p"
++	.string "Dad, PROF. BIRCH, told me someone\n"
++	.string "new was moving in next door.\p"
+ 	.string "My name's BRENDAN.\n"
+ 	.string "So, hi, neighbor!\p"
+ 	.string "Huh? Hey, {PLAYER}, don't you have\n"
+diff --git a/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc b/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc
+index 76fda0f3..fe861daa 100644
+--- a/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc
++++ b/data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc
+@@ -106,18 +106,19 @@ LittlerootTown_ProfessorBirchsLab_OnFrame:
+ @ This is just where the game tells you its yours and lets you nickname it
+ LittlerootTown_ProfessorBirchsLab_EventScript_GiveStarterEvent::
+ 	lockall
+-	bufferleadmonspeciesname STR_VAR_1
++	special HorizonEntry_BufferHoennStarterSpecies
+ 	message LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon
+ 	waitmessage
+ 	playfanfare MUS_OBTAIN_ITEM
+ 	waitfanfare
++	specialvar VAR_0x8004, HorizonEntry_FindHoennStarterPartySlot
++	goto_if_ge VAR_0x8004, PARTY_SIZE, LittlerootTown_ProfessorBirchsLab_EventScript_GoSeeRival
+ 	msgbox LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon, MSGBOX_YESNO
+ 	goto_if_eq VAR_RESULT, YES, LittlerootTown_ProfessorBirchsLab_EventScript_NicknameStarter
+ 	goto_if_eq VAR_RESULT, NO, LittlerootTown_ProfessorBirchsLab_EventScript_GoSeeRival
+ 	end
+ 
+ LittlerootTown_ProfessorBirchsLab_EventScript_NicknameStarter::
+-	setvar VAR_0x8004, 0
+ 	call Common_EventScript_NameReceivedPartyMon
+ 	goto LittlerootTown_ProfessorBirchsLab_EventScript_GoSeeRival
+ 	end
+@@ -131,6 +132,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GoSeeRival::
+ LittlerootTown_ProfessorBirchsLab_EventScript_AgreeToSeeRival::
+ 	msgbox LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou, MSGBOX_DEFAULT
+ 	clearflag FLAG_HIDE_ROUTE_101_BOY
++	special HorizonEntry_CompleteHoennPrologue
+ 	setvar VAR_BIRCH_LAB_STATE, 3
+ 	releaseall
+ 	end
+@@ -682,18 +684,10 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo:
+ 	.string "There's a lot of love there.$"
+ 
+ LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon:
+-	.string "PROF. BIRCH: So, {PLAYER}{KUN}.\p"
+-	.string "I've heard so much about you from\n"
+-	.string "your father.\p"
+-	.string "I've heard that you don't have your\n"
+-	.string "own POKéMON yet.\p"
+-	.string "But the way you battled earlier,\n"
+-	.string "you pulled it off with aplomb!\p"
+-	.string "I guess you have your father's blood\n"
+-	.string "in your veins after all!\p"
+-	.string "Oh, yes. As thanks for rescuing me,\n"
+-	.string "I'd like you to have the POKéMON you\l"
+-	.string "used earlier.\p"
++	.string "PROF. BIRCH: Thanks for your help on\n"
++	.string "ROUTE 101, {PLAYER}{KUN}.\p"
++	.string "That POKéMON seems to trust you. I'd\n"
++	.string "like you to keep it.\p"
+ 	.string "{PLAYER} received the {STR_VAR_1}!$"
+ 
+ LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon:
+diff --git a/data/maps/PetalburgCity_Gym/scripts.inc b/data/maps/PetalburgCity_Gym/scripts.inc
+index 01daef2b..f747b457 100644
+--- a/data/maps/PetalburgCity_Gym/scripts.inc
++++ b/data/maps/PetalburgCity_Gym/scripts.inc
+@@ -75,7 +75,7 @@ PetalburgCity_Gym_OnFrame:
+ 
+ PetalburgCity_Gym_EventScript_ReturnFromWallyTutorial::
+ 	lockall
+-	msgbox PetalburgCity_Gym_Text_DadSoDidItWorkOut, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanSoDidItWorkOut, MSGBOX_DEFAULT
+ 	msgbox PetalburgCity_Gym_Text_WallyThankYouBye, MSGBOX_DEFAULT
+ 	closemessage
+ 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterDown
+@@ -87,7 +87,7 @@ PetalburgCity_Gym_EventScript_ReturnFromWallyTutorial::
+ 	delay 30
+ 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
+ 	waitmovement 0
+-	msgbox PetalburgCity_Gym_Text_DadGoCollectBadges, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanGoCollectBadges, MSGBOX_DEFAULT
+ 	setvar VAR_PETALBURG_GYM_STATE, 2
+ 	releaseall
+ 	end
+@@ -111,7 +111,7 @@ PetalburgCity_Gym_EventScript_Norman::
+ 	case 6, PetalburgCity_Gym_EventScript_NormanBattle
+ 	case 7, PetalburgCity_Gym_EventScript_NormanPostBattle
+ 	case 8, PetalburgCity_Gym_EventScript_NormanRematch
+-	msgbox PetalburgCity_Gym_Text_DadYoureHereWithYourPokemon, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanYoureHereWithYourPokemon, MSGBOX_DEFAULT
+ 	closemessage
+ 	switch VAR_FACING
+ 	case DIR_SOUTH, PetalburgCity_Gym_EventScript_BeginWallyTutorialSouth
+@@ -148,20 +148,20 @@ PetalburgCity_Gym_EventScript_BeginWallyTutorial::
+ 	call_if_eq VAR_0x8008, 2, PetalburgCity_Gym_EventScript_WallyArriveWestEast
+ 	call_if_eq VAR_0x8008, 3, PetalburgCity_Gym_EventScript_WallyArriveWestEast
+ 	msgbox PetalburgCity_Gym_Text_WallyIdLikeAPokemon, MSGBOX_DEFAULT
+-	msgbox PetalburgCity_Gym_Text_DadOhYoureWallyRight, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanOhYoureWallyRight, MSGBOX_DEFAULT
+ 	msgbox PetalburgCity_Gym_Text_WallyIveNeverCaughtAPokemon, MSGBOX_DEFAULT
+-	msgbox PetalburgCity_Gym_Text_DadHmISee, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanHmISee, MSGBOX_DEFAULT
+ 	call_if_eq VAR_0x8008, 0, PetalburgCity_Gym_EventScript_NormanAddressPlayerSouth
+ 	call_if_eq VAR_0x8008, 1, PetalburgCity_Gym_EventScript_NormanAddressPlayerNorth
+ 	call_if_eq VAR_0x8008, 2, PetalburgCity_Gym_EventScript_NormanAddressPlayerWest
+ 	call_if_eq VAR_0x8008, 3, PetalburgCity_Gym_EventScript_NormanAddressPlayerEast
+-	msgbox PetalburgCity_Gym_Text_DadPlayerGoWithWally, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanPlayerGoWithWally, MSGBOX_DEFAULT
+ 	call_if_eq VAR_0x8008, 0, PetalburgCity_Gym_EventScript_NormanAddressWallySouth
+ 	call_if_eq VAR_0x8008, 1, PetalburgCity_Gym_EventScript_NormanAddressWallyNorth
+ 	call_if_eq VAR_0x8008, 2, PetalburgCity_Gym_EventScript_NormanAddressWallyWest
+ 	call_if_eq VAR_0x8008, 3, PetalburgCity_Gym_EventScript_NormanAddressWallyEast
+ 	msgbox PetalburgCity_Gym_Text_IllLoanYouMyZigzagoon, MSGBOX_DEFAULT
+-	msgbox PetalburgCity_Gym_Text_WallyThankYouAndDadGivesPokeBall, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_WallyThankYouAndNormanGivesPokeBall, MSGBOX_DEFAULT
+ 	msgbox PetalburgCity_Gym_Text_WallyOhWowThankYou, MSGBOX_DEFAULT
+ 	call_if_eq VAR_0x8008, 0, PetalburgCity_Gym_EventScript_NormanFaceDoorSouth
+ 	call_if_eq VAR_0x8008, 1, PetalburgCity_Gym_EventScript_NormanFaceDoorNorth
+@@ -297,7 +297,7 @@ PetalburgCity_Gym_EventScript_NormanNoBadges::
+ 	end
+ 
+ PetalburgCity_Gym_EventScript_NormanOneBadge::
+-	msgbox PetalburgCity_Gym_Text_NormanGoToDewford, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanChallengeAfterFourBadges, MSGBOX_DEFAULT
+ 	release
+ 	end
+ 
+@@ -331,7 +331,7 @@ PetalburgCity_Gym_EventScript_NormanPostBattle::
+ 	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_Gym_EventScript_GiveEnigmaBerry
+ 	goto_if_unset FLAG_RECEIVED_TM_FACADE, PetalburgCity_Gym_EventScript_GiveFacade2
+ 	goto_if_set FLAG_SYS_GAME_CLEAR, PetalburgCity_Gym_EventScript_NoAmountOfTrainingIsEnough
+-	msgbox PetalburgCity_Gym_Text_DadGoingToKeepTraining, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanGoingToKeepTraining, MSGBOX_DEFAULT
+ 	release
+ 	end
+ 
+@@ -389,7 +389,7 @@ PetalburgCity_Gym_EventScript_NormanBattle::
+ 	special DrawWholeMapView
+ 	call PetalburgCity_Gym_EventScript_GiveFacade
+ 	delay 30
+-	msgbox PetalburgCity_Gym_Text_DadHappyAndSad, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanAfterDefeat, MSGBOX_DEFAULT
+ 	closemessage
+ 	delay 40
+ 	playse SE_DOOR
+@@ -727,7 +727,7 @@ PetalburgCity_Gym_Movement_PlayerExitWithWallyEast:
+ 	step_end
+ 
+ PetalburgCity_Gym_EventScript_NoAmountOfTrainingIsEnough::
+-	msgbox PetalburgCity_Gym_Text_DadNoAmountOfTrainingIsEnough, MSGBOX_DEFAULT
++	msgbox PetalburgCity_Gym_Text_NormanNoAmountOfTrainingIsEnough, MSGBOX_DEFAULT
+ 	release
+ 	end
+ 
+@@ -1137,25 +1137,19 @@ PetalburgCity_Gym_EventScript_GymStatue::
+ 	releaseall
+ 	end
+ 
+-PetalburgCity_Gym_Text_DadYoureHereWithYourPokemon:
+-	.string "DAD: Hm?\p"
+-	.string "Well, if it isn't {PLAYER}!\n"
+-	.string "So you're all finished moving in?\p"
+-	.string "I'm surprised that you managed to\n"
+-	.string "get here by yourself.\p"
+-	.string "Oh, I see.\n"
+-	.string "You're with your POKéMON.\p"
+-	.string "Hm… Then I guess you're going to\n"
+-	.string "become a TRAINER like me, {PLAYER}.\p"
+-	.string "That's great news!\n"
+-	.string "I'll be looking forward to it!$"
++PetalburgCity_Gym_Text_NormanYoureHereWithYourPokemon:
++	.string "NORMAN: Welcome to PETALBURG GYM!\p"
++	.string "I'm NORMAN, the GYM LEADER.\n"
++	.string "You've come to challenge me?\p"
++	.string "First, I'd like to see what you and\n"
++	.string "your POKéMON can do.$"
+ 
+ PetalburgCity_Gym_Text_WallyIdLikeAPokemon:
+ 	.string "Um… I…\n"
+ 	.string "I'd like to get a POKéMON, please…$"
+ 
+-PetalburgCity_Gym_Text_DadOhYoureWallyRight:
+-	.string "DAD: Hm? You're… Uh… Oh, right.\n"
++PetalburgCity_Gym_Text_NormanOhYoureWallyRight:
++	.string "NORMAN: Hm? You're… Uh… Oh, right.\n"
+ 	.string "You're WALLY, right?$"
+ 
+ PetalburgCity_Gym_Text_WallyIveNeverCaughtAPokemon:
+@@ -1166,12 +1160,11 @@ PetalburgCity_Gym_Text_WallyIveNeverCaughtAPokemon:
+ 	.string "But I've never caught a POKéMON before.\n"
+ 	.string "I don't know how…$"
+ 
+-PetalburgCity_Gym_Text_DadHmISee:
+-	.string "DAD: Hm. I see.$"
++PetalburgCity_Gym_Text_NormanHmISee:
++	.string "NORMAN: Hm. I see.$"
+ 
+-PetalburgCity_Gym_Text_DadPlayerGoWithWally:
+-	.string "DAD: {PLAYER}, you heard that,\n"
+-	.string "right?\p"
++PetalburgCity_Gym_Text_NormanPlayerGoWithWally:
++	.string "NORMAN: {PLAYER}, could you help?\p"
+ 	.string "Go with WALLY and make sure that he\n"
+ 	.string "safely catches a POKéMON.$"
+ 
+@@ -1179,10 +1172,10 @@ PetalburgCity_Gym_Text_IllLoanYouMyZigzagoon:
+ 	.string "WALLY, here, I'll loan you my POKéMON.\p"
+ 	.string "WALLY received a ZIGZAGOON!$"
+ 
+-PetalburgCity_Gym_Text_WallyThankYouAndDadGivesPokeBall:
++PetalburgCity_Gym_Text_WallyThankYouAndNormanGivesPokeBall:
+ 	.string "WALLY: Oh, wow!\n"
+ 	.string "A POKéMON!\p"
+-	.string "DAD: Hm. I'll give you a POKé BALL, too.\n"
++	.string "NORMAN: Hm. I'll give you a POKé BALL, too.\n"
+ 	.string "Go for it!\p"
+ 	.string "WALLY received a POKé BALL!$"
+ 
+@@ -1194,8 +1187,8 @@ PetalburgCity_Gym_Text_WouldYouReallyComeWithMe:
+ 	.string "{PLAYER}… Would you really come\n"
+ 	.string "with me?$"
+ 
+-PetalburgCity_Gym_Text_DadSoDidItWorkOut:
+-	.string "DAD: So, did it work out?$"
++PetalburgCity_Gym_Text_NormanSoDidItWorkOut:
++	.string "NORMAN: So, did it work out?$"
+ 
+ PetalburgCity_Gym_Text_WallyThankYouBye:
+ 	.string "WALLY: Thank you, yes, it did.\n"
+@@ -1210,25 +1203,15 @@ PetalburgCity_Gym_Text_WallyThankYouBye:
+ 	.string "so I have to go!\p"
+ 	.string "Bye, {PLAYER}!$"
+ 
+-PetalburgCity_Gym_Text_DadGoCollectBadges:
+-	.string "DAD: Now…\p"
+-	.string "{PLAYER}, if you want to become a\n"
+-	.string "strong TRAINER, here's my advice.\p"
+-	.string "Head for RUSTBORO CITY beyond this\n"
+-	.string "town.\p"
+-	.string "There, you should challenge\n"
+-	.string "the GYM LEADER, ROXANNE.\p"
+-	.string "After her, go on to other POKéMON\n"
+-	.string "GYMS and defeat their LEADERS.\p"
+-	.string "Collect BADGES from them,\n"
+-	.string "understood?\p"
+-	.string "Of course, I'm a GYM LEADER, too.\n"
+-	.string "We'll battle one day, {PLAYER}.\p"
+-	.string "But that's only after you become\n"
+-	.string "stronger.$"
++PetalburgCity_Gym_Text_NormanGoCollectBadges:
++	.string "NORMAN: Thanks for helping WALLY.\p"
++	.string "Head to RUSTBORO CITY and challenge\n"
++	.string "ROXANNE at the POKéMON GYM.\p"
++	.string "Once you've earned four GYM BADGES,\n"
++	.string "come back and challenge me.$"
+ 
+ PetalburgCity_Gym_Text_NormanGoToRustboro:
+-	.string "DAD: Hm? Aren't you going to the\n"
++	.string "NORMAN: Hm? Aren't you going to the\n"
+ 	.string "POKéMON GYM in RUSTBORO CITY?\p"
+ 	.string "There's no challenge for me to\n"
+ 	.string "battle a greenhorn TRAINER.\p"
+@@ -1237,34 +1220,23 @@ PetalburgCity_Gym_Text_NormanGoToRustboro:
+ 	.string "I'll battle you, {PLAYER}, when you\n"
+ 	.string "can show me four GYM BADGES, okay?$"
+ 
+-PetalburgCity_Gym_Text_NormanGoToDewford:
+-	.string "DAD: I see… So, you've beaten\n"
+-	.string "the GYM LEADER in RUSTBORO CITY.\p"
+-	.string "But there are many more TRAINERS\n"
+-	.string "who are stronger than you, {PLAYER}.\p"
+-	.string "Across the sea in DEWFORD TOWN is a\n"
+-	.string "GYM LEADER named BRAWLY.\p"
+-	.string "You should go challenge him.$"
++PetalburgCity_Gym_Text_NormanChallengeAfterFourBadges:
++	.string "NORMAN: You beat ROXANNE. Well done!\p"
++	.string "Come back when you've earned four\n"
++	.string "GYM BADGES. Then we can battle.$"
+ 
+ PetalburgCity_Gym_Text_YouHaveGottenStronger:
+-	.string "DAD: Hm… {PLAYER}, you have gotten\n"
++	.string "NORMAN: Hm… {PLAYER}, you have gotten\n"
+ 	.string "stronger.\p"
+ 	.string "I can tell by the number of BADGES\n"
+ 	.string "that you've earned.$"
+ 
+ PetalburgCity_Gym_Text_NormanIntro:
+-	.string "DAD: Hm…\n"
+-	.string "So, you did get four GYM BADGES.\p"
+-	.string "Fine, as I promised, we will have\n"
+-	.string "a POKéMON battle.\p"
+-	.string "{PLAYER}…\p"
+-	.string "I'm so happy that I can have\n"
+-	.string "a real battle with my own child.\p"
+-	.string "But, a battle is a battle!\p"
+-	.string "I will do everything in my power as\n"
+-	.string "a GYM LEADER to win.\p"
+-	.string "{PLAYER}, you'd better give it your\n"
+-	.string "best shot, too!$"
++	.string "NORMAN: Four GYM BADGES. Well done!\p"
++	.string "You've earned your chance to face\n"
++	.string "the PETALBURG GYM LEADER.\p"
++	.string "I'll give this battle everything I\n"
++	.string "have. Let's see what you've got!$"
+ 
+ PetalburgCity_Gym_Text_NormanDefeat:
+ 	.string "…\p"
+@@ -1276,10 +1248,10 @@ PetalburgCity_Gym_Text_NormanDefeat:
+ 
+ PetalburgCity_Gym_Text_ReceivedBalanceBadge:
+ 	.string "{PLAYER} received the BALANCE BADGE\n"
+-	.string "from DAD!$"
++	.string "from NORMAN!$"
+ 
+ PetalburgCity_Gym_Text_ExplainBalanceBadgeTakeThis:
+-	.string "DAD: With that BADGE, the DEFENSE\n"
++	.string "NORMAN: With that BADGE, the DEFENSE\n"
+ 	.string "of all your POKéMON will increase.\p"
+ 	.string "POKéMON that know the HM move SURF\n"
+ 	.string "will be able to travel over water.\p"
+@@ -1287,18 +1259,17 @@ PetalburgCity_Gym_Text_ExplainBalanceBadgeTakeThis:
+ 	.string "sure you can use it correctly.$"
+ 
+ PetalburgCity_Gym_Text_ExplainFacade:
+-	.string "DAD: TM42 contains FACADE.\p"
++	.string "NORMAN: TM42 contains FACADE.\p"
+ 	.string "It doubles the power of moves if\n"
+ 	.string "the POKéMON is poisoned, paralyzed,\l"
+ 	.string "or burned.\p"
+ 	.string "It might be able to turn a bad\n"
+ 	.string "situation into an advantage.$"
+ 
+-PetalburgCity_Gym_Text_DadHappyAndSad:
+-	.string "DAD: As the GYM LEADER, I can't\n"
+-	.string "express how upset I am…\p"
+-	.string "But as a father, it makes me both\n"
+-	.string "happy and a little sad. It's odd…$"
++PetalburgCity_Gym_Text_NormanAfterDefeat:
++	.string "NORMAN: You earned that victory.\p"
++	.string "Keep training, {PLAYER}. I look\n"
++	.string "forward to our next battle.$"
+ 
+ PetalburgCity_Gym_Text_PleaseComeWithMe:
+ 	.string "Ah, there you are, {PLAYER}{KUN}!\p"
+@@ -1306,20 +1277,16 @@ PetalburgCity_Gym_Text_PleaseComeWithMe:
+ 	.string "I have something I want you to have.$"
+ 
+ PetalburgCity_Gym_Text_LetMeBorrowPlayer:
+-	.string "NORMAN, you don't mind, do you?\p"
+-	.string "Let me borrow your {PLAYER}{KUN} for\n"
+-	.string "a minute or two.$"
+-
+-PetalburgCity_Gym_Text_DadGoingToKeepTraining:
+-	.string "DAD: {PLAYER}, you should go visit\n"
+-	.string "your mother every so often.\p"
+-	.string "I'm going to stay here and redouble\n"
+-	.string "my training.\p"
+-	.string "It would bother me as a TRAINER to\n"
+-	.string "not avenge my loss to you, {PLAYER}!$"
+-
+-PetalburgCity_Gym_Text_DadNoAmountOfTrainingIsEnough:
+-	.string "DAD: {PLAYER}, how are things going?\p"
++	.string "NORMAN, do you mind if we talk\n"
++	.string "for a minute?$"
++
++PetalburgCity_Gym_Text_NormanGoingToKeepTraining:
++	.string "NORMAN: Good luck, {PLAYER}.\p"
++	.string "I'll be here training for our next\n"
++	.string "battle.$"
++
++PetalburgCity_Gym_Text_NormanNoAmountOfTrainingIsEnough:
++	.string "NORMAN: {PLAYER}, how are things going?\p"
+ 	.string "The world of POKéMON is deep.\p"
+ 	.string "I honestly think that no amount of\n"
+ 	.string "training would ever be enough.$"
+@@ -1343,10 +1310,8 @@ PetalburgCity_Gym_Text_GymGuideAdvice:
+ 	.string "Well, hey, go for it!$"
+ 
+ PetalburgCity_Gym_Text_GymGuidePostVictory:
+-	.string "{PLAYER}! Whoa! You've overcome even\n"
+-	.string "your own father!\p"
+-	.string "Like, whoa!\n"
+-	.string "What a stunning turn of events!$"
++	.string "{PLAYER}! You beat NORMAN!\p"
++	.string "That was a battle worth watching!$"
+ 
+ PetalburgCity_Gym_Text_RandallIntro:
+ 	.string "The ability to attack before the\n"
+@@ -1424,17 +1389,13 @@ PetalburgCity_Gym_Text_BerkeDefeat:
+ 	.string "You're the real deal.$"
+ 
+ PetalburgCity_Gym_Text_BerkePostBattle:
+-	.string "Your father really is strong.\n"
+-	.string "He's a TRAINER worth my respect.\p"
+-	.string "And, I sense the same glow coming\n"
+-	.string "from you as your father.\p"
+-	.string "I hope that you'll stage a terrific\n"
+-	.string "battle with your father!$"
++	.string "NORMAN is a TRAINER worth my respect.\p"
++	.string "I hope you'll give him a battle he'll\n"
++	.string "remember!$"
+ 
+ PetalburgCity_Gym_Text_BerkePostBadge:
+-	.string "Since your dad became the LEADER,\n"
+-	.string "the TRAINERS of PETALBURG CITY have\l"
+-	.string "become a lot tougher.$"
++	.string "Since NORMAN became the GYM LEADER,\n"
++	.string "the local TRAINERS have gotten tougher.$"
+ 
+ PetalburgCity_Gym_Text_MaryIntro:
+ 	.string "Giggle…\n"
+@@ -1489,10 +1450,8 @@ PetalburgCity_Gym_Text_JodyDefeat:
+ 	.string "But… I went all out!$"
+ 
+ PetalburgCity_Gym_Text_JodyPostBattle:
+-	.string "The way you use your POKéMON…\n"
+-	.string "It's like your father's style.\p"
+-	.string "Go on through! The GYM LEADER, your\n"
+-	.string "father, is waiting!$"
++	.string "You've got a good team. Go on through!\p"
++	.string "NORMAN is waiting for you.$"
+ 
+ PetalburgCity_Gym_Text_JodyPostBadge:
+ 	.string "Sure, it's fine to make your POKéMON\n"
+@@ -1553,39 +1512,23 @@ PetalburgCity_Gym_Text_GymStatueCertified:
+ 	.string "{PLAYER}$"
+ 
+ PetalburgCity_Gym_Text_NormanPreRematch:
+-	.string "DAD: {PLAYER}…\n"
+-	.string "I had a feeling that you would come.\p"
+-	.string "I would never refuse to accept\n"
+-	.string "a challenge from you.\p"
+-	.string "You do understand, don't you?\p"
+-	.string "Inside a GYM, it doesn't matter that\n"
+-	.string "we are a parent and child.\p"
+-	.string "…No, because we are parent and child,\n"
+-	.string "we owe it to each other to do the best\l"
+-	.string "we can. Isn't that right, {PLAYER}?$"
++	.string "NORMAN: Welcome back, {PLAYER}!\p"
++	.string "Let's see what we've learned since\n"
++	.string "our last battle.$"
+ 
+ PetalburgCity_Gym_Text_NormanRematchDefeat:
+ 	.string "Uh… Haha…\n"
+ 	.string "Maybe that was going too hard…$"
+ 
+ PetalburgCity_Gym_Text_NormanPostRematch:
+-	.string "DAD: {PLAYER}…\n"
++	.string "NORMAN: {PLAYER}…\n"
+ 	.string "What is your dream?\p"
+ 	.string "My dream…\n"
+ 	.string "Hahaha…\l"
+ 	.string "It has already come true, actually.$"
+ 
+ PetalburgCity_Gym_Text_NormanRematchNeedTwoMons:
+-	.string "DAD: {PLAYER}…\n"
+-	.string "I had a feeling that you would come.\p"
+-	.string "I would never refuse to accept\n"
+-	.string "a challenge from you.\p"
+-	.string "You do understand, don't you?\p"
+-	.string "Inside a GYM, it doesn't matter that\n"
+-	.string "we are a parent and child.\p"
+-	.string "Hm? Wait a second, {PLAYER}.\p"
+-	.string "Do you only have one POKéMON that is\n"
+-	.string "capable of battle?\p"
+-	.string "Sorry, but you'll have to come back\n"
+-	.string "with at least two POKéMON.$"
++	.string "NORMAN: Welcome back, {PLAYER}!\p"
++	.string "You'll need at least two POKéMON\n"
++	.string "that can battle for this rematch.$"
+ 
+diff --git a/data/maps/Route101/scripts.inc b/data/maps/Route101/scripts.inc
+index 3cc5209d..c88b9301 100644
+--- a/data/maps/Route101/scripts.inc
++++ b/data/maps/Route101/scripts.inc
+@@ -218,14 +218,16 @@ Route101_EventScript_RouteSign::
+ Route101_EventScript_BirchsBag::
+ 	lock
+ 	faceplayer
+-	setflag FLAG_SYS_POKEMON_GET
+-	setflag FLAG_RESCUED_BIRCH
+ 	fadescreen FADE_TO_BLACK
+ 	removeobject LOCALID_ROUTE101_ZIGZAGOON
+ 	setobjectxy LOCALID_PLAYER, 6, 13
+ 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
+ 	waitmovement 0
+ 	special ChooseStarter
++	specialvar VAR_RESULT, HorizonEntry_CompleteHoennRescue
++	goto_if_eq VAR_RESULT, FALSE, Route101_EventScript_NoRoomForRescueStarter
++	setflag FLAG_SYS_POKEMON_GET
++	setflag FLAG_RESCUED_BIRCH
+ 	applymovement LOCALID_ROUTE101_BIRCH, Route101_Movement_BirchApproachPlayer
+ 	waitmovement 0
+ 	msgbox Route101_Text_YouSavedMe, MSGBOX_DEFAULT
+@@ -244,6 +246,16 @@ Route101_EventScript_BirchsBag::
+ 	release
+ 	end
+ 
++Route101_EventScript_NoRoomForRescueStarter:
++	addobject LOCALID_ROUTE101_ZIGZAGOON
++	msgbox Route101_Text_NoRoomForRescueStarter, MSGBOX_DEFAULT
++	release
++	end
++
++Route101_Text_NoRoomForRescueStarter:
++	.string "Make room for the POKéMON before\n"
++	.string "trying again.$"
++
+ Route101_EventScript_HideMayInBedroom::
+ 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM
+ 	return
+diff --git a/data/maps/Route104/map.json b/data/maps/Route104/map.json
+index 876f46f0..d7009746 100644
+--- a/data/maps/Route104/map.json
++++ b/data/maps/Route104/map.json
+@@ -475,6 +475,19 @@
+       "trainer_sight_or_berry_tree_id": "0",
+       "script": "Route104_EventScript_Rival",
+       "flag": "FLAG_HIDE_ROUTE_104_RIVAL"
++    },
++    {
++      "graphics_id": "OBJ_EVENT_GFX_SAILOR",
++      "x": 13,
++      "y": 52,
++      "elevation": 4,
++      "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
++      "movement_range_x": 0,
++      "movement_range_y": 0,
++      "trainer_type": "TRAINER_TYPE_NONE",
++      "trainer_sight_or_berry_tree_id": "0",
++      "script": "Route104_EventScript_HorizonDock",
++      "flag": "0"
+     }
+   ],
+   "warp_events": [
+diff --git a/data/maps/Route104/scripts.inc b/data/maps/Route104/scripts.inc
+index e2c66a83..1e104c91 100644
+--- a/data/maps/Route104/scripts.inc
++++ b/data/maps/Route104/scripts.inc
+@@ -7,7 +7,17 @@ Route104_OnFrame:
+ 	map_script_2 VAR_BOARD_BRINEY_BOAT_STATE, 1, Route104_EventScript_StartSailToDewford
+ 	.2byte 0
+ 
++Route104_EventScript_CancelAlphaDeparture:
++	setvar VAR_BOARD_BRINEY_BOAT_STATE, 0
++	setflag FLAG_HIDE_ROUTE_104_MR_BRINEY
++	setflag FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT
++	clearflag FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY
++	clearflag FLAG_HIDE_BRINEYS_HOUSE_PEEKO
++	goto HorizonM2a_EventScript_Frontier
++
+ Route104_EventScript_StartSailToDewford::
++	specialvar VAR_RESULT, HorizonM2a_CheckFrontier
++	goto_if_eq VAR_RESULT, TRUE, Route104_EventScript_CancelAlphaDeparture
+ 	lockall
+ 	goto Route104_EventScript_SailToDewford
+ 	end
+@@ -294,6 +304,40 @@ Route104_EventScript_BugCatcher::
+ 	msgbox Route104_Text_WhatsItLikeAtBottomOfSea, MSGBOX_SIGN
+ 	end
+ 
++Route104_EventScript_HorizonDock::
++	lock
++	faceplayer
++	specialvar VAR_RESULT, HorizonEntry_VisitHoennDock
++	@ HorizonEntryResult values LOCKED and UNREACHED.
++	goto_if_eq VAR_RESULT, 2, Route104_EventScript_HorizonDockLocked
++	goto_if_eq VAR_RESULT, 3, Route104_EventScript_HorizonDockPrologue
++	msgbox Route104_Text_HorizonDockNoCrossing, MSGBOX_DEFAULT
++	release
++	end
++
++Route104_EventScript_HorizonDockLocked:
++	msgbox Route104_Text_HorizonDockLocked, MSGBOX_DEFAULT
++	release
++	end
++
++Route104_EventScript_HorizonDockPrologue:
++	msgbox Route104_Text_HorizonDockPrologue, MSGBOX_DEFAULT
++	release
++	end
++
++Route104_Text_HorizonDockLocked:
++	.string "TRANSFER ATTENDANT: You'll need four\n"
++	.string "BADGES and a TRAVEL PASS to sail\l"
++	.string "between regions.$"
++
++Route104_Text_HorizonDockPrologue:
++	.string "TRANSFER ATTENDANT: Finish up with\n"
++	.string "PROF. BIRCH before checking in.$"
++
++Route104_Text_HorizonDockNoCrossing:
++	.string "TRANSFER ATTENDANT: No regional\n"
++	.string "crossings are running today.$"
++
+ Route104_EventScript_BrineysCottageSign::
+ 	msgbox Route104_Text_MrBrineysCottage, MSGBOX_SIGN
+ 	end
+@@ -334,7 +378,7 @@ Route104_EventScript_Boy2::
+ 	end
+ 
+ Route104_EventScript_ReceivedBulletSeed::
+-	msgbox Route104_Text_TMsAreOneTimeUse, MSGBOX_DEFAULT
++	msgbox Route104_Text_YouCanReuseTMs, MSGBOX_DEFAULT
+ 	release
+ 	end
+ 
+@@ -1031,12 +1075,11 @@ Route104_Text_LikeFillingMouthWithSeedsTakeThis:
+ 	.string "Use it on a POKéMON, and it will learn\n"
+ 	.string "a move for firing seeds rapidly.$"
+ 
+-Route104_Text_TMsAreOneTimeUse:
++Route104_Text_YouCanReuseTMs:
+ 	.string "A word of advice!\p"
+-	.string "A TM, TECHNICAL MACHINE, is good only\n"
+-	.string "for one-time use.\p"
+-	.string "Once you use it, it's gone.\n"
+-	.string "Think twice before using it!$"
++	.string "A TM is a TECHNICAL MACHINE.\p"
++	.string "You can reuse this one to teach\n"
++	.string "BULLET SEED to another POKéMON.$"
+ 
+ Route104_Text_DontNeedThisTakeIt:
+ 	.string "This FLOWER SHOP started selling\n"
+diff --git a/data/maps/Route104_MrBrineysHouse/scripts.inc b/data/maps/Route104_MrBrineysHouse/scripts.inc
+index bce08959..93fc8eb7 100644
+--- a/data/maps/Route104_MrBrineysHouse/scripts.inc
++++ b/data/maps/Route104_MrBrineysHouse/scripts.inc
+@@ -4,10 +4,17 @@ Route104_MrBrineysHouse_MapScripts::
+ 
+ Route104_MrBrineysHouse_OnTransition:
+ 	setflag FLAG_LANDMARK_MR_BRINEY_HOUSE
++	specialvar VAR_RESULT, HorizonM2a_CheckFrontier
++	call_if_eq VAR_RESULT, TRUE, Route104_MrBrineysHouse_EventScript_KeepBrineyAtCottage
+ 	call_if_eq VAR_BRINEY_HOUSE_STATE, 1, Route104_MrBrineysHouse_EventScript_SetBrineyPeekoPos
+ 	call_if_set FLAG_RECEIVED_POKENAV, Route104_MrBrineysHouse_EventScript_HideRustboroRival
+ 	end
+ 
++Route104_MrBrineysHouse_EventScript_KeepBrineyAtCottage:
++	clearflag FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY
++	clearflag FLAG_HIDE_BRINEYS_HOUSE_PEEKO
++	return
++
+ Route104_MrBrineysHouse_EventScript_HideRustboroRival::
+ 	setflag FLAG_HIDE_RUSTBORO_CITY_RIVAL
+ 	return
+@@ -20,6 +27,8 @@ Route104_MrBrineysHouse_EventScript_SetBrineyPeekoPos::
+ 	return
+ 
+ Route104_MrBrineysHouse_EventScript_Briney::
++	specialvar VAR_RESULT, HorizonM2a_CheckFrontier
++	goto_if_eq VAR_RESULT, TRUE, Route104_MrBrineysHouse_EventScript_DewfordClosed
+ 	lock
+ 	faceplayer
+ 	call_if_unset FLAG_MR_BRINEY_SAILING_INTRO, Route104_MrBrineysHouse_EventScript_SailingIntro
+@@ -28,6 +37,17 @@ Route104_MrBrineysHouse_EventScript_Briney::
+ 	goto Route104_MrBrineysHouse_EventScript_WhereAreWeBound
+ 	end
+ 
++Route104_MrBrineysHouse_EventScript_DewfordClosed:
++	lock
++	faceplayer
++	msgbox Route104_MrBrineysHouse_Text_DewfordClosed, MSGBOX_DEFAULT
++	release
++	end
++
++Route104_MrBrineysHouse_Text_DewfordClosed:
++	.string "MR. BRINEY: I can't sail to DEWFORD\n"
++	.string "in the HORIZON HOENN ALPHA.$"
++
+ Route104_MrBrineysHouse_EventScript_SailingIntro::
+ 	setflag FLAG_MR_BRINEY_SAILING_INTRO
+ 	msgbox Route104_MrBrineysHouse_Text_WaitUpPeeko, MSGBOX_DEFAULT
+diff --git a/data/maps/RustboroCity/scripts.inc b/data/maps/RustboroCity/scripts.inc
+index f156bfa5..06922e9f 100644
+--- a/data/maps/RustboroCity/scripts.inc
++++ b/data/maps/RustboroCity/scripts.inc
+@@ -240,46 +240,39 @@ RustboroCity_EventScript_Man2::
+ 	end
+ 
+ RustboroCity_EventScript_StolenGoodsTrigger0::
+-	lockall
+-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
+-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
+ 	setvar VAR_0x8004, 0
+ 	goto RustboroCity_EventScript_StolenGoodsScene
+ 	end
+ 
+ RustboroCity_EventScript_StolenGoodsTrigger1::
+-	lockall
+-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
+-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
+ 	setvar VAR_0x8004, 1
+ 	goto RustboroCity_EventScript_StolenGoodsScene
+ 	end
+ 
+ RustboroCity_EventScript_StolenGoodsTrigger2::
+-	lockall
+-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
+-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
+ 	setvar VAR_0x8004, 2
+ 	goto RustboroCity_EventScript_StolenGoodsScene
+ 	end
+ 
+ RustboroCity_EventScript_StolenGoodsTrigger3::
+-	lockall
+-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
+-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
+ 	setvar VAR_0x8004, 3
+ 	goto RustboroCity_EventScript_StolenGoodsScene
+ 	end
+ 
+ RustboroCity_EventScript_StolenGoodsTrigger4::
+-	lockall
+-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
+-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
+ 	setvar VAR_0x8004, 4
+ 	goto RustboroCity_EventScript_StolenGoodsScene
+ 	end
+ 
++RustboroCity_EventScript_SkipStolenGoods:
++	end
++
+ RustboroCity_EventScript_StolenGoodsScene::
++	specialvar VAR_RESULT, HorizonM2a_CheckFrontier
++	goto_if_eq VAR_RESULT, TRUE, RustboroCity_EventScript_SkipStolenGoods
++	lockall
++	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
++	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
+ 	msgbox RustboroCity_Text_OutOfTheWay, MSGBOX_DEFAULT
+ 	closemessage
+ 	playbgm MUS_ENCOUNTER_AQUA, FALSE
+@@ -584,7 +577,13 @@ RustboroCity_EventScript_ReturnGoodsTrigger3::
+ 	goto RustboroCity_EventScript_ReturnGoods
+ 	end
+ 
++RustboroCity_EventScript_SkipReturnGoods:
++	releaseall
++	end
++
+ RustboroCity_EventScript_ReturnGoods::
++	specialvar VAR_RESULT, HorizonM2a_CheckFrontier
++	goto_if_eq VAR_RESULT, TRUE, RustboroCity_EventScript_SkipReturnGoods
+ 	call_if_eq VAR_TEMP_1, 0, RustboroCity_EventScript_EmployeeFacePlayerUp2
+ 	call_if_eq VAR_TEMP_1, 1, RustboroCity_EventScript_EmployeeFacePlayerLeft2
+ 	call_if_eq VAR_TEMP_1, 2, RustboroCity_EventScript_EmployeeFacePlayerDown2
+diff --git a/data/maps/RustboroCity_DevonCorp_1F/scripts.inc b/data/maps/RustboroCity_DevonCorp_1F/scripts.inc
+index c9111d0e..837850ea 100644
+--- a/data/maps/RustboroCity_DevonCorp_1F/scripts.inc
++++ b/data/maps/RustboroCity_DevonCorp_1F/scripts.inc
+@@ -31,6 +31,8 @@ RustboroCity_DevonCorp_1F_EventScript_GoodsRecovered::
+ 	end
+ 
+ RustboroCity_DevonCorp_1F_EventScript_StairGuard::
++	specialvar VAR_RESULT, HorizonM2a_CheckFrontier
++	goto_if_eq VAR_RESULT, TRUE, HorizonM2a_EventScript_Frontier
+ 	lock
+ 	faceplayer
+ 	goto_if_set FLAG_RETURNED_DEVON_GOODS, RustboroCity_DevonCorp_1F_EventScript_AlwaysWelcome
+diff --git a/data/maps/RustboroCity_Gym/scripts.inc b/data/maps/RustboroCity_Gym/scripts.inc
+index 53ed0b20..68096fa8 100644
+--- a/data/maps/RustboroCity_Gym/scripts.inc
++++ b/data/maps/RustboroCity_Gym/scripts.inc
+@@ -6,6 +6,7 @@ RustboroCity_Gym_EventScript_Roxanne::
+ 	specialvar VAR_RESULT, ShouldTryRematchBattle
+ 	goto_if_eq VAR_RESULT, TRUE, RustboroCity_Gym_EventScript_RoxanneRematch
+ 	goto_if_unset FLAG_RECEIVED_TM_ROCK_TOMB, RustboroCity_Gym_EventScript_GiveRockTomb
++	call RustboroCity_Gym_EventScript_AnnounceAlphaCompletion
+ 	msgbox RustboroCity_Gym_Text_RoxannePostBattle, MSGBOX_DEFAULT
+ 	release
+ 	end
+@@ -17,7 +18,8 @@ RustboroCity_Gym_EventScript_RoxanneDefeated::
+ 	msgbox RustboroCity_Gym_Text_StoneBadgeInfoTakeThis, MSGBOX_DEFAULT
+ 	setflag FLAG_DEFEATED_RUSTBORO_GYM
+ 	setflag FLAG_BADGE01_GET
+-	setvar VAR_RUSTBORO_CITY_STATE, 1
++	specialvar VAR_RESULT, HorizonM2a_CheckFrontier
++	call_if_eq VAR_RESULT, FALSE, RustboroCity_Gym_EventScript_EnableDevonChase
+ 	addvar VAR_PETALBURG_GYM_STATE, 1
+ 	setvar VAR_0x8008, 1
+ 	call Common_EventScript_SetGymTrainers
+@@ -25,14 +27,33 @@ RustboroCity_Gym_EventScript_RoxanneDefeated::
+ 	goto RustboroCity_Gym_EventScript_GiveRockTomb
+ 	end
+ 
++RustboroCity_Gym_EventScript_EnableDevonChase:
++	setvar VAR_RUSTBORO_CITY_STATE, 1
++	return
++
+ RustboroCity_Gym_EventScript_GiveRockTomb::
+ 	giveitem ITEM_TM_ROCK_TOMB
+ 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+ 	setflag FLAG_RECEIVED_TM_ROCK_TOMB
+ 	msgbox RustboroCity_Gym_Text_ExplainRockTomb, MSGBOX_DEFAULT
++	call RustboroCity_Gym_EventScript_AnnounceAlphaCompletion
+ 	release
+ 	end
+ 
++RustboroCity_Gym_EventScript_AnnounceAlphaCompletion::
++	specialvar VAR_RESULT, HorizonM2a_AnnounceCompletion
++	call_if_eq VAR_RESULT, TRUE, RustboroCity_Gym_EventScript_ShowAlphaCompletion
++	return
++
++RustboroCity_Gym_EventScript_ShowAlphaCompletion:
++	msgbox RustboroCity_Gym_Text_AlphaCompletion, MSGBOX_DEFAULT
++	return
++
++RustboroCity_Gym_Text_AlphaCompletion:
++	.string "HORIZON HOENN ALPHA complete!\p"
++	.string "You can save and keep exploring\n"
++	.string "the areas you've visited.$"
++
+ RustboroCity_Gym_EventScript_RoxanneRematch::
+ 	trainerbattle_rematch_double TRAINER_ROXANNE_1, RustboroCity_Gym_Text_RoxannePreRematch, RustboroCity_Gym_Text_RoxanneRematchDefeat, RustboroCity_Gym_Text_RoxanneRematchNeedTwoMons
+ 	msgbox RustboroCity_Gym_Text_RoxannePostRematch, MSGBOX_AUTOCLOSE
+@@ -214,8 +235,8 @@ RustboroCity_Gym_Text_ExplainRockTomb:
+ 	.string "rocks, it also lowers SPEED.\p"
+ 	.string "If you use a TM, it instantly teaches\n"
+ 	.string "the move to a POKéMON.\p"
+-	.string "Remember, a TM can be used only once,\n"
+-	.string "so think before you use it.$"
++	.string "You can use this TM again to teach\n"
++	.string "ROCK TOMB to another POKéMON.$"
+ 
+ RustboroCity_Gym_Text_RoxannePostBattle:
+ 	.string "Since you are so strong, you should\n"
+diff --git a/data/scripts/cable_club.inc b/data/scripts/cable_club.inc
+index 9a082c36..77bb4cf3 100644
+--- a/data/scripts/cable_club.inc
++++ b/data/scripts/cable_club.inc
+@@ -19,6 +19,8 @@ CableClub_EventScript_HideMysteryGiftMan::
+ 	return
+ 
+ CableClub_EventScript_MysteryGiftMan::
++	specialvar VAR_RESULT, HorizonM2a_CheckLinkReception
++	goto_if_eq VAR_RESULT, TRUE, HorizonM2a_EventScript_LinkReceptionClosed
+ 	specialvar VAR_RESULT, ShouldDistributeEonTicket
+ 	goto_if_eq VAR_RESULT, TRUE, CableClub_EventScript_DistributeEonTicket
+ 	goto CableClub_EventScript_TryWonderCardScript
+@@ -225,6 +227,8 @@ CableClub_EventScript_PlayerExitLinkRoom::
+ 	return
+ 
+ CableClub_EventScript_Tutorial::
++	specialvar VAR_RESULT, HorizonM2a_CheckLinkReception
++	goto_if_eq VAR_RESULT, TRUE, CableClub_EventScript_SkipAlphaTutorial
+ 	lockall
+ 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
+ 	waitmovement 0
+@@ -238,6 +242,10 @@ CableClub_EventScript_Tutorial::
+ 	releaseall
+ 	end
+ 
++CableClub_EventScript_SkipAlphaTutorial:
++	setvar VAR_CABLE_CLUB_TUTORIAL_STATE, 2
++	end
++
+ CableClub_Movement_PlayerApproachCounter:
+ 	walk_up
+ 	walk_up
+@@ -821,6 +829,8 @@ EventScript_DoLinkRoomExit::
+ 	end
+ 
+ CableClub_EventScript_UnionRoomAttendant::
++	specialvar VAR_RESULT, HorizonM2a_CheckLinkReception
++	goto_if_eq VAR_RESULT, TRUE, HorizonM2a_EventScript_LinkReceptionClosed
+ 	lock
+ 	faceplayer
+ 	setvar VAR_FRONTIER_FACILITY, FACILITY_UNION_ROOM
+@@ -907,6 +917,8 @@ CableClub_EventScript_UnionRoomAdapterNotConnected::
+ 	return
+ 
+ CableClub_EventScript_WirelessClubAttendant::
++	specialvar VAR_RESULT, HorizonM2a_CheckLinkReception
++	goto_if_eq VAR_RESULT, TRUE, HorizonM2a_EventScript_LinkReceptionClosed
+ 	lock
+ 	faceplayer
+ 	goto_if_unset FLAG_SYS_POKEDEX_GET, CableClub_EventScript_WirelessClubAdjustements
+@@ -922,6 +934,8 @@ CableClub_EventScript_DontAskAboutLinking::
+ 	return
+ 
+ CableClub_EventScript_DirectCornerAttendant::
++	specialvar VAR_RESULT, HorizonM2a_CheckLinkReception
++	goto_if_eq VAR_RESULT, TRUE, HorizonM2a_EventScript_LinkReceptionClosed
+ 	lock
+ 	faceplayer
+ 	setvar VAR_FRONTIER_FACILITY, FACILITY_MULTI_OR_EREADER  @ Set preemptively for multi battles, ignored otherwise
+diff --git a/data/scripts/horizon_hoenn_alpha.inc b/data/scripts/horizon_hoenn_alpha.inc
+new file mode 100644
+index 00000000..c64e490c
+--- /dev/null
++++ b/data/scripts/horizon_hoenn_alpha.inc
+@@ -0,0 +1,19 @@
++HorizonM2a_EventScript_Frontier::
++	lockall
++	msgbox HorizonM2a_Text_Frontier, MSGBOX_DEFAULT
++	releaseall
++	end
++
++HorizonM2a_Text_Frontier:
++	.string "That area is closed in the\n"
++	.string "HORIZON HOENN ALPHA.$"
++
++HorizonM2a_EventScript_LinkReceptionClosed::
++	lockall
++	msgbox HorizonM2a_Text_LinkReceptionClosed, MSGBOX_DEFAULT
++	releaseall
++	end
++
++HorizonM2a_Text_LinkReceptionClosed:
++	.string "Link services are closed in the\n"
++	.string "HORIZON HOENN ALPHA.$"
+diff --git a/data/specials.inc b/data/specials.inc
+index 3492bf3b..770a9a7f 100644
+--- a/data/specials.inc
++++ b/data/specials.inc
+@@ -638,3 +638,12 @@ gSpecials::
+ 	def_special UpdateTrainerCardPhotoIcons
+ 	def_special StickerManGetBragFlags
+ 	def_special CheckAddCoins
++	def_special HorizonEntry_FinishHoennTruck
++	def_special HorizonEntry_CompleteHoennRescue
++	def_special HorizonEntry_CompleteHoennPrologue
++	def_special HorizonEntry_BufferHoennStarterSpecies
++	def_special HorizonEntry_FindHoennStarterPartySlot
++	def_special HorizonEntry_VisitHoennDock
++	def_special HorizonM2a_CheckFrontier
++	def_special HorizonM2a_CheckLinkReception
++	def_special HorizonM2a_AnnounceCompletion
+diff --git a/include/constants/vars.h b/include/constants/vars.h
+index b4f30816..a7f892db 100644
+--- a/include/constants/vars.h
++++ b/include/constants/vars.h
+@@ -266,9 +266,9 @@
+ #define VAR_ROXANNE_CALL_STEP_COUNTER                    0x40F4
+ #define VAR_SCOTT_BF_CALL_STEP_COUNTER                   0x40F5
+ #define VAR_RIVAL_RAYQUAZA_CALL_STEP_COUNTER             0x40F6
+-#define VAR_UNUSED_0x40F7                                0x40F7 // Unused Var
+-#define VAR_UNUSED_0x40F8                                0x40F8 // Unused Var
+-#define VAR_UNUSED_0x40F9                                0x40F9 // Unused Var
++#define VAR_HORIZON_HOENN_STARTER_STATUS                 0x40F7
++#define VAR_HORIZON_HOENN_STARTER_PID_LOW                0x40F8
++#define VAR_HORIZON_HOENN_STARTER_PID_HIGH               0x40F9
+ #define VAR_UNUSED_0x40FA                                0x40FA // Unused Var
+ #define VAR_UNUSED_0x40FB                                0x40FB // Unused Var
+ #define VAR_UNUSED_0x40FC                                0x40FC // Unused Var
+diff --git a/include/test_runner.h b/include/test_runner.h
+index ef708ddd..67d6f063 100644
+--- a/include/test_runner.h
++++ b/include/test_runner.h
+@@ -1,10 +1,12 @@
+ #ifndef GUARD_TEST_RUNNER_H
+ #define GUARD_TEST_RUNNER_H
+ 
+-extern const bool8 gTestRunnerEnabled;
+ #if TESTING
++bool8 TestRunner_IsBattleTest(void);
++#define gTestRunnerEnabled TestRunner_IsBattleTest()
+ extern const bool8 gTestRunnerHeadless;
+ #else
++extern const bool8 gTestRunnerEnabled;
+ #define gTestRunnerHeadless FALSE
+ #endif
+ extern const bool8 gTestRunnerSkipIsFail;
+diff --git a/src/battle_setup.c b/src/battle_setup.c
+index 9ab58a3d..870cec69 100644
+--- a/src/battle_setup.c
++++ b/src/battle_setup.c
+@@ -1,5 +1,6 @@
+ #include "global.h"
+ #include "horizon_gba_rules.h"
++#include "horizon_gba_entry.h"
+ #include "data.h"
+ #include "main.h"
+ #include "battle.h"
+@@ -1008,11 +1009,15 @@ void ChooseStarter(void)
+ 
+ static void CB2_GiveStarter(void)
+ {
+-    u16 starterMon;
++    u16 selection = gSpecialVar_Result;
+ 
+-    *GetVarPointer(VAR_STARTER_MON) = gSpecialVar_Result;
+-    starterMon = GetStarterPokemon(gSpecialVar_Result);
+-    ScriptGiveMon(starterMon, 5, ITEM_NONE);
++    if (!HorizonEntry_GiveHoennRescueStarter(selection))
++    {
++        SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
++        return;
++    }
++
++    VarSet(VAR_STARTER_MON, selection);
+     ResetTasks();
+     PlayBattleBGM();
+     SetMainCallback2(CB2_StartFirstBattle);
+diff --git a/src/config_changes.c b/src/config_changes.c
+index ff55ebd0..68cb06a3 100644
+--- a/src/config_changes.c
++++ b/src/config_changes.c
+@@ -118,13 +118,14 @@ void SetConfig(enum ConfigTag _config, u32 _value)
+ #if TESTING
+ void TestInitConfigData(void)
+ {
+-    Free(gConfigChangesTestOverride);
+-    gConfigChangesTestOverride = Alloc(sizeof(sConfigChanges));
+-    memcpy(gConfigChangesTestOverride, &sConfigChanges, sizeof(sConfigChanges));
++    // Native field tests can reset the game heap between configuration reads.
++    EWRAM_DATA static struct ConfigChanges overrides;
++    overrides = sConfigChanges;
++    gConfigChangesTestOverride = &overrides;
+ }
+ 
+ void TestFreeConfigData(void)
+ {
+-    FREE_AND_SET_NULL(gConfigChangesTestOverride);
++    gConfigChangesTestOverride = NULL;
+ }
+ #endif
+diff --git a/src/field_control_avatar.c b/src/field_control_avatar.c
+index 84df24ee..ce55be31 100644
+--- a/src/field_control_avatar.c
++++ b/src/field_control_avatar.c
+@@ -1,5 +1,6 @@
+ #include "global.h"
+ #include "horizon_gba_field_actions.h"
++#include "horizon_gba_m2a.h"
+ #include "field_weather.h"
+ #include "constants/weather.h"
+ #include "battle_setup.h"
+@@ -66,6 +67,8 @@ static bool8 TryUseVisibilityAction(void);
+ static bool32 TrySetupDiveEmergeScript(void);
+ static bool8 CheckStandardWildEncounter(u16);
+ static bool8 TryArrowWarp(struct MapPosition *, u16, enum Direction);
++static bool8 TryM2aFrontier(enum Direction);
++static bool8 TryM2aWarpFrontier(const struct WarpEvent *);
+ static bool8 IsWarpMetatileBehavior(u16);
+ static bool8 IsArrowWarpMetatileBehavior(u16, enum Direction);
+ static s8 GetWarpEventAtMapPosition(struct MapHeader *, struct MapPosition *);
+@@ -211,6 +214,9 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
+             return TRUE;
+     }
+ 
++    if (input->heldDirection && TryM2aFrontier(input->dpadDirection))
++        return TRUE;
++
+     GetInFrontOfPlayerPosition(&position);
+     metatileBehavior = MapGridGetMetatileBehaviorAt(position.x, position.y);
+ 
+@@ -956,6 +962,51 @@ static bool8 CheckStandardWildEncounter(u16 metatileBehavior)
+     return FALSE;
+ }
+ 
++extern const u8 HorizonM2a_EventScript_Frontier[];
++
++static bool8 TryM2aBlockDestination(u16 destination)
++{
++    const struct WarpData *location = &gSaveBlock1Ptr->location;
++    u16 currentMap = (location->mapGroup << 8) | (u8)location->mapNum;
++
++    // Let saves made outside the frontier before M2a travel back.
++    if (!HorizonM2a_BlocksMap(destination) || HorizonM2a_BlocksMap(currentMap))
++        return FALSE;
++
++    ScriptContext_SetupScript(HorizonM2a_EventScript_Frontier);
++    return TRUE;
++}
++
++static bool8 TryM2aWarpFrontier(const struct WarpEvent *event)
++{
++    u16 destination = (event->mapGroup << 8) | (u8)event->mapNum;
++
++    if (destination == MAP_DYNAMIC)
++        destination = ((u8)gSaveBlock1Ptr->dynamicWarp.mapGroup << 8) | (u8)gSaveBlock1Ptr->dynamicWarp.mapNum;
++
++    return TryM2aBlockDestination(destination);
++}
++
++static bool8 TryM2aFrontier(enum Direction direction)
++{
++    const struct MapConnection *connection;
++    struct MapPosition position;
++    s8 warpEventId;
++
++    if (!HorizonM2a_IsFrontierActive())
++        return FALSE;
++
++    // Refuse before the step, including turns made while already walking.
++    GetPlayerPosition(&position);
++    MoveCoords(direction, &position.x, &position.y);
++    connection = GetMapConnectionAtPos(position.x, position.y);
++    if (connection != NULL && TryM2aBlockDestination((connection->mapGroup << 8) | (u8)connection->mapNum))
++        return TRUE;
++
++    warpEventId = GetWarpEventAtMapPosition(&gMapHeader, &position);
++    return warpEventId != WARP_ID_NONE && TryM2aWarpFrontier(&gMapHeader.events->warps[warpEventId]);
++}
++
+ static void StorePlayerStateAndSetupWarp(struct MapPosition *position, s32 warpEventId)
+ {
+     StoreInitialPlayerAvatarState();
+@@ -972,12 +1023,16 @@ static bool8 TryArrowWarp(struct MapPosition *position, u16 metatileBehavior, en
+ 
+     if (IsArrowWarpMetatileBehavior(metatileBehavior, direction) == TRUE)
+     {
++        if (TryM2aWarpFrontier(&gMapHeader.events->warps[warpEventId]))
++            return TRUE;
+         StorePlayerStateAndSetupWarp(position, warpEventId);
+         DoWarp();
+         return TRUE;
+     }
+     else if (IsDirectionalStairWarpMetatileBehavior(metatileBehavior, direction) == TRUE)
+     {
++        if (TryM2aWarpFrontier(&gMapHeader.events->warps[warpEventId]))
++            return TRUE;
+         delay = 0;
+         if (gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_BIKE)
+         {
+@@ -998,6 +1053,8 @@ static bool8 TryStartWarpEventScript(struct MapPosition *position, u16 metatileB
+ 
+     if (warpEventId != WARP_ID_NONE && IsWarpMetatileBehavior(metatileBehavior) == TRUE)
+     {
++        if (TryM2aWarpFrontier(&gMapHeader.events->warps[warpEventId]))
++            return TRUE;
+         StoreInitialPlayerAvatarState();
+         SetupWarp(&gMapHeader, warpEventId, position);
+         if (MetatileBehavior_IsEscalator(metatileBehavior) == TRUE)
+@@ -1170,6 +1227,12 @@ static s8 GetWarpEventAtPosition(struct MapHeader *mapHeader, u16 x, u16 y, u8 e
+ 
+ static bool32 ShouldTriggerScriptRun(const struct CoordEvent *coordEvent)
+ {
++    // Legacy Devon quest triggers must not consume the step when the scene is disabled.
++    if (coordEvent->trigger == VAR_RUSTBORO_CITY_STATE
++        && (coordEvent->index == 1 || coordEvent->index == 2 || coordEvent->index == 4)
++        && HorizonM2a_IsFrontierActive())
++        return FALSE;
++
+     u16 *varPtr = GetVarPointer(coordEvent->trigger);
+     // Treat non Vars as flags
+     if (varPtr == NULL)
+diff --git a/src/test_runner_stub.c b/src/test_runner_stub.c
+index 20aabe3d..64986bb5 100644
+--- a/src/test_runner_stub.c
++++ b/src/test_runner_stub.c
+@@ -1,8 +1,10 @@
+ #include "global.h"
+ #include "test_runner.h"
+ 
++#if !TESTING
+ __attribute__((weak))
+ const bool8 gTestRunnerEnabled = FALSE;
++#endif
+ 
+ // The Makefile patches gTestRunnerHeadless as part of make test.
+ // This allows us to open the ROM in an mgba with a UI and see the
+diff --git a/test/battle/trainer_control.party b/test/battle/trainer_control.party
+index 2a8918cc..e6f624e1 100644
+--- a/test/battle/trainer_control.party
++++ b/test/battle/trainer_control.party
+@@ -395,3 +395,37 @@ Level: 5
+ IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+ - Tackle
+ - Tail Whip
++
++=== TRAINER_ROXANNE_1 ===
++Name: ROXANNE
++Class: Leader
++Pic: Leader Roxanne
++Gender: Female
++Music: Female
++Items: Potion / Potion
++Double Battle: No
++AI: Basic Trainer
++
++Geodude
++Level: 12
++IVs: 12 HP / 12 Atk / 12 Def / 12 SpA / 12 SpD / 12 Spe
++- Tackle
++- Defense Curl
++- Rock Throw
++- Rock Tomb
++
++Geodude
++Level: 12
++IVs: 12 HP / 12 Atk / 12 Def / 12 SpA / 12 SpD / 12 Spe
++- Tackle
++- Defense Curl
++- Rock Throw
++- Rock Tomb
++
++Nosepass @ Oran Berry
++Level: 15
++IVs: 24 HP / 24 Atk / 24 Def / 24 SpA / 24 SpD / 24 Spe
++- Block
++- Harden
++- Tackle
++- Rock Tomb
+diff --git a/test/test_runner.c b/test/test_runner.c
+index bb2b0b00..eeca29a6 100644
+--- a/test/test_runner.c
++++ b/test/test_runner.c
+@@ -21,6 +21,8 @@ static void ResetGlobalVariables(void);
+ 
+ EWRAM_DATA struct TestRunnerState gTestRunnerState;
+ EWRAM_DATA struct FunctionTestRunnerState *gFunctionTestRunnerState;
++// Overworld map loads reset the game heap while a function test is still running.
++EWRAM_DATA static struct FunctionTestRunnerState sFunctionTestRunnerState;
+ 
+ enum {
+     CURRENT_TEST_STATE_ESTIMATE,
+@@ -578,7 +580,8 @@ static void FunctionTest_SetUp(void *data)
+     (void)data;
+     TestInitConfigData();
+     ClearRiggedRng();
+-    gFunctionTestRunnerState = AllocZeroed(sizeof(*gFunctionTestRunnerState));
++    memset(&sFunctionTestRunnerState, 0, sizeof(sFunctionTestRunnerState));
++    gFunctionTestRunnerState = &sFunctionTestRunnerState;
+     SeedRng(0);
+ }
+ 
+@@ -598,7 +601,7 @@ static void FunctionTest_TearDown(void *data)
+ {
+     (void)data;
+     TestFreeConfigData();
+-    FREE_AND_SET_NULL(gFunctionTestRunnerState);
++    gFunctionTestRunnerState = NULL;
+ }
+ 
+ static bool32 FunctionTest_CheckProgress(void *data)
+diff --git a/test/test_runner_args.c b/test/test_runner_args.c
+index 9c0bf2ee..e2d69706 100644
+--- a/test/test_runner_args.c
++++ b/test/test_runner_args.c
+@@ -2,7 +2,6 @@
+ 
+ // These values are patched by patchelf. Therefore we have put them in
+ // their own TU so that the optimizer cannot inline them.
+-const bool8 gTestRunnerEnabled = TRUE;
+ const u8 gTestRunnerN = 0;
+ const u8 gTestRunnerI = 0;
+ const char gTestRunnerArgv[256] = {'\0'};
+diff --git a/test/test_runner_battle.c b/test/test_runner_battle.c
+index 9e9ce923..992a50e1 100644
+--- a/test/test_runner_battle.c
++++ b/test/test_runner_battle.c
+@@ -38,6 +38,12 @@
+ 
+ #define ASSUMPTION_FAIL_IF(c, fmt, ...) do { if (c) Test_ExitWithResult(TEST_RESULT_ASSUMPTION_FAIL, sourceLine, "%s:%d: " fmt, gTestRunnerState.test->filename, sourceLine, ##__VA_ARGS__); } while (0)
+ 
++// Function tests can run a live battle through the normal field callbacks.
++bool8 TestRunner_IsBattleTest(void)
++{
++    return gTestRunnerState.test != NULL && gTestRunnerState.test->runner == &gBattleTestRunner;
++}
++
+ #define STATE gBattleTestRunnerState
+ #define DATA gBattleTestRunnerState->data
+ 
+@@ -875,6 +881,9 @@ static s32 TryAbilityPopUp(s32 i, s32 n, enum BattlerId battlerId, enum Ability
+ 
+ void TestRunner_Battle_RecordAbilityPopUp(enum BattlerId battlerId, enum Ability ability)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;
+@@ -950,6 +959,9 @@ static s32 TryItemPopUp(s32 i, s32 n, enum BattlerId battlerId, enum Item item)
+ 
+ void TestRunner_Battle_RecordItemPopUp(enum BattlerId battlerId, enum Item item)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;
+@@ -1035,6 +1047,9 @@ static const char *const sAnimTypeNames[] =
+ 
+ void TestRunner_Battle_RecordAnimation(u32 animType, u32 animId)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;
+@@ -1167,6 +1182,9 @@ static s32 TryHP(s32 i, s32 n, enum BattlerId battlerId, u32 oldHP, u32 newHP)
+ 
+ void TestRunner_Battle_RecordHP(enum BattlerId battlerId, u32 oldHP, u32 newHP)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;
+@@ -1270,6 +1288,9 @@ static const char *const sBoolNames[] = { [FALSE] = "FALSE", [TRUE] = "TRUE" };
+ 
+ void TestRunner_Battle_RecordSubHit(enum BattlerId battlerId, u32 damage, bool32 broke)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;
+@@ -1365,6 +1386,9 @@ static u32 CountAiExpectMoves(struct ExpectedAIAction *expectedAction, enum Batt
+ 
+ void TestRunner_Battle_CheckChosenMove(enum BattlerId battlerId, enum Move moveId, u32 target, enum Gimmick gimmick)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     const char *filename = gTestRunnerState.test->filename;
+     u32 id = DATA.trial.aiActionsPlayed[battlerId];
+     struct ExpectedAIAction *expectedAction = &DATA.expectedAiActions[battlerId][id];
+@@ -1442,6 +1466,9 @@ void TestRunner_Battle_CheckChosenMove(enum BattlerId battlerId, enum Move moveI
+ 
+ void TestRunner_Battle_CheckSwitch(enum BattlerId battlerId, u32 partyIndex)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     const char *filename = gTestRunnerState.test->filename;
+     u32 id = DATA.trial.aiActionsPlayed[battlerId];
+     struct ExpectedAIAction *expectedAction = &DATA.expectedAiActions[battlerId][id];
+@@ -1581,6 +1608,9 @@ static void ClearAiLog(enum BattlerId battlerId)
+ 
+ void TestRunner_Battle_CheckAiMoveScores(enum BattlerId battlerId)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 i;
+     struct ExpectedAIAction *aiAction;
+     const char *filename = gTestRunnerState.test->filename;
+@@ -1688,6 +1718,9 @@ static s32 TryExp(s32 i, s32 n, enum BattlerId battlerId, u32 oldExp, u32 newExp
+ 
+ void TestRunner_Battle_RecordExp(enum BattlerId battlerId, u32 oldExp, u32 newExp)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;
+@@ -1800,6 +1833,9 @@ static s32 TryMessage(s32 i, s32 n, const u8 *string)
+ 
+ void TestRunner_Battle_RecordMessage(const u8 *string)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;
+@@ -1920,6 +1956,9 @@ static s32 TryStatus(s32 i, s32 n, enum BattlerId battlerId, u32 status1)
+ 
+ void TestRunner_Battle_RecordStatus1(enum BattlerId battlerId, u32 status1)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;
+@@ -2007,6 +2046,9 @@ static s32 TryCatchChance(s32 i, s32 n, u32 catchChance)
+ 
+ void TestRunner_Battle_RecordCatchChance(u32 catchChance)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;
+@@ -2816,6 +2858,9 @@ static void PushBattlerAction(u32 sourceLine, enum BattlerId battlerId, u32 acti
+ 
+ void TestRunner_Battle_CheckBattleRecordActionType(enum BattlerId battlerId, u32 recordIndex, u32 actionType)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     // An illegal move choice will cause the battle to request a new
+     // move slot and target. This detects the move slot.
+     if (actionType == RECORDED_MOVE_SLOT
+@@ -3849,16 +3894,25 @@ void ValidateFinally(u32 sourceLine)
+ 
+ u32 TestRunner_Battle_GetForcedAbility(enum BattleTrainer trainer, u32 partyIndex)
+ {
++    if (!TestRunner_IsBattleTest())
++        return 0;
++
+     return DATA.forcedAbilities[trainer][partyIndex];
+ }
+ 
+ u32 TestRunner_Battle_GetForcedEnvironment(void)
+ {
++    if (!TestRunner_IsBattleTest())
++        return 0;
++
+     return DATA.forcedEnvironment;
+ }
+ 
+ u32 TestRunner_Battle_GetChosenGimmick(enum BattleTrainer trainer, u32 partyIndex)
+ {
++    if (!TestRunner_IsBattleTest())
++        return 0;
++
+     return DATA.chosenGimmick[trainer][partyIndex];
+ }
+ 
+@@ -3896,11 +3950,17 @@ void TestRunner_Battle_AILogScore(const char *file, u32 line, enum BattlerId bat
+ 
+ void TestRunner_Battle_AISetScore(const char *file, u32 line, enum BattlerId battlerId, u32 moveIndex, s32 score)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     TestRunner_Battle_AILogScore(file, line, battlerId, moveIndex, score, TRUE);
+ }
+ 
+ void TestRunner_Battle_AIAdjustScore(const char *file, u32 line, enum BattlerId battlerId, u32 moveIndex, s32 score)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     TestRunner_Battle_AILogScore(file, line, battlerId, moveIndex, score, FALSE);
+ }
+ 
+@@ -3942,6 +4002,9 @@ static s32 TryEffectivenessSound(s32 i, s32 n, u32 battlerId, u32 soundId)
+ 
+ void TestRunner_Battle_RecordEffectivenessSound(u32 battlerId, u32 soundId)
+ {
++    if (!TestRunner_IsBattleTest())
++        return;
++
+     s32 queuedEvent;
+     s32 match;
+     struct QueuedEvent *event;

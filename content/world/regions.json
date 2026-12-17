@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "regions": [
+    {
+      "symbol": "JOHTO",
+      "id": 0,
+      "manifest": "regions/johto.json"
+    },
+    {
+      "symbol": "KANTO",
+      "id": 1,
+      "manifest": "regions/kanto.json"
+    },
+    {
+      "symbol": "HOENN",
+      "id": 2,
+      "manifest": "regions/hoenn.json"
+    },
+    {
+      "symbol": "SINNOH",
+      "id": 3,
+      "manifest": "regions/sinnoh.json"
+    }
+  ]
+}

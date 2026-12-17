@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "platform": "gba",
+  "base_engine": {
+    "repository": "https://github.com/rh-hideout/pokeemerald-expansion.git",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209",
+    "local_path": ".local/pokeemerald-expansion",
+    "visual_strategy": "option-2a-region-authentic-converter"
+  },
+  "retail_base_rom": {
+    "title": "Pokemon Emerald (US, Rev 0)",
+    "game_code": "BPEE",
+    "revision": 0,
+    "size_bytes": 16777216,
+    "sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+  },
+  "donors": {
+    "kanto": {
+      "repository": "https://github.com/pret/pokefirered.git",
+      "commit": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+      "role": "Kanto GBA map/tileset/story donor (adapted to HGSS present)"
+    },
+    "johto": {
+      "repository": "https://github.com/pret/pokeheartgold.git",
+      "commit": "708163e10169173d2bbab252538231721d983155",
+      "role": "Johto DS->GBA map, tileset, sprite, and story donor"
+    },
+    "johto_gba": {
+      "repository": "https://github.com/PokemonHnS-Development/pokehns-expansion.git",
+      "commit": "167aa6d537b109bb229c231ddce4616974c4da71",
+      "role": "Johto handcrafted GBA map, tileset, and animation donor (M5.5g+, D024; credit Pokemon Heart & Soul + RHH)"
+    },
+    "sinnoh": {
+      "repository": "https://github.com/pret/pokeplatinum.git",
+      "commit": "1dc13dcea40c04ab53f1f607de46023dc409ef20",
+      "role": "Sinnoh DS->GBA map, tileset, puzzle, and story donor"
+    },
+    "sinnoh_gba": {
+      "repo": "https://github.com/LiderMorti00/Sinnoh-pokeemerald-expansion",
+      "commit": "762efac5eda195c59af3962cb39043c899720dc3",
+      "local_path": ".local/sinnoh-pokeemerald-expansion",
+      "notes": "M5.5h handcrafted native GBA Sinnoh layouts, tilesets, palettes, and tileset animations staged under --profile m5 from a git-ignored .local/ checkout. Regional Gen 1-4 Horizon encounters and trainers are preserved. HZMP1 reads SourceCopy ranges from verified user dumps. Patch literals include compiled Horizon and adapted donor changes, plus some retail bytes in alpha-2.1.0. See CREDITS.md."
+    }
+  },
+  "ds_archive": {
+    "branch": "archive/hgss-ds-v1",
+    "cutover_tag": "archive/hgss-ds-v1-cutover",
+    "cutover_commit": "aba06e6",
+    "milestone_tags": {
+      "run24_alpha": "ds-run24-alpha",
+      "run33_hoenn_h2": "ds-run33-hoenn-h2"
+    }
+  },
+  "horizon_profile": {
+    "gen_latest": "GEN_4",
+    "national_dex_count": 493,
+    "followers_enabled": true,
+    "reusable_tms": true,
+    "exp_share_item": "GEN_6",
+    "field_moves_mode": "team-slot-free-global-plus-regional-badge",
+    "field_actions": [
+      "cut",
+      "fly",
+      "surf",
+      "strength",
+      "flash",
+      "rock_smash",
+      "waterfall",
+      "dive",
+      "whirlpool",
+      "rock_climb",
+      "defog"
+    ],
+    "post_gen4_forms_to_gate_in_m1": [
+      "SPECIES_PIKACHU_STARTER",
+      "SPECIES_EEVEE_STARTER",
+      "SPECIES_DIALGA_ORIGIN",
+      "SPECIES_PALKIA_ORIGIN",
+      "SPECIES_ARCEUS_FAIRY"
+    ]
+  },
+  "budgets": {
+    "rom_hardware_max_bytes": 33554432,
+    "rom_ci_ceiling_bytes": 31457280,
+    "rom_reserve_bytes": 2097152,
+    "save_block1_ceiling_bytes": 15872,
+    "save_block2_ceiling_bytes": 3968,
+    "pokemon_storage_ceiling_bytes": 35712,
+    "save_block3_ceiling_bytes": 1624,
+    "hzsv_v3_bytes": 1024,
+    "hzsv_v3_trainer_defeat_bits": 4096,
+    "save_block1_min_headroom_after_hzsv_bytes": 512
+  },
+  "m0_verified": {
+    "date": "2026-11-25",
+    "compiler": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+    "upstream_baseline_rom_used_bytes": 26864220,
+    "upstream_baseline_sha256": "f1da1f1c6d0325bf94edca57a23c6befd46b8688099ed27baa5e9dd2c2a4d388",
+    "horizon_m0_rom_used_bytes": 16558888,
+    "horizon_m0_rom_sha256": "faaa7fe719efb16ebcf3b35185fb36210010a25d420545b1c425d60400bf3b06",
+    "horizon_m0_reproducible": true,
+    "horizon_m0_ewram_used_bytes": 222634,
+    "horizon_m0_iwram_used_bytes": 28296,
+    "horizon_m0_save_block1_bytes": 13120,
+    "horizon_m0_save_block1_free_bytes": 2752,
+    "horizon_m0_save_block2_bytes": 2544,
+    "horizon_m0_save_block2_free_bytes": 1424,
+    "horizon_m0_pokemon_storage_bytes": 34144,
+    "horizon_m0_save_block3_bytes": 4,
+    "horizon_m0_national_dex_covered": 493
+  }
+}

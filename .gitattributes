@@ -1,0 +1,20 @@
+# Normalize line endings for text files
+* text=auto
+
+# Preserve source hashes used by the pinned DSPRE compatibility build/probes.
+tools/build_dspre_fix.py text eol=lf
+tools/map_tools/*.cs text eol=lf
+
+# Binary files
+*.sav binary
+*.png binary
+*.bmp binary
+*.gif binary
+*.wav binary
+*.ips binary
+*.bps binary
+*.hzmp binary
+*.xdelta binary
+
+# Unified diffs prefix empty and tab-indented context lines with a space.
+*.patch whitespace=-blank-at-eol,-space-before-tab

@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "stat_order": ["HP", "Atk", "Def", "SpA", "SpD", "Spe"],
+  "trainers": [
+    {
+      "name": "Steven",
+      "trainer_id": 2927,
+      "round": 1,
+      "role": "world",
+      "pic": "Steven",
+      "gender": "Male",
+      "ai_flags": ["Smart Trainer", "Ace Pokemon", "HP Aware", "Try To 2HKO"],
+      "bag_items": [],
+      "team": [
+        {"dex": 227, "level_offset": 10, "item": "Leftovers", "ability": "Sturdy", "nature": "Impish", "evs": [252, 0, 252, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Spikes", "Roost", "Whirlwind", "Brave Bird"]},
+        {"dex": 344, "level_offset": 10, "item": "Light Clay", "ability": "Levitate", "nature": "Bold", "evs": [252, 0, 252, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Reflect", "Light Screen", "Earth Power", "Rapid Spin"]},
+        {"dex": 306, "level_offset": 9, "item": "Choice Band", "ability": "Rock Head", "nature": "Adamant", "evs": [252, 252, 0, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Head Smash", "Iron Head", "Earthquake", "Aqua Tail"]},
+        {"dex": 346, "level_offset": 9, "item": "Leftovers", "ability": "Suction Cups", "nature": "Careful", "evs": [252, 0, 6, 0, 252, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Curse", "Recover", "Rock Slide", "Seed Bomb"]},
+        {"dex": 348, "level_offset": 8, "item": "Life Orb", "ability": "Battle Armor", "nature": "Adamant", "evs": [252, 252, 0, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["X Scissor", "Stone Edge", "Earthquake", "Superpower"]},
+        {"dex": 376, "level_offset": 8, "item": "Lum Berry", "ability": "Clear Body", "nature": "Adamant", "evs": [0, 252, 6, 0, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Agility", "Meteor Mash", "Earthquake", "Thunder Punch"]}
+      ]
+    },
+    {
+      "name": "Blue",
+      "trainer_id": 2928,
+      "round": 1,
+      "role": "world",
+      "pic": "Champion Rival Frlg",
+      "gender": "Male",
+      "ai_flags": ["Smart Trainer", "Ace Pokemon", "HP Aware", "Try To 2HKO"],
+      "bag_items": [],
+      "team": [
+        {"dex": 142, "level_offset": 10, "item": "Focus Sash", "ability": "Pressure", "nature": "Jolly", "evs": [6, 252, 0, 0, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Stealth Rock", "Taunt", "Stone Edge", "Earthquake"]},
+        {"dex": 59, "level_offset": 10, "item": "Life Orb", "ability": "Intimidate", "nature": "Adamant", "evs": [6, 252, 0, 0, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Flare Blitz", "Extreme Speed", "Morning Sun", "Thunder Fang"]},
+        {"dex": 103, "level_offset": 9, "item": "Life Orb", "ability": "Chlorophyll", "nature": "Modest", "evs": [252, 0, 0, 252, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Sleep Powder", "Leaf Storm", "Psychic", "Explosion"]},
+        {"dex": 68, "level_offset": 9, "item": "Lum Berry", "ability": "No Guard", "nature": "Adamant", "evs": [252, 252, 0, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Dynamic Punch", "Payback", "Stone Edge", "Bullet Punch"]},
+        {"dex": 135, "level_offset": 8, "item": "Choice Specs", "ability": "Volt Absorb", "nature": "Timid", "evs": [0, 0, 0, 252, 6, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Thunderbolt", "Shadow Ball", "Signal Beam", "Baton Pass"]},
+        {"dex": 9, "level_offset": 8, "item": "Leftovers", "ability": "Torrent", "nature": "Bold", "evs": [252, 0, 252, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Surf", "Ice Beam", "Rapid Spin", "Toxic"]}
+      ]
+    },
+    {
+      "name": "Lance",
+      "trainer_id": 2929,
+      "round": 2,
+      "role": "world",
+      "pic": "Elite Four Lance Frlg",
+      "gender": "Male",
+      "ai_flags": ["Smart Trainer", "Ace Pokemon", "HP Aware", "Try To 2HKO"],
+      "bag_items": [],
+      "team": [
+        {"dex": 130, "level_offset": 7, "item": "Lum Berry", "ability": "Intimidate", "nature": "Adamant", "evs": [6, 252, 0, 0, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Dragon Dance", "Waterfall", "Stone Edge", "Taunt"]},
+        {"dex": 6, "level_offset": 7, "item": "Choice Specs", "ability": "Blaze", "nature": "Timid", "evs": [0, 0, 0, 252, 6, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Fire Blast", "Air Slash", "Focus Blast", "Dragon Pulse"]},
+        {"dex": 330, "level_offset": 6, "item": "Choice Scarf", "ability": "Levitate", "nature": "Jolly", "evs": [0, 252, 6, 0, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Earthquake", "Outrage", "U Turn", "Stone Edge"]},
+        {"dex": 230, "level_offset": 6, "item": "Leftovers", "ability": "Swift Swim", "nature": "Adamant", "evs": [6, 252, 0, 0, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Dragon Dance", "Waterfall", "Outrage", "Substitute"]},
+        {"dex": 373, "level_offset": 5, "item": "Life Orb", "ability": "Intimidate", "nature": "Naive", "evs": [0, 116, 0, 140, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Draco Meteor", "Fire Blast", "Earthquake", "Roost"]},
+        {"dex": 149, "level_offset": 5, "item": "Yache Berry", "ability": "Inner Focus", "nature": "Adamant", "evs": [6, 252, 0, 0, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Dragon Dance", "Outrage", "Earthquake", "Extreme Speed"]}
+      ]
+    },
+    {
+      "name": "Wallace",
+      "trainer_id": 2930,
+      "round": 2,
+      "role": "world",
+      "pic": "Champion Wallace",
+      "gender": "Male",
+      "ai_flags": ["Smart Trainer", "Ace Pokemon", "HP Aware", "Try To 2HKO"],
+      "bag_items": [],
+      "team": [
+        {"dex": 171, "level_offset": 7, "item": "Damp Rock", "ability": "Volt Absorb", "nature": "Calm", "evs": [6, 0, 0, 252, 252, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Rain Dance", "Surf", "Thunder", "Thunder Wave"]},
+        {"dex": 73, "level_offset": 7, "item": "Black Sludge", "ability": "Liquid Ooze", "nature": "Calm", "evs": [252, 0, 6, 0, 252, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Toxic Spikes", "Rapid Spin", "Surf", "Knock Off"]},
+        {"dex": 272, "level_offset": 6, "item": "Life Orb", "ability": "Swift Swim", "nature": "Modest", "evs": [6, 0, 0, 252, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Rain Dance", "Hydro Pump", "Grass Knot", "Ice Beam"]},
+        {"dex": 260, "level_offset": 6, "item": "Leftovers", "ability": "Torrent", "nature": "Relaxed", "evs": [252, 0, 252, 6, 0, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Stealth Rock", "Earthquake", "Ice Beam", "Roar"]},
+        {"dex": 121, "level_offset": 5, "item": "Choice Specs", "ability": "Natural Cure", "nature": "Timid", "evs": [0, 0, 0, 252, 6, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Hydro Pump", "Thunder", "Ice Beam", "Psychic"]},
+        {"dex": 350, "level_offset": 5, "item": "Leftovers", "ability": "Marvel Scale", "nature": "Bold", "evs": [252, 0, 252, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Recover", "Surf", "Ice Beam", "Haze"]}
+      ]
+    },
+    {
+      "name": "Cynthia",
+      "trainer_id": 2931,
+      "round": 3,
+      "role": "world",
+      "pic": "Horizon Cynthia",
+      "gender": "Female",
+      "ai_flags": ["Smart Trainer", "Ace Pokemon", "HP Aware", "Try To 2HKO"],
+      "bag_items": [],
+      "team": [
+        {"dex": 442, "level_offset": 4, "item": "Leftovers", "ability": "Pressure", "nature": "Careful", "evs": [252, 0, 6, 0, 252, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Will O Wisp", "Shadow Sneak", "Pursuit", "Pain Split"]},
+        {"dex": 407, "level_offset": 4, "item": "Focus Sash", "ability": "Natural Cure", "nature": "Timid", "evs": [0, 0, 0, 252, 6, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Sleep Powder", "Toxic Spikes", "Leaf Storm", "Sludge Bomb"]},
+        {"dex": 468, "level_offset": 3, "item": "Leftovers", "ability": "Serene Grace", "nature": "Timid", "evs": [252, 0, 0, 6, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Air Slash", "Thunder Wave", "Roost", "Aura Sphere"]},
+        {"dex": 448, "level_offset": 3, "item": "Life Orb", "ability": "Inner Focus", "nature": "Adamant", "evs": [0, 252, 6, 0, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Swords Dance", "Close Combat", "Extreme Speed", "Crunch"]},
+        {"dex": 350, "level_offset": 3, "item": "Flame Orb", "ability": "Marvel Scale", "nature": "Bold", "evs": [252, 0, 252, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Recover", "Surf", "Ice Beam", "Light Screen"]},
+        {"dex": 445, "level_offset": 2, "item": "Yache Berry", "ability": "Sand Veil", "nature": "Jolly", "evs": [6, 252, 0, 0, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Swords Dance", "Earthquake", "Dragon Claw", "Fire Fang"]}
+      ]
+    },
+    {
+      "name": "Red",
+      "trainer_id": 2932,
+      "round": 4,
+      "role": "world",
+      "pic": "Red",
+      "gender": "Male",
+      "ai_flags": ["Smart Trainer", "Ace Pokemon", "HP Aware", "Try To 2HKO"],
+      "bag_items": [],
+      "team": [
+        {"dex": 143, "level_offset": 2, "item": "Leftovers", "ability": "Thick Fat", "nature": "Careful", "evs": [252, 0, 6, 0, 252, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Curse", "Body Slam", "Crunch", "Rest"]},
+        {"dex": 131, "level_offset": 2, "item": "Leftovers", "ability": "Water Absorb", "nature": "Adamant", "evs": [252, 252, 0, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Dragon Dance", "Waterfall", "Ice Shard", "Return"]},
+        {"dex": 3, "level_offset": 1, "item": "Black Sludge", "ability": "Overgrow", "nature": "Timid", "evs": [252, 0, 0, 6, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Sleep Powder", "Leech Seed", "Substitute", "Energy Ball"]},
+        {"dex": 6, "level_offset": 1, "item": "Life Orb", "ability": "Blaze", "nature": "Timid", "evs": [0, 0, 0, 252, 6, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Fire Blast", "Air Slash", "Focus Blast", "Roost"]},
+        {"dex": 9, "level_offset": 1, "item": "Expert Belt", "ability": "Torrent", "nature": "Modest", "evs": [252, 0, 0, 252, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Hydro Pump", "Ice Beam", "Focus Blast", "Yawn"]},
+        {"dex": 25, "level_offset": 0, "item": "Light Ball", "ability": "Static", "nature": "Naive", "evs": [0, 252, 0, 6, 0, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Volt Tackle", "Grass Knot", "Brick Break", "Quick Attack"]}
+      ]
+    }
+  ]
+}

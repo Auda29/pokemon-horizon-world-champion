@@ -1,0 +1,15 @@
+FROM ubuntu:noble-20240423@sha256:562456a05a0dbd62a671c1854868862a4687bf979a96d48ae8e766642cd911e8
+
+# Use the signed Noble release pocket to keep transitive dependencies fixed.
+RUN printf '%s\n' 'Types: deb' 'URIs: http://archive.ubuntu.com/ubuntu/' \
+        'Suites: noble' 'Components: main universe' \
+        'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' \
+        > /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential gcc-arm-none-eabi=15:13.2.rel1-2 libnewlib-arm-none-eabi \
+        libpng-dev pkg-config python3 python3-pil ca-certificates git make \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1
+WORKDIR /workspace

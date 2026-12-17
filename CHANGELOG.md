@@ -1,0 +1,87 @@
+# Changelog
+
+## alpha-2.2.0 (2026-12-17) · Public Alpha
+
+- **M17.3** · All seven fossils and the Odd Keystone are protected from sale and disposal. If an older save is missing a previously collected Root or Claw Fossil, visit the Fossil Maniac on Route 114. Replacement checks now include items held by Pokémon in PC boxes and Day Care.
+- **M17.4** · The four-ROM HZMP1 encoder uses a denser index for `SourceCopy`. The retail audit found zero matches of 16 bytes or longer within any individual `TargetInsert`. Shorter matches and adapted assets remain possible.
+- **Public Alpha kit** · [Release verification](docs/gba-alpha-2-2-0-release-evidence.md) covers two local controls, offline Docker, both Platinum editions, four decoders and cold Continue from alpha-2.1.0. English and German guides link to the matching patcher. Stable v2.0.0 still awaits a full human playthrough.
+
+## alpha-2.1.0 (2026-12-16) · M17 playtest pre-release
+
+- **Patcher and release tools** · Both browser patchers now read one ROM at a time during assembly to reduce memory use on phones. They detect ZIP files early, explain trimmed NDS dumps and accept .sav and .srm battery saves. Release CI requires the exact manifest tag. Both archives include LICENSE and expanded credits.
+- **M17.1** · Closed Trainer Hill safely, corrected Johto and Sinnoh dialogue and protected the 484/484 Pokédex route. Replace lost gift fossils and the Odd Keystone, buy more Incenses and Ice Stones, and evolve Eevee at the Moss Rock or Ice Rock even at maximum friendship.
+- **M17.2** · Smoothed the late-game level curve across all four regions. Gym rematches now reach Lv. 76 and regional Champions reach Lv. 85. As in HeartGold, Ho-Oh starts at Lv. 45 after the Radio Tower and Lugia at Lv. 70 after the additional Indigo League win. Guest professors give Exp. Share hints. Barry and Silver use scaled counterstarters, Mars and Jupiter each keep one signature ace, and Silver’s late battles use revised AI.
+- **Release kit** · [Build and patch verification](docs/gba-alpha-2-1-0-release-evidence.md) covers offline Docker, both Platinum editions, tamper rejection and cold Continue. The full four-region human playtest is still pending.
+
+## alpha-2.0.0 (2026-12-16) · M16 feature-complete playtest pre-release
+
+- **M16.1** · Added five outdoor Fly stops, updated both save inspectors and fixed the clock, Running Shoes, Summary text, Kanto rematches and regional equipment.
+- **M16.2** · Revised boss movesets and signature aces across 32 Gyms, Leagues and story battles. Updated Sinnoh partners, music and fanfares.
+- **M16.3** · Opened Goldenrod Department Store 2F–6F, B1F and its elevator. Updated League Marts, Linking Cord availability, rest stops, friendship checks, Move Deleters and 42 distinct tutor moves.
+- **M16.4** · Made 484/484 National and 209/209 Hoenn entries obtainable in one save across all 81 starter combinations and either Dojo choice. Added starter adoption, gifts, Eggs, fossils, in-game trades, encounters and evolution paths.
+- **M16.5** · Added battle backdrops for snow, caves and the Distortion World. Updated Gym puzzles, dungeon traversal, Flash, Defog, weather and entrance banners.
+- **M16.6** · Added 16 interiors, bringing the world to 1,354 maps. Fixed map seams and follower movement. Restored 38 Berry plots in Sinnoh and seven Apricorn Ball recipes from Kurt.
+- **M16.7** · Red steps aside after the Grand Final. Oak, Elm, Birch and Rowan attend the coronation. Added title defense reactions and recognition back home.
+- **M16.8** · Cleared Red’s path when loading a save with a follower on his destination tile. Verified matching clean builds, 35 historical Continues and 745 career and release checks. [Engineering evidence](docs/gba-m16-parity-evidence.md)
+- **Release kit** · Offline Docker reproduction, a four-ROM HZMP1 patch (9,501,580 bytes, SHA-256 `f4ada916…`), a standalone download with the patch embedded, six new screenshots and updated English and German guides. [Release verification](docs/gba-alpha-2-0-0-release-evidence.md)
+- **Next** · Stable v2.0.0 awaits the full four-region human playtest. Nine Mythical Island quests remain on the [v2.1 backlog](docs/milestones.md).
+
+## alpha-1.5.0 (2026-12-15) · Playtest alpha pre-release
+
+- **M14.1–M14.3 · Trainers, residents and PT4-05.** Restored 767 trainer objects from FireRed (229 Kanto), HnS (179 Johto) and Morti (359 Sinnoh), including 21 double-battle pairs. Teams scale with Target Level T. Patrols and sightlines follow the original games with adjustments for accessible paths. The 581 civilian placements include 171 in Kanto (138 donor conversations and 33 Horizon responses), 128 in Johto and 282 in Sinnoh. Six clerks now serve Veilstone Department Store. [M14 evidence](docs/gba-m14-donor-parity-evidence.md)
+- **M15.1–M15.3 · Ground items and Itemfinder.** Restored 878 pickups across Kanto, Johto and Sinnoh. The 492 visible balls and 386 hidden items split into 77/99, 150/66 and 265/221 respectively. Hoenn retains all 112 hidden items for a total of 498. Obtain one shared Itemfinder in any region. Virtual item flags occupy 152 reserved HZSV v3 bytes with no SaveBlock1 growth. Cold Continue passed across all six prior releases through alpha-1.4.0. [M15 evidence](docs/gba-m15-donor-items-evidence.md)
+- **Full `alpha-1.5.0` pre-release kit.** Offline Docker reproduction matched M15.3 byte for byte (`2013f106…` / `29dc5488…`, `22,054,868 B` linked, `1,728 B` SaveBlock1 headroom). Both Platinum editions reconstructed the exact ROM with the official four-ROM HZMP1 bundle (`9,460,296 B`, SHA-256 `1aa50bca…`) in Python, the standalone patcher and the hosted patcher. [Release verification](docs/gba-alpha-1-5-0-release-evidence.md)
+
+## alpha-1.4.0 (2026-12-15) · Playtest alpha pre-release
+
+- **M13.1 · 4-region reward dialogue ordering, branching logic & counter NPC facing.** Reordered all 15 early-`giveitem` HM/field-guide NPC handoffs (all 7 Kanto HM NPCs and 8 Johto NPCs) so introductions and duplicate Rare Candy acknowledgments precede item delivery, added the 5 missing Kanto Candy texts, full-bag feedback, all 8 Johto Gym TM introductions, and Hoenn duplicate/retry polish; fixed 5 P2 and 6 P3 dialogue/sequencing bugs (Hoenn Amulet Coin reachability, all 8 Hoenn double-rematch party checks, Kanto/Johto border ferry directions, Mahogany interception state-awareness, Sinnoh Valor/Rowan debrief, plus Lavender Snorlax, Vermilion breaker, Eusine beasts, Bike Clerk 0/1/2 bikes, Clair/Rocket `closemessage`, and Canalave Library); fixed all 27 counter/clerk facing directions across Kanto, Johto (upgrading all 9 Mart clerks to `MART_EMPLOYEE`), and Sinnoh.
+- **M13.2 · 4-region stair warps, PC flicker, lifts, Whirlpool & event animations.** Restored directional stair animations on all 32 bilateral side-stair pairs (Pallet starting houses, 23 Johto pairs including repaired Radio Tower 5F art, 4 Veilstone Dept Store pairs with corrected directions, and 3 Hoenn ship pairs); fixed the P1 Kanto PC out-of-bounds metatile bug and restored clean on/off screen flicker across all 79 imported PCs (24 Kanto, 17 Johto, 38 Sinnoh); added elevator camera shake/sound across all 8 selectable lifts (35 floors), 8-frame animated Johto Whirlpools with splash effects, Magnet Train and ferry departure effects, 9 missing story encounter cries, smoother Sinnoh Gym/Distortion puzzles, and Elm's Lab healing machine effect.
+- **M13.3 · 4-region animated building doors, Kanto Center escalators & full M13 gate.** Registered all 507/507 animated `0x69` door warps (103 Kanto, 55 Johto, 153 Sinnoh, 195 Hoenn, 1 Championship; 132 imported registrations / 52 sheets) with a collision-free per-bank VRAM scratch allocator protecting Goldenrod, Mahogany, and the Valley Windworks rotors; restored animated escalator treads across all 11 Kanto Pokémon Centers (22 rides); passed all 32 sequential verification suites (`608/608` `make check`, `217/217` native, `25` cold Continues across all five release families). [M13 engineering evidence](docs/gba-m13-playtest-polish-evidence.md)
+- **Full `alpha-1.4.0` pre-release kit.** Offline Docker reproduction matched the dual clean builds byte-for-byte (`97cebb3d…` / `188fa700…`, `21,649,836 B` linked, `1,728 B` SaveBlock1 headroom). Official four-ROM HZMP1 bundle (`9,318,915 B`, SHA-256 `bbef1c42…`) verified across Python CLI, standalone offline patcher, and hosted web patcher for both Platinum editions. [alpha-1.4.0 release verification](docs/gba-alpha-1-4-0-release-evidence.md)
+
+## alpha-1.3.0 (2026-12-14) · Playtest alpha pre-release
+
+- **M12.1 · Progression gates, softlocks, Indigo cleanup & Kanto Cut trees.** Gated the Indigo Reception Gate west exit to Route 28 behind Mt. Silver eligibility, closed six further progression loopholes (Diglett's Cave north, Route 218 Surf, Eterna Forest exterior, northern Mt. Coronet, Dark Cave → Blackthorn, Route 224) plus Turnback Cave interior behind Cynthia, fixed S.S. Aqua and Pastoria Observatory 2F softlocks, cleaned Indigo floor arrows and 7 Lost Tower ascending warps, restored pre-Surf Slowpoke Well access to Proton, and restored all 32 missing physical Kanto Cut trees (including Route 2 & Celadon Gym).
+- **M12.2 · Active guard-intercept & story/rival walk-through triggers.** Added active `!` guard-intercept choreography with held-input debounce across all four directions of the Indigo Reception Gate, closed the Spear Pillar grunt bypass and Sinnoh League lobby bypass, and restored 15+ Johto and Sinnoh checkpoint and rival approach triggers.
+- **M12.3 · Johto/Sinnoh field obstacles, Sinnoh Rock Climb & full M12 gate.** Repaired/appended 248 obstacle placements across 52 Johto and Sinnoh maps (including Eterna City Cut barrier, Oreburgh Gate, Ilex/Route 41 temporary flags, and 16-live-object-safe Turnback Cave), restored 49 Sinnoh `MB_ROCK_CLIMB` climb runs (209 tiles across 23 maps), and passed all 29 sequential verification suites with 20 legacy cold Continues plus 8 overlap saves across all four release families. [M12 engineering evidence](docs/gba-m12-playtest-polish-evidence.md)
+- **Full `alpha-1.3.0` pre-release kit.** Offline Docker reproduction matched the dual clean builds byte-for-byte (`c5800f3a…` / `97fe9e33…`, `21,593,732 B` linked, `1,728 B` SaveBlock1 headroom). Official four-ROM HZMP1 bundle (`9,295,160 B`, SHA-256 `015d52cd…`) verified across Python CLI, standalone offline patcher, and hosted web patcher for both Platinum editions. [alpha-1.3.0 release verification](docs/gba-alpha-1-3-0-release-evidence.md)
+
+## alpha-1.2.0 (2026-12-14) · Playtest alpha pre-release
+
+- **M10.0 · Five-map overhaul.** Replaced the Johto (`54` destinations) and Sinnoh (`79` destinations) region charts with authentic GBA Emerald-style charts from the pinned donors, audited Kanto (`49`) and Hoenn (`74`), and restored the Natural-Earth Japanese archipelago on the World Map with crisp callout labels for all six regions and hubs.
+- **M10.1–M10.4 · Four-region playtest polish (38 batches).** Expanded Oak and Elm starter ceremonies under Option A canon (Blue as former Champion / 8th Kanto Leader mentor, single Silver theft, Barry rival class), wired **700** field/lab/library/museum/dungeon prop interactions across 167 maps, unified shared door-facing and held-input progression blockers across all four regions, fixed all 30 Johto Center 2F receptionists, and wrote **429** unique intro/defeat/revisit dialogues across all 143 ordinary trainers.
+- **M10.5 · Character presentation & final gate.** Clarified Champion roles for Lance, Blue, Red, Steven (`804` Champion class + portrait), and Wallace; added custom overworld sprites for **Eusine** and **Buck**; refined Cynthia/Looker intros and SELECT key retirement; passed all 29 verification suites (`0` failures) including 15/15 cold Continues from `v1.0.0`, `v1.1.0`, and `alpha-1.1.0`. [M10 engineering evidence](docs/gba-m10-playtest-evidence.md)
+- **Full `alpha-1.2.0` pre-release kit.** Offline Docker reproduction matched the dual clean builds byte-for-byte (`f71788cf…` / `3d1a7260…`, `21,578,720 B` linked, `1,728 B` SaveBlock1 headroom). Official four-ROM HZMP1 bundle (`9,289,818 B`, SHA-256 `8ed8b24a…`) verified across Python CLI, standalone offline patcher, and hosted web patcher for both Platinum editions. [alpha-1.2.0 release verification](docs/gba-alpha-1-2-0-release-evidence.md)
+
+## alpha-1.1.0 (2026-12-12) · Private playtest pre-release
+
+- M9.1–M9.4 add 102 dungeon and postgame maps, bringing the four-region world to 1,331. Catch regional Legendaries with Model B scaling and retry after a KO, escape or Teleport.
+- M9.5–M9.7 update regional music, Hoenn encounters, route connections, dialogue and services. The frozen M9.7 build accepts HZSV v3 saves from v1.0.0 and v1.1.0.
+- M11 packages the offline-reproduced build as a four-ROM HZMP1 patch. The English and German site adds eight captures, a walkthrough, encounter guide and FAQ. The hosted and standalone patchers diagnose dumps, inspect saves locally and download byte-identical renamed copies. [Private release verification](docs/gba-m11-release-evidence.md)
+
+## v1.1.0 (2026-12-11)
+
+- **M8.1–M8.2.** Added the animated Horizon title screen and Professor Oak and Pikachu intro. Smoothed the bedroom arrivals, rebuilt the Kanto starting house and expanded the opening scenes and starter ceremonies across all four regions.
+- **M8.3–M8.5.** Populated Kanto, Johto and Sinnoh with new conversations, signs, roaming townsfolk, route trainers and pickups. Reworked the regional stories with expanded rival, Gym, Team Rocket and Team Galactic scenes and cutscenes.
+- **M8.6.** Updated Hoenn guest and Gym dialogue, added the Littleroot host Match Call and refined the World Stadium Envoy, contender and Hall of Champions scenes. Verified five v1.0.0 battery-save upgrades across the four regions and Stadium.
+- Reproduced the frozen ROM and ELF in a clean, offline Docker build. The official four-ROM HZMP1 patch works with both supported Platinum editions in the Python CLI, standalone offline patcher and bilingual web patcher. [Release verification](docs/gba-m8-6-cohesion-signoff-evidence.md#phase-2-release-verification)
+
+## [1.0.1] - 2026-12-09
+
+- Added the M7 Multi-ROM Patcher with a Python `HZMP1` CLI and an offline HTML5 patcher (`patcher/horizon-patcher.html`).
+- Launched the public English-default bilingual GitHub Pages website (`index.html`/`de.html`, `guide.html`/`guide-de.html`, `patcher.html`/`patcher-de.html`) with 14 curated 3× live GBA screenshots and an integrated **4-ROM Web Patcher**.
+- Generated and verified the official `v1.0.0` Multi-ROM bundle (`docs/patches/pokemon-horizon-world-champion-v1.0.0.hzmp`, `9,071,437` bytes / `8.65 MiB`, SHA-256 `339d66b9f26b3a85d16db34ce50edc6e079240504163eab68b96886cf00b10c9`) against all four pinned US Rev 0 retail ROMs (Emerald, FireRed, HeartGold, and Platinum — accepting both standard NTR decrypted and DSi-signed No-Intro NDS dumps) in both Python CLI (`1.72 s`) and the browser codec, auto-loaded and SHA-256-verified directly by the Web Patcher over same-origin `connect-src 'self'`.
+- Reworked the README around getting started, web patching, and save compatibility. Added Release CI (`.github/workflows/release.yml`) to verify and publish the source-only tools and checksum manifests (`v1.0.1` Latest Release).
+- The v1.0.0 Gold-Master ROM remains byte-identical with SHA-256 `61cf5049f4b09bfeb37127d2d72461998d776f7f03d49507428798173753c509`.
+
+## v1.0.0 (2026-12-09)
+
+- Choose a Johto or Kanto start and carry one team and save across four full regional campaigns. Explore Johto's Rocket story and the shared Indigo League, Kanto's Power Plant and Mt. Silver, Hoenn's land-and-sea routes and Wallace's League, and Sinnoh's Galactic campaign, Distortion World, and Cynthia's League.
+- Earn four badges to get the Travel Pass. Visit the four regional harbors and ride the Magnet Train between Goldenrod and Saffron after unlocking it.
+- Track all 32 badges, the shared Target Level (`T`), regional qualifications, and World Titles on the Trainer Card. Open the four-region World Map from Start or switch to it with Select from the region map. Fly destinations stay local to the current region.
+- Unlock 11 field actions globally and use them with the relevant regional badges. The team keeps all four move slots free for battle moves.
+- Challenge the Horizon World Stadium after defeating Red, Hoenn Champion Wallace, and Sinnoh Champion Cynthia. The island has a World Championship bracket, preparation services, and a Hall of Champions.
+- Explore native GBA Johto and Sinnoh maps alongside Kanto and Hoenn, with source-accurate trainer portraits and overworld sprites staged from the pinned donors. The National Pokédex spans the original 493 species.
+- The Gold-Master audit covered 1,229 linked maps, all 421 map sections, live blackout recovery in all four regions and the Stadium, two corrupted-slot recovery cases, and 67 historical save fixtures. The release tooling verifies the same ROM and ELF hashes across independent clean builds and supports local BPS generation and application.
+
+[Player guide](docs/player-guide.md) · [Save compatibility](docs/save-compatibility.md) · [Build and patch guide](docs/build-and-release.md) · [Gold-Master audit](docs/gba-m5-9-gold-master-evidence.md) · [Release verification](docs/gba-m6-release-evidence.md) · [Credits](CREDITS.md)

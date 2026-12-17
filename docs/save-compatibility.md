@@ -1,0 +1,47 @@
+# Save compatibility
+
+## Battery save format
+
+Horizon uses **FLASH1M**, a 1-Mbit battery save with **131,072 bytes (128 KiB)** of raw flash. Save using the in-game **START → SAVE** command, then close the emulator or let the flashcart flush the save to storage. Keep the battery file with the same basename as the playable ROM, or import it using the emulator's save-file controls.
+
+The game alternates between two Flash save slots. Each generation carries native sector checksums and a **1,024-byte HZSV v3** record with its own CRC32. HZSV holds the shared career state, including regional badges, qualifications, and field-action ownership. If the newest generation fails the native checksum or the HZSV CRC32, Continue can recover the older valid generation. That recovery restores progress as it stood at the earlier save, so keep an external backup as well. Both corruption paths were tested with a cold restart. [Gold-Master save verification](gba-m5-9-gold-master-evidence.md#2-live-gold-master-stress-and-unaudited-visual-dimensions)
+
+## Bring an older Horizon save forward
+
+**v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 and alpha-2.1.0 → alpha-2.2.0** all support cold Continue. The [M16.8 gate](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification](gba-alpha-2-2-0-release-evidence.md) covers both a fresh save on the reconstructed Public Alpha ROM and a cold Continue from alpha-2.1.0. The save layout is unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
+
+Both .sav/.srm inspectors accept the M16 map and heal locations, including all five exterior Fly stops. HZSV v3 retains the 1,216 item flags and 66 zero-reserved bytes. The [484/484 National and 209/209 Hoenn goals](player-guide.md#completing-the-pokédex) are for a single career. The nine Mythical quests remain on the v2.1 backlog. Existing progress and encounter choices carry forward. A Silver Wing already earned still opens Lugia’s chamber. If you lack it, win the Indigo League and finish Goldenrod Radio Tower before returning to the sage.
+
+M14 keeps existing trainer victories and assigns 163 new Johto opponents to HZSV slots 512–674. M15 uses 152 previously reserved bytes in HZSV v3 for virtual item flags `0x1000–0x14BF`. SaveBlock1 stays at 14,144 bytes. If a new item ball occupies your tile, step off it to reveal the ball. A previously collected item stays collected when its replacement reuses the same flag. All four Itemfinder handoffs check the shared receipt (`0x10FF`), Bag and PC before issuing one.
+
+Historically, v1.1.0 accepted v1.0.0 battery saves. Cold Continue was verified with five
+v1.0.0 saves across Kanto, Johto, Hoenn, Sinnoh and World Stadium, including
+the saved party, regional badges and story flags. [v1.1.0 gameplay sign-off](gba-m8-6-cohesion-signoff-evidence.md)
+
+The Gold Master carried **all 67 historical Horizon FLASH1M fixtures from `m2a` through `m4.4`** forward through Continue. The tested M4→M5 migration also relocates saves when updated map geometry or actor placements make the old position unsafe. For example, a former harbor-attendant tile or a tile that became solid can resume on a safe nearby tile while conserving the career record.
+
+1. Save through START → SAVE. Close the emulator to flush writes and back up the original.
+2. Open the [offline Public Alpha patcher](../patcher/horizon-patcher.html) or the .sav/.srm inspector in either language on the alpha site. Choose the backup and compare your trainer’s home and current region, badge totals and qualifications.
+3. Choose **Download renamed .sav**. The download contains exactly the same bytes, including any RTC footer.
+4. Copy the battery save to the new ROM's save location and give the copy the new ROM's basename. For `pokemon-horizon-world-champion-alpha-2.2.0.gba`, use `pokemon-horizon-world-champion-alpha-2.2.0.sav` if your emulator uses the `.sav` extension.
+5. Start the new ROM, select **Continue**, and check your trainer, badges, and party. Save again in-game after confirming the state. Keep the original backup if you need to return to the older build.
+
+Save states preserve emulator memory and are tied to the ROM and emulator that created them. For migration, use the battery file from the in-game Save menu. A retail Pokémon Emerald save does not carry a Horizon career.
+
+[M5 legacy verification](gba-m5-world-evidence.md) · [M5.9 verification totals](gba-m5-9-gold-master-evidence.md#4-gold-master-reproducible-builds-budgets-and-verification-matrix)
+
+## Save inspector and troubleshooting
+
+The inspector runs locally with no uploads and needs no ROM. It checks both rotating 14-sector generations and reports the latest usable counter, including rollover. The 1,024-byte HZSV v3 block has a separate CRC32. Regional badge totals, Red, Hoenn and Sinnoh qualifications and World Championship titles come from that record. The saved map determines the current region.
+
+- **No Continue** — Check that the emulator is loading the correct file. Some emulators use a dedicated save folder. Remove browser-added suffixes such as ` (1)` or a second extension. Import the file through the emulator if needed.
+- **Invalid or corrupt** — Use a backup or export a raw battery save. Supported lengths are 131,072 and 131,088 bytes. A damaged newer slot can leave an earlier valid save available. Verify the counter and progress before saving again.
+- **Non-Horizon Emerald or unsupported HZSV** — Renaming cannot convert the file. The inspector only offers a download for a valid Horizon v3 career.
+- **Need help after moving regions?** The [player guide](player-guide.md) lists the D022 badge requirements, Legendary encounters and their retry rules.
+
+## Emulator and flashcart settings
+
+- **mGBA.** Use automatic save-type detection and RTC. Some mGBA battery files include an additional 16-byte RTC footer. Keep it when staying in mGBA and retain an unmodified backup before exporting the 128 KiB raw Flash payload for another device. [mGBA RTC save format](https://github.com/mgba-emu/mgba/issues/2431)
+- **Other emulators and flashcarts.** Set the save type to Flash 128 KiB (1 Mbit) when manual configuration is required. Enable an RTC override or use an RTC-capable cart for clock-based lighting and events. Follow the device's save-flush procedure before removing media.
+
+[Player guide](player-guide.md) · [Release build and patching](build-and-release.md)

@@ -1,0 +1,1233 @@
+{
+  "donor_commit": "708163e10169173d2bbab252538231721d983155",
+  "banks": {
+    "131_T22GYM0101": {
+      "obj_T22GYM0101_gsleader1": {
+        "actor": "Falkner",
+        "map": "VioletCity_Gym",
+        "x": 15,
+        "y": 4,
+        "donor_sprite": "SPRITE_GSLEADER1",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_MAN_2",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "Sprout Tower receipt"
+        ],
+        "sets": [
+          "local badge",
+          "local reusable TM receipt"
+        ]
+      }
+    },
+    "173_T23GYM0102": {
+      "obj_T23GYM0102_gsleader2": {
+        "actor": "Bugsy",
+        "map": "AzaleaTown_GymArena",
+        "x": 9,
+        "y": 5,
+        "donor_sprite": "SPRITE_GSLEADER2",
+        "donor_facing": 1,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_BOY_1",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "PROTON"
+        ],
+        "sets": [
+          "local badge",
+          "local reusable TM receipt"
+        ]
+      }
+    },
+    "133_T25GYM0101": {
+      "obj_T25GYM0101_gsleader3": {
+        "actor": "Whitney",
+        "map": "GoldenrodCity_Gym",
+        "x": 13,
+        "y": 4,
+        "donor_sprite": "SPRITE_GSLEADER3",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_WOMAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": [
+          "local badge",
+          "local reusable TM receipt"
+        ]
+      }
+    },
+    "077_T27GYM0101": {
+      "obj_T27GYM0101_gsleader4": {
+        "actor": "Morty",
+        "map": "EcruteakCity_Gym",
+        "x": 10,
+        "y": 8,
+        "donor_sprite": "SPRITE_GSLEADER4",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_MAN_2",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "BEASTS"
+        ],
+        "sets": [
+          "local badge",
+          "local reusable TM receipt"
+        ]
+      }
+    },
+    "135_T24GYM0101": {
+      "obj_T24GYM0101_gsleader5": {
+        "actor": "Chuck",
+        "map": "CianwoodCity_Gym",
+        "x": 13,
+        "y": 10,
+        "donor_sprite": "SPRITE_GSLEADER5",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_MAN_2",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": ["CIANWOOD_SWITCH"],
+        "sets": [
+          "local badge",
+          "local reusable TM receipt"
+        ]
+      }
+    },
+    "134_T26GYM0101": {
+      "obj_T26GYM0101_gsleader6": {
+        "actor": "Jasmine",
+        "map": "OlivineCity_Gym",
+        "x": 6,
+        "y": 5,
+        "donor_sprite": "SPRITE_GSLEADER6",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_WOMAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "JASMINE"
+        ],
+        "sets": [
+          "local badge",
+          "local reusable TM receipt"
+        ]
+      }
+    },
+    "136_T28GYM0101": {
+      "obj_T28GYM0101_gsleader7": {
+        "actor": "Pryce",
+        "map": "MahoganyTown_GymLeaderRoom",
+        "x": 7,
+        "y": 4,
+        "donor_sprite": "SPRITE_GSLEADER7",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_MAN_2",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "SIGNAL"
+        ],
+        "sets": [
+          "local badge",
+          "local reusable TM receipt"
+        ]
+      }
+    },
+    "137_T30GYM0101": {
+      "obj_T30GYM0101_gsleader8": {
+        "actor": "Clair",
+        "map": "BlackthornCity_Gym",
+        "x": 12,
+        "y": 3,
+        "donor_sprite": "SPRITE_GSLEADER8",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_WINONA",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "ROCKET_CLIMAX"
+        ],
+        "sets": [
+          "CLAIR"
+        ]
+      }
+    },
+    "170_D26R0102": {
+      "obj_D26R0102_rkanbum3": {
+        "actor": "Proton",
+        "map": "SlowpokeWell_B1F",
+        "x": 27,
+        "y": 3,
+        "donor_sprite": "SPRITE_RKANBUM3",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_MAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": [
+          "PROTON"
+        ]
+      }
+    },
+    "005_D18R0101": {
+      "obj_D18R0101_gsrivel": {
+        "actor": "BurnedSilver",
+        "map": "BurnedTower_1F",
+        "x": 23,
+        "y": 14,
+        "donor_sprite": "SPRITE_GSRIVEL",
+        "donor_facing": 0,
+        "donor_movement": 14,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_BOY_1",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": [
+          "BURNED_RIVAL"
+        ]
+      }
+    },
+    "204_D18R0102": {
+      "obj_D18R0102_tsure_poke_static_suicune": {
+        "actor": "Suicune",
+        "map": "BurnedTower_B1F",
+        "x": 15,
+        "y": 16,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_SUICUNE",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_BEASTS",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(SUICUNE)",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "BEASTS receipt after awakening",
+        "requires": [
+          "BURNED_RIVAL"
+        ],
+        "sets": [
+          "BEASTS"
+        ]
+      },
+      "obj_D18R0102_tsure_poke_static_raikou": {
+        "actor": "Raikou",
+        "map": "BurnedTower_B1F",
+        "x": 14,
+        "y": 14,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_RAIKOU",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_BEASTS",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(RAIKOU)",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "BEASTS receipt after awakening",
+        "requires": [
+          "BURNED_RIVAL"
+        ],
+        "sets": [
+          "BEASTS"
+        ]
+      },
+      "obj_D18R0102_tsure_poke_static_entei": {
+        "actor": "Entei",
+        "map": "BurnedTower_B1F",
+        "x": 16,
+        "y": 14,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_ENTEI",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_BEASTS",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(ENTEI)",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "BEASTS receipt after awakening",
+        "requires": [
+          "BURNED_RIVAL"
+        ],
+        "sets": [
+          "BEASTS"
+        ]
+      }
+    },
+    "211_D27R0107": {
+      "obj_D27R0107_gsleader6": {
+        "actor": "LighthouseJasmine",
+        "map": "OlivineLighthouse_6F",
+        "x": 7,
+        "y": 8,
+        "donor_sprite": "SPRITE_GSLEADER6",
+        "donor_facing": 3,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_LIGHTHOUSE_JASMINE",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_WOMAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_RIGHT",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "JASMINE after SecretPotion delivered",
+        "requires": [],
+        "sets": [
+          "AMPHY",
+          "JASMINE after POTION"
+        ]
+      },
+      "obj_D27R0107_tsure_poke_static_ampharos": {
+        "actor": "Amphy",
+        "map": "OlivineLighthouse_6F",
+        "x": 8,
+        "y": 8,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_AMPHAROS",
+        "donor_facing": 1,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(AMPHAROS)",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": []
+      }
+    },
+    "085_T29": {
+      "obj_T29_wataru": {
+        "actor": "RageLance",
+        "map": "LakeOfRage",
+        "x": 48,
+        "y": 51,
+        "donor_sprite": "SPRITE_WATARU",
+        "donor_facing": 0,
+        "donor_movement": 14,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_STEVEN",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "RAGE"
+        ],
+        "sets": []
+      },
+      "obj_T29_rgyaradosu": {
+        "actor": "Rage",
+        "map": "LakeOfRage",
+        "x": 45,
+        "y": 39,
+        "donor_sprite": "SPRITE_RGYARADOSU",
+        "donor_facing": 1,
+        "donor_movement": 3,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_RAGE",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES_SHINY(GYARADOS)",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "RAGE after win/capture only",
+        "requires": [],
+        "sets": [
+          "RAGE"
+        ]
+      }
+    },
+    "235_D35R0104": {
+      "obj_D35R0104_rkanbum2": {
+        "actor": "Petrel",
+        "map": "RocketHQ_B3F",
+        "x": 21,
+        "y": 7,
+        "donor_sprite": "SPRITE_RKANBUM2",
+        "donor_facing": 1,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_MAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "RAGE"
+        ],
+        "sets": [
+          "PETREL"
+        ]
+      }
+    },
+    "234_D35R0103": {
+      "obj_D35R0103_rkanbuw": {
+        "actor": "Ariana",
+        "map": "RocketHQ_B2F",
+        "x": 32,
+        "y": 30,
+        "donor_sprite": "SPRITE_RKANBUW",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_WOMAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "PETREL"
+        ],
+        "sets": [
+          "ARIANA"
+        ]
+      },
+      "obj_D35R0103_tsure_poke_static_electrode": {
+        "actor": "Electrode1",
+        "map": "RocketHQ_B2F",
+        "x": 21,
+        "y": 12,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_ELECTRODE",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_ELECTRODE_1",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(ELECTRODE)",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "individual win/capture; all six set SIGNAL",
+        "requires": [
+          "ARIANA"
+        ],
+        "sets": [
+          "own generator hide flag",
+          "SIGNAL when all six cleared"
+        ]
+      },
+      "obj_D35R0103_tsure_poke_static_electrode_2": {
+        "actor": "Electrode2",
+        "map": "RocketHQ_B2F",
+        "x": 21,
+        "y": 14,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_ELECTRODE",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_ELECTRODE_2",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(ELECTRODE)",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "individual win/capture; all six set SIGNAL",
+        "requires": [
+          "ARIANA"
+        ],
+        "sets": [
+          "own generator hide flag",
+          "SIGNAL when all six cleared"
+        ]
+      },
+      "obj_D35R0103_tsure_poke_static_electrode_3": {
+        "actor": "Electrode3",
+        "map": "RocketHQ_B2F",
+        "x": 21,
+        "y": 16,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_ELECTRODE",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_ELECTRODE_3",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(ELECTRODE)",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "individual win/capture; all six set SIGNAL",
+        "requires": [
+          "ARIANA"
+        ],
+        "sets": [
+          "own generator hide flag",
+          "SIGNAL when all six cleared"
+        ]
+      },
+      "obj_D35R0103_tsure_poke_static_electrode_4": {
+        "actor": "Electrode4",
+        "map": "RocketHQ_B2F",
+        "x": 40,
+        "y": 12,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_ELECTRODE",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_ELECTRODE_4",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(ELECTRODE)",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "individual win/capture; all six set SIGNAL",
+        "requires": [
+          "ARIANA"
+        ],
+        "sets": [
+          "own generator hide flag",
+          "SIGNAL when all six cleared"
+        ]
+      },
+      "obj_D35R0103_tsure_poke_static_electrode_5": {
+        "actor": "Electrode5",
+        "map": "RocketHQ_B2F",
+        "x": 40,
+        "y": 14,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_ELECTRODE",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_ELECTRODE_5",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(ELECTRODE)",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "individual win/capture; all six set SIGNAL",
+        "requires": [
+          "ARIANA"
+        ],
+        "sets": [
+          "own generator hide flag",
+          "SIGNAL when all six cleared"
+        ]
+      },
+      "obj_D35R0103_tsure_poke_static_electrode_6": {
+        "actor": "Electrode6",
+        "map": "RocketHQ_B2F",
+        "x": 40,
+        "y": 16,
+        "donor_sprite": "SPRITE_FOLLOWER_MON_STATIC_ELECTRODE",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_ELECTRODE_6",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SPECIES(ELECTRODE)",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "individual win/capture; all six set SIGNAL",
+        "requires": [
+          "ARIANA"
+        ],
+        "sets": [
+          "own generator hide flag",
+          "SIGNAL when all six cleared"
+        ]
+      },
+      "obj_D35R0103_wataru": {
+        "actor": "Whirlpool",
+        "map": "RocketHQ_B2F",
+        "x": 15,
+        "y": 24,
+        "donor_sprite": "SPRITE_WATARU",
+        "donor_facing": 1,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_STEVEN",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "SIGNAL"
+        ],
+        "sets": [
+          "WHIRLPOOL"
+        ]
+      }
+    },
+    "183_D23R0106": {
+      "obj_D23R0106_rkanbum": {
+        "actor": "Archer",
+        "map": "RadioTower_ObservationDeck",
+        "x": 8,
+        "y": 3,
+        "donor_sprite": "SPRITE_RKANBUM",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": "Donor elevator landings on 5F and Observation Deck are linked directly; elevator cabin omitted.",
+        "sprite": "OBJ_EVENT_GFX_MAXIE",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "SIGNAL",
+          "7 Johto badges"
+        ],
+        "sets": [
+          "ROCKET_CLIMAX"
+        ]
+      }
+    },
+    "259_D44R0103": {
+      "obj_D44R0103_chourou": {
+        "actor": "Elder",
+        "map": "DragonsDen_Shrine",
+        "x": 6,
+        "y": 9,
+        "donor_sprite": "SPRITE_CHOUROU",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_OLD_MAN",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "CLAIR"
+        ],
+        "sets": [
+          "Rising Badge",
+          "TM_BASE + 7"
+        ]
+      }
+    },
+    "037_R36": {
+      "obj_R36_usokky": {
+        "actor": "Sudowoodo",
+        "map": "Route36",
+        "x": 63,
+        "y": 22,
+        "donor_sprite": "SPRITE_USOKKY",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_ROUTE36_SUDOWOODO",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SUDOWOODO",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "SUDOWOODO after win/capture only; legacy entry/Continue migration",
+        "requires": [
+          "BOTTLE"
+        ],
+        "sets": [
+          "SUDOWOODO"
+        ]
+      },
+      "obj_R36_gsbigman": {
+        "actor": "RockSmash",
+        "map": "Route36",
+        "x": 74,
+        "y": 22,
+        "donor_sprite": "SPRITE_GSBIGMAN",
+        "donor_facing": 2,
+        "donor_movement": 16,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_HIKER",
+        "facing": "MOVEMENT_TYPE_FACE_LEFT",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": [
+          "SMASH"
+        ]
+      }
+    },
+    "177_T25R0601": {
+      "obj_T25R0601_gswoman1": {
+        "actor": "Florist",
+        "map": "GoldenrodCity_FlowerShop",
+        "x": 3,
+        "y": 5,
+        "donor_sprite": "SPRITE_GSWOMAN1",
+        "donor_facing": 2,
+        "donor_movement": 16,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_WOMAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_LEFT",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "Plain Badge"
+        ],
+        "sets": [
+          "BOTTLE"
+        ]
+      }
+    },
+    "114_D36R0101": {
+      "obj_D36R0101_gsfighter": {
+        "actor": "Cut",
+        "map": "IlexForest",
+        "x": 11,
+        "y": 75,
+        "donor_sprite": "SPRITE_GSFIGHTER",
+        "donor_facing": 0,
+        "donor_movement": 14,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_WOMAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": [
+          "CUT"
+        ]
+      },
+      "obj_D36R0101_tree": {
+        "actor": "CutTree",
+        "map": "IlexForest",
+        "x": 16,
+        "y": 62,
+        "donor_sprite": "SPRITE_TREE",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_CUTTABLE_TREE",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "native Cut removes tree until map reload; north warp additionally requires CUT receipt",
+        "requires": [],
+        "sets": []
+      }
+    },
+    "083_T27R0501": {
+      "obj_T27R0501_gsgentleman": {
+        "actor": "Surf",
+        "map": "EcruteakCity_DanceTheater",
+        "x": 8,
+        "y": 12,
+        "donor_sprite": "SPRITE_GSGENTLEMAN",
+        "donor_facing": 0,
+        "donor_movement": 14,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_GENTLEMAN",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": [
+          "SURF"
+        ]
+      }
+    },
+    "072_T24": {
+      "obj_T24_middlewoman1_2": {
+        "actor": "Fly",
+        "map": "CianwoodCity",
+        "x": 13,
+        "y": 40,
+        "donor_sprite": "SPRITE_MIDDLEWOMAN1_2",
+        "donor_facing": 1,
+        "donor_movement": 2,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_WOMAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "Storm Badge"
+        ],
+        "sets": [
+          "FLY"
+        ]
+      }
+    },
+    "041_R42": {
+      "obj_R42_mount_2_2": {
+        "actor": "Strength",
+        "map": "Route42",
+        "x": 20,
+        "y": 11,
+        "donor_sprite": "SPRITE_MOUNT_2",
+        "donor_facing": 1,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": "Donor hiker spawns on cave warp and walks out. Native stationary handoff retains (20,11); cave portal shifts to (19,11) without renumbering.",
+        "sprite": "OBJ_EVENT_GFX_HIKER",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": [
+          "STRENGTH"
+        ]
+      }
+    },
+    "117_D39R0101": {
+      "obj_D39R0101_monstarball": {
+        "actor": "Waterfall",
+        "map": "IcePath_1F",
+        "x": 47,
+        "y": 10,
+        "donor_sprite": "SPRITE_MONSTARBALL",
+        "donor_facing": 0,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "FLAG_HIDE_HORIZON_WATERFALL",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_ITEM_BALL",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "WATERFALL gift received successfully",
+        "requires": [],
+        "sets": [
+          "WATERFALL"
+        ]
+      }
+    },
+    "219_T24R0501": {
+      "obj_T24R0501_sunglasses": {
+        "actor": "Pharmacy",
+        "map": "CianwoodCity_Mart",
+        "x": 5,
+        "y": 5,
+        "donor_sprite": "SPRITE_SUNGLASSES",
+        "donor_facing": 0,
+        "donor_movement": 14,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SCIENTIST_1",
+        "facing": "MOVEMENT_TYPE_FACE_UP",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "AMPHY"
+        ],
+        "sets": [
+          "POTION"
+        ]
+      }
+    },
+    "262_T30R0601": {
+      "obj_T30R0601_gsbigman": {
+        "actor": "Reminder",
+        "map": "BlackthornCity_MoveReminderHouse",
+        "x": 3,
+        "y": 4,
+        "donor_sprite": "SPRITE_GSBIGMAN",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_OLD_MAN",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": []
+      },
+      "obj_T30R0601_gsoldman1": {
+        "actor": "Tutor",
+        "map": "BlackthornCity_MoveReminderHouse",
+        "x": 8,
+        "y": 5,
+        "donor_sprite": "SPRITE_GSOLDMAN1",
+        "donor_facing": 1,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": "Horizon repeatable Swagger tutor, 4000 yen; donor tutor identity reference.",
+        "sprite": "OBJ_EVENT_GFX_MAN_1",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "4000 yen",
+          "successful native move selection"
+        ],
+        "sets": []
+      },
+      "obj_T30R0601_gsoldwoman1": {
+        "actor": "TutorReference",
+        "map": "BlackthornCity_MoveReminderHouse",
+        "x": 5,
+        "y": 5,
+        "donor_sprite": "SPRITE_GSOLDWOMAN1",
+        "donor_facing": 1,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": "Reference only; the two donor tutor services are represented by one Horizon Swagger tutor at (8,5).",
+        "scene_phase": "reference to the single adapted Tutor service; no separate native actor",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": [],
+        "representation": "Tutor"
+      }
+    },
+    "301_P01R0102": {
+      "obj_P01R0102_seaman_2": {
+        "actor": "Ferryman",
+        "map": "OlivineHarbor",
+        "x": 27,
+        "y": 22,
+        "donor_sprite": "SPRITE_SEAMAN_2",
+        "donor_facing": 1,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": "Horizon interregional ferry service in place of SS Aqua boarding.",
+        "sprite": "OBJ_EVENT_GFX_SAILOR",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "travel pass",
+          "regional arrival and pier discovery policy"
+        ],
+        "sets": []
+      }
+    },
+    "272_T10R0201": {
+      "obj_T10R0201_gsbigfour1": {
+        "actor": "Will",
+        "map": "IndigoPlateau_WillRoom",
+        "x": 6,
+        "y": 10,
+        "donor_sprite": "SPRITE_GSBIGFOUR1",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SIDNEY",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "8 Johto or 8 Kanto badges"
+        ],
+        "sets": []
+      }
+    },
+    "273_T10R0301": {
+      "obj_T10R0301_gsbigfour2": {
+        "actor": "Koga",
+        "map": "IndigoPlateau_KogaRoom",
+        "x": 6,
+        "y": 11,
+        "donor_sprite": "SPRITE_GSBIGFOUR2",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_NINJA_BOY",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "Will defeated"
+        ],
+        "sets": []
+      }
+    },
+    "274_T10R0401": {
+      "obj_T10R0401_gsbigfour3": {
+        "actor": "Bruno",
+        "map": "IndigoPlateau_BrunoRoom",
+        "x": 6,
+        "y": 10,
+        "donor_sprite": "SPRITE_GSBIGFOUR3",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_BLACK_BELT",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "Koga defeated"
+        ],
+        "sets": []
+      }
+    },
+    "275_T10R0501": {
+      "obj_T10R0501_gsbigfour4": {
+        "actor": "Karen",
+        "map": "IndigoPlateau_KarenRoom",
+        "x": 6,
+        "y": 10,
+        "donor_sprite": "SPRITE_GSBIGFOUR4",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_GLACIA",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "Bruno defeated"
+        ],
+        "sets": []
+      }
+    },
+    "276_T10R0601": {
+      "obj_T10R0601_wataru": {
+        "actor": "Lance",
+        "map": "IndigoPlateau_LanceRoom",
+        "x": 6,
+        "y": 6,
+        "donor_sprite": "SPRITE_WATARU",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_STEVEN",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [
+          "Karen defeated"
+        ],
+        "sets": []
+      }
+    },
+    "270_R22R0101": {
+      "obj_R22R0101_policeman": {
+        "actor": "Guard1",
+        "map": "VictoryRoad_Gatehouse",
+        "x": 9,
+        "y": 16,
+        "donor_sprite": "SPRITE_POLICEMAN",
+        "donor_facing": 3,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk explains badge inspection; north warp enforces badge ownership",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_MAN_2",
+        "facing": "MOVEMENT_TYPE_FACE_RIGHT",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": []
+      },
+      "obj_R22R0101_policeman_2": {
+        "actor": "Guard2",
+        "map": "VictoryRoad_Gatehouse",
+        "x": 8,
+        "y": 9,
+        "donor_sprite": "SPRITE_POLICEMAN",
+        "donor_facing": 3,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk explains badge inspection; north warp enforces badge ownership",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_MAN_2",
+        "facing": "MOVEMENT_TYPE_FACE_RIGHT",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": []
+      },
+      "obj_R22R0101_policeman_3": {
+        "actor": "Guard3",
+        "map": "VictoryRoad_Gatehouse",
+        "x": 14,
+        "y": 9,
+        "donor_sprite": "SPRITE_POLICEMAN",
+        "donor_facing": 2,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk explains badge inspection; north warp enforces badge ownership",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_MAN_2",
+        "facing": "MOVEMENT_TYPE_FACE_LEFT",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": []
+      }
+    },
+    "058_T20R0101": {
+      "obj_T20R0101_doctor": {
+        "actor": "Elm",
+        "map": "NewBarkTown_ElmsLab",
+        "x": 6,
+        "y": 5,
+        "donor_sprite": "SPRITE_DOCTOR",
+        "donor_facing": 1,
+        "donor_movement": 0,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_SCIENTIST_1",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": []
+      }
+    },
+    "151_D15R0103": {
+      "obj_D15R0103_chourou": {
+        "actor": "ElderLi",
+        "map": "SproutTower_3F",
+        "x": 12,
+        "y": 9,
+        "donor_sprite": "SPRITE_CHOUROU",
+        "donor_facing": 1,
+        "donor_movement": 15,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_OLD_MAN",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": []
+      },
+      "obj_D15R0103_gsrivel": {
+        "actor": "TowerSilver",
+        "map": "SproutTower_3F",
+        "x": 12,
+        "y": 12,
+        "donor_sprite": "SPRITE_GSRIVEL",
+        "donor_facing": 0,
+        "donor_movement": 14,
+        "movement": "stationary; talk from reachable adjacent square",
+        "trigger": "talk",
+        "hide": "0",
+        "adaptation": null,
+        "sprite": "OBJ_EVENT_GFX_BOY_1",
+        "facing": "MOVEMENT_TYPE_FACE_DOWN",
+        "scene_phase": "initial stationary interaction; donor cutscene movement compressed to dialogue",
+        "hide_condition": "never",
+        "requires": [],
+        "sets": []
+      }
+    }
+  }
+}
