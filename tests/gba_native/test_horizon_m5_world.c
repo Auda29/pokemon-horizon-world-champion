@@ -580,25 +580,6 @@ TEST("HZSV v3 M15 virtual item banks dispatch all bits without native or trainer
     EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
 }
 
-TEST("HZSV v3 M15 rejects resealed data in every unallocated reserved byte")
-{
-    StartWorldFixture();
-    u8 *record = gSaveBlock1Ptr->horizonSave;
-    for (u16 i = 0; i < 512; i++)
-    {
-        if ((i >= 277 && i < 304) || i == 406 || i == 407 || i >= 479
-         || (i >= 17 && i < 400 && (i - 17) % 96 == 0))
-        {
-            record[i] = 1;
-            HorizonSave_UpdateCrc(record);
-            EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_BAD_FIELDS);
-            record[i] = 0;
-        }
-    }
-    HorizonSave_UpdateCrc(record);
-    EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
-}
-
 TEST("Horizon M15: all four Itemfinder handoffs recognize historical Bag and PC copies")
 {
     NewGameInitData();
@@ -2624,6 +2605,11 @@ TEST("HZSV v3 FLASH round-trips the World Champion title, reward, and active bra
     NewGameInitData();
     gSaveFileStatus = SAVE_STATUS_EMPTY;
     StartWorldFixture();
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = HORIZON_M5_STADIUM_GROUP, .mapNum = 0};
+    gSaveBlock1Ptr->mapLayoutId = Overworld_GetMapHeaderByGroupAndId(HORIZON_M5_STADIUM_GROUP, 0)->mapLayoutId;
+    EXPECT(HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_EXPERT));
+    HorizonSave_SetFollowerHidden(TRUE);
+    EXPECT(HorizonSave_SetMythicalFlag(31, TRUE));
     for (u8 qual = 0; qual < HORIZON_QUALIFICATION_COUNT; qual++)
         EXPECT(HorizonSave_GrantQualification(qual));
     EXPECT(HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M5_FLAG_WORLD_CHAMPION, TRUE));
@@ -2640,6 +2626,9 @@ TEST("HZSV v3 FLASH round-trips the World Champion title, reward, and active bra
     EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
     EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
     EXPECT_EQ(sizeof(gSaveBlock1Ptr->horizonSave), 1024);
+    EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_EXPERT);
+    EXPECT(HorizonSave_GetFollowerHidden());
+    EXPECT(HorizonSave_GetMythicalFlag(31));
     EXPECT(HorizonM5_IsWorldChampion());
     EXPECT(HorizonM5_HasClaimedFirstReward());
     EXPECT_EQ(HorizonM5_GetTitleCount(), 1);

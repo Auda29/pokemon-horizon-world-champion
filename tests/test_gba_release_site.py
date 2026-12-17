@@ -121,7 +121,16 @@ class Page(HTMLParser):
             self.lang = attrs.get("lang")
 
 
+def internal_version(version):
+    return version.removeprefix("v")
+
+
 class SiteTests(unittest.TestCase):
+    def test_internal_version_preserves_prerelease_channels(self):
+        self.assertEqual(internal_version("v2.0.0"), "2.0.0")
+        self.assertEqual(internal_version("beta-3.0.0"), "beta-3.0.0")
+        self.assertEqual(internal_version("alpha-2.2.0"), "alpha-2.2.0")
+
     def test_public_links_survive_history_cleanup(self):
         for path in (ROOT / "README.md", *DOCS.glob("*.md"), *DOCS.glob("*.html")):
             with self.subTest(path=path):
@@ -275,7 +284,7 @@ class SiteTests(unittest.TestCase):
         hosted = json.loads(re.sub(r",(\s*\})", r"\1", hosted_raw))
         manifest = json.loads((ROOT / "config/release-alpha-2.2.0.json").read_text(encoding="utf-8"))
         self.assertEqual(pins, PINS)
-        self.assertEqual(pins["release_version"], manifest["version"])
+        self.assertEqual(pins["release_version"], internal_version(manifest["version"]))
         self.assertEqual(pins["target_rom_sha256"], manifest["rom"]["sha256"])
         self.assertEqual(pins["target_rom_size_bytes"], manifest["measured"]["rom_file_bytes"])
         self.assertEqual(filename, manifest["rom"]["filename"])
@@ -389,7 +398,7 @@ class WebPatcherNodeTests(unittest.TestCase):
 import assert from "node:assert/strict";
 import { createHash, webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { PINS, applyBps, applyHzmp, applyOfficial, validateRomFile } from "./docs/patcher-app.js";
+import { PINS, applyBps, applyHzmp, applyCustom, validateRomFile } from "./docs/patcher-app.js";
 
 globalThis.crypto ??= webcrypto;
 const fixture = JSON.parse(readFileSync(0, "utf8"));
@@ -418,13 +427,13 @@ for (const [index, pin] of fixturePins.sources.entries()) {
     wrong[wrong.length - 1] ^= 1;
     await assert.rejects(validateRomFile(new Blob([wrong]), pin), {code: "romSha1"});
 }
-await assert.rejects(applyOfficial("hzmp", roms, bytes(fixture.compressed), fixturePins, "fixture.gba"),
+await assert.rejects(applyCustom("hzmp", roms, bytes(fixture.compressed), fixturePins, "fixture.gba"),
     /custom test inputs/);
-await assert.rejects(applyOfficial("bps", [roms[0]], bytes(fixture.bps), PINS, "fixture.gba"), {code: "romSize"});
+await assert.rejects(applyCustom("bps", [roms[0]], bytes(fixture.bps), PINS, "fixture.gba"), {code: "romSize"});
 for (const [mode, sources, patch] of [["hzmp", roms, fixture.policy], ["bps", [roms[0]], fixture.bps]]) {
-    assert.deepEqual(Buffer.from(await applyOfficial(mode, sources, bytes(patch), fixturePins, "fixture.gba")), target);
+    assert.deepEqual(Buffer.from(await applyCustom(mode, sources, bytes(patch), fixturePins, "fixture.gba")), target);
     const wrongTarget = {...fixturePins, target_rom_sha256: "0".repeat(64)};
-    await assert.rejects(applyOfficial(mode, sources, bytes(patch), wrongTarget, "fixture.gba"), {code: "target"});
+    await assert.rejects(applyCustom(mode, sources, bytes(patch), wrongTarget, "fixture.gba"), {code: "target"});
 }
 """, fixture)
 
@@ -479,15 +488,15 @@ const spec = {
 assert.ok(HOSTED_HZMP_PATCH.url.startsWith("./patches/"));
 const okFetch = async url => {
     assert.equal(url, spec.url);
-    return {ok: true, arrayBuffer: async () => fakePatch.buffer.slice(fakePatch.byteOffset, fakePatch.byteOffset + fakePatch.byteLength)};
+    return new Response(fakePatch);
 };
 assert.deepEqual(Buffer.from(await loadHostedHzmpPatch(okFetch, spec)), fakePatch);
 
 const badBytes = Buffer.from(fakePatch);
 badBytes[badBytes.length - 1] ^= 1;
-const badFetch = async () => ({ok: true, arrayBuffer: async () => badBytes.buffer.slice(badBytes.byteOffset, badBytes.byteOffset + badBytes.byteLength)});
-await assert.rejects(loadHostedHzmpPatch(badFetch, spec), {code: "hostedPatchError"});
-await assert.rejects(loadHostedHzmpPatch(async () => ({ok: false}), spec), {code: "hostedPatchError"});
+const badFetch = async () => new Response(badBytes);
+await assert.rejects(loadHostedHzmpPatch(badFetch, spec), {code: "patchHash"});
+await assert.rejects(loadHostedHzmpPatch(async () => ({ok: false}), spec), {code: "transport"});
 await assert.rejects(loadHostedHzmpPatch(okFetch, {...spec, url: "https://example.com/evil.hzmp"}), {code: "hostedPatchError"});
 """)
 

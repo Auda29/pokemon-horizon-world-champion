@@ -13,6 +13,8 @@
 #include "constants/metatile_behaviors.h"
 #include "constants/region_map_sections.h"
 #include "../data/map_group_count.h"
+#include "horizon_m5_layout_count.h"
+#include <stddef.h>
 #include "constants/flags.h"
 #include "constants/heal_locations.h"
 #include "constants/maps.h"
@@ -271,7 +273,7 @@ const struct HorizonTrainerRoster *HorizonM5_GetHoennRoster(u16 trainerId)
  * Payment stays in the script and occurs only after a successful grooming. */
 u16 HorizonM5_GroomPartner(void)
 {
-    for (u8 i = 0; i < gPartiesCount[B_TRAINER_PLAYER]; i++)
+    for (u8 i = 0; i < min(gPartiesCount[B_TRAINER_PLAYER], PARTY_SIZE); i++)
     {
         struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
         if (GetMonData(mon, MON_DATA_SPECIES) == SPECIES_NONE || GetMonData(mon, MON_DATA_IS_EGG))
@@ -750,6 +752,29 @@ bool8 HorizonM5_MapExists(u8 group, u8 number)
     // mapjson leaves NULL slots for the retired FRLG maps.
     return group < MAP_GROUPS_COUNT && number < MAP_GROUP_COUNT[group]
         && Overworld_GetMapHeaderByGroupAndId(group, number) != NULL;
+}
+
+// Check only offsets in the first authenticated SaveBlock1 sector. Never
+// install a candidate in live state before both slots have been evaluated.
+bool8 HorizonM5_ValidContinue(const u8 *chunk)
+{
+    const u8 *location = chunk + offsetof(struct SaveBlock1, location);
+    const u8 *bytes = chunk + offsetof(struct SaveBlock1, mapLayoutId);
+    u16 layout = bytes[0] | (bytes[1] << 8);
+    u8 group = location[offsetof(struct WarpData, mapGroup)];
+    u8 number = location[offsetof(struct WarpData, mapNum)];
+    const struct MapHeader *header;
+
+    _Static_assert(offsetof(struct SaveBlock1, location) == 4
+                && offsetof(struct SaveBlock1, mapLayoutId) == 0x32
+                && offsetof(struct SaveBlock1, playerPartyCount) == 0x234, "Continue inspector ABI");
+    // Scripts can replace the default layout (tides, Sky Pillar, etc.).
+    if (chunk[offsetof(struct SaveBlock1, playerPartyCount)] > PARTY_SIZE
+     || !layout || layout > HORIZON_M5_LAYOUT_COUNT || GetMapLayout(layout) == NULL
+     || group >= MAP_GROUPS_COUNT || number >= MAP_GROUP_COUNT[group])
+        return FALSE;
+    header = Overworld_GetMapHeaderByGroupAndId(group, number);
+    return header != NULL && header->mapLayout != NULL;
 }
 
 static bool8 EscapeTile(const struct MapHeader *header, s16 x, s16 y, u8 elevation, bool8 live)
@@ -1655,7 +1680,7 @@ static bool8 HasItemAnywhere(u16 item)
 {
     if (CheckBagHasItem(item, 1) || CheckPCHasItem(item, 1))
         return TRUE;
-    for (u8 i = 0; i < gPartiesCount[B_TRAINER_PLAYER]; i++)
+    for (u8 i = 0; i < min(gPartiesCount[B_TRAINER_PLAYER], PARTY_SIZE); i++)
         if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_HELD_ITEM) == item)
             return TRUE;
     for (u8 box = 0; box < TOTAL_BOXES_COUNT; box++)

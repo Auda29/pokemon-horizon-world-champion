@@ -54,6 +54,98 @@ static void CheckWorld(void)
     CHECK(group == 0 && number == 0 && region == HORIZON_REGION_HOENN);
 }
 
+#ifdef HORIZON_M5_WORLD
+#include "horizon_gba_rules.h"
+#include <string.h>
+#ifndef HORIZON_GBA_NATIVE
+// The host bridge exposes the same serialized bytes as SaveBlock1.horizonSave.
+u8 *TestSaveBytes(void);
+#else
+#include "overworld.h"
+
+// Synthetic FLASH fixtures bypass the normal map load.
+static void SetFixtureMap(u16 map)
+{
+    gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(map);
+    gSaveBlock1Ptr->location.mapNum = MAP_NUM(map);
+    gSaveBlock1Ptr->mapLayoutId = Overworld_GetMapHeaderByGroupAndId(MAP_GROUP(map), MAP_NUM(map))->mapLayoutId;
+}
+#endif
+
+static void CheckM5Safety(void)
+{
+#ifdef HORIZON_GBA_NATIVE
+    u8 *record = gSaveBlock1Ptr->horizonSave;
+    static EWRAM_DATA u8 image[HORIZON_SAVE_BYTES] = {0};
+#else
+    u8 *record = TestSaveBytes();
+    static u8 image[HORIZON_SAVE_BYTES];
+#endif
+    const u8 counts[] = {0, 6, 7, 255};
+    struct HorizonPickupKey party[6] = {{0}};
+    for (unsigned i = 0; i < sizeof(counts); i++)
+    {
+        u8 count = counts[i];
+        CHECK(HorizonRules_ValidPickupSlot(0, count) == (count == 6));
+        CHECK(HorizonRules_ValidPickupSlot(5, count) == (count == 6));
+        CHECK(!HorizonRules_ValidPickupSlot(6, count));
+        CHECK(!HorizonRules_ValidPickupSlot(255, count));
+        CHECK(HorizonRules_PickupMask(party, 1, party, count) == (count == 6));
+    }
+    CHECK(!HorizonRules_ValidPickupSlot(4, 4));
+    HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+    CHECK(HorizonSave_ValidateLoaded() == HORIZON_SAVE_OK);
+    CHECK(HorizonSave_GetDifficulty() == HORIZON_DIFFICULTY_NORMAL);
+    CHECK(!HorizonSave_GetFollowerHidden());
+    for (u8 bit = 0; bit < 32; bit++)
+        CHECK(!HorizonSave_GetMythicalFlag(bit));
+    for (u8 i = 0; i < 32; i++)
+    {
+        CHECK(HorizonSave_SetDifficulty(i & 3));
+        HorizonSave_SetFollowerHidden((i >> 2) & 1);
+        CHECK(HorizonSave_SetMythicalFlag(i, 1));
+        CHECK(!HorizonSave_SetDifficulty(4));
+        CHECK(!HorizonSave_SetMythicalFlag(32, 1));
+        CHECK(!HorizonSave_GetMythicalFlag(255));
+        HorizonSave_PrepareForCommit();
+        memcpy(image, record, sizeof(image));
+        CHECK(image[406] == (i & 7));
+        CHECK(image[479 + i / 8] == (1u << (i % 8)));
+        HorizonSave_InitNewGame(HORIZON_REGION_KANTO);
+        memcpy(record, image, sizeof(image));
+        CHECK(HorizonSave_ValidateLoaded() == HORIZON_SAVE_OK);
+        CHECK(HorizonSave_GetDifficulty() == (i & 3));
+        CHECK(HorizonSave_GetFollowerHidden() == ((i >> 2) & 1));
+        for (u8 bit = 0; bit < 32; bit++)
+            CHECK(HorizonSave_GetMythicalFlag(bit) == (bit == i));
+        CHECK(HorizonSave_SetMythicalFlag(i, 0));
+    }
+    for (u8 bit = 3; bit < 8; bit++)
+    {
+        record[406] = 1u << bit;
+        HorizonSave_UpdateCrc(record);
+        CHECK(HorizonSave_ValidateBuffer(record) == HORIZON_SAVE_BAD_FIELDS);
+    }
+    record[406] = 0;
+    u8 reserved = 0;
+    for (u16 i = 0; i < 512; i++)
+    {
+        if ((i >= 277 && i < 304) || i == 407 || i >= 483
+         || (i >= 17 && i < 400 && (i - 17) % 96 == 0))
+        {
+            reserved++;
+            record[i] = 1;
+            HorizonSave_UpdateCrc(record);
+            CHECK(HorizonSave_ValidateBuffer(record) == HORIZON_SAVE_BAD_FIELDS);
+            record[i] = 0;
+        }
+    }
+    CHECK(reserved == 61);
+    HorizonSave_UpdateCrc(record);
+    CHECK(HorizonSave_ValidateLoaded() == HORIZON_SAVE_OK);
+}
+#endif
+
 static void CheckLiveSave(void)
 {
     u8 region;
@@ -266,6 +358,13 @@ static void CheckTransferCapacity(void)
 }
 
 #ifdef HORIZON_GBA_NATIVE
+#ifdef HORIZON_M5_WORLD
+TEST("HZSV v3 M18.2 validates party bounds, options, Mythical flags and every reserved byte")
+{
+    CheckM5Safety();
+}
+#endif
+
 TEST("HZSV v3 validates live mutations and all four trainer banks")
 {
     CheckLiveSave();
@@ -478,6 +577,9 @@ TEST("HZSV v3 round-trips Kanto opponent IDs above the legacy flag limit")
     ClearSaveData();
     Save_ResetSaveCounters();
     gSaveFileStatus = SAVE_STATUS_EMPTY;
+#ifdef HORIZON_M5_WORLD
+    SetFixtureMap(HORIZON_MAP_KANTO_PALLET);
+#endif
     HorizonSave_InitNewGame(HORIZON_REGION_KANTO);
     FlagClear(FLAG_SYS_POKEDEX_GET);
     memcpy(nativeFlags, gSaveBlock1Ptr->flags, sizeof(nativeFlags));
@@ -574,6 +676,9 @@ TEST("HZSV v3 flash slots fall back on corrupt CRC and protect unsupported versi
     gSaveFileStatus = SAVE_STATUS_EMPTY;
     HorizonSave_InitNewGame(HORIZON_REGION_HOENN);
     SetBagItemsPointers();
+#ifdef HORIZON_M5_WORLD
+    SetFixtureMap(MAP_PETALBURG_CITY);
+#endif
     SeedPlayerState(SPECIES_TREECKO, SPECIES_ZIGZAGOON, ITEM_POTION, 3);
     older = GetPlayerStateChecksums();
     CHECK(HorizonSave_GrantBadge(HORIZON_REGION_HOENN, 0));
@@ -632,6 +737,9 @@ TEST("HZSV v3 FLASH preserves Sinnoh keys boulders resolution and current League
     const IntrFunc savedTimer3=gIntrTable[2];IntrFunc unused;
     CHECK(gFlashMemoryPresent);CHECK(SetFlashTimerIntr(3,&gIntrTable[2])==0);
     ClearSaveData();Save_ResetSaveCounters();NewGameInitData();gSaveFileStatus=SAVE_STATUS_EMPTY;
+#ifdef HORIZON_M5_WORLD
+    SetFixtureMap(HORIZON_MAP_KANTO_PALLET);
+#endif
     HorizonSave_InitNewGame(HORIZON_REGION_KANTO);SetBagItemsPointers();
     for(u8 r=0;r<4;r++)
     {
@@ -666,6 +774,9 @@ TEST("HZSV v3 FLASH preserves Sinnoh keys boulders resolution and current League
 int main(void)
 {
     CheckWorld();
+#ifdef HORIZON_M5_WORLD
+    CheckM5Safety();
+#endif
     CheckLiveSave();
     CheckEntry();
     CheckTransferCapacity();

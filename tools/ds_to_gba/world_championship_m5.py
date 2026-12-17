@@ -2529,5 +2529,9 @@ def convert(tree, platinum, heartgold=None):
     field_animations_m5.install(tree)
     doors_m5.install_treads(tree)
     report["doors"] = doors_m5.install_doors(tree)
+    # mapjson indexes this final array from one, retaining NULL holes.
+    report["layout_count"] = len(read(layouts_path)["layouts"])
+    (tree / "include/horizon_m5_layout_count.h").write_text(
+        f'#ifdef HORIZON_M5_WORLD\n#define HORIZON_M5_LAYOUT_COUNT {report["layout_count"]}\n#endif\n')
     write_json(tree / "m5-world-championship-receipt.json", report)
     return report

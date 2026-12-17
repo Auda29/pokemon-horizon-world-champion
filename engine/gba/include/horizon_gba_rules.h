@@ -65,6 +65,9 @@ u32 HorizonRules_BattleGain(u32 exp, u32 level, u32 target, u32 base, const u32 
 u32 HorizonRules_DaycarePeriod(u32 badges, bool8 leagueWon);
 u32 HorizonRules_DaycareGain(u32 exp, u32 level, u32 target, u32 period, u32 *credit, const u32 *growth);
 bool8 HorizonRules_NextBreedingPhase(u8 *phase);
+#ifdef HORIZON_M5_WORLD
+bool8 HorizonRules_ValidPickupSlot(u32 slot, u32 count);
+#endif
 u32 HorizonRules_PickupMask(const struct HorizonPickupKey *queued, u32 count, const struct HorizonPickupKey *party, u32 size);
 
 #if defined(HORIZON_GBA_NATIVE) || defined(HORIZON_GBA_TEST_SPECIES)

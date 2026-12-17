@@ -10,7 +10,7 @@ The game alternates between two Flash save slots. Each generation carries native
 
 **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 and alpha-2.1.0 → alpha-2.2.0** all support cold Continue. The [M16.8 gate](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification](gba-alpha-2-2-0-release-evidence.md) covers both a fresh save on the reconstructed Public Alpha ROM and a cold Continue from alpha-2.1.0. The save layout is unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
 
-Both .sav/.srm inspectors accept the M16 map and heal locations, including all five exterior Fly stops. HZSV v3 retains the 1,216 item flags and 66 zero-reserved bytes. The [484/484 National and 209/209 Hoenn goals](player-guide.md#completing-the-pokédex) are for a single career. The nine Mythical quests remain on the v2.1 backlog. Existing progress and encounter choices carry forward. A Silver Wing already earned still opens Lugia’s chamber. If you lack it, win the Indigo League and finish Goldenrod Radio Tower before returning to the sage.
+Both .sav/.srm inspectors accept the M16 map and heal locations, including all five exterior Fly stops. The public alpha retains 1,216 item flags and 66 zero-reserved bytes in HZSV v3. The [484/484 National and 209/209 Hoenn goals](player-guide.md#completing-the-pokédex) are for a single career. The nine Mythical quests remain on the v2.1 backlog. Existing progress and encounter choices carry forward. A Silver Wing already earned still opens Lugia’s chamber. If you lack it, win the Indigo League and finish Goldenrod Radio Tower before returning to the sage.
 
 M14 keeps existing trainer victories and assigns 163 new Johto opponents to HZSV slots 512–674. M15 uses 152 previously reserved bytes in HZSV v3 for virtual item flags `0x1000–0x14BF`. SaveBlock1 stays at 14,144 bytes. If a new item ball occupies your tile, step off it to reveal the ball. A previously collected item stays collected when its replacement reuses the same flag. All four Itemfinder handoffs check the shared receipt (`0x10FF`), Bag and PC before issuing one.
 
@@ -30,9 +30,25 @@ Save states preserve emulator memory and are tied to the ROM and emulator that c
 
 [M5 legacy verification](gba-m5-world-evidence.md) · [M5.9 verification totals](gba-m5-9-gold-master-evidence.md#4-gold-master-reproducible-builds-budgets-and-verification-matrix)
 
+## M18.2 development build and HZSV v3 allocation
+
+The development build reads existing saves through alpha-2.2.0 without migration. SaveBlock1 remains 14,144 bytes with 1,728 bytes free. The 1,024-byte version 3 record still uses little-endian fields and a CRC32 over bytes 0–7 and 12–1023. Offsets below are relative to the start of HZSV.
+
+| Bytes | Meaning |
+| --- | --- |
+| 406, bits 0–1 | Difficulty for M18.3. Normal = 0, Story = 1, Hard = 2, Expert = 3. |
+| 406, bit 2 | Hide follower for M18.3. Visible = 0, hidden = 1. |
+| 406, bits 3–7 | Must be zero. |
+| 479–482 | M18.6 Mythical flags, one little-endian 32-bit word. Bit 0 is the low bit of byte 479. |
+| 17, 113, 209, 305, 277–303, 407, 483–511 | All 61 unallocated bytes must be zero. |
+
+Older saves supply zeros for all five newly assigned bytes, so they start on Normal with a visible follower and no Mythical flags. These settings and quests are reserved for later milestones. **Keep a backup before upgrading.** Older builds reject saves with nonzero values in these five bytes and may load an earlier slot.
+
+Before choosing a slot, M5 checks the current map against the linked groups and retired entries, verifies that the saved layout exists and checks that the party has at most six members. Scripts can select other valid layouts, for example at high tide. A bad native field permits fallback to the older valid slot. An intact newer unsupported HZSV version still blocks Continue.
+
 ## Save inspector and troubleshooting
 
-The inspector runs locally with no uploads and needs no ROM. It checks both rotating 14-sector generations and reports the latest usable counter, including rollover. The 1,024-byte HZSV v3 block has a separate CRC32. Regional badge totals, Red, Hoenn and Sinnoh qualifications and World Championship titles come from that record. The saved map determines the current region.
+The inspector runs locally with no uploads and needs no ROM. It checks both rotating 14-sector generations and reports the latest usable counter, including rollover. The 1,024-byte HZSV v3 block has a separate CRC32. Regional badge totals, Red, Hoenn and Sinnoh qualifications and World Championship titles come from that record. The saved map determines the current region. A valid HZSV checksum alone cannot verify the Continue location. The inspector checks the map, layout and party bounds separately. It cannot verify every tile or story event.
 
 - **No Continue** — Check that the emulator is loading the correct file. Some emulators use a dedicated save folder. Remove browser-added suffixes such as ` (1)` or a second extension. Import the file through the emulator if needed.
 - **Invalid or corrupt** — Use a backup or export a raw battery save. Supported lengths are 131,072 and 131,088 bytes. A damaged newer slot can leave an earlier valid save available. Verify the counter and progress before saving again.

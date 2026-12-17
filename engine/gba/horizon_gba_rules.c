@@ -224,6 +224,13 @@ u32 HorizonRules_DaycareGain(u32 exp, u32 level, u32 target, u32 period, u32 *cr
     return growth[level + 1] - exp;
 }
 
+#ifdef HORIZON_M5_WORLD
+bool8 HorizonRules_ValidPickupSlot(u32 slot, u32 count)
+{
+    return count <= HORIZON_RULES_PARTY_SIZE && slot < HORIZON_RULES_PARTY_SIZE && slot < count;
+}
+#endif
+
 static bool8 IsSamePickup(const struct HorizonPickupKey *a, const struct HorizonPickupKey *b)
 {
     return a->personality == b->personality && a->digest == b->digest;
@@ -960,8 +967,29 @@ static void OpenDaycareReminder(u8 taskId, u8 slot, enum MoveRelearnerStates mod
     TeachMoveRelearnerMove();
 }
 
+#ifdef HORIZON_M5_WORLD
+_Static_assert(PARTY_SIZE == HORIZON_RULES_PARTY_SIZE, "Pickup party capacity");
+
+static void ClearPendingPickup(void)
+{
+    sPickupCount = 0;
+    sPickupMask = 0;
+    sPickupStage = PICKUP_EVOLUTION;
+    sPickupEvolutionParams = NULL;
+}
+#endif
+
 static void Task_DaycarePickup(u8 taskId)
 {
+#ifdef HORIZON_M5_WORLD
+    u8 count = gPartiesCount[B_TRAINER_PLAYER];
+    if (count > PARTY_SIZE || !count || sPickupCount > PARTY_SIZE || (sPickupMask >> count))
+    {
+        ClearPendingPickup();
+        DestroyTask(taskId);
+        return;
+    }
+#endif
     if (ScriptContext_IsEnabled() || ArePlayerFieldControlsLocked()
      || !IsFieldMessageBoxHidden() || gPaletteFade.active)
         return;
@@ -969,7 +997,9 @@ static void Task_DaycarePickup(u8 taskId)
     if (sPickupCount != 0)
     {
         struct HorizonPickupKey party[PARTY_SIZE];
+#ifndef HORIZON_M5_WORLD
         u8 count = gPartiesCount[B_TRAINER_PLAYER];
+#endif
         for (u8 i = 0; i < count; i++)
             party[i] = MakePickupKey(i);
         sPickupMask = HorizonRules_PickupMask(sPickupQueue, sPickupCount, party, count);
@@ -1025,6 +1055,13 @@ static void Task_DaycarePickup(u8 taskId)
 
 void HorizonRules_QueueDaycarePickup(u8 slot)
 {
+#ifdef HORIZON_M5_WORLD
+    if (!HorizonRules_ValidPickupSlot(slot, gPartiesCount[B_TRAINER_PLAYER]))
+    {
+        ClearPendingPickup();
+        return;
+    }
+#endif
     if (FindTaskIdByFunc(Task_DaycarePickup) == TASK_NONE)
     {
         sPickupCount = 0;

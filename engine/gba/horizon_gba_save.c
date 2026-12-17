@@ -50,7 +50,9 @@ static u8 LiveHealLocation(u8 region, u8 heal)
 #define ITEM_KANTO_OVERFLOW 408
 #define ITEM_JOHTO_OVERFLOW 413
 #define ITEM_SINNOH_OVERFLOW 426
-#define ITEM_OVERFLOW_END 479
+#define DIFFICULTY_MASK 3u
+#define FOLLOWER_HIDDEN_BIT 2
+#define OPTIONS_MASK (DIFFICULTY_MASK | (1u << FOLLOWER_HIDDEN_BIT))
 #endif
 #define TRAINER_START 512
 #define TRAINER_REGION_BYTES (HORIZON_SAVE_TRAINER_SLOTS_PER_REGION / 8)
@@ -203,7 +205,9 @@ int HorizonSave_ValidateBuffer(const u8 *buf)
     for (i = GLOBAL_RESERVED_OFFSET; i < TRAINER_START; i++)
     {
 #ifdef HORIZON_M5_WORLD
-        if (i >= ITEM_KANTO_OVERFLOW && i < ITEM_OVERFLOW_END)
+        if (i == HORIZON_SAVE_OPTIONS && !(buf[i] & ~OPTIONS_MASK))
+            continue;
+        if (i >= ITEM_KANTO_OVERFLOW && i < HORIZON_SAVE_MYTHICAL_FLAGS + sizeof(u32))
             continue;
 #endif
         if (buf[i] != 0)
@@ -261,6 +265,43 @@ static void StoreBit(u8 *bytes, u16 bit, bool8 value)
 }
 
 #ifdef HORIZON_M5_WORLD
+u8 HorizonSave_GetDifficulty(void)
+{
+    return LiveBuffer()[HORIZON_SAVE_OPTIONS] & DIFFICULTY_MASK;
+}
+
+bool8 HorizonSave_SetDifficulty(u8 mode)
+{
+    u8 *options = LiveBuffer() + HORIZON_SAVE_OPTIONS;
+    if (mode > HORIZON_DIFFICULTY_EXPERT)
+        return 0;
+    StoreByte(options, (*options & ~DIFFICULTY_MASK) | mode);
+    return 1;
+}
+
+bool8 HorizonSave_GetFollowerHidden(void)
+{
+    return GetBit(LiveBuffer() + HORIZON_SAVE_OPTIONS, FOLLOWER_HIDDEN_BIT);
+}
+
+void HorizonSave_SetFollowerHidden(bool8 hidden)
+{
+    StoreBit(LiveBuffer() + HORIZON_SAVE_OPTIONS, FOLLOWER_HIDDEN_BIT, hidden);
+}
+
+bool8 HorizonSave_GetMythicalFlag(u8 bit)
+{
+    return bit < 32 && GetBit(LiveBuffer() + HORIZON_SAVE_MYTHICAL_FLAGS, bit);
+}
+
+bool8 HorizonSave_SetMythicalFlag(u8 bit, bool8 value)
+{
+    if (bit >= 32)
+        return 0;
+    StoreBit(LiveBuffer() + HORIZON_SAVE_MYTHICAL_FLAGS, bit, value);
+    return 1;
+}
+
 // Each bank starts with 216 regional bits. Its tail is contiguous in the
 // global reserve. Neither part may be exposed through GetFlagPointer.
 static u8 *ItemByte(u16 id)

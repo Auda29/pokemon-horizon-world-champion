@@ -30,12 +30,13 @@ enum { ITEM_NONE, """ + ", ".join("ITEM_"+name for name in ITEMS) + """ };
 enum { SPECIES_NONE, SPECIES_LILEEP, SPECIES_ANORITH };
 enum { FLAG_CHOSE_ROOT_FOSSIL, FLAG_CHOSE_CLAW_FOSSIL, FLAG_HIDE_DESERT_UNDERPASS_FOSSIL };
 enum { VAR_FOSSIL_RESURRECTION_STATE, VAR_WHICH_FOSSIL_REVIVED };
-enum { B_TRAINER_PLAYER, TOTAL_BOXES_COUNT=14, IN_BOX_COUNT=30, DAYCARE_MON_COUNT=2 };
+enum { B_TRAINER_PLAYER, TOTAL_BOXES_COUNT=14, IN_BOX_COUNT=30, DAYCARE_MON_COUNT=2, PARTY_SIZE=6 };
+#define min(a,b) ((a)<(b) ? (a) : (b))
 enum { MON_DATA_SPECIES, MON_DATA_SANITY_HAS_SPECIES, MON_DATA_HELD_ITEM };
 struct BoxPokemon { u16 species, item; };
 struct Save { struct { struct { struct BoxPokemon mon; } mons[2]; } daycare; } save, *gSaveBlock1Ptr=&save;
-struct BoxPokemon boxes[14][30], gParties[1][6];
-u8 gPartiesCount[]={6};
+struct BoxPokemon boxes[14][30], gParties[1][PARTY_SIZE];
+u8 gPartiesCount[]={PARTY_SIZE};
 u16 flags[3], vars[2], caught[3], bag, pc, gSpecialVar_0x8004, gSpecialVar_0x8005;
 #define FlagGet(i) flags[i]
 #define VarGet(i) vars[i]
@@ -74,6 +75,20 @@ u16 flags[3], vars[2], caught[3], bag, pc, gSpecialVar_0x8004, gSpecialVar_0x800
                 expected = sorted(i for i in earned if not (lileep, anorith)[i-1])
                 self.assertEqual(self.lib.HorizonM5_MissingHoennFossil(), expected[0] if expected else 0,
                                  (root, claw, hide, lileep, anorith, state, which))
+
+    def test_party_count_bounds(self):
+        count = ctypes.c_uint8.in_dll(self.lib, "gPartiesCount")
+        party = self.words("gParties", 12)
+        self.words("gSpecialVar_0x8004", 1)[0] = 1
+        self.words("gSpecialVar_0x8005", 1)[0] = 0
+        party[-2:] = [1, 1]
+        try:
+            for size in (0, 5, 6, 7, 255):
+                count.value = size
+                self.assertEqual(self.lib.HorizonM5_NeedsQuestItem(), size < 6, size)
+        finally:
+            count.value = 6
+            party[-2:] = [0, 0]
 
     def test_protection_and_all_stores(self):
         self.words("gSpecialVar_0x8005", 1)[0] = 0

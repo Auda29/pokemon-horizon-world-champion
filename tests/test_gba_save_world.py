@@ -135,6 +135,15 @@ class GbaSaveWorldTests(unittest.TestCase):
                   ROOT / "tests/gba_native/test_horizon_save.c", "-o", harness)
         subprocess.run([harness], check=True)
 
+    def test_m5_party_bounds_and_v3_ledger(self):
+        bridge = self.temp / "save_bridge.c"
+        bridge.write_text('#include "horizon_gba_save.c"\nu8 *TestSaveBytes(void) { return sHostSave; }\n')
+        harness = self.temp / "m5_safety"
+        compile_c("-DHORIZON_HOST_TEST", "-DHORIZON_M5_WORLD", f"-I{GBA}", bridge,
+                  *(p for p in sorted(GBA.glob("horizon_gba_*.c")) if p.name != "horizon_gba_save.c"),
+                  ROOT / "tests/gba_native/test_horizon_save.c", "-o", harness)
+        subprocess.run([harness], check=True)
+
     def test_patch_stays_within_upstream_file_contract(self) -> None:
         output = subprocess.check_output(["git", "apply", "--numstat", PATCH], cwd=ROOT, text=True)
         self.assertEqual(

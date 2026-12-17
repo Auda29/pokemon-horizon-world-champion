@@ -6153,3 +6153,32 @@ diff --git a/data/maps/Route114_FossilManiacsTunnel/scripts.inc b/data/maps/Rout
  	goto_if_set FLAG_RECEIVED_REVIVED_FOSSIL_MON, Route114_FossilManiacsTunnel_EventScript_PlayerRevivedFossil
  	checkitem ITEM_ROOT_FOSSIL
  	goto_if_eq VAR_RESULT, TRUE, Route114_FossilManiacsTunnel_EventScript_PlayerHasFossil
+diff --git a/src/save.c b/src/save.c
+--- a/src/save.c
++++ b/src/save.c
+@@ -2,2 +2,5 @@
+ #include "horizon_gba_save.h"
++#ifdef HORIZON_M5_WORLD
++#include "horizon_gba_m5.h"
++#endif
+ #include "agb_flash.h"
+@@ -525,2 +528,5 @@
+     u8 horizonSave[HORIZON_SAVE_BYTES];
++#ifdef HORIZON_M5_WORLD
++    bool8 nativeValid = FALSE;
++#endif
+     u32 validSectorFlags = 0;
+@@ -548,2 +554,6 @@
+         validSectorFlags |= 1u << id;
++#ifdef HORIZON_M5_WORLD
++        if (id == SECTOR_ID_SAVEBLOCK1_START)
++            nativeValid = HorizonM5_ValidContinue(gReadWriteSector->data);
++#endif
+         if (id >= SECTOR_ID_SAVEBLOCK1_START && id <= SECTOR_ID_SAVEBLOCK1_END)
+@@ -567,2 +577,6 @@
+         return SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION;
++#ifdef HORIZON_M5_WORLD
++    if (!nativeValid)
++        return SAVE_STATUS_CORRUPT;
++#endif
+     return result == HORIZON_SAVE_OK ? SAVE_STATUS_OK : SAVE_STATUS_CORRUPT;

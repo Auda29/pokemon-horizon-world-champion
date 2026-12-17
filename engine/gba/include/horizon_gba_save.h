@@ -9,6 +9,12 @@
 #define HORIZON_SAVE_TOTAL_TRAINER_SLOTS 4096
 #define HORIZON_SAVE_TRANSFER_COUNT 8
 
+#ifdef HORIZON_M5_WORLD
+// HZSV v3 global offsets. Zero is the legacy default for every option.
+#define HORIZON_SAVE_OPTIONS 406
+#define HORIZON_SAVE_MYTHICAL_FLAGS 479
+#endif
+
 /* Additional LoadGameSave status for an intact record from another HZSV version. */
 #define SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION 3
 
@@ -42,6 +48,21 @@ void HorizonSave_InitNewGame(u8 startRegion);
 int HorizonSave_ValidateLoaded(void);
 void HorizonSave_PrepareForCommit(void);
 #ifdef HORIZON_M5_WORLD
+enum HorizonDifficulty
+{
+    HORIZON_DIFFICULTY_NORMAL = 0,
+    HORIZON_DIFFICULTY_STORY = 1,
+    HORIZON_DIFFICULTY_HARD = 2,
+    HORIZON_DIFFICULTY_EXPERT = 3
+};
+
+u8 HorizonSave_GetDifficulty(void);
+bool8 HorizonSave_SetDifficulty(u8 mode);
+bool8 HorizonSave_GetFollowerHidden(void);
+void HorizonSave_SetFollowerHidden(bool8 hidden);
+bool8 HorizonSave_GetMythicalFlag(u8 bit);
+bool8 HorizonSave_SetMythicalFlag(u8 bit, bool8 value);
+
 #define HORIZON_ITEM_KANTO 0x1000
 #define HORIZON_ITEM_JOHTO 0x1100
 #define HORIZON_ITEM_SINNOH 0x1240

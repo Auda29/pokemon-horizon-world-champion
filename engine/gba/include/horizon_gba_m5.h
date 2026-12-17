@@ -151,6 +151,7 @@ bool8 HorizonM5_ValidRecovery(u32 id);
 bool8 HorizonM5_HiddenItemUnavailable(u16 flagId);
 void HorizonM5_RetireKeys(void);
 void HorizonM5_MigrateHoennEncounters(void);
+bool8 HorizonM5_ValidContinue(const u8 *chunk);
 bool8 HorizonM5_MapExists(u8 group, u8 number);
 void HorizonM5_SetEscapeApproach(s16 x, s16 y, u8 behavior);
 void HorizonM5_RepairEscapeWarp(void);

@@ -89,7 +89,7 @@ function hex(bytes) {
 }
 
 async function digest(algorithm, bytes) {
-  require(globalThis.crypto?.subtle, "Open this file in a browser with local Web Crypto support.");
+  require(globalThis.crypto?.subtle, "Open this file in a browser with local Web Crypto support.", "crypto");
   return hex(new Uint8Array(await globalThis.crypto.subtle.digest(algorithm, bytes)));
 }
 
@@ -195,6 +195,7 @@ async function inflate(payload, limit) {
       chunks.push(value);
     }
   } catch (error) {
+    if (resourceFailure(error)) throw error;
     throw new Error("Invalid HZMP1 zlib stream: " + error.message);
   } finally {
     reader.releaseLock();
@@ -282,6 +283,7 @@ function verifyOfficialHzmp(manifest, pins, filename) {
 function walkActions(actions, manifest, ranges, output) {
   const cursor = {position: 0};
   const next = () => hzmpInteger(actions, cursor);
+  let copies = 0;
   let pos = 0;
   while (cursor.position < actions.length) {
     const opcode = actions[cursor.position++];
@@ -309,6 +311,7 @@ function walkActions(actions, manifest, ranges, output) {
         const start = spans[lo].packed + offset - spans[lo].start;
         output.set(bytes.subarray(start, start + length), pos);
       } else {
+        require(++copies <= 1000000, "Too many source ranges.", "resource");
         ranges[param].spans.push({start: offset, end: offset + length});
       }
     } else {
@@ -343,7 +346,7 @@ function packRanges(store) {
 async function extractSource(input, pin, retail, store) {
   const owned = !(input instanceof Uint8Array);
   if (owned) checkRomSize(input.size, pin);
-  let source = owned ? new Uint8Array(await input.arrayBuffer()) : input;
+  let source = owned ? await fileBytes(input) : input;
   require(source.length === pin.size_bytes, pin.id + ": size mismatch");
   if (retail) {
     source = await verifyRetailBytes(source, retail, owned);
@@ -451,7 +454,47 @@ function applyBps(source, patch) {
   return output;
 }
 
+function resourceFailure(error) {
+  return error instanceof RangeError || ["QuotaExceededError", "OutOfMemoryError"].includes(error?.name);
+}
+
+function patchDiagnostic(error, de) {
+  const messages = {
+    resource: ["Insufficient memory or browser resources. Close other tabs and retry.",
+      "Nicht genug Speicher oder Browserressourcen. Schließe andere Tabs und versuche es erneut."],
+    readError: ["Could not read the file. Select it again.", "Lesefehler. Wähle die Datei erneut."],
+    transport: ["Patch download interrupted. Check your connection and retry.",
+      "Patch-Download unterbrochen. Prüfe deine Verbindung und versuche es erneut."],
+    patchSize: ["Patch exceeds the 64 MiB stored size limit.", "Der Patch ist größer als 64 MiB."],
+    oversized: ["The download exceeds the official patch size.", "Der Download ist größer als der offizielle Patch."],
+    patchHash: ["Official bundle SHA-256 mismatch.", "Die SHA-256-Prüfsumme des offiziellen Pakets stimmt nicht."],
+    crypto: ["Web Crypto is unavailable in this browser.", "Web Crypto ist in diesem Browser nicht verfügbar."],
+  };
+  return messages[resourceFailure(error) ? "resource" : error.code]?.[de ? 1 : 0];
+}
+
+async function fileBytes(file, end) {
+  try {
+    return new Uint8Array(await (end === undefined ? file : file.slice(0, end)).arrayBuffer());
+  } catch (error) {
+    if (resourceFailure(error)) throw error;
+    require(false, "Could not read the file.", "readError");
+  }
+}
+
+async function verifyOfficialPatch(patch, spec = HOSTED_HZMP_PATCH) {
+  checkPatchSize(patch.length);
+  require(patch.length === spec.size_bytes && hasMagic(patch, "HZMP1\0") &&
+    await digest("SHA-256", patch) === spec.sha256, "Official bundle SHA-256 mismatch.", "patchHash");
+}
+
 async function applyOfficial(mode, sources, patch, pins, filename) {
+  if (mode === "hzmp") await verifyOfficialPatch(patch);
+  return applyCustom(mode, sources, patch, pins, filename);
+}
+
+// Custom bundles still have to reproduce the pinned release from verified retail inputs.
+async function applyCustom(mode, sources, patch, pins, filename) {
   require(mode === "hzmp" || mode === "bps", "Unknown patch format");
   // Switching to BPS can hide a still-running NDS picker.
   await pendingValidation;
@@ -467,7 +510,7 @@ async function applyOfficial(mode, sources, patch, pins, filename) {
 }
 
 
-export {applyBps, applyHzmp, applyOfficial, checkPatchSize, validateRetailRom};
+export {applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, validateRetailRom};
 
 const patchMagic = {hzmp: "HZMP1\0", bps: "BPS1"};
 
@@ -475,7 +518,7 @@ export async function checkPatchFile(file, mode) {
   checkPatchSize(file.size);
   require(Object.hasOwn(patchMagic, mode), "Unknown patch format");
   const magic = patchMagic[mode];
-  const header = new Uint8Array(await file.slice(0, magic.length).arrayBuffer());
+  const header = await fileBytes(file, magic.length);
   require(hasMagic(header, magic), "Invalid patch signature.", "patchFormat");
 }
 
@@ -487,19 +530,31 @@ export async function loadHostedHzmpPatch(fetcher = globalThis.fetch, spec = HOS
   require(typeof fetcher === "function", "Fetch API is unavailable.", "hostedPatchError");
   require(typeof spec.url === "string" && spec.url.startsWith("./patches/") && !spec.url.includes(".."),
     "Hosted patch URL must stay on the same origin.", "hostedPatchError");
-  checkPatchSize(spec.size_bytes);
-  let response;
+  require(uint(spec.size_bytes, MAX_PATCH_BYTES), "Invalid patch size.", "patchSize");
+  const patch = new Uint8Array(spec.size_bytes);
+  let reader, used = 0;
   try {
-    response = await fetcher(spec.url);
-  } catch {
-    require(false, "Could not download the official Multi-ROM patch.", "hostedPatchError");
+    const response = await fetcher(spec.url);
+    require(response?.ok && response.body?.getReader, "Cannot stream patch.", "transport");
+    reader = response.body.getReader();
+    const length = Number(response.headers?.get?.("content-length"));
+    require(!Number.isFinite(length) || length <= patch.length, "Oversized patch response.", "oversized");
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      require(value.byteLength <= patch.length - used, "Oversized patch response.", "oversized");
+      patch.set(value, used);
+      used += value.byteLength;
+    }
+    require(used === patch.length, "Incomplete patch response.", "transport");
+  } catch (error) {
+    reader?.cancel().catch(() => {});
+    if (resourceFailure(error) || error.code === "oversized") throw error;
+    require(false, "Could not download the official Multi-ROM patch.", "transport");
+  } finally {
+    reader?.releaseLock();
   }
-  require(response && response.ok, "Could not download the official Multi-ROM patch.", "hostedPatchError");
-  const patch = new Uint8Array(await response.arrayBuffer());
-  checkPatchSize(patch.length);
-  require(patch.length === spec.size_bytes && hasMagic(patch, "HZMP1\0") &&
-    await digest("SHA-256", patch) === spec.sha256,
-    "The downloaded Multi-ROM patch failed SHA-256 verification.", "hostedPatchError");
+  await verifyOfficialPatch(patch, spec);
   return patch;
 }
 
@@ -519,7 +574,7 @@ export async function applyPatchFiles(mode, romFiles, patchFile, onAssemble = ()
     patch = patchFile;
   } else {
     checkPatchSize(patchFile.size);
-    patch = new Uint8Array(await patchFile.arrayBuffer());
+    patch = await fileBytes(patchFile);
   }
   onAssemble();
   return applyOfficial(mode, romFiles, patch, PINS, OUTPUT_FILENAME);
@@ -541,12 +596,12 @@ function checkZip(bytes) {
 }
 
 async function readRomFile(file, pin, current = () => true) {
-  const header = new Uint8Array(await file.slice(0, 0xbd).arrayBuffer());
+  const header = await fileBytes(file, 0xbd);
   if (!current()) return;
   checkZip(header);
   checkRomSize(file.size, pin);
   checkRomHeader(header, pin);
-  return new Uint8Array(await file.arrayBuffer());
+  return fileBytes(file);
 }
 
 async function validateRomFile(file, pin, current = () => true) {
@@ -564,7 +619,7 @@ function validateSelection(file, pin, de, current) {
       await validateRomFile(file, pin, current);
     } catch (error) {
       if (!current()) return;
-      if (error.code?.startsWith("rom")) error.diagnostic = await diagnoseFile(file, pin, de, current);
+      if (typeof error.code === "string" && error.code.startsWith("rom")) error.diagnostic = await diagnoseFile(file, pin, de, current);
       throw error;
     }
   });
@@ -688,7 +743,7 @@ async function overdumpHashes(file, current) {
 
 async function diagnoseFile(file, pin, de, current = () => true) {
   try {
-    const header = new Uint8Array(await file.slice(0, 0xbd).arrayBuffer());
+    const header = await fileBytes(file, 0xbd);
     if (!current()) return;
     const hint = zipMessage(header, de) ?? slotHint(header, pin, de);
     if (hint) return hint;
@@ -696,11 +751,11 @@ async function diagnoseFile(file, pin, de, current = () => true) {
       const hashes = await overdumpHashes(file, current);
       if (current()) return formatDiagnosis(header, pin, de, file.size, hashes);
     } else {
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      const bytes = await fileBytes(file);
       if (current()) return await diagnoseRom(bytes, pin, de, current);
     }
-  } catch {
-    return de ? "Datei nicht lesbar. Wähle sie erneut." : "Cannot read file. Select it again.";
+  } catch (error) {
+    return patchDiagnostic(error, de) ?? patchDiagnostic({code: "readError"}, de);
   }
 }
 
@@ -745,7 +800,11 @@ function readSlot(flash, slot) {
 
 // Map groups in the linked M5 world. Location is the saved warp at +4,
 // independent of the home bank. Stadium is outside all four regional banks.
-const hoennGroups = [57,5,5,6,7,8,9,7,7,14,8,17,10,23,13,15,15,2,2,2,3,1,1,1,108,61,89,2,1,13,1,1,3,1];
+// Generated by gba_m182_verify.py --write-tables from the linked M5 ROM.
+const mapCounts = [57,5,5,6,7,8,9,7,7,14,8,17,10,23,13,15,15,2,2,2,3,1,1,1,108,61,89,2,1,13,1,1,3,1,5,123,60,62,4,6,8,10,6,8,20,10,8,2,10,4,2,2,1,1,1,2,2,3,2,3,2,1,1,6,5,5,8,8,5,5,1,1,1,2,1,127,2,14,90,5,127,127,87,7,59];
+const retiredMaps = [[8704,8708],[8967,8970],[8972,8989],[8999,9001],[9019,9031],[9035,9040],[9048,9054],[9056,9082],[9216,9275],[9481,9481],[9484,9490],[9517,9533],[11279,11279],[11776,11780],[12032,12033],[15616,15616],[16128,16133],[16384,16388],[16640,16644],[16896,16903],[17152,17159],[17408,17412],[17664,17668],[17920,17920],[18176,18176],[18432,18432],[18688,18689],[18944,18944],[20225,20225]];
+const validLayouts = [[1,450],[452,454],[457,462],[465,465],[467,467],[473,473],[481,489],[491,523],[527,527],[531,545],[554,563],[571,572],[574,578],[581,590],[592,599],[602,604],[609,613],[621,623],[625,631],[665,665],[668,668],[675,678],[680,681],[710,710],[786,1432]];
+const hoennGroups = mapCounts.slice(0, 34);
 function mapRegion(group, number) {
   if (number < hoennGroups[group]) return "Hoenn";
   if ((group >= 35 && group <= 62) || group === 76 || group === 79) return "Kanto";
@@ -788,14 +847,19 @@ function inspectSave(flash) {
   if (flash.length !== flashSize && flash.length !== flashSize + 16) return {status: "invalid", size: flash.length};
   // CheckSaveSlot validates HZSV before GetSaveValidStatus compares counters.
   // A newer unsupported version blocks Continue, a bad CRC permits fallback.
+  let warning;
   const [a, b] = [0, 1].map(index => {
     const slot = readSlot(flash, index);
     if (!slot) return null;
     const save = inspectSlot(slot);
+    if (save.nativeInvalid) warning = save;
     return save.status === "invalid" ? null : save;
   });
   const selected = !a || (b && ((b.counter - a.counter) >>> 0) < 0x80000000) ? b : a;
-  return selected ?? {status: "invalid"};
+  if (selected?.status === "horizon" && warning && ((warning.counter - selected.counter) >>> 0) < 0x80000000) {
+    return {...selected, recovered: warning};
+  }
+  return selected ?? warning ?? {status: "invalid"};
 }
 
 function inspectSlot({counter, block, candidates}) {
@@ -814,7 +878,7 @@ function inspectSlot({counter, block, candidates}) {
   if (data.getUint16(4, true) !== 3) return {status: "unsupported", counter};
   if (length !== 1024 || record[12] >= 4 || record[13] >= 8 || data.getUint16(14, true) !== 1 ||
       record[400] > 1 || data.getUint16(404, true) >= 2048 ||
-      record.subarray(406, 408).some(Boolean) || record.subarray(479, 512).some(Boolean)) return invalid;
+      (record[406] & 0xf8) || record[407] || record.subarray(483, 512).some(Boolean)) return invalid;
   const badges = {};
   let total = 0;
   for (const [bank, region] of regions.entries()) {
@@ -831,9 +895,14 @@ function inspectSlot({counter, block, candidates}) {
     badges[region] = row[0].toString(2).split("1").length - 1;
     total += badges[region];
   }
-  if ((block[4] === 78 && block[5] >= 90) || (block[4] === 84 && block[5] >= 59)) return invalid;
+  const group = block[4], number = block[5], layout = view(block).getUint16(0x32, true);
+  if (!(number < mapCounts[group]) || inRanges(group * 256 + number, retiredMaps) ||
+      !inRanges(layout, validLayouts) || block[0x234] > 6) {
+    return {...invalid, nativeInvalid: true, counter, group, number, layout, party: block[0x234]};
+  }
+  const extended = Boolean(record[406] || record.subarray(479, 483).some(Boolean));
   const flags = 16 + 2 * 96 + 4; // Hoenn story flags 200 and 208..215.
-  return {status: "horizon", counter, crc, home: regions[record[12]], current: mapRegion(block[4], block[5]),
+  return {status: "horizon", extended, counter, crc, home: regions[record[12]], current: mapRegion(block[4], block[5]),
     badges, total, qualifications: record[13], champion: Boolean(record[flags + 25] & 1), titles: record[flags + 26]};
 }
 
@@ -842,6 +911,15 @@ function saveReport(save, de = false) {
     const size = save.size.toLocaleString(de ? "de-DE" : "en-US");
     return de ? `${size} Byte. Erwartet werden 131.072 oder 131.088 Byte. Exportiere den im Spiel gespeicherten Spielstand (.sav/.srm) aus mGBA, Delta oder RetroArch. Emulator-Savestates sind ungeeignet.` :
       `${size} bytes. Expected 131,072 or 131,088 bytes. Export a raw battery save (.sav/.srm) from mGBA, Delta or RetroArch. Emulator save states are unsupported.`;
+  }
+  if (save.recovered) {
+    const prefix = de ? "Älterer gültiger Speicherstand" : "Older valid save";
+    return saveReport(save.recovered, de) + "\n" + prefix + "\n" + saveReport({...save, recovered: null}, de);
+  }
+  if (save.nativeInvalid) {
+    const details = `${save.group}:${save.number} · Layout ${save.layout} · Team ${save.party}`;
+    return (de ? "HZSV v3 intakt. Continue nicht bestätigt. Ungültige Karte, Layout-ID oder Teamgröße. " :
+      "HZSV v3 integrity passed. Continue unverified. Invalid map, layout ID or party size. ") + details;
   }
   if (save.status === "invalid") return de ? "Ungültiger oder beschädigter Spielstand. Prüfe deine Sicherung." :
     "Invalid or corrupt save. Check your backup.";
@@ -861,6 +939,8 @@ function saveReport(save, de = false) {
     ["Kanto", "Johto", "Hoenn", "Sinnoh"].map(name => name + " " + save.badges[name] + "/8").join(" · "),
     (de ? "Qualifikationen " : "Qualifications ") + qualifications.length + "/3 " + qualifications.join(", "),
     (de ? "Weltmeisterschaft · " : "World Championship · ") + progress + (de ? " · Titel " : " · Titles ") + save.titles,
+    de ? "Continue-Ort geprüft" : "Verified Continue location",
+    save.extended ? (de ? "Erfordert eine neuere Version als alpha-2.2.0." : "Requires a newer build than alpha-2.2.0.") :
     de ? "Kompatibel mit alpha-2.2.0 über Continue" : "Compatible with alpha-2.2.0 via Continue"].join("\n");
 }
 
@@ -882,7 +962,7 @@ function bindInspector(root, filename, isGerman) {
     if (!file) return;
     try {
       const bytes = file.size === flashSize || file.size === flashSize + 16 ?
-        new Uint8Array(await file.arrayBuffer()) : null;
+        await fileBytes(file) : null;
       if (index !== selection) return;
       const save = bytes ? inspectSave(bytes) : {status: "invalid", size: file.size};
       lastSave = save;
@@ -893,8 +973,9 @@ function bindInspector(root, filename, isGerman) {
         link.download = filename.replace(/\.gba$/, ".sav");
         link.hidden = false;
       }
-    } catch {
-      if (index === selection) report.textContent = isGerman() ? "Lesefehler. Wähle die Datei erneut." : "Read error. Choose the file again.";
+    } catch (error) {
+      if (index === selection) report.textContent = patchDiagnostic(error, isGerman()) ??
+        patchDiagnostic({code: "readError"}, isGerman());
     }
   });
   return () => {
@@ -1007,6 +1088,8 @@ function startPatcher(root) {
   let cachedHostedHzmp = null;
 
   function errorMessage(error, fallback) {
+    const diagnostic = patchDiagnostic(error, de);
+    if (diagnostic) return diagnostic;
     const message = ui[error.code];
     return typeof message === "function" ? message(error.pin) : (message ?? ui[fallback]);
   }
