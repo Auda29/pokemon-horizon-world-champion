@@ -273,78 +273,37 @@ def prepare(tag: str) -> dict:
 
 def release_notes(metadata: dict) -> str:
     tag = metadata["release_tag"]
-    return f"""# Pokémon Horizon: World Champion {tag}
-
-**Public Alpha · M17.3.** All seven fossils and the Odd Keystone are
-protected from sale and disposal. Missing a Root or Claw Fossil on an
-older save? Visit the Fossil Maniac behind his Route 114 house. He can
-replace one previously collected fossil at a time. Check your PC and
-Day Care first, including items held by Pokémon.
-
-**M17.4.** The new HZMP1 encoder uses more SourceCopy references to your
-cartridges. The audit found zero matches of 16 bytes or longer inside
-individual TargetInsert literals across all four verified dumps.
-Shorter matches and adapted assets remain possible. See
-`docs/gba-alpha-2-2-0-release-evidence.md` for the verification results.
-
-**M17.1 and M17.2.** Train for the Stadium with a smoother
-level curve across all four regions. Gym rematches reach Lv. 76 and regional
-Champions reach Lv. 85. After Goldenrod Radio Tower, seek Ho-Oh from Lv. 45.
-Win the Indigo League as well to unlock Lugia from Lv. 70. Visiting professors
-explain Exp. Share. Barry, Silver, Mars and Jupiter have revised battles.
-
-Lost an Odd Keystone or gift fossil before finishing its quest? Ask the giver
-for a replacement. Eevee’s Moss Rock and Ice Rock evolutions now take priority
-over friendship. Trainer Hill is closed.
-
-**M16.1–M16.8.** Choose Johto or Kanto, collect 32 badges
-across four regions and bring your team to Horizon World Stadium. Explore
-1,354 maps, grow Berries in Sinnoh and meet all four professors after the
-Grand Final. The game is in English. A full human playthrough across all
-four regions remains the last playtest gate for stable v2.0.0.
-
-**One save, every starter choice.** Gifts, fossils, in-game trades and
-evolutions make 484/484 National and 209/209 Hoenn entries obtainable across
-all 81 starter combinations. Nine Mythicals are reserved for the v2.1
-Mythical Island quests. See `docs/player-guide.md` for the list.
-
-**M14.1–M14.3 · Trainers and residents.** Kanto, Johto and Sinnoh regain
-767 trainers (229, 179 and 359 respectively), including 21 double-battle
-pairs. Watch their patrols and sightlines. Their teams scale with Target
-Level T. Of 581 civilian placements, 548 use donor dialogue and 33 keep
-Horizon lines. Six clerks now serve the first three floors of Veilstone
-Department Store (PT4-05).
-
-**M15.1–M15.3 · Ground items and Itemfinder.** The three regions regain
-878 pickups, including 492 visible item balls and 386 hidden items. Hoenn
-keeps its 112 hidden items, bringing the total to 498. Get the Itemfinder
-on Kanto Route 11, at Ecruteak Pokémon Center 2F in Johto, on Sinnoh
-Route 207 or on Hoenn Route 110. One works across all four regions.
-Pickup flags use 152 reserved bytes of HZSV v3 without growing SaveBlock1.
-
-This kit packages ROM version `{metadata['rom_version']}`.
-[Pinned release manifest]({Path(RELEASE_MANIFEST).name})
+    site = WEB_PATCHER_URL.rsplit("/", 1)[0]
+    source = f"{REPOSITORY}/blob/{tag}"
+    archive = f"pokemon-horizon-world-champion-{tag}-tools"
+    return f"""**Four regions. One team. 32 badges.**<br>
+Start in Kanto or Johto and carry your team across Hoenn and Sinnoh to challenge Red in this English-language Public Alpha.
 
 ## How to play
 
-- Open the included `horizon-patcher.html` offline. The standalone download
-  loads the patch automatically. Select your own US Rev 0 dumps of
-  Emerald, FireRed, HeartGold and Platinum. Extract ZIP files first and use
-  untrimmed dumps. Both browser patchers read one ROM at a time during
-  assembly. We recommend a desktop browser for the [web patcher]({WEB_PATCHER_URL}).
-  Mobile support depends on the memory available to the tab.
-- Extract either archive to read `docs/multirom-patcher.md` and use the
-  included Python CLI. The offline patcher is in `patcher/` and the
-  archive copy needs the separate `{metadata['patch_filename']}` in `docs/patches/`.
-- For a source build, follow `docs/build-and-release.md` in the matching checkout. Run
-  `make release-repro` after staging the pinned build dependencies.
-- Use a GBA emulator with RTC and FLASH1M (128 KiB) and save in-game.
-  Back up v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0
-  battery saves. Use the local .sav/.srm inspector to download an unchanged renamed
-  copy, then choose Continue. See `docs/player-guide.md` and
-  `docs/save-compatibility.md` in the archive.
+1. **Play via browser (recommended)** · Open the [web patcher]({WEB_PATCHER_URL}) or [Web-Patcher auf Deutsch]({site}/patcher-de.html). No GitHub downloads needed. Select all four of your own **US Rev 0** dumps of Emerald, FireRed, HeartGold and Platinum. Unzip them first and use untrimmed files. All four stay on your device. A desktop browser works best.
+2. **Prefer offline patching?** Download only [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) and open it on a computer. The patch is embedded. Choose the same four dumps and build.
+3. **Start playing** · Open `{metadata['rom_filename']}` in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
 
-## Release checksums
+**Already playing Horizon?** [Back up and migrate your save]({WEB_PATCHER_URL}#saves), then choose **Continue**.
+
+[Report a bug]({REPOSITORY}/issues/new?template=bug_report.yml) · [Player guide]({site}/guide.html)
+
+## What’s new
+
+- **Fossil protection (M17.3)** · All seven fossils and the Odd Keystone are protected from sale and disposal. Lost a Root or Claw Fossil on an older save? Check held items in your PC and Day Care, then visit the Fossil Maniac behind his Route 114 house. He can replace one previously collected fossil at a time.
+- **Training and quests (M17.1 and M17.2)** · Gym rematches reach Lv. 76 and regional Champions reach Lv. 85. Seek Ho-Oh from Lv. 45 after Goldenrod Radio Tower and Lugia from Lv. 70 after also winning the Indigo League. Ask the original giver to replace a lost gift fossil or Odd Keystone before its quest ends.
+- **One save (M16.1–M16.8)** · Explore 1,354 maps and obtain 484/493 Gen I–IV species and 209/209 Hoenn entries with any of the 81 starter combinations. Nine Mythicals are planned for Beta 3.0.0.
+- **Across the regions** · Find 767 returning trainers in Kanto, Johto and Sinnoh (M14.1–M14.3) and 878 restored pickups (M15.1–M15.3). One Itemfinder works in all four regions.
+
+## Verification and audit
+
+ROM version `{tag}`. [Pinned release manifest]({source}/{RELEASE_MANIFEST}) · [Verification evidence]({source}/docs/gba-alpha-2-2-0-release-evidence.md)
+
+M17.4 uses more HZMP1 `SourceCopy` references to your cartridges. The audit found
+zero matches of 16 bytes or longer inside individual `TargetInsert` literals
+across the four verified dumps. Shorter matches and adapted assets remain
+possible. A full human playthrough across all four regions is still pending.
 
 | File | SHA-256 |
 | --- | --- |
@@ -352,15 +311,26 @@ This kit packages ROM version `{metadata['rom_version']}`.
 | Build ELF | `{metadata['elf_sha256']}` |
 | `{metadata['patch_filename']}` ({metadata['patch_size_bytes']:,} bytes) | `{metadata['patch_sha256']}` |
 
-Run `sha256sum -c SHA256SUMS.txt` alongside the downloaded release files to
-verify the tools, patch, manifests and these notes.
+## Which files do I need?
 
-## Asset policy
+Browser players can skip all eight assets.
 
-This is an unofficial, non-commercial fan project. The release includes the
-tools, text guides, checksum manifests and the official four-ROM HZMP1 bundle.
-Keep ROMs, local BPS patches, extracted game assets and saves private. Use dumps
-of your own cartridges. See `LICENSE` and `CREDITS.md` in either archive.
+| File | Who needs it |
+| --- | --- |
+| [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) | Offline players. This single download includes the patch. |
+| `{archive}.zip` | CLI users who prefer ZIP. Includes the tools, guides and separate patch. |
+| `{archive}.tar.gz` | Same kit for tar users. Pick one archive. |
+| `{metadata['patch_filename']}` | Users of the checkout patcher or CLI who need just the patch. |
+| `{Path(INPUT_MANIFEST).name}` | Developers checking the four cartridge inputs. |
+| `{Path(RELEASE_MANIFEST).name}` | Anyone checking the output against the release pins. |
+| `SHA256SUMS.txt` | Run `sha256sum -c SHA256SUMS.txt` alongside the other seven files to verify them. |
+| `RELEASE_NOTES.md` | Readers who want the packaged notes offline. |
+
+## Links
+
+[Player guide at release]({source}/docs/player-guide.md) · [Emulator setup]({site}/guide.html#emulator) · [Save compatibility]({source}/docs/save-compatibility.md) · [CLI]({source}/docs/multirom-patcher.md) · [Source builds]({source}/docs/build-and-release.md) · [Credits]({source}/CREDITS.md) · [License]({source}/LICENSE)
+
+This is an unofficial, non-commercial fan project. Keep ROMs, extracted game assets, local BPS patches and personal saves private.
 """
 
 

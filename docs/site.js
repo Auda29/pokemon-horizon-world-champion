@@ -1,13 +1,14 @@
 'use strict';
 
 const lightbox = document.querySelector('[data-lightbox]');
-const gallery = Array.from(document.querySelectorAll('[data-gallery]'));
+const allImages = Array.from(document.querySelectorAll('[data-gallery]'));
 
-if (lightbox && gallery.length && typeof lightbox.showModal === 'function') {
+if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
   const fullImage = lightbox.querySelector('img');
   const caption = lightbox.querySelector('figcaption');
   const count = lightbox.querySelector('[data-count]');
   const closeButton = lightbox.querySelector('[data-close]');
+  let gallery;
   let current = 0;
   let opener;
 
@@ -23,6 +24,7 @@ if (lightbox && gallery.length && typeof lightbox.showModal === 'function') {
   for (const link of document.querySelectorAll('[data-gallery], [data-gallery-open]')) {
     link.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      gallery = allImages.filter(item => !item.closest("details:not([open])"));
       const index = gallery.findIndex(item => item.href === link.href);
       if (index < 0) return;
       event.preventDefault();

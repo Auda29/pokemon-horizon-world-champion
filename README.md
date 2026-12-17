@@ -1,12 +1,18 @@
 # Pokémon Horizon: World Champion
 
-[Website](https://auda29.github.io/pokemon-horizon-world-champion/) · [Website (DE)](https://auda29.github.io/pokemon-horizon-world-champion/de.html) · [Player Guide](https://auda29.github.io/pokemon-horizon-world-champion/guide.html) · [Spieler-Guide (DE)](https://auda29.github.io/pokemon-horizon-world-champion/guide-de.html) · [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html) · [Web-Patcher (DE)](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html) · [Releases](https://github.com/Auda29/pokemon-horizon-world-champion/releases)
+[Start](#getting-started) · [Guide](https://auda29.github.io/pokemon-horizon-world-champion/guide.html) · [Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/de.html) · [Report a Bug](#report-a-bug)
 
-**Four complete regions. One 32 MiB GBA cartridge.** Start in Kanto or Johto,
-catch a ferry to Hoenn and follow Team Galactic into Sinnoh’s Distortion World.
-Your first partner can walk beside you all the way to **Horizon World Stadium**.
-Win 32 Gym badges across 1,354 maps, face Red in the Grand Final and meet
-Oak, Elm, Birch and Rowan in the Hall of Champions.
+[![Public Checks](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml/badge.svg)](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml)
+
+**Four regions. One team. 32 badges.** Start in Kanto or Johto, catch a
+ferry to Hoenn and follow Team Galactic into Sinnoh’s Distortion World.
+Your first partner can walk beside you all the way to **Horizon World Stadium**
+to challenge Red for the world title.
+
+**[Build my GBA game](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)** · [Web-Patcher auf Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)
+
+You need **4 original US Rev 0 dumps** of Emerald, FireRed, HeartGold and Platinum.
+Your files stay on your device.
 
 **[alpha-2.2.0 · Public Alpha](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/alpha-2.2.0)** · English game text ·
 [How to play](#getting-started) · [Bring your save from v1.0.0 or later](#save-compatibility)
@@ -17,12 +23,12 @@ Oak, Elm, Birch and Rowan in the Hall of Champions.
 
 **Take your own route.** After four badges, pick a destination. Opponents scale
 with your career and catch-up experience helps new recruits join the team.
-Collect **484/484 National** and **209/209 Hoenn** entries in one save, whichever
+Collect **484/493 Gen I–IV** and **209/209 Hoenn** entries in one save, whichever
 starters you choose. [See how to complete the Pokédex](docs/player-guide.md#completing-the-pokédex)
 
 ## In-game screenshots
 
-Six live frames from the M16.8 playtest ROM, shown at 3× native resolution.
+Six gameplay screenshots, shown at 3× native resolution.
 [Explore all 33 screenshots and capture notes](docs/images/screenshots/README.md)
 
 | A battle in the Distortion World | Snow on Route 217 |
@@ -33,9 +39,14 @@ Six live frames from the M16.8 playtest ROM, shown at 3× native resolution.
 | --- | --- |
 | ![Steelix in Maniac Tunnel](docs/images/screenshots/31-steelix-cave-follower.png) | ![Oran Berries in Floaroma Town](docs/images/screenshots/32-floaroma-berry-plot.png) |
 
+<details>
+<summary>Show finale screenshots (spoilers)</summary>
+
 | Red steps aside after the Grand Final | Four professors welcome the new Champion |
 | --- | --- |
 | ![Red steps aside after the Grand Final](docs/images/screenshots/28-grand-final-red-aside.png) | ![Four professors welcome the new Champion](docs/images/screenshots/27-world-coronation-professors.png) |
+
+</details>
 
 ## Four regions
 
@@ -59,7 +70,7 @@ Six live frames from the M16.8 playtest ROM, shown at 3× native resolution.
 - **A championship across regions.** Defeat Red, Wallace and Cynthia to
   qualify. Charter to the Stadium island and register for the tournament.
 
-## Current status, scope and v2.1 roadmap
+## Current status and roadmap
 
 - **New in alpha-2.2.0** · M17.3 protects all seven fossils and the Odd Keystone
   from sale and disposal. On an older save, the Fossil Maniac behind his Route 114
@@ -77,7 +88,7 @@ Six live frames from the M16.8 playtest ROM, shown at 3× native resolution.
   Eevee’s Moss Rock and Ice Rock evolutions take priority over friendship.
   Among 493 species in the game data, nine Mythicals
   are outside the current completion targets.
-- **v2.1 post-launch backlog** · Dedicated Mythical Island quests are planned for
+- **Planned for Beta 3.0.0** · Dedicated Mythical Island quests are planned for
   Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin and Arceus.
   [Track the roadmap](docs/milestones.md)
 
@@ -102,7 +113,7 @@ Six live frames from the M16.8 playtest ROM, shown at 3× native resolution.
 4. **Verify the ROM and play.** The alpha-2.2.0 ROM uses **22,155,152 bytes** of
    linked space and is padded to **32 MiB**. Its SHA-256 is
    `1b5448ee90b1c36f100f544ae63edac08c6689be99cc8c0d0a7fbc22f572b9ad`.
-   Open it in mGBA with RTC and FLASH1M (128 KiB), then save in-game.
+   Open it in mGBA with RTC and FLASH1M (128 KiB), choose **New Game** and save in-game.
    [Release manifest](config/release-alpha-2.2.0.json)
 
 ## Save compatibility
@@ -113,7 +124,17 @@ unchanged copy named `pokemon-horizon-world-champion-alpha-2.2.0.sav` and pair
 it with the new ROM. Choose **Continue**.
 [Save compatibility guide](docs/save-compatibility.md)
 
+## Report a bug
+
+[Open a bug report](https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml) with your version, device, emulator or browser,
+starting region, location and badge count. Include the steps, expected result,
+actual result and any error text. **Never upload ROMs or personal saves.**
+
 ## Documentation
+
+Public history starts with the curated **alpha-2.2.0** snapshot. Earlier
+milestones are documented in the changelog and verification notes.
+See [Contributing](CONTRIBUTING.md) for development checks.
 
 - [alpha-2.2.0 release verification](docs/gba-alpha-2-2-0-release-evidence.md)
 - [M15 items and Itemfinder](docs/gba-m15-donor-items-evidence.md), [M14 trainers and residents](docs/gba-m14-donor-parity-evidence.md) and [M13 playtest polish evidence](docs/gba-m13-playtest-polish-evidence.md)

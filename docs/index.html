@@ -10,6 +10,24 @@
   <link rel="alternate" hreflang="en" href="https://auda29.github.io/pokemon-horizon-world-champion/">
   <link rel="alternate" hreflang="de" href="https://auda29.github.io/pokemon-horizon-world-champion/de.html">
   <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/pokemon-horizon-world-champion/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://auda29.github.io/pokemon-horizon-world-champion/">
+  <meta property="og:title" content="Pokémon Horizon: World Champion">
+  <meta property="og:description" content="Play alpha-2.2.0 on Game Boy Advance. Earn 32 badges across Kanto, Johto, Hoenn and Sinnoh and bring your team to Horizon World Stadium.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pokémon Horizon: World Champion — 4 regions, 32 badges, 1 save. A golden sun over the sea.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pokémon Horizon: World Champion">
+  <meta name="twitter:description" content="Play alpha-2.2.0 on Game Boy Advance. Earn 32 badges across Kanto, Johto, Hoenn and Sinnoh and bring your team to Horizon World Stadium.">
+  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion — 4 regions, 32 badges, 1 save. A golden sun over the sea.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site.css">
   <script defer src="language.js"></script>
   <script defer src="site.js"></script>
@@ -39,19 +57,20 @@
       <div class="hero-copy">
         <strong class="alpha-badge">alpha-2.2.0 · Public Alpha</strong>
         <h1 id="title">Pokémon Horizon:<br>World Champion</h1>
-        <p>Take your first partner from Kanto or Johto all the way to Horizon World Stadium. Cross Hoenn and Sinnoh, challenge 32 Gyms and face Red for the world title on one 32 MiB GBA cartridge.</p>
-        <p>English game text. Help test the full journey before stable v2.0.0.</p>
+        <p><strong>Four regions. One team. 32 badges.</strong><br>
+          Start in Kanto or Johto. Take your first partner through Hoenn and Sinnoh to challenge Red for the world title.</p>
         <div class="actions">
-          <a class="button" href="patcher.html">Web Patcher</a>
-          <a href="patcher.html#saves">.sav Inspector</a>
+          <a class="button" href="patcher.html">Build my GBA game</a>
           <a href="guide.html">Player Guide</a>
         </div>
+        <p class="requirements">You need 4 original US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum. Files stay on your device. Game text is in English.</p>
+        <a href="patcher.html#saves">Already playing Horizon? Migrate your save</a>
       </div>
       <figure class="hero-photo">
         <a class="gallery-photo" data-gallery-open href="images/screenshots/29-battle-distortion-world.png" aria-label="Enlarge image · Distortion World">
           <img class="pixel" src="images/screenshots/29-battle-distortion-world.png" width="720" height="480" fetchpriority="high" alt="Distortion World · Face Giratina in the violet rift.">
         </a>
-        <figcaption><strong>Distortion World</strong> · <a href="#showcase">Explore the M16 gallery</a></figcaption>
+        <figcaption><strong>Distortion World</strong> · <a href="#showcase">33 gameplay screenshots</a></figcaption>
       </figure>
     </div>
   </section>
@@ -59,29 +78,71 @@
     <ul class="wrap" aria-label="Game features">
       <li><strong>alpha-2.2.0</strong></li>
       <li>4 Regions</li>
-      <li>484/484 National Dex</li>
+      <li>484/493 Gen I–IV</li>
       <li>32 Badges</li>
       <li>1,354 maps</li>
     </ul>
   </div>
 
+  <section id="play" class="section paper" aria-labelledby="play-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="play-title">How to play</h2>
+        <p>Use legally obtained dumps of your own cartridges. All patching runs locally.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>1. Prepare four dumps</h3>
+          <p>Unzip your US Rev 0 files. Use Emerald and FireRed (.gba) plus untrimmed HeartGold and Platinum (.nds).</p>
+        </li>
+        <li>
+          <h3>2. Build in your browser</h3>
+          <p>Select all four files in the <a href="patcher.html">web patcher</a> on a computer. Build locally and download the 32 MiB .gba file.</p>
+        </li>
+        <li>
+          <h3>3. Start your journey</h3>
+          <p>Open the .gba in mGBA, Delta (iOS) or RetroArch (mGBA core). Choose <strong lang="en">New Game</strong>. <a href="guide.html#emulator">Emulator setup</a></p>
+        </li>
+      </ol>
+      <p>Prefer to work offline? Download just one file. <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/alpha-2.2.0/horizon-patcher.html">Offline patcher · alpha-2.2.0</a></p>
+      <details class="encounter">
+        <summary>Save upgrades, CLI, source builds and checksums</summary>
+        <p>Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0 save, <a href="patcher.html#saves">check and copy your .sav/.srm</a>, then choose Continue.</p>
+        <p><a href="patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp" download>alpha-2.2.0 HZMP1</a></p>
+        <h3>Multi-ROM CLI</h3>
+        <p>The Python CLI checks dumps of Emerald, FireRed, HeartGold and Platinum. It can create, inspect and apply HZMP1 bundles. M17.4 uses more <code>SourceCopy</code> references. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
+        <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md">Command-line guide</a></p>
+        <h3>Build from source</h3>
+        <p>With the pinned dependencies in place, <code>make release-repro</code> builds twice and compares the ROM and ELF byte for byte. The build also runs in Docker.</p>
+        <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/build-and-release.md">Build and Docker guide</a></p>
+        <div class="checksum"><strong>alpha-2.2.0 · ROM SHA-256</strong><code>1b5448ee90b1c36f100f544ae63edac08c6689be99cc8c0d0a7fbc22f572b9ad</code></div>
+      </details>
+    </div>
+  </section>
+
   <section id="showcase" class="wrap section" aria-labelledby="showcase-title">
     <div class="section-head">
       <h2 id="showcase-title">From the first Berry to the world title</h2>
-      <p>Complete 484/484 National and 209/209 Hoenn entries in one save with any starters. Nine Mythical quests are planned for v2.1. <a href="guide.html#pokedex">Plan your Pokédex</a></p>
+      <p>Collect 484/493 Gen I–IV species and 209/209 Hoenn entries in one save with any starters. Nine Mythical quests are planned for Beta 3.0.0. <a href="guide.html#pokedex">Plan your Pokédex</a></p>
     </div>
     <div class="gallery">
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/27-world-coronation-professors.png" aria-label="Enlarge image · Hall of Champions">
-          <img class="pixel" src="images/screenshots/27-world-coronation-professors.png" width="720" height="480" loading="lazy" decoding="async" alt="Hall of Champions · Oak, Elm, Birch and Rowan gather for your coronation.">
+      <figure class="gallery-lead">
+        <a class="gallery-photo" data-gallery href="images/screenshots/00-horizon-title.png" aria-label="Enlarge image · Horizon title screen">
+          <img class="pixel" src="images/screenshots/00-horizon-title.png" width="720" height="480" loading="lazy" decoding="async" alt="Pokémon Horizon: World Champion logo above a coastline at dusk">
         </a>
-        <figcaption><strong>Hall of Champions</strong> · Oak, Elm, Birch and Rowan gather for your coronation.</figcaption>
+        <figcaption><strong>Horizon title screen</strong> · The coastline at dusk.</figcaption>
+      </figure>
+      <figure class="gallery-lead">
+        <a class="gallery-photo" data-gallery href="images/screenshots/01-world-map.png" aria-label="Enlarge image · World Map">
+          <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="World Map menu showing Japan and the route to the Stadium">
+        </a>
+        <figcaption><strong>World Map</strong> · All four regions, the Indigo League and the Stadium on the Japanese archipelago.</figcaption>
       </figure>
       <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/28-grand-final-red-aside.png" aria-label="Enlarge image · Grand Final">
-          <img class="pixel" src="images/screenshots/28-grand-final-red-aside.png" width="720" height="480" loading="lazy" decoding="async" alt="Grand Final · Red steps aside. The path to the Hall is yours.">
+        <a class="gallery-photo" data-gallery href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Enlarge image · 32-Badge Trainer Card">
+          <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Horizon Career Summary with 32 of 32 badges and all three qualifications">
         </a>
-        <figcaption><strong>Grand Final</strong> · Red steps aside. The path to the Hall is yours.</figcaption>
+        <figcaption><strong>32-Badge Trainer Card</strong> · The career summary tracks badges, qualifications and World titles.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/29-battle-distortion-world.png" aria-label="Enlarge image · Distortion World">
@@ -90,16 +151,22 @@
         <figcaption><strong>Distortion World</strong> · Face Giratina in the violet rift.</figcaption>
       </figure>
       <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/30-battle-route217-snow.png" aria-label="Enlarge image · Route 217">
-          <img class="pixel" src="images/screenshots/30-battle-route217-snow.png" width="720" height="480" loading="lazy" decoding="async" alt="Route 217 · A snowy encounter on the climb to Snowpoint.">
+        <a class="gallery-photo" data-gallery href="images/screenshots/07-kanto-magnet-train.png" aria-label="Enlarge image · Goldenrod Magnet Train">
+          <img class="pixel" src="images/screenshots/07-kanto-magnet-train.png" width="720" height="480" loading="lazy" decoding="async" alt="The Magnet Train on the tracks above the station counter">
         </a>
-        <figcaption><strong>Route 217</strong> · A snowy encounter on the climb to Snowpoint.</figcaption>
+        <figcaption><strong>Goldenrod Magnet Train</strong> · The Johto platform for the train to Saffron City in Kanto.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/31-steelix-cave-follower.png" aria-label="Enlarge image · Maniac Tunnel">
           <img class="pixel" src="images/screenshots/31-steelix-cave-follower.png" width="720" height="480" loading="lazy" decoding="async" alt="Maniac Tunnel · Even Steelix can follow you underground.">
         </a>
         <figcaption><strong>Maniac Tunnel</strong> · Even Steelix can follow you underground.</figcaption>
+      </figure>
+      <figure>
+        <a class="gallery-photo" data-gallery href="images/screenshots/30-battle-route217-snow.png" aria-label="Enlarge image · Route 217">
+          <img class="pixel" src="images/screenshots/30-battle-route217-snow.png" width="720" height="480" loading="lazy" decoding="async" alt="Route 217 · A snowy encounter on the climb to Snowpoint.">
+        </a>
+        <figcaption><strong>Route 217</strong> · A snowy encounter on the climb to Snowpoint.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/32-floaroma-berry-plot.png" aria-label="Enlarge image · Floaroma Town">
@@ -116,30 +183,6 @@
       <p>Trace the coast to Slateport, ride the Magnet Train or climb Mt. Silver. Legendary encounters scale with your career. Return after a knockout, escape or Teleport to try again. <a href="guide.html#legendaries">Locations and unlocks</a></p>
     </div>
     <div class="gallery">
-      <figure class="gallery-lead">
-        <a class="gallery-photo" data-gallery href="images/screenshots/00-horizon-title.png" aria-label="Enlarge image · Horizon title screen">
-          <img class="pixel" src="images/screenshots/00-horizon-title.png" width="720" height="480" loading="lazy" decoding="async" alt="Pokémon Horizon: World Champion logo above a coastline at dusk">
-        </a>
-        <figcaption><strong>Horizon title screen</strong> · The coastline at dusk.</figcaption>
-      </figure>
-      <figure class="gallery-lead">
-        <a class="gallery-photo" data-gallery href="images/screenshots/01-world-map.png" aria-label="Enlarge image · World Map">
-          <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="World Map menu showing Japan and the route to the Stadium">
-        </a>
-        <figcaption><strong>World Map</strong> · All four regions, the Indigo League and the Stadium on the Japanese archipelago.</figcaption>
-      </figure>
-      <figure class="gallery-lead">
-        <a class="gallery-photo" data-gallery href="images/screenshots/02-world-stadium-plaza.png" aria-label="Enlarge image · World Stadium Plaza">
-          <img class="pixel" src="images/screenshots/02-world-stadium-plaza.png" width="720" height="480" loading="lazy" decoding="async" alt="White stone plaza with a monument and a charter ship">
-        </a>
-        <figcaption><strong>World Stadium Plaza</strong> · The charter pier, Champion Monument and World Stadium banner.</figcaption>
-      </figure>
-      <figure class="gallery-lead">
-        <a class="gallery-photo" data-gallery href="images/screenshots/03-world-stadium-battle.png" aria-label="Enlarge image · Grand Final against Red">
-          <img class="pixel" src="images/screenshots/03-world-stadium-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Champion Red raises a Poké Ball at the beginning of the battle">
-        </a>
-        <figcaption><strong>Grand Final against Red</strong> · Champion Red steps onto the field at Horizon World Stadium.</figcaption>
-      </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/04-johto-goldenrod.png" aria-label="Enlarge image · Goldenrod City, Johto">
           <img class="pixel" src="images/screenshots/04-johto-goldenrod.png" width="720" height="480" loading="lazy" decoding="async" alt="Goldenrod rooftops and the Goldenrod City location banner">
@@ -157,12 +200,6 @@
           <img class="pixel" src="images/screenshots/06-kanto-saffron.png" width="720" height="480" loading="lazy" decoding="async" alt="Saffron City’s paved streets and its location banner">
         </a>
         <figcaption><strong>Saffron City, Kanto</strong> · FireRed streets and the marble Saffron City banner.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/07-kanto-magnet-train.png" aria-label="Enlarge image · Goldenrod Magnet Train">
-          <img class="pixel" src="images/screenshots/07-kanto-magnet-train.png" width="720" height="480" loading="lazy" decoding="async" alt="The Magnet Train on the tracks above the station counter">
-        </a>
-        <figcaption><strong>Goldenrod Magnet Train</strong> · The Johto platform for the train to Saffron City in Kanto.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/08-hoenn-slateport.png" aria-label="Enlarge image · Slateport City, Hoenn">
@@ -183,22 +220,10 @@
         <figcaption><strong>Valley Windworks, Sinnoh</strong> · A still frame of the spinning turbine beside the river.</figcaption>
       </figure>
       <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/11-sinnoh-spear-pillar.png" aria-label="Enlarge image · Spear Pillar, Sinnoh">
-          <img class="pixel" src="images/screenshots/11-sinnoh-spear-pillar.png" width="720" height="480" loading="lazy" decoding="async" alt="Giratina and Cynthia on the rocky summit at Spear Pillar">
-        </a>
-        <figcaption><strong>Spear Pillar, Sinnoh</strong> · Giratina and Cynthia at Spear Pillar, with dialogue about the rift.</figcaption>
-      </figure>
-      <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/12-sinnoh-distortion-world.png" aria-label="Enlarge image · Distortion World, Sinnoh">
           <img class="pixel" src="images/screenshots/12-sinnoh-distortion-world.png" width="720" height="480" loading="lazy" decoding="async" alt="A trainer near a blue node on a rocky platform above a starry void">
         </a>
         <figcaption><strong>Distortion World, Sinnoh</strong> · Stone platforms and glowing routes suspended over a starry void.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Enlarge image · 32-Badge Trainer Card">
-          <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Horizon Career Summary with 32 of 32 badges and all three qualifications">
-        </a>
-        <figcaption><strong>32-Badge Trainer Card</strong> · The career summary tracks badges, qualifications and World titles.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/14-night-snowpoint.png" aria-label="Enlarge image · Snowpoint City at Night">
@@ -246,12 +271,6 @@
         <figcaption><strong>Seafoam Islands B4F</strong> · Articuno on the ice beside the channel.</figcaption>
       </figure>
       <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/21-johto-silver.png" aria-label="Enlarge image · Mt. Silver">
-          <img class="pixel" src="images/screenshots/21-johto-silver.png" width="720" height="480" loading="lazy" decoding="async" alt="Red waits on the snowy summit">
-        </a>
-        <figcaption><strong>Mt. Silver</strong> · Red waits on the snowy summit.</figcaption>
-      </figure>
-      <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/22-hoenn-rayquaza.png" aria-label="Enlarge image · Sky Pillar">
           <img class="pixel" src="images/screenshots/22-hoenn-rayquaza.png" width="720" height="480" loading="lazy" decoding="async" alt="Rayquaza above the clouds">
         </a>
@@ -281,7 +300,48 @@
         </a>
         <figcaption><strong>Stark Mountain</strong> · Heatran in the Magma Stone chamber.</figcaption>
       </figure>
+      <figure>
+        <a class="gallery-photo" data-gallery href="images/screenshots/11-sinnoh-spear-pillar.png" aria-label="Enlarge image · Spear Pillar, Sinnoh">
+          <img class="pixel" src="images/screenshots/11-sinnoh-spear-pillar.png" width="720" height="480" loading="lazy" decoding="async" alt="Giratina and Cynthia on the rocky summit at Spear Pillar">
+        </a>
+        <figcaption><strong>Spear Pillar, Sinnoh</strong> · Giratina and Cynthia at Spear Pillar, with dialogue about the rift.</figcaption>
+      </figure>
     </div>
+    <details class="spoilers">
+      <summary>Show Endgame / Finale Screenshots (Spoilers)</summary>
+      <div class="gallery">
+        <figure class="gallery-lead">
+          <a class="gallery-photo" data-gallery href="images/screenshots/21-johto-silver.png" aria-label="Enlarge image · Mt. Silver">
+            <img class="pixel" src="images/screenshots/21-johto-silver.png" width="720" height="480" loading="lazy" decoding="async" alt="Red waits on the snowy summit">
+          </a>
+          <figcaption><strong>Mt. Silver</strong> · Red waits on the snowy summit.</figcaption>
+        </figure>
+        <figure class="gallery-lead">
+          <a class="gallery-photo" data-gallery href="images/screenshots/02-world-stadium-plaza.png" aria-label="Enlarge image · World Stadium Plaza">
+            <img class="pixel" src="images/screenshots/02-world-stadium-plaza.png" width="720" height="480" loading="lazy" decoding="async" alt="White stone plaza with a monument and a charter ship">
+          </a>
+          <figcaption><strong>World Stadium Plaza</strong> · The charter pier, Champion Monument and World Stadium banner.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/03-world-stadium-battle.png" aria-label="Enlarge image · Grand Final against Red">
+            <img class="pixel" src="images/screenshots/03-world-stadium-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Champion Red raises a Poké Ball at the beginning of the battle">
+          </a>
+          <figcaption><strong>Grand Final against Red</strong> · Champion Red steps onto the field at Horizon World Stadium.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/28-grand-final-red-aside.png" aria-label="Enlarge image · Grand Final">
+            <img class="pixel" src="images/screenshots/28-grand-final-red-aside.png" width="720" height="480" loading="lazy" decoding="async" alt="Grand Final · Red steps aside. The path to the Hall is yours.">
+          </a>
+          <figcaption><strong>Grand Final</strong> · Red steps aside. The path to the Hall is yours.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/27-world-coronation-professors.png" aria-label="Enlarge image · Hall of Champions">
+            <img class="pixel" src="images/screenshots/27-world-coronation-professors.png" width="720" height="480" loading="lazy" decoding="async" alt="Hall of Champions · Oak, Elm, Birch and Rowan gather for your coronation.">
+          </a>
+          <figcaption><strong>Hall of Champions</strong> · Oak, Elm, Birch and Rowan gather for your coronation.</figcaption>
+        </figure>
+      </div>
+    </details>
   </section>
 
   <section id="journey" class="section paper" aria-labelledby="journey-title">
@@ -311,41 +371,14 @@
         <p><a href="guide.html#championship">Qualifications and stadium travel</a></p>
       </div>
       <figure class="feature-photo">
-        <a class="gallery-photo" data-gallery-open href="images/screenshots/03-world-stadium-battle.png" aria-label="Enlarge image · Grand Final against Red">
-          <img class="pixel" src="images/screenshots/03-world-stadium-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Champion Red raises a Poké Ball at the beginning of the battle">
+        <a class="gallery-photo" data-gallery-open href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Enlarge image · 32-Badge Trainer Card">
+          <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Horizon Career Summary with 32 of 32 badges and all three qualifications">
         </a>
-        <figcaption><strong>Grand Final against Red</strong> · Champion Red steps onto the field at Horizon World Stadium.</figcaption>
+        <figcaption><strong>32-Badge Trainer Card</strong> · The career summary tracks badges, qualifications and World titles.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section id="play" class="section paper" aria-labelledby="play-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="play-title">How to play</h2>
-        <p>Use legally obtained dumps of your own cartridges. All patching runs locally.</p>
-      </div>
-      <ul class="steps">
-        <li>
-          <h3>Patch in your browser</h3>
-          <p>The web patcher includes the alpha-2.2.0 patch. Select your US Rev 0 dumps of <strong>Emerald, FireRed, HeartGold and Platinum</strong>. The browser reads one ROM at a time to save memory on phones.</p>
-          <p><a href="patcher.html">Web Patcher</a> · <a href="patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp" download>alpha-2.2.0 HZMP1</a> · <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/alpha-2.2.0/horizon-patcher.html">Offline patcher · alpha-2.2.0</a></p>
-        </li>
-        <li>
-          <h3>Multi-ROM CLI</h3>
-          <p>The Python CLI checks dumps of Emerald, FireRed, HeartGold and Platinum. It can create, inspect and apply HZMP1 bundles. M17.4 uses more <code>SourceCopy</code> references. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
-          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md">Command-line guide</a></p>
-        </li>
-        <li>
-          <h3>Build from source</h3>
-          <p>With the pinned dependencies in place, <code>make release-repro</code> builds twice and compares the ROM and ELF byte for byte. The build also runs in Docker.</p>
-          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/build-and-release.md">Build and Docker guide</a></p>
-        </li>
-      </ul>
-      <p>For offline play, use the standalone download from the Public Alpha kit. Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0 save, <a href="patcher.html#saves">check and copy your .sav/.srm</a>, then choose Continue.</p>
-      <div class="checksum"><strong>alpha-2.2.0 · ROM SHA-256</strong><code>1b5448ee90b1c36f100f544ae63edac08c6689be99cc8c0d0a7fbc22f572b9ad</code></div>
-    </div>
-  </section>
 </main>
 <dialog class="lightbox" data-lightbox aria-labelledby="lightbox-caption">
   <div class="lightbox-controls">
@@ -368,6 +401,7 @@
       <p>An unofficial, non-commercial fan project. We distribute a patch without complete ROMs. It copies data from your verified dumps and includes compiled Horizon changes, adapted maps and tilesets. Short sequences can still match cartridge data. ROMs and saves stay with you.</p>
     </div>
     <div class="footer-links">
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml">Report a bug</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/CREDITS.md">Credits</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/LICENSE">License</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion">GitHub</a>

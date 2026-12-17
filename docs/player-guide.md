@@ -2,6 +2,14 @@
 
 Choose Johto or Kanto, then visit the other regions with your original team. The **alpha-2.2.0 Public Alpha** spans 1,354 maps and 32 Gyms. The game is in English. Use the [four-ROM patcher](multirom-patcher.md) and bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
 
+## Emulator settings
+
+Open the `.gba` in standalone mGBA (tested) and choose **New Game** for a fresh start. You can also import the file into Delta on iOS or use RetroArch with the mGBA core.
+
+In mGBA, let the emulator detect the save hardware and use the host's local clock for day and night. VBA-M is another option with GBA RTC and Flash size overrides. If your emulator or flashcart needs manual settings, choose **Flash 128 KiB (1 Mbit)** and enable RTC. Use the in-game Save command for portable progress.
+
+Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0. Close the emulator and back up your .sav or .srm. Check it in the local inspector, then download the unchanged copy as pokemon-horizon-world-champion-alpha-2.2.0.sav. Place it beside the matching .gba or import it and choose Continue. Confirm your party and badges before saving again. Both 128 KiB and 128 KiB plus 16 RTC bytes are supported.
+
 ## Choose a home region
 
 Choose **New Game** at the animated Horizon title screen to meet Professor Oak
@@ -69,16 +77,17 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Completing the Pokédex
 
-**484/484 National and 209/209 Hoenn** are obtainable in one save. The [linked Pokédex audit](gba-m16-parity-evidence.md#m168-verification-matrix) checks all 81 starter combinations with both Dojo choices.
+**484/493 Gen I–IV species and 209/209 Hoenn entries** are obtainable in one save. The [linked Pokédex audit](gba-m16-parity-evidence.md#m168-verification-matrix) checks all 81 starter combinations with both Dojo choices.
 
 - Talk to Bill and Bebe about Eevee, and leave room for Riley’s Riolu Egg and Cynthia’s Togepi Egg. Revisit the labs later to adopt the other starters.
-- Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime. League Marts stock the Linking Cord for trade evolutions. Look for the Prism Scale at an evolution-item counter for Feebas.
+- Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
+- Every normal regional Poké Mart stocks the Linking Cord for trade evolutions from four badges (T ≥ 21). The Celadon, Goldenrod and Veilstone Department Stores sell it immediately alongside trade-evolution items and stones. League Marts also carry it. Look for the Prism Scale at an evolution-item counter for Feebas.
 - **M17.3** protects all seven fossils and the Odd Keystone from sale and disposal. If you lost a Root or Claw Fossil on an older save, ask the Fossil Maniac in the tunnel behind his Route 114 house. He replaces one previously collected fossil per visit, unless Devon is reviving it or you already registered its Pokémon. Check items held by Pokémon in PC boxes and Day Care first.
 - Before releasing your last starter, revived fossil Pokémon, Porygon or Riolu, evolve it for the Pokédex or breed a spare once it can breed.
 - If you lose a gift fossil before getting its Pokémon, ask the giver again at Mt. Moon (Helix or Dome), Pewter Museum (Old Amber) or Oreburgh Mining Museum (Skull or Armor). Return to Route 208 for a lost Odd Keystone while you still need Spiritomb. Celadon Department Store 4F sells all nine Incenses and the Ice Stone.
 - Level up Eevee in Eterna Forest for Leafeon or on Route 217 for Glaceon. The Moss Rock and Ice Rock take priority over friendship, even if Eevee would otherwise evolve into Espeon or Umbreon. Try Magneton and Nosepass at Mt. Coronet for Magnezone and Probopass.
 
-**v2.1 backlog.** Dedicated Mythical Island quests are planned for Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin and Arceus. These nine are excluded from the current completion targets.
+**Planned for Beta 3.0.0.** Dedicated Mythical Island quests are planned for Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin and Arceus. These nine are excluded from the current completion targets.
 
 ## Itemfinder and ground items
 
@@ -141,12 +150,6 @@ Only a catch retires a Legendary. After a KO, escape or Teleport, leave the enco
 Earn all three qualifications in any order by defeating **Red** on Mt. Silver, **Wallace** in the Hoenn League, and **Cynthia** in the Sinnoh League. The shared Indigo League is part of the Johto and Kanto career. The Stadium qualification for that part of the world comes from Red. With all three qualifications, `T` becomes 78. Speak to a World Championship Envoy at one of the four harbors or Indigo Plateau to charter to the island. Use the lobby to heal and prepare, then register for the bracket.
 
 Win the Grand Final and Red steps aside. Walk through the open door to meet Oak, Elm, Birch and Rowan. If your Bag is full, make space and return for the reward. Come back to defend your title.
-
-## Emulator settings
-
-Use standalone mGBA for the tested GBA runtime. Let it detect the save hardware and use the host's local clock for day and night. VBA-M is another option with GBA RTC and Flash size overrides. If your emulator or flashcart needs manual settings, choose **Flash 128 KiB (1 Mbit)** and enable RTC. Use the in-game Save command for portable progress.
-
-Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0. Close the emulator and back up your .sav or .srm. Check it in the local inspector, then download the unchanged copy as pokemon-horizon-world-champion-alpha-2.2.0.sav. Place it beside the matching .gba or import it and choose Continue. Confirm your party and badges before saving again. Both 128 KiB and 128 KiB plus 16 RTC bytes are supported.
 
 ## Troubleshooting FAQ
 

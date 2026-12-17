@@ -4,13 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Build Pokémon Horizon: World Champion alpha-2.2.0 in your browser from your own cartridge dumps.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#112923">
   <title>Web Patcher · Pokémon Horizon: World Champion</title>
   <link rel="canonical" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher.html">
   <link rel="alternate" hreflang="en" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher.html">
   <link rel="alternate" hreflang="de" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html">
   <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://auda29.github.io/pokemon-horizon-world-champion/patcher.html">
+  <meta property="og:title" content="Web Patcher · Pokémon Horizon: World Champion">
+  <meta property="og:description" content="Build Pokémon Horizon: World Champion alpha-2.2.0 in your browser from your own cartridge dumps.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pokémon Horizon: World Champion — 4 regions, 32 badges, 1 save. A golden sun over the sea.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Web Patcher · Pokémon Horizon: World Champion">
+  <meta name="twitter:description" content="Build Pokémon Horizon: World Champion alpha-2.2.0 in your browser from your own cartridge dumps.">
+  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion — 4 regions, 32 badges, 1 save. A golden sun over the sea.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site.css">
   <script defer src="language.js"></script>
   <script type="module" src="patcher-app.js"></script>
@@ -49,7 +67,7 @@
       <p id="patcher-unsupported" hidden>Open this HTTPS page in a browser with Web Crypto support.</p>
       <div id="patcher" data-ui hidden>
         <section id="hzmp-panel" aria-labelledby="rom-title">
-          <p class="patcher-mode-info">Choose all four US Rev 0 cartridge dumps (Emerald, FireRed, HeartGold and Platinum). Extract ZIP files first and use full, untrimmed .nds files. The official alpha-2.2.0 Multi-ROM patch is loaded automatically and verified by SHA-256.</p>
+          <p class="patcher-mode-info">Choose all four US Rev 0 cartridge dumps (Emerald, FireRed, HeartGold and Platinum). Extract ZIP files first and use full, untrimmed .nds files. The official alpha-2.2.0 Multi-ROM patch downloads when you build and is verified by SHA-256.</p>
           <div class="patcher-workspace" id="patcher-workspace">
             <section aria-labelledby="rom-title">
               <div class="patcher-rom-heading">
@@ -62,11 +80,11 @@
               <section id="patch-section" aria-labelledby="patch-title">
                 <h2 id="patch-title">HZMP1 patch</h2>
                 <div class="patch-file" id="hosted-patch-card">
-                  <strong>Official alpha-2.2.0 Multi-ROM patch included</strong>
+                  <strong>Official alpha-2.2.0 Multi-ROM patch</strong>
                   <p class="patch-file-detail"><a href="patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp" download>pokemon-horizon-world-champion-alpha-2.2.0.hzmp</a> · 9,304,560 bytes</p>
                   <p class="patch-file-detail">Patch SHA-256 <code>bc3d33a44d1982d4919a232834d4aa750a9c3b943e8eb3eec1e59c72a9f25337</code></p>
                   <p class="patch-file-detail">M17.4 uses more <code>SourceCopy</code> references. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
-                  <p class="patch-file-badge" data-state="ok" role="status">Included · Ready</p>
+                  <p class="patch-file-badge" data-state="ok" role="status">Patch included · downloads when you build</p>
                 </div>
               </section>
               <section class="patcher-output" aria-labelledby="output-title">
@@ -76,6 +94,9 @@
                 <progress id="patch-progress" aria-label="Build progress" hidden></progress>
                 <button class="button" id="assemble" type="button" disabled></button>
                 <a class="button" id="patch-download" hidden></a>
+                <h3>After building your game</h3>
+                <p>Open <code>pokemon-horizon-world-champion-alpha-2.2.0.gba</code> in <strong>mGBA</strong> (tested) and choose <strong>New Game</strong>. You can also import the file into Delta on iOS or load it in RetroArch with the mGBA core.</p>
+                <p><a href="guide.html#emulator">Emulator setup</a> · <a href="#saves">Migrate an existing save</a></p>
               </section>
             </div>
           </div>
@@ -97,7 +118,7 @@
         </template>
       </div>
       <section class="patcher-saves" id="saves" aria-labelledby="saves-title">
-        <h2 id="saves-title">Inspect and rename a save</h2>
+        <h2 id="saves-title">Already playing Horizon? Migrate your save</h2>
         <div>
           <p>Save in-game in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0, close your emulator and back up the original. Select a 128 KiB FLASH1M save, optionally with a 16-byte RTC footer.</p>
           <label class="save-picker">Battery save (.sav/.srm)
@@ -125,6 +146,7 @@
       <p>An unofficial, non-commercial fan project. We distribute a patch without complete ROMs. It copies data from your verified dumps and includes compiled Horizon changes, adapted maps and tilesets. Short sequences can still match cartridge data. ROMs and saves stay with you.</p>
     </div>
     <div class="footer-links">
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml">Report a bug</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/CREDITS.md">Credits</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/LICENSE">License</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion">GitHub</a>

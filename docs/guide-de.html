@@ -10,6 +10,24 @@
   <link rel="alternate" hreflang="en" href="https://auda29.github.io/pokemon-horizon-world-champion/guide.html">
   <link rel="alternate" hreflang="de" href="https://auda29.github.io/pokemon-horizon-world-champion/guide-de.html">
   <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/pokemon-horizon-world-champion/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://auda29.github.io/pokemon-horizon-world-champion/guide-de.html">
+  <meta property="og:title" content="Spieler-Guide · Pokémon Horizon: World Champion">
+  <meta property="og:description" content="Spieler-Guide. Eine durchgehende Trainerreise durch Johto, Kanto, Hoenn und Sinnoh auf dem Game Boy Advance.">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Spieler-Guide · Pokémon Horizon: World Champion">
+  <meta name="twitter:description" content="Spieler-Guide. Eine durchgehende Trainerreise durch Johto, Kanto, Hoenn und Sinnoh auf dem Game Boy Advance.">
+  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site.css">
   <script defer src="language.js"></script>
   <script defer src="site.js"></script>
@@ -39,7 +57,7 @@
       <div class="hero-copy">
         <h1 id="guide-title">Spieler-Guide</h1>
         <p>Starte in Johto oder Kanto. Erkunde mit deinem Team 1.354 Karten, vervollständige deinen Pokédex und tritt im Horizon World Stadium an. Dieser Guide begleitet dich durch die englischsprachige Public Alpha (alpha-2.2.0).</p>
-        <p><a href="#start">Zu den ersten Schritten</a></p>
+        <p><a href="#emulator">Emulator und Spielstand</a> · <a href="#start">Zu den ersten Schritten</a></p>
       </div>
       <figure class="hero-photo">
         <a class="gallery-photo" data-gallery href="images/screenshots/01-world-map.png" aria-label="Bild vergrößern · Weltkarte">
@@ -54,6 +72,7 @@
       <nav class="guide-nav" aria-label="Abschnitte im Guide">
         <h2 class="guide-nav-title">Inhalt</h2>
         <ul>
+        <li><a href="#emulator">Emulator und Spielstand</a></li>
         <li><a href="#start">Die ersten Schritte</a></li>
         <li><a href="#travel">Reisen und Karten</a></li>
         <li><a href="#walkthrough">Weg durch die vier Regionen</a></li>
@@ -63,26 +82,34 @@
         <li><a href="#itemfinder">Itemradar und Fundstücke</a></li>
         <li><a href="#legendaries">Legendäre und besondere Begegnungen</a></li>
         <li><a href="#championship">Die Weltmeisterschaft</a></li>
-        <li><a href="#emulator">Emulator und Spielstand</a></li>
         <li><a href="#faq">Häufige Fragen</a></li>
         </ul>
       </nav>
       <div class="guide-content">
+        <section id="emulator" aria-labelledby="emulator-title">
+          <h2 id="emulator-title">Emulator und Spielstand</h2>
+          <p>Öffne die .gba-Datei in mGBA (getestet) und wähle für eine neue Reise <strong lang="en">New Game</strong>. Alternativ kannst du die Datei in Delta auf iOS importieren oder den mGBA-Kern in RetroArch verwenden.</p>
+          <p>Lass mGBA den Speichertyp automatisch erkennen und aktiviere die Echtzeituhr (RTC) für Tag und Nacht. Falls dein Emulator oder deine Flashcart eine manuelle Einstellung braucht, wähle <strong>FLASH1M (128 KiB)</strong>. VBA-M bietet ebenfalls Einstellungen für RTC und Flash-Größe.</p>
+          <p>Speichere in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 oder alpha-2.1.0 über START → SAVE. Schließe den Emulator und sichere deine .sav oder .srm. Prüfe sie lokal und lade die unveränderte Kopie als <code>pokemon-horizon-world-champion-alpha-2.2.0.sav</code> herunter. Lege sie neben die gleichnamige .gba oder importiere sie und wähle Continue. Prüfe Team und Orden vor dem nächsten Speichern. Unterstützt werden 128 KiB mit oder ohne 16 zusätzliche RTC-Bytes.</p>
+          <p><a href="patcher-de.html#saves">Spielstand prüfen und umbenennen</a></p>
+          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/save-compatibility.md">Spielstände und Migration auf Englisch</a> · <a href="patcher-de.html">Web-Patcher</a></p>
+        </section>
+
         <section id="start" aria-labelledby="start-title">
           <h2 id="start-title">Die ersten Schritte</h2>
           <p>Starte über <strong lang="en">New Game</strong> am neuen Horizon-Titelbildschirm und lerne Professor Eich und Pikachu kennen. Nach der Namenswahl fragt Eich, ob deine Reise in Johto oder Kanto beginnen soll. Beide Starts führen in dieselbe Vier-Regionen-Karriere.</p>
           <ul>
-          <li><strong>Johto.</strong> Du beginnst im Obergeschoss in Neuborkia. Professor Lind bietet Endivie, Feurigel oder Karnimani an. Auf dem Weg zum ersten Arenakampf gegen Falk in Viola City erledigst du den Auftrag um das Rätsel-Ei.</li>
-          <li><strong>Kanto.</strong> Du beginnst im Obergeschoss des dritten Hauses in Alabastia. Professor Eich bietet Bisasam, Glumanda oder Schiggy an und gibt dir den Pokédex. Rocko in Marmoria City ist deine erste Arena-Herausforderung.</li>
+          <li><strong>Johto.</strong> Du beginnst im Obergeschoss in Neuborkia (New Bark Town). Professor Lind bietet Endivie, Feurigel oder Karnimani an. Auf dem Weg zum ersten Arenakampf gegen Falk in Viola City (Violet City) erledigst du den Auftrag um das Rätsel-Ei.</li>
+          <li><strong>Kanto.</strong> Du beginnst im Obergeschoss des dritten Hauses in Alabastia (Pallet Town). Professor Eich bietet Bisasam, Glumanda oder Schiggy an und gibt dir den Pokédex. Rocko in Marmoria City (Pewter City) ist deine erste Arena-Herausforderung.</li>
           </ul>
         </section>
 
         <section id="travel" aria-labelledby="travel-title">
           <h2 id="travel-title">Reisen und Karten</h2>
-          <p>Besuche fünf neue Flugziele im Freien. Dazu gehören der Silberberg, das Kampf-, Überlebens- und Erholungsareal sowie die Nordseite der Sinnoh-Liga. Der Südeingang allein schaltet den nördlichen Landeplatz noch nicht frei.</p>
+          <p>Besuche fünf neue Flugziele im Freien. Dazu gehören der Silberberg (Mt. Silver), das Kampf-, Überlebens- und Erholungsareal sowie die Nordseite der Sinnoh-Liga. Der Südeingang allein schaltet den nördlichen Landeplatz noch nicht frei.</p>
           <ul>
-          <li><strong>Fähren.</strong> Hol nach insgesamt vier Orden den Reisepass beim Professor deiner Heimatregion. Die Fähren fahren ab Oliviana, Orania, Graphitport und Fleetburg. Deine erste Überfahrt führt dich in den Auftakt der Zielregion. Sprich dort beim ersten Besuch mit dem Hafenpersonal, damit die Fähre dich später direkt zum Hafen bringt. Solange ein lokaler Weg versperrt ist, kann dir der Gastgeber im Gästehaus bei der Rückreise in eine bereits erreichte Region helfen.</li>
-          <li><strong>Magnetzug.</strong> Der Zug fährt in beide Richtungen zwischen Dukatia City und Saffronia City. Repariere das Kraftwerk in Kanto und bring der Nachahmerin eine Poképuppe aus dem Kaufhaus von Prismania City. Dafür erhältst du den separaten Zugfahrschein (<span lang="en">Train Pass</span>).</li>
+          <li><strong>Fähren.</strong> Hol nach insgesamt vier Orden den Reisepass beim Professor deiner Heimatregion. Die Fähren fahren ab Oliviana (Olivine City), Orania (Vermilion City), Graphitport (Slateport City) und Fleetburg (Canalave City). Deine erste Überfahrt führt dich in den Auftakt der Zielregion. Sprich dort beim ersten Besuch mit dem Hafenpersonal, damit die Fähre dich später direkt zum Hafen bringt. Solange ein lokaler Weg versperrt ist, kann dir der Gastgeber im Gästehaus bei der Rückreise in eine bereits erreichte Region helfen.</li>
+          <li><strong>Magnetzug.</strong> Der Zug fährt in beide Richtungen zwischen Dukatia City (Goldenrod City) und Saffronia City (Saffron City). Repariere das Kraftwerk in Kanto und bring der Nachahmerin eine Poképuppe aus dem Kaufhaus von Prismania City (Celadon City). Dafür erhältst du den separaten Zugpass (Train Pass).</li>
           <li><strong>Weltkarte und Fliegen.</strong> Öffne jederzeit <strong lang="en">START → WORLD MAP</strong>. Drücke <strong>SELECT</strong> in der PokéNav-Regionskarte oder der Flugkarte, um zur Weltkarte zu wechseln. Von dort kannst du alle vier Regionskarten öffnen. Fliegen funktioniert mit der Feldaktion, dem passenden Orden und einem freigeschalteten Ziel in deiner aktuellen Region.</li>
           </ul>
           <p>Der Trainerpass zählt alle 32 Orden. Auf der Rückseite siehst du die regionalen Zahlen und deinen Karrierefortschritt.</p>
@@ -98,10 +125,10 @@
           <h2 id="walkthrough-title">Weg durch die vier Regionen</h2>
           <p>Mit M9 kamen 102 Karten für Dungeons und das Nachspiel hinzu. M10 umfasste fünf überarbeitete Karten und 42 Runden regionaler Verbesserungen. M12 korrigierte Wegsperren, Begegnungen mit Wachen, Feldhindernisse und Kraxler-Wände in Sinnoh. M13 verbesserte Dialoge, Blickrichtungen am Tresen und Animationen für Treppen, PCs, Aufzüge, Rolltreppen und Türen.</p>
           <ul>
-            <li><strong>Johto.</strong> Bring das Ei zu Lind. Reise über Viola City, Azalea City und Dukatia City nach Teak City. Wecke die drei Bestien in der Turmruine. Hole in Anemonia City die Medizin für Amphi. Schließe See des Zorns, Rocket-Versteck und Radioturm ab. Bestehe Sandras Prüfung in der Drachenhöhle und reise über die Tohjo-Fälle und die Siegesstraße zum Indigo-Plateau.</li>
+            <li><strong>Johto.</strong> Bring das Ei zu Lind. Reise über Viola City, Azalea City und Dukatia City nach Teak City (Ecruteak City). Wecke die drei Bestien in der Turmruine. Hole in Anemonia City die Medizin für Amphi. Schließe See des Zorns, Rocket-Versteck und Radioturm ab. Bestehe Sandras Prüfung in der Drachenhöhle und reise über die Tohjo-Fälle und die Siegesstraße zum Indigo-Plateau.</li>
             <li><strong>Kanto.</strong> Gehe durch den Vertania-Wald zu Rocko und über den Mondberg nach Azuria City. Besuche das Kap. Folge den Arenen in Orania, Prismania, Fuchsania und Saffronia. Besorge die Spule für das Kraftwerk und besuche den Radioturm in Lavandia. Schließe die Zinnoberinsel und Vertania City ab. Mit je acht Orden aus Kanto und Johto und dem Indigo-Sieg führt Route 28 zu Rot auf dem Silberberg.</li>
             <li><strong>Hoenn.</strong> Besuche Birk als Gasttrainer. Reise von Metarost über Faustauhaven und Graphitport nach Malvenfroh und Bad Lavastadt. Kehre zu Norman nach Blütenburg zurück und folge dem Weg über Baumhausen ans Meer. Verfolge Magma und Aqua, tauche zur Tiefseehöhle, rette Xeneroville und besiege Wassili in Prachtpolis.</li>
-            <li><strong>Sinnoh.</strong> Beginne in Zweiblattdorf am See der Wahrheit. Besuche Eibe und reise über Jubelstadt nach Erzelingen. Befreie das Windkraftwerk, erreiche Ewigenau und folge Team Galaktik zu den Seen und ins Hauptquartier in Schleiede. Steige zur Speersäule auf, folge Cynthia durch die Zerrwelt und melde dich bei Eibe in Sandgemme. Schließe Sonnewik und die Liga ab. Nach Cynthia kannst du Route 224 erkunden und von Blizzach zur Kampfzone mit den Routen 225–230 fahren.</li>
+            <li><strong>Sinnoh.</strong> Beginne in Zweiblattdorf am See der Wahrheit. Besuche Eibe und reise über Jubelstadt (Jubilife City) nach Erzelingen. Befreie das Windkraftwerk, erreiche Ewigenau und folge Team Galaktik zu den Seen und ins Hauptquartier in Schleiede (Veilstone City). Steige zur Speersäule auf, folge Cynthia durch die Zerrwelt (Distortion World) und melde dich bei Eibe in Sandgemme. Schließe Sonnewik und die Liga ab. Nach Cynthia kannst du Route 224 erkunden und von Blizzach (Snowpoint City) zur Kampfzone mit den Routen 225–230 fahren.</li>
           </ul>
         </section>
 
@@ -155,17 +182,17 @@
 
         <section id="pokedex" aria-labelledby="pokedex-title">
           <h2 id="pokedex-title">Vervollständige deinen Pokédex</h2>
-          <p><strong>M16 · 484/484 im Nationaldex und 209/209 im Hoenn-Dex.</strong> Beide Ziele sind mit einem Spielstand erreichbar. Das gilt für alle 81 Starterkombinationen und beide Entscheidungen im Kampf-Dojo.</p>
+          <p><strong>Jetzt erhältlich sind 484/493 Pokémon der Generationen I–IV und 209/209 Einträge im Hoenn-Dex.</strong> Beide Ziele sind mit einem Spielstand erreichbar. Das gilt für alle 81 Starterkombinationen und beide Entscheidungen im Kampf-Dojo.</p>
           <ul>
             <li>Besuche die Labore später erneut, um die anderen Starter zu adoptieren. Halte Plätze für Geschenke und Eier von Bill, Lana, Urs und Cynthia frei. Zu den sechs Tauschangeboten im Spiel gehört Abra gegen Pantimos.</li>
-            <li>Für Tauschentwicklungen gibt es das Verbindungskabel (Linking Cord) im Liga-Markt. Suche für Barschwa am Schalter für Entwicklungsitems nach der Schönschuppe (Prism Scale).</li>
+            <li>Ab vier Orden (T ≥ 21) verkauft jeder normale regionale Pokémon-Markt das Verbindungskabel (Linking Cord) für Tauschentwicklungen. In den Kaufhäusern von Prismania City, Dukatia City und Schleiede gibt es das Kabel sofort neben Tauschitems und Entwicklungssteinen. Auch die Liga-Märkte führen es. Suche für Barschwa am Schalter für Entwicklungsitems nach der Schönschuppe (Prism Scale).</li>
             <li><strong>Ab M17.3</strong> sind alle sieben Fossilien und der Spiritkern vor Verkauf und Wegwerfen geschützt. Bring das Wurzel- und das Klauenfossil zu Devon in Metarost City (2F), die anderen fünf ins Museum in Marmoria City oder Erzelingen.</li>
             <li>Auf einem älteren Spielstand ein Wurzel- oder Klauenfossil verloren? Der Fossilienmaniac im Tunnel hinter seinem Haus auf Route 114 ersetzt dir pro Gespräch ein bereits eingesammeltes Fossil, solange Devon es nicht gerade wiederbelebt und du das Pokémon noch nicht im Pokédex als gefangen registriert hast. Prüfe auch die getragenen Items in PC-Boxen und in der Pension.</li>
             <li>Bevor du deinen letzten Starter, dein letztes wiederbelebtes Fossil-Pokémon, Porygon oder Riolu freilässt, entwickle es für den Pokédex oder züchte Nachwuchs, sobald es dazu in der Lage ist.</li>
             <li>Hast du den Spiritkern oder ein geschenktes Fossil vor Abschluss der Aufgabe verloren? Hol dir Ersatz beim ursprünglichen Geber. Alle neun Rauch-Items und den Eisstein kannst du im Kaufhaus von Prismania City (4F) nachkaufen.</li>
             <li>Lass Evoli im Ewigwald für Folipurba oder auf Route 217 für Glaziola ein Level aufsteigen. Moos- und Eisfelsen haben auch bei maximaler Freundschaft Vorrang. Am Kraterberg entwickeln sich Magneton und Nasgnet weiter.</li>
           </ul>
-          <p><strong>Für v2.1 geplant.</strong> Eigene Inselquests für Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin und Arceus folgen später. Diese neun Mysteriösen Pokémon zählen für keines der beiden Ziele.</p>
+          <p><strong>Für Beta 3.0.0 geplant.</strong> Eigene Inselquests für Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin und Arceus folgen später. Diese neun Mysteriösen Pokémon zählen für keines der beiden Ziele.</p>
         </section>
 
         <section id="itemfinder" aria-labelledby="itemfinder-title">
@@ -227,7 +254,7 @@
 
         <section id="championship" aria-labelledby="championship-title">
           <h2 id="championship-title">Die Weltmeisterschaft</h2>
-          <p>Besiege <strong>Rot am Silberberg</strong>, <strong>Wassili in der Hoenn-Liga</strong> und <strong>Cynthia in der Sinnoh-Liga</strong>. Die Reihenfolge ist frei. In Johto und Kanto gehört die gemeinsame Indigo-Liga zum Weg nach Silberberg. Die Qualifikation fürs Stadion erhältst du mit dem Sieg über Rot.</p>
+          <p>Besiege <strong>Rot am Silberberg</strong>, <strong>Wassili in der Hoenn-Liga</strong> und <strong>Cynthia in der Sinnoh-Liga</strong>. Die Reihenfolge ist frei. In Johto und Kanto führt der Weg über die gemeinsame Indigo-Liga zum Silberberg (Mt. Silver). Die Qualifikation fürs Stadion erhältst du mit dem Sieg über Rot.</p>
           <p>Mit drei Qualifikationen steigt der Ziellevel auf 78. Sprich mit einem Weltmeisterschafts-Gesandten an einem der vier Häfen oder am Indigo-Plateau, um zur Stadioninsel zu fahren. Heile dein Team in der Lobby, bereite es vor und melde dich am Turnierschalter an.</p>
           <p>Nach deinem Finalsieg macht Rot den Weg frei. In der Ruhmeshalle feiern die Professoren Eich, Lind, Birk und Eibe deinen Sieg. Später kannst du deinen Titel verteidigen.</p>
           <figure class="guide-photo">
@@ -238,13 +265,6 @@
           </figure>
         </section>
 
-        <section id="emulator" aria-labelledby="emulator-title">
-          <h2 id="emulator-title">Emulator und Spielstand</h2>
-          <p>Die GBA-Version wurde mit mGBA getestet. Lass mGBA den Speichertyp automatisch erkennen und aktiviere die Echtzeituhr (RTC) für Tag und Nacht. Falls dein Emulator oder deine Flashcart eine manuelle Einstellung braucht, wähle <strong>FLASH1M (128 KiB)</strong>. VBA-M bietet ebenfalls Einstellungen für RTC und Flash-Größe.</p>
-          <p>Speichere in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 oder alpha-2.1.0 über START → SAVE. Schließe den Emulator und sichere deine .sav oder .srm. Prüfe sie lokal und lade die unveränderte Kopie als <code>pokemon-horizon-world-champion-alpha-2.2.0.sav</code> herunter. Lege sie neben die gleichnamige .gba oder importiere sie und wähle Continue. Prüfe Team und Orden vor dem nächsten Speichern. Unterstützt werden 128 KiB mit oder ohne 16 zusätzliche RTC-Bytes.</p>
-          <p><a href="patcher-de.html#saves">Spielstand prüfen und umbenennen</a></p>
-          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/save-compatibility.md">Spielstände und Migration auf Englisch</a> · <a href="patcher-de.html">Web-Patcher</a></p>
-        </section>
         <section id="faq" aria-labelledby="faq-title">
           <h2 id="faq-title">Häufige Fragen</h2>
           <details class="encounter"><summary>Warum wird das Abbild abgelehnt?</summary><p>Prüfe Spielcode, US Rev 0, Größe und SHA-1 im Steckplatz. Entpacke Archive. Stimmt der Header, aber nicht der Hash, lies das Modul neu und unverändert aus. Beide angegebenen Platin-Signaturen funktionieren.</p></details>
@@ -252,7 +272,7 @@
           <details class="encounter"><summary>Warum scheitert der Patch?</summary><p>Patcher und HZMP1 müssen beide alpha-2.2.0 anzeigen. Nutze die Dateien im Release-Paket, wenn die öffentliche Seite eine andere Version zeigt. Verwende einen aktuellen Desktop-Browser mit Web Crypto und Deflate.</p></details>
           <details class="encounter"><summary>Warum fehlt Continue?</summary><p>Schließe den alten Emulator und prüfe den Speicherordner und doppelte Endungen wie .sav.sav. Importiere bei Bedarf die Speicherdatei. Bewahre Sicherungen auf. Emulator-Schnellstände und Smaragd-Spielstände enthalten keine übertragbare Horizon-Karriere.</p></details>
           <details class="encounter"><summary>Warum ist eine Feldaktion gesperrt?</summary><p>Prüfe den Orden der Zielregion in der <a href="#actions">Ordenstabelle</a> und ob du die Aktion erhalten hast. Fliegen bleibt regional. Nutze den Reisepass für Fähren und den separaten Zugpass für den Magnetzug.</p></details>
-          <details class="encounter"><summary>Warum ist das Stadion gesperrt?</summary><p>Prüfe die Trainerkarte auf Rot, Wassili und Cynthia. Die Indigo-Liga allein ersetzt den Sieg über Rot nicht. Besuche nach allen drei Siegen einen Gesandten im Hafen oder am Indigo-Plateau.</p></details>
+          <details class="encounter"><summary>Warum ist das Stadion gesperrt?</summary><p>Prüfe den Trainerpass auf Rot, Wassili und Cynthia. Die Indigo-Liga allein ersetzt den Sieg über Rot nicht. Besuche nach allen drei Siegen einen Gesandten im Hafen oder am Indigo-Plateau.</p></details>
         </section>
 
       </div>
@@ -280,6 +300,7 @@
       <p>Inoffizielles, nicht kommerzielles Fanprojekt. Wir stellen einen Patch ohne vollständige ROMs bereit. Er kopiert Daten aus deinen geprüften Modulabbildern und enthält kompilierte Horizon-Änderungen, angepasste Karten und Grafiksets. Kurze Bytefolgen können weiterhin mit den Moduldaten übereinstimmen. ROMs und Spielstände bleiben bei dir.</p>
     </div>
     <div class="footer-links">
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml">Fehler melden</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/CREDITS.md">Mitwirkende</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/LICENSE">Lizenz</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion">GitHub</a>

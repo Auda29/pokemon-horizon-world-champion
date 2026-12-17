@@ -933,8 +933,8 @@ const messages = {
     readFiles: "ROMs werden gelesen …",
     assemble: "ROM wird erstellt und per SHA-256 geprüft …",
     done: "SHA-256 bestätigt. Deine ROM ist bereit.",
-    download: "Verifizierte ROM herunterladen",
-    action: "ROM erstellen",
+    download: "Geprüfte .gba herunterladen",
+    action: "GBA-Spiel erstellen",
   },
   en: {
     choose: "Choose file",
@@ -964,8 +964,8 @@ const messages = {
     readFiles: "Reading ROMs…",
     assemble: "Building the ROM and verifying SHA-256…",
     done: "SHA-256 verified. Your ROM is ready.",
-    download: "Download verified ROM",
-    action: "Build ROM",
+    download: "Download verified .gba",
+    action: "Build my GBA game",
   },
 };
 

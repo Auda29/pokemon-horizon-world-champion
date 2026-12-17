@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 10
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      commit: ${{ steps.version.outputs.commit }}
+      sums: ${{ steps.checksums.outputs.sums }}
     env:
       RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
     steps:
@@ -58,7 +60,9 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '20'
+          node-version: '22'
+      - name: Install Pillow for graphics tests
+        run: python3 -m pip install --no-cache-dir --only-binary=":all:" Pillow==11.1.0
       - name: Validate release tag and manifests
         id: version
         run: |
@@ -67,18 +71,22 @@ jobs:
             exit 1
           fi
           python3 -B -S tools/release_ci.py prepare --tag "$RELEASE_TAG"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           printf 'tag=%s\n' "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
       - name: Run asset-free checks
         run: |
           python3 tools/gba_check.py
-          python3 -B -S -m unittest discover -s tests -v
+          python3 -B -m unittest discover -s tests -v
           make patcher-check
           python3 tools/gba_release.py verify-manifest
       - name: Package tools
         run: python3 -B -S tools/release_ci.py package --tag "$RELEASE_TAG" --out-dir "$RUNNER_TEMP/horizon-release-kit"
       - name: Verify package checksums
+        id: checksums
         working-directory: ${{ runner.temp }}/horizon-release-kit
-        run: sha256sum -c SHA256SUMS.txt
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          echo "sums=$(sha256sum SHA256SUMS.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: horizon-release-tools
@@ -103,16 +111,40 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.package.outputs.tag }}
+          PACKAGE_SHA: ${{ needs.package.outputs.commit }}
+          SUMS_SHA: ${{ needs.package.outputs.sums }}
         run: |
-          sha256sum -c SHA256SUMS.txt
+          set -euo pipefail
+          echo "$SUMS_SHA  SHA256SUMS.txt" | sha256sum -c -
+          stem="pokemon-horizon-world-champion-$RELEASE_TAG"
+          assets=(RELEASE_NOTES.md horizon-patcher.html multirom-inputs.json
+                  "$stem-tools.tar.gz" "$stem-tools.zip" "$stem.hzmp" "release-$RELEASE_TAG.json")
+          diff -u <(printf '%s\n' "${assets[@]}" | LC_ALL=C sort) <(cut -c67- SHA256SUMS.txt)
+          sha256sum -c --strict SHA256SUMS.txt
+          assets+=(SHA256SUMS.txt)
+
+          verify_tag() {
+            local ref="refs/tags/$RELEASE_TAG" refs commit
+            refs=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GH_REPO.git" "$ref" "$ref^{}")
+            commit=$(awk -v ref="$ref" '$2 == ref {tag=$1} $2 == ref "^{}" {peeled=$1}
+              END {print peeled ? peeled : tag}' <<< "$refs")
+            if [[ -z "$commit" || "$commit" != "$PACKAGE_SHA" ]]; then
+              echo "Remote tag $RELEASE_TAG no longer matches packaged commit $PACKAGE_SHA." >&2
+              exit 1
+            fi
+          }
+
+          verify_tag
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release or draft already exists for $RELEASE_TAG. Refusing to replace assets." >&2
+            exit 1
+          fi
           title="Pokémon Horizon: World Champion $RELEASE_TAG"
           flags=()
           if [[ "$RELEASE_TAG" == alpha-* ]]; then
             flags+=(--prerelease)
           fi
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" --clobber ./*
-            gh release edit "$RELEASE_TAG" --title "$title" --notes-file RELEASE_NOTES.md --draft=false "${flags[@]}"
-          else
-            gh release create "$RELEASE_TAG" --verify-tag "${flags[@]}" --title "$title" --notes-file RELEASE_NOTES.md ./*
-          fi
+          gh release create "$RELEASE_TAG" --verify-tag --draft "${flags[@]}" --title "$title" --notes-file RELEASE_NOTES.md
+          gh release upload "$RELEASE_TAG" "${assets[@]}"
+          verify_tag
+          gh release edit "$RELEASE_TAG" --draft=false

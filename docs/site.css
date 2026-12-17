@@ -107,6 +107,7 @@ code { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
   gap: clamp(1.75rem, 5vw, 5.25rem);
 }
 .hero-copy p { margin-block: 1.25rem 1.65rem; max-width: 32ch; font-size: clamp(1rem, 1.8vw, 1.3rem); }
+.hero-copy .requirements { margin-block: 1rem .5rem; max-width: 46ch; font-size: 1rem; }
 .actions { gap: .65rem 1.15rem; }
 .button {
   display: inline-flex;
@@ -145,6 +146,8 @@ code { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
 }
 .section-head p { max-width: 43ch; }
 
+.spoilers { margin-top: 2rem; border-top: 1px solid var(--emerald); }
+.spoilers summary { padding-block: 1.25rem; cursor: pointer; color: var(--gold); font-weight: 650; }
 .gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.35rem 1.25rem; align-items: start; }
 .gallery figure { grid-column: span 4; }
 .gallery .gallery-lead { grid-column: span 6; }
@@ -167,6 +170,7 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 .stadium .section-copy { grid-area: 1 / 2; }
 .stadium .feature-photo { grid-area: 1 / 1; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; }
+.steps + p { margin-block: 1.5rem .5rem; }
 .steps p { margin-top: .55rem; }
 .checksum { margin-top: 2rem; background: var(--paper-shade); padding: 1rem; }
 .checksum code { display: block; margin-top: .3rem; }
@@ -364,6 +368,7 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 }
 .patch-file-badge[data-state="ok"] { background: #d3e6d3; color: #18472f; }
 .patch-file-badge[data-state="error"] { background: #f0d7d1; color: #761f1f; }
+.patcher-output h3 { margin-top: 1.5rem; }
 .patcher-output p { margin-block: .4rem .8rem; }
 .patcher-output [data-state="ok"] { color: #18472f; }
 .patcher-output [data-state="error"] { color: #761f1f; }
@@ -392,7 +397,7 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 }
 
 @media (max-width: 800px) {
-  .patcher-workspace, .patcher-saves { grid-template-columns: 1fr; }
+  .patcher-workspace, .patcher-saves { grid-template-columns: minmax(0, 1fr); }
   .patcher-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 801px) {

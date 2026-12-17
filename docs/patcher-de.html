@@ -4,13 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Erstelle Pokémon Horizon: World Champion alpha-2.2.0 im Browser aus deinen eigenen Modulabbildern.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#112923">
   <title>Web-Patcher · Pokémon Horizon: World Champion</title>
   <link rel="canonical" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html">
   <link rel="alternate" hreflang="en" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher.html">
   <link rel="alternate" hreflang="de" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html">
   <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html">
+  <meta property="og:title" content="Web-Patcher · Pokémon Horizon: World Champion">
+  <meta property="og:description" content="Erstelle Pokémon Horizon: World Champion alpha-2.2.0 im Browser aus deinen eigenen Modulabbildern.">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Web-Patcher · Pokémon Horizon: World Champion">
+  <meta name="twitter:description" content="Erstelle Pokémon Horizon: World Champion alpha-2.2.0 im Browser aus deinen eigenen Modulabbildern.">
+  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site.css">
   <script defer src="language.js"></script>
   <script type="module" src="patcher-app.js"></script>
@@ -49,7 +67,7 @@
       <p id="patcher-unsupported" hidden>Öffne diese HTTPS-Seite in einem Browser mit Web Crypto.</p>
       <div id="patcher" data-ui hidden>
         <section id="hzmp-panel" aria-labelledby="rom-title">
-          <p class="patcher-mode-info">Wähle alle vier US-Modulabbilder (Rev. 0: Smaragd, Feuerrot, HeartGold und Platin). Entpacke ZIP-Dateien zuerst und verwende ungekürzte .nds-Dateien. Der offizielle alpha-2.2.0-Multi-ROM-Patch wird automatisch geladen und per SHA-256 geprüft.</p>
+          <p class="patcher-mode-info">Wähle alle vier Modulabbilder (US Rev 0) von Emerald, FireRed, HeartGold und Platinum. Deutsche Module funktionieren nicht. Entpacke ZIP-Dateien zuerst und verwende ungekürzte .nds-Dateien. Der offizielle alpha-2.2.0-Multi-ROM-Patch wird beim Erstellen geladen und per SHA-256 geprüft.</p>
           <div class="patcher-workspace" id="patcher-workspace">
             <section aria-labelledby="rom-title">
               <div class="patcher-rom-heading">
@@ -62,11 +80,11 @@
               <section id="patch-section" aria-labelledby="patch-title">
                 <h2 id="patch-title">HZMP1-Patch</h2>
                 <div class="patch-file" id="hosted-patch-card">
-                  <strong>Offizieller alpha-2.2.0-Multi-ROM-Patch enthalten</strong>
+                  <strong>Offizieller Multi-ROM-Patch für alpha-2.2.0</strong>
                   <p class="patch-file-detail"><a href="patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp" download>pokemon-horizon-world-champion-alpha-2.2.0.hzmp</a> · 9.304.560 Byte</p>
                   <p class="patch-file-detail">SHA-256 des Patches <code>bc3d33a44d1982d4919a232834d4aa750a9c3b943e8eb3eec1e59c72a9f25337</code></p>
                   <p class="patch-file-detail">M17.4 nutzt mehr <code>SourceCopy</code>-Verweise. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p>
-                  <p class="patch-file-badge" data-state="ok" role="status">Enthalten · Bereit</p>
+                  <p class="patch-file-badge" data-state="ok" role="status">Patch enthalten · wird beim Erstellen geladen</p>
                 </div>
               </section>
               <section class="patcher-output" aria-labelledby="output-title">
@@ -76,6 +94,9 @@
                 <progress id="patch-progress" aria-label="Fortschritt beim Erstellen" hidden></progress>
                 <button class="button" id="assemble" type="button" disabled></button>
                 <a class="button" id="patch-download" hidden></a>
+                <h3>So startest du dein Spiel</h3>
+                <p>Öffne <code>pokemon-horizon-world-champion-alpha-2.2.0.gba</code> in <strong>mGBA</strong> (getestet) und wähle <strong lang="en">New Game</strong>. Alternativ kannst du die Datei in Delta auf iOS importieren oder in RetroArch mit dem mGBA-Kern öffnen.</p>
+                <p><a href="guide-de.html#emulator">Emulator einrichten</a> · <a href="#saves">Spielstand übernehmen</a></p>
               </section>
             </div>
           </div>
@@ -97,7 +118,7 @@
         </template>
       </div>
       <section class="patcher-saves" id="saves" aria-labelledby="saves-title">
-        <h2 id="saves-title">Spielstand prüfen und übernehmen</h2>
+        <h2 id="saves-title">Du spielst schon Horizon? Spielstand übernehmen</h2>
         <div>
           <p>Speichere in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 oder alpha-2.1.0 im Spiel, schließe den Emulator und sichere die Originaldatei. Wähle eine FLASH1M-Datei mit 128 KiB, optional mit 16 Byte RTC-Daten.</p>
           <label class="save-picker">Spielstand (.sav/.srm)
@@ -111,7 +132,7 @@
           <ul class="patcher-links" id="offline">
             <li><a href="guide-de.html#emulator">Spieler-Guide</a></li>
             <li><a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/alpha-2.2.0/horizon-patcher.html">Offline-Patcher · alpha-2.2.0</a></li>
-            <li><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/build-and-release.md">Source Builder</a></li>
+            <li><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/build-and-release.md">Aus dem Quellcode bauen</a></li>
           </ul>
         </div>
       </section>
@@ -125,6 +146,7 @@
       <p>Inoffizielles, nicht kommerzielles Fanprojekt. Wir stellen einen Patch ohne vollständige ROMs bereit. Er kopiert Daten aus deinen geprüften Modulabbildern und enthält kompilierte Horizon-Änderungen, angepasste Karten und Grafiksets. Kurze Bytefolgen können weiterhin mit den Moduldaten übereinstimmen. ROMs und Spielstände bleiben bei dir.</p>
     </div>
     <div class="footer-links">
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml">Fehler melden</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/CREDITS.md">Mitwirkende</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/LICENSE">Lizenz</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion">GitHub</a>

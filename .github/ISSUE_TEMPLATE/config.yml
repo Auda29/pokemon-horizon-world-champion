@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Player Guide
+    url: https://auda29.github.io/pokemon-horizon-world-champion/guide.html
+    about: Find emulator settings, travel routes and badge requirements.
+  - name: Web Patcher FAQ
+    url: https://auda29.github.io/pokemon-horizon-world-champion/guide.html#faq
+    about: Troubleshoot rejected cartridge dumps, browser memory and save imports.

@@ -1,0 +1,69 @@
+name: Report a bug
+description: Help us reproduce a problem in Horizon or the patcher.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not upload copyrighted ROMs or personal saves.** This report is public.
+        Remove personal information and local paths from error messages.
+  - type: input
+    id: version
+    attributes:
+      label: Horizon release or version
+      placeholder: alpha-2.2.0
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Device, operating system and browser or emulator
+      description: Include version numbers and the emulator core if applicable.
+      placeholder: Windows 11, RetroArch with the mGBA core
+    validations:
+      required: true
+  - type: dropdown
+    id: region
+    attributes:
+      label: Starting region
+      options:
+        - Kanto
+        - Johto
+        - Haven’t started yet
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Current location and badge count
+      description: For patcher issues, give the step where you got stuck.
+      placeholder: Goldenrod City, 4 badges
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with the last point that worked. Mention if you migrated a save.
+      placeholder: |
+        1. Go to …
+        2. Choose …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include how often this happens.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Exact error message, if any
+      render: text
