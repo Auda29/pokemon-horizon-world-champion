@@ -7,6 +7,8 @@
 > **M18.2** completed M5 Continue and party bounds checks, [HZSV v3 allocation](save-compatibility.md#m182-development-build-and-hzsv-v3-allocation), runtime stack measurement, streamed patch limits and filename-independent official HZMP verification. These changes are for the development build. The published alpha-2.2.0 ROM and patch are unchanged.
 >
 > **M18.3 · M5 development build.** The [Career page](player-guide.md#career-options-in-the-m183-development-build) adds Story, Normal, Hard and Expert, the shared Bag and Options Exp. Share switch, and follower visibility. The [level rules](progression-rules.md#difficulty-in-m183-development-builds) keep Normal as the legacy default. The Trainer Card shows difficulty and offers SELECT help. START opens the World Map legend.
+
+> **M18.4 · M5 development build.** [Shop prices](player-guide.md#shopping-in-the-m184-development-build) range from ₽3,000 for standard stones to ₽12,000 for the strongest reusable TMs. A Linking Cord costs ₽6,000. The PC protects the last member of 23 incomplete families. Sinnoh residents explain location evolutions and Mindy’s trade, and the Lilycove Game Designer offers a named diploma menu.
 >
 > **M0 (Feasibility & Budget Spike)** passed with reproducible builds at **15.79 MiB / 32 MiB ROM**, **2,752 B free in `SaveBlock1`** before `HZSV` v3, and **493/493 Gen 1–4 species**. [M0 Feasibility Evidence](gba-m0-evidence.md)
 >

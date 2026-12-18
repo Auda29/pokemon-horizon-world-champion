@@ -99,9 +99,25 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
 - Every normal regional Poké Mart stocks the Linking Cord for trade evolutions from four badges (T ≥ 21). The Celadon, Goldenrod and Veilstone Department Stores sell it immediately alongside trade-evolution items and stones. League Marts also carry it. Look for the Prism Scale at an evolution-item counter for Feebas.
 - **M17.3** protects all seven fossils and the Odd Keystone from sale and disposal. If you lost a Root or Claw Fossil on an older save, ask the Fossil Maniac in the tunnel behind his Route 114 house. He replaces one previously collected fossil per visit, unless Devon is reviving it or you already registered its Pokémon. Check items held by Pokémon in PC boxes and Day Care first.
-- Before releasing your last starter, revived fossil Pokémon, Porygon or Riolu, evolve it for the Pokédex or breed a spare once it can breed.
+- **M18.4 development build.** The PC protects the last member of each starter and fossil family and the Porygon, Riolu, Togepi and Tyrogue lines. Register every species in the family as caught or keep a second member in your party, a PC box or Day Care. An Egg of the same family counts. For Tyrogue, remember all three Hitmon evolutions.
 - If you lose a gift fossil before getting its Pokémon, ask the giver again at Mt. Moon (Helix or Dome), Pewter Museum (Old Amber) or Oreburgh Mining Museum (Skull or Armor). Return to Route 208 for a lost Odd Keystone while you still need Spiritomb. Celadon Department Store 4F sells all nine Incenses and the Ice Stone.
 - Level up Eevee in Eterna Forest for Leafeon or on Route 217 for Glaceon. The Moss Rock and Ice Rock take priority over friendship, even if Eevee would otherwise evolve into Espeon or Umbreon. Try Magneton and Nosepass at Mt. Coronet for Magnezone and Probopass.
+- Mindy’s Haunter in Snowpoint’s west house holds an Everstone. Remove it and use a Linking Cord to get Gengar.
+- Once you finish both Pokédexes, visit the Game Designer on the second floor of the Cove Lily Motel in Lilycove. Choose **National** or **Hoenn** to view that diploma. **Cancel** or **B** takes you back.
+
+### Shopping in the M18.4 development build
+
+| Item | Buy | Sell |
+|---|---:|---:|
+| Fire, Water, Thunder and Leaf Stones | ₽3,000 | ₽1,500 |
+| Moon, Sun, Dawn, Dusk, Shiny, Ice and Oval Stones | ₽5,000 | ₽2,500 |
+| Linking Cord, Metal Coat, Dragon Scale, King’s Rock, Upgrade, Deep Sea Tooth, Deep Sea Scale and Prism Scale | ₽6,000 | ₽3,000 |
+| Dubious Disc, Protector, Electirizer, Magmarizer, Reaper Cloth, Razor Claw and Razor Fang | ₽8,000 | ₽4,000 |
+| Any of the nine breeding Incenses | ₽9,600 | ₽4,800 |
+| TM17 Protect, TM31 Brick Break, TM40 Aerial Ace and TM44 Rest | ₽6,000 | ₽3,000 |
+| TM13 Ice Beam, TM24 Thunderbolt, TM26 Earthquake, TM29 Psychic, TM30 Shadow Ball and TM35 Flamethrower | ₽12,000 | ₽6,000 |
+
+You can teach a purchased TM as often as you like across all four regions. If you sell it, you’ll need another copy to teach the move again.
 
 **Planned for Beta 3.0.0.** Dedicated Mythical Island quests are planned for Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin and Arceus. These nine are excluded from the current completion targets.
 

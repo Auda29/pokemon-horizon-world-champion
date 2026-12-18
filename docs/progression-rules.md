@@ -191,6 +191,12 @@ handles multiple retrievals and ignores deposited/changed entries. It never
 opens a second application while the daycare conversation owns its windows. The
 field is restored and explicitly faded in after the reminder closes.
 
+## M18.4 development rules for shops and PC release
+
+The [shop price table](player-guide.md#shopping-in-the-m184-development-build) sets standard and rare stones at ₽3,000 and ₽5,000. The Linking Cord and earlier trade items cost ₽6,000, including the Prism Scale. The seven advanced evolution items cost ₽8,000. Incenses cost ₽9,600. Department store TMs cost ₽6,000 or ₽12,000. Marts pay half the purchase price. Only the ten repeatably sold TMs bypass the reusable machine sale restriction. The seven fossils and Odd Keystone retain their sale and disposal protection.
+
+When a family still has an uncaught National Pokédex entry, the PC blocks release of its last member. This covers the 12 starter families, seven fossil families, Porygon, Riolu, Togepi and Tyrogue, including every Hitmon branch. A second member or Egg in any party, box or Day Care slot satisfies this check. Completing the family also clears the restriction. Native party, Egg, mail and required move checks still apply. The six NPC trades request wild species outside these families.
+
 ## Reusable Machines and Scope
 
 TMs and HMs are reusable. Teaching still requires ownership, compatibility

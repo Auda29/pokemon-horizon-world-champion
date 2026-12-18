@@ -20,12 +20,18 @@ GIFTS = {
     "Seller": ("Route4_PokemonCenter_1F_Frlg", 3, "Magikarp", 5, "A little investment! Buy my Magikarp for ¥500?"),
     "Lapras": ("SilphCo_7F_Frlg", 3, "Lapras", 25, "Lapras needs a way out of this office. Will you take it to sea?"),
     "Dojo": ("SaffronCity_Dojo_Frlg", 1, "Hitmonlee", 25, "Choose a partner. Would you like the kicking expert Hitmonlee?"),
-    "Celadon": ("CeladonCity_Condominiums_RoofRoom_Frlg", 1, "Eevee", 25, "Eevee keeps looking down at the road. Will you show it the world?"),
+    "Celadon": ("CeladonCity_Condominiums_RoofRoom_Frlg", 1, "Eevee", 25,
+                "In Eterna Forest and on Route 217, the rocks outweigh friendship when Eevee evolves. "
+                "Will you show Eevee the world?"),
     "Mania": ("Johto_CianwoodCity", 3, "Shuckle", 20, "MANIA: I worry about my Shuckle. Could you look after it for me?"),
     "Dratini": ("Johto_DragonsDen_Shrine", 1, "Dratini", 15, "You passed our trial. Will you raise a Dratini that knows ExtremeSpeed?"),
-    "Bill": ("Johto_GoldenrodCity", 4, "Eevee", 20, "BILL: Good to see you again! Would you take this Eevee?"),
+    "Bill": ("Johto_GoldenrodCity", 4, "Eevee", 20,
+             "BILL: Did you know? In Eterna Forest and on Route 217, rocks take priority over friendship "
+             "when Eevee evolves. Would you take this Eevee?"),
     "Kenya": ("Johto_Route35_Gatehouse", 2, "Spearow", 20, "My Spearow is called Kenya. Would you give it a new home?"),
-    "Bebe": ("Sinnoh_HEARTHOME_CITY_NORTHWEST_HOUSE", 1, "Eevee", 20, "BEBE: This Eevee came from a friend in Johto. Want to raise it?"),
+    "Bebe": ("Sinnoh_HEARTHOME_CITY_NORTHWEST_HOUSE", 1, "Eevee", 20,
+             "BEBE: Even a strong friendship won't change how Eevee evolves in Eterna Forest or on Route 217. "
+             "Want to raise this one?"),
     "Porygon": ("Sinnoh_VEILSTONE_CITY_NORTHEAST_HOUSE", 1, "Porygon", 25, "Porygon is ready to leave my computer. Want to take it along?"),
     "Riley": ("Sinnoh_IRON_ISLAND", 2, "Riolu", 0, "RILEY: I can feel a pulse of aura. Will you carry this Riolu Egg?"),
     "Cynthia": ("Sinnoh_ETERNA_CITY", 13, "Togepi", 0, "CYNTHIA: Eterna is safe again. Will you care for this Togepi Egg?"),
@@ -188,6 +194,16 @@ def install(tree, budget):
                 anchor += f"\tmsgbox {label}_Text, MSGBOX_NPC\n"
         code = commands or f"\tgoto HorizonM164_{key}\n"
         replace(path, anchor, anchor + "\t.ifdef HorizonM5Enabled\n" + code + "\t.endif\n")
+
+    for key, room, lid, hint in (
+        ("MossRock", "ETERNA_FOREST", 1, "See that Moss Rock? Level up Eevee in Eterna Forest and it'll evolve into Leafeon."),
+        ("IceRock", "ROUTE_217_NORTHEAST_HOUSE", 1, "Even under all that snow, the Ice Rock works! Level up Eevee on Route 217 for Glaceon."),
+        ("Magnet", "MT_CORONET_2F", 2,
+         "Mt. Coronet's magnetic field is strong! Level up Magneton here for Magnezone or Nosepass for Probopass."),
+    ):
+        hook(key, "Sinnoh_" + room, lid)
+        start(key)
+        emit(f"msgbox {text(key, hint)}, MSGBOX_DEFAULT", "goto HorizonM164_End")
 
     refresh = []
     for key, name, x, y, gfx in (
@@ -357,9 +373,18 @@ def install(tree, budget):
         start(key)
         article = "an" if request[0].lower() in "aeiou" else "a"
         prompt = text(key, f"Would you trade {article} {request} for my {offer}?")
-        emit(f"goto_if_set {FLAGS[key]}, HorizonM164_Done",
-             f"ingame_trade INGAME_TRADE_{trade}, {prompt}, HorizonM164_End, HorizonM164_Wrong, HorizonM164_DoneText",
+        thanks = "HorizonM164_DoneText"
+        repeat = "Done"
+        if key == "Haunter":
+            repeat = "Mindy"
+            thanks = text(repeat, "MINDY: Fooled you! My Haunter held an Everstone. Take it off and use a Linking Cord "
+                          "from a Poké Mart or department store to evolve Haunter without trading.")
+        emit(f"goto_if_set {FLAGS[key]}, HorizonM164_{repeat}",
+             f"ingame_trade INGAME_TRADE_{trade}, {prompt}, HorizonM164_End, HorizonM164_Wrong, {thanks}",
              f"setflag {FLAGS[key]}", "goto HorizonM164_End")
+
+    start("Mindy")
+    emit("msgbox HorizonM164_MindyText, MSGBOX_DEFAULT", "goto HorizonM164_End")
 
     hook("Drifloon", "Sinnoh_VALLEY_WINDWORKS_OUTSIDE", 1)
     # The released balloon has flag zero. Filter spawns without changing its
@@ -393,8 +418,13 @@ def install(tree, budget):
         "\tsetvar VAR_0x8004, 0\n\tspecialvar VAR_RESULT, HorizonM5_NationalComplete\n"
         "\tgoto_if_eq VAR_RESULT, TRUE, HorizonM164_Diploma\n"))
     start("Diploma")
-    emit(f'msgbox {text("Diploma", "All 484 species! View your National Diploma? Choose No for Hoenn.")}, MSGBOX_YESNO',
-         "copyvar VAR_0x8004, VAR_RESULT", "special Special_ShowDiploma", "goto HorizonM164_End")
+    emit(f'message {text("Diploma", "All 484 species! Which diploma would you like to see?")}', "waitmessage",
+         f'dynmultipush {text("National", "National")}, TRUE',
+         f'dynmultipush {text("Hoenn", "Hoenn")}, FALSE',
+         f'dynmultipush {text("Cancel", "Cancel")}, 2',
+         "dynmultistack 0, 0, FALSE, 3, 0, TRUE, DYN_MULTICHOICE_CB_NONE",
+         "goto_if_ge VAR_RESULT, 2, HorizonM164_End", "copyvar VAR_0x8004, VAR_RESULT",
+         "closemessage", "special Special_ShowDiploma", "goto HorizonM164_End")
     path = tree / "src/diploma.c"
     replace(path, '#include "diploma.h"', '#include "diploma.h"\n#ifdef HORIZON_M5_WORLD\n#include "event_data.h"\n#endif')
     replace(path, "    if (HasAllMons())", "#ifdef HORIZON_M5_WORLD\n    if (gSpecialVar_0x8004 == TRUE)\n"

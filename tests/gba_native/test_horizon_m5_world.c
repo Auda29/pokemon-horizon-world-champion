@@ -395,6 +395,122 @@ TEST("Horizon M16.1: gift receipts survive transfers, held items and optional Ex
     EXPECT(HorizonM5_CanReceiveJohtoShare());
 }
 
+TEST("Horizon M18.4: every regional, department and stadium purchase has a positive half-price resale")
+{
+    static const u16 stock[] = {
+        ITEM_ANTIDOTE, ITEM_AWAKENING, ITEM_BIG_MUSHROOM, ITEM_BIG_PEARL, ITEM_BLACK_SLUDGE, ITEM_BURN_HEAL,
+        ITEM_CALCIUM, ITEM_CARBOS, ITEM_CHARCOAL, ITEM_CHERI_BERRY, ITEM_CHOICE_BAND, ITEM_CHOICE_SCARF,
+        ITEM_CHOICE_SPECS, ITEM_DAMP_ROCK, ITEM_DAWN_STONE, ITEM_DEEP_SEA_SCALE, ITEM_DEEP_SEA_TOOTH,
+        ITEM_DIRE_HIT, ITEM_DIVE_BALL, ITEM_DRAGON_SCALE, ITEM_DUBIOUS_DISC, ITEM_DUSK_BALL, ITEM_DUSK_STONE,
+        ITEM_ELECTIRIZER, ITEM_ENERGY_POWDER, ITEM_ENERGY_ROOT, ITEM_ESCAPE_ROPE, ITEM_EXPERT_BELT,
+        ITEM_FIRE_STONE, ITEM_FLAME_ORB, ITEM_FLUFFY_TAIL, ITEM_FOCUS_SASH, ITEM_FULL_HEAL, ITEM_FULL_INCENSE,
+        ITEM_FULL_RESTORE, ITEM_GREAT_BALL, ITEM_GUARD_SPEC, ITEM_HEAL_POWDER, ITEM_HONEY, ITEM_HP_UP,
+        ITEM_HYPER_POTION, ITEM_ICE_HEAL, ITEM_ICE_STONE, ITEM_IRON, ITEM_KINGS_ROCK, ITEM_LAVA_COOKIE,
+        ITEM_LAX_INCENSE, ITEM_LEAF_STONE, ITEM_LEFTOVERS, ITEM_LIFE_ORB, ITEM_LIGHT_CLAY, ITEM_LINKING_CORD,
+        ITEM_LUCK_INCENSE, ITEM_LUM_BERRY, ITEM_LUXURY_BALL, ITEM_MAGMARIZER, ITEM_MAX_ETHER, ITEM_MAX_POTION,
+        ITEM_MAX_REPEL, ITEM_METAL_COAT, ITEM_MOOMOO_MILK, ITEM_MOON_STONE, ITEM_MUSCLE_BAND, ITEM_NET_BALL,
+        ITEM_NUGGET, ITEM_ODD_INCENSE, ITEM_ORAN_BERRY, ITEM_OVAL_STONE, ITEM_PARALYZE_HEAL, ITEM_PEARL,
+        ITEM_PECHA_BERRY, ITEM_POKE_BALL, ITEM_POKE_DOLL, ITEM_POTION, ITEM_PRISM_SCALE, ITEM_PROTECTOR,
+        ITEM_PROTEIN, ITEM_PURE_INCENSE, ITEM_QUICK_BALL, ITEM_RAZOR_CLAW, ITEM_RAZOR_FANG, ITEM_REAPER_CLOTH,
+        ITEM_REPEAT_BALL, ITEM_REPEL, ITEM_REVIVAL_HERB, ITEM_REVIVE, ITEM_ROCK_INCENSE, ITEM_ROSE_INCENSE,
+        ITEM_SEA_INCENSE, ITEM_SHELL_BELL, ITEM_SHINY_STONE, ITEM_SILK_SCARF, ITEM_SITRUS_BERRY,
+        ITEM_SOOTHE_BELL, ITEM_STARDUST, ITEM_STAR_PIECE, ITEM_SUN_STONE, ITEM_SUPER_POTION, ITEM_SUPER_REPEL,
+        ITEM_THUNDER_STONE, ITEM_TIMER_BALL, ITEM_TINY_MUSHROOM, ITEM_TM13, ITEM_TM17, ITEM_TM24, ITEM_TM26,
+        ITEM_TM29, ITEM_TM30, ITEM_TM31, ITEM_TM35, ITEM_TM40, ITEM_TM44, ITEM_ULTRA_BALL, ITEM_UPGRADE,
+        ITEM_WATER_STONE, ITEM_WAVE_INCENSE, ITEM_WHITE_HERB, ITEM_WISE_GLASSES, ITEM_X_ACCURACY, ITEM_X_ATTACK,
+        ITEM_X_DEFENSE, ITEM_X_SPEED, ITEM_X_SP_ATK, ITEM_X_SP_DEF, ITEM_YACHE_BERRY, ITEM_ZINC,
+    };
+    static const struct { u16 item, price; } prices[] = {
+        { ITEM_FIRE_STONE, 3000 },
+        { ITEM_WATER_STONE, 3000 },
+        { ITEM_THUNDER_STONE, 3000 },
+        { ITEM_LEAF_STONE, 3000 },
+        { ITEM_MOON_STONE, 5000 },
+        { ITEM_SUN_STONE, 5000 },
+        { ITEM_DAWN_STONE, 5000 },
+        { ITEM_DUSK_STONE, 5000 },
+        { ITEM_SHINY_STONE, 5000 },
+        { ITEM_ICE_STONE, 5000 },
+        { ITEM_OVAL_STONE, 5000 },
+        { ITEM_LINKING_CORD, 6000 },
+        { ITEM_METAL_COAT, 6000 },
+        { ITEM_DRAGON_SCALE, 6000 },
+        { ITEM_KINGS_ROCK, 6000 },
+        { ITEM_UPGRADE, 6000 },
+        { ITEM_DEEP_SEA_TOOTH, 6000 },
+        { ITEM_DEEP_SEA_SCALE, 6000 },
+        { ITEM_PRISM_SCALE, 6000 },
+        { ITEM_TM31, 6000 },
+        { ITEM_TM17, 6000 },
+        { ITEM_TM40, 6000 },
+        { ITEM_TM44, 6000 },
+        { ITEM_DUBIOUS_DISC, 8000 },
+        { ITEM_PROTECTOR, 8000 },
+        { ITEM_ELECTIRIZER, 8000 },
+        { ITEM_MAGMARIZER, 8000 },
+        { ITEM_REAPER_CLOTH, 8000 },
+        { ITEM_RAZOR_CLAW, 8000 },
+        { ITEM_RAZOR_FANG, 8000 },
+        { ITEM_FULL_INCENSE, 9600 },
+        { ITEM_LAX_INCENSE, 9600 },
+        { ITEM_LUCK_INCENSE, 9600 },
+        { ITEM_ODD_INCENSE, 9600 },
+        { ITEM_PURE_INCENSE, 9600 },
+        { ITEM_ROCK_INCENSE, 9600 },
+        { ITEM_ROSE_INCENSE, 9600 },
+        { ITEM_SEA_INCENSE, 9600 },
+        { ITEM_WAVE_INCENSE, 9600 },
+        { ITEM_TM13, 12000 },
+        { ITEM_TM24, 12000 },
+        { ITEM_TM35, 12000 },
+        { ITEM_TM26, 12000 },
+        { ITEM_TM29, 12000 },
+        { ITEM_TM30, 12000 },
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(stock); i++)
+    {
+        u16 item = stock[i];
+        u32 buy = GetItemPrice(item);
+        EXPECT(buy > 0);
+        EXPECT_EQ(GetItemSellPrice(item), buy / 2);
+        EXPECT(GetItemSellPrice(item) < buy);
+        EXPECT(!HorizonM5_IsQuestItem(item));
+        EXPECT(!GetItemImportance(item) || HorizonM5_IsShopTM(item));
+    }
+    for (u32 i = 0; i < ARRAY_COUNT(prices); i++)
+        EXPECT_EQ(GetItemPrice(prices[i].item), prices[i].price);
+    EXPECT(!HorizonM5_IsShopTM(ITEM_TM01));
+    EXPECT(!HorizonM5_IsShopTM(ITEM_HM01));
+}
+
+TEST("Horizon M18.4: last incomplete branch is protected across party, boxes, Eggs and Day Care")
+{
+    NewGameInitData();
+    struct BoxPokemon *target = &gParties[B_TRAINER_PLAYER][0].box;
+    struct BoxPokemon *last = GetBoxedMonPtr(TOTAL_BOXES_COUNT - 1, IN_BOX_COUNT - 1);
+    CreateBoxMon(target, SPECIES_HITMONLEE, 25, 1, OTID_STRUCT_PLAYER_ID);
+    GetSetPokedexFlag(NATIONAL_DEX_HITMONLEE, FLAG_SET_CAUGHT);
+    GetSetPokedexFlag(NATIONAL_DEX_HITMONCHAN, FLAG_SET_CAUGHT);
+    GetSetPokedexFlag(NATIONAL_DEX_TYROGUE, FLAG_SET_CAUGHT);
+    EXPECT(HorizonM5_IsLastUniqueFamilyMon(target, TRUE, 0, 0, 0));
+    CreateBoxMon(last, SPECIES_TYROGUE, 1, 1, OTID_STRUCT_PLAYER_ID);
+    u8 egg = TRUE;
+    SetBoxMonData(last, MON_DATA_IS_EGG, &egg);
+    EXPECT(!HorizonM5_IsLastUniqueFamilyMon(target, TRUE, 0, 0, 0));
+    gSaveBlock1Ptr->daycare.mons[1].mon = *last;
+    ZeroBoxMonData(last);
+    EXPECT(!HorizonM5_IsLastUniqueFamilyMon(target, TRUE, 0, 0, 0));
+    ZeroBoxMonData(&gSaveBlock1Ptr->daycare.mons[1].mon);
+    *last = *target;
+    ZeroBoxMonData(target);
+    EXPECT(HorizonM5_IsLastUniqueFamilyMon(last, FALSE, 0, TOTAL_BOXES_COUNT - 1, IN_BOX_COUNT - 1));
+    gParties[B_TRAINER_PLAYER][PARTY_SIZE - 1].box = *last;
+    EXPECT(!HorizonM5_IsLastUniqueFamilyMon(last, FALSE, 0, TOTAL_BOXES_COUNT - 1, IN_BOX_COUNT - 1));
+    ZeroBoxMonData(&gParties[B_TRAINER_PLAYER][PARTY_SIZE - 1].box);
+    GetSetPokedexFlag(NATIONAL_DEX_HITMONTOP, FLAG_SET_CAUGHT);
+    EXPECT(!HorizonM5_IsLastUniqueFamilyMon(last, FALSE, 0, TOTAL_BOXES_COUNT - 1, IN_BOX_COUNT - 1));
+}
+
 TEST("Horizon M17.3: quest items in the last box and either Day Care slot suppress recovery")
 {
     static const u16 items[] = {

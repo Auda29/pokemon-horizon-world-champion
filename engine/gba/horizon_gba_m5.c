@@ -1685,6 +1685,103 @@ static u64 ItemObjects(u16 map)
 
 #include "horizon_m15_flags.h"
 
+// Only repeatable purchases may bypass the reusable TM sale restriction.
+bool8 HorizonM5_IsShopTM(u16 item)
+{
+    switch (item)
+    {
+    case ITEM_TM13:
+    case ITEM_TM17:
+    case ITEM_TM24:
+    case ITEM_TM26:
+    case ITEM_TM29:
+    case ITEM_TM30:
+    case ITEM_TM31:
+    case ITEM_TM35:
+    case ITEM_TM40:
+    case ITEM_TM44:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
+static const u16 sUniqueFamilies[][4] =
+{
+    { SPECIES_BULBASAUR, SPECIES_IVYSAUR, SPECIES_VENUSAUR },
+    { SPECIES_CHARMANDER, SPECIES_CHARMELEON, SPECIES_CHARIZARD },
+    { SPECIES_SQUIRTLE, SPECIES_WARTORTLE, SPECIES_BLASTOISE },
+    { SPECIES_CHIKORITA, SPECIES_BAYLEEF, SPECIES_MEGANIUM },
+    { SPECIES_CYNDAQUIL, SPECIES_QUILAVA, SPECIES_TYPHLOSION },
+    { SPECIES_TOTODILE, SPECIES_CROCONAW, SPECIES_FERALIGATR },
+    { SPECIES_TREECKO, SPECIES_GROVYLE, SPECIES_SCEPTILE },
+    { SPECIES_TORCHIC, SPECIES_COMBUSKEN, SPECIES_BLAZIKEN },
+    { SPECIES_MUDKIP, SPECIES_MARSHTOMP, SPECIES_SWAMPERT },
+    { SPECIES_TURTWIG, SPECIES_GROTLE, SPECIES_TORTERRA },
+    { SPECIES_CHIMCHAR, SPECIES_MONFERNO, SPECIES_INFERNAPE },
+    { SPECIES_PIPLUP, SPECIES_PRINPLUP, SPECIES_EMPOLEON },
+    { SPECIES_OMANYTE, SPECIES_OMASTAR },
+    { SPECIES_KABUTO, SPECIES_KABUTOPS },
+    { SPECIES_AERODACTYL },
+    { SPECIES_LILEEP, SPECIES_CRADILY },
+    { SPECIES_ANORITH, SPECIES_ARMALDO },
+    { SPECIES_CRANIDOS, SPECIES_RAMPARDOS },
+    { SPECIES_SHIELDON, SPECIES_BASTIODON },
+    { SPECIES_PORYGON, SPECIES_PORYGON2, SPECIES_PORYGON_Z },
+    { SPECIES_RIOLU, SPECIES_LUCARIO },
+    { SPECIES_TOGEPI, SPECIES_TOGETIC, SPECIES_TOGEKISS },
+    { SPECIES_TYROGUE, SPECIES_HITMONLEE, SPECIES_HITMONCHAN, SPECIES_HITMONTOP },
+};
+
+static bool8 InFamily(const u16 *family, u16 species)
+{
+    for (u32 i = 0; i < ARRAY_COUNT(sUniqueFamilies[0]) && family[i]; i++)
+        if (family[i] == species)
+            return TRUE;
+    return FALSE;
+}
+
+static bool8 HasFamilyMon(struct BoxPokemon *mon, const u16 *family)
+{
+    // SPECIES, unlike SPECIES_OR_EGG, identifies the hatchling too.
+    return GetBoxMonData(mon, MON_DATA_SANITY_HAS_SPECIES)
+        && InFamily(family, GetBoxMonData(mon, MON_DATA_SPECIES));
+}
+
+bool8 HorizonM5_IsLastUniqueFamilyMon(struct BoxPokemon *target, bool8 isParty, u8 partySlot, u8 boxId, u8 boxPos)
+{
+    if (!GetBoxMonData(target, MON_DATA_SANITY_HAS_SPECIES))
+        return FALSE;
+    u16 species = GetBoxMonData(target, MON_DATA_SPECIES);
+    for (u32 f = 0; f < ARRAY_COUNT(sUniqueFamilies); f++)
+    {
+        const u16 *family = sUniqueFamilies[f];
+        if (!InFamily(family, species))
+            continue;
+
+        u32 i;
+        for (i = 0; i < ARRAY_COUNT(sUniqueFamilies[0]) && family[i]; i++)
+            if (!GetSetPokedexFlag(SpeciesToNationalPokedexNum(family[i]), FLAG_GET_CAUGHT))
+                break;
+        if (i == ARRAY_COUNT(sUniqueFamilies[0]) || !family[i])
+            return FALSE;
+
+        // Party slots can be sparse while the PC is open.
+        for (i = 0; i < PARTY_SIZE; i++)
+            if ((!isParty || i != partySlot) && HasFamilyMon(&gParties[B_TRAINER_PLAYER][i].box, family))
+                return FALSE;
+        for (u8 box = 0; box < TOTAL_BOXES_COUNT; box++)
+            for (u8 pos = 0; pos < IN_BOX_COUNT; pos++)
+                if ((isParty || box != boxId || pos != boxPos) && HasFamilyMon(GetBoxedMonPtr(box, pos), family))
+                    return FALSE;
+        for (i = 0; i < DAYCARE_MON_COUNT; i++)
+            if (HasFamilyMon(&gSaveBlock1Ptr->daycare.mons[i].mon, family))
+                return FALSE;
+        return TRUE;
+    }
+    return FALSE;
+}
+
 bool8 HorizonM5_IsQuestItem(u16 item)
 {
     switch (item)

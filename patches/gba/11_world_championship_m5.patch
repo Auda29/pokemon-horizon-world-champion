@@ -4187,11 +4187,12 @@ diff --git a/src/item_menu.c b/src/item_menu.c
                  gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
                  gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_ItemsPocket);
                  memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_ItemsPocket, sizeof(sContextMenuItems_ItemsPocket));
-@@ -2194,5 +2205,9 @@
+@@ -2194,5 +2205,10 @@
      s16 *data = gTasks[taskId].data;
  
 +#ifdef HORIZON_M5_WORLD
-+    if (HorizonM5_IsQuestItem(gSpecialVar_ItemId) || GetItemPrice(gSpecialVar_ItemId) == 0 || GetItemImportance(gSpecialVar_ItemId))
++    if (HorizonM5_IsQuestItem(gSpecialVar_ItemId) || GetItemPrice(gSpecialVar_ItemId) == 0
++        || (GetItemImportance(gSpecialVar_ItemId) && !HorizonM5_IsShopTM(gSpecialVar_ItemId)))
 +#else
      if (GetItemPrice(gSpecialVar_ItemId) == 0 || GetItemImportance(gSpecialVar_ItemId))
 +#endif
@@ -6465,3 +6466,39 @@ diff --git a/data/maps/RustboroCity_DevonCorp_3F/scripts.inc b/data/maps/Rustbor
  	closemessage
  	applymovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
  	waitmovement 0
+diff --git a/src/pokemon_storage_system.c b/src/pokemon_storage_system.c
+--- a/src/pokemon_storage_system.c
++++ b/src/pokemon_storage_system.c
+@@ -1,2 +1,5 @@
+ #include "global.h"
++#ifdef HORIZON_M5_WORLD
++#include "horizon_gba_m5.h"
++#endif
+ #include "malloc.h"
+@@ -98,2 +101,5 @@
+     MSG_CANT_RELEASE_EGG,
++#ifdef HORIZON_M5_WORLD
++    MSG_LAST_FAMILY_MON,
++#endif
+     MSG_CONTINUE_BOX,
+@@ -1067,2 +1073,5 @@
+     [MSG_WHICH_ONE_WILL_TAKE]  = {COMPOUND_STRING("Which one will you take?"),   MSG_VAR_NONE},
++#ifdef HORIZON_M5_WORLD
++    [MSG_LAST_FAMILY_MON]      = {COMPOUND_STRING("Last of its line! Breed it."), MSG_VAR_NONE},
++#endif
+     [MSG_CANT_RELEASE_EGG]     = {COMPOUND_STRING("You can't release an EGG."),  MSG_VAR_NONE},
+@@ -2649,2 +2658,14 @@
+             }
++#ifdef HORIZON_M5_WORLD
++            // A mon on the cursor has already vacated its source slot.
++            else if (HorizonM5_IsLastUniqueFamilyMon(
++                         sIsMonBeingMoved ? &sStorage->movingMon.box : GetCursorBoxMon(),
++                         !sIsMonBeingMoved && sInPartyMenu, sCursorPosition,
++                         sIsMonBeingMoved ? TOTAL_BOXES_COUNT : StorageGetCurrentBox(), sCursorPosition))
++            {
++                PlaySE(SE_FAILURE);
++                PrintMessage(MSG_LAST_FAMILY_MON);
++                sStorage->state = 6;
++            }
++#endif
+             else

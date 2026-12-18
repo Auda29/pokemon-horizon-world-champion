@@ -648,7 +648,7 @@ def diplomas(g, reset):
         speak(g, "Diploma")
         if national:
             message(g, "Diploma")
-            g.yes("National", advance=True)
+            g.menu(0, "National", advance=True)
         g.wait(lambda: g.task("Task_DiplomaWaitForKeyPress") is not None, "Diploma scene", 4000, A)
         label = "gText_Dex" + ("National" if national else "Hoenn")
         expected = script_text(g.maps.rom, g.symbols[label])

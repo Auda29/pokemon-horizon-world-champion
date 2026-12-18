@@ -3,6 +3,7 @@
 from collections import defaultdict
 from pathlib import Path
 import json
+import re
 
 from . import department_stores_m5 as stores
 from .career_m5 import check_tile
@@ -77,7 +78,37 @@ RESIDENTS = (
 )
 
 
+# Use the actual ItemInfo keys (TM move aliases), so the listing, checkout
+# and native half-price resale all read the same ROM value.
+PRICE_TIERS = {
+    3000: "FIRE_STONE WATER_STONE THUNDER_STONE LEAF_STONE",
+    5000: "MOON_STONE SUN_STONE DAWN_STONE DUSK_STONE SHINY_STONE ICE_STONE OVAL_STONE",
+    6000: ("LINKING_CORD METAL_COAT DRAGON_SCALE KINGS_ROCK UPGRADE DEEP_SEA_TOOTH DEEP_SEA_SCALE PRISM_SCALE "
+           "TM_BRICK_BREAK TM_PROTECT TM_AERIAL_ACE TM_REST"),
+    8000: "DUBIOUS_DISC PROTECTOR ELECTIRIZER MAGMARIZER REAPER_CLOTH RAZOR_CLAW RAZOR_FANG",
+    12000: "TM_ICE_BEAM TM_THUNDERBOLT TM_FLAMETHROWER TM_EARTHQUAKE TM_PSYCHIC TM_SHADOW_BALL",
+}
+
+
+def shop_prices(tree):
+    path = tree / "src/data/items.h"
+    source = path.read_text()
+    for price, names in PRICE_TIERS.items():
+        for name in names.split():
+            start = source.index(f"    [ITEM_{name}] =")
+            end = source.index("\n    },", start)
+            entry = source[start:end]
+            # Some vanilla items have a generation-dependent price block.
+            match = re.search(r"^    #if I_PRICE [^\n]+\n(?:.*\n)*?    #endif|^        \.price = .+,$", entry, re.M)
+            if not match or ".price =" not in match[0] or entry.count(".price =") != match[0].count(".price ="):
+                raise ValueError(f"Unexpected price for {name}")
+            override = f"    #ifdef HORIZON_M5_WORLD\n        .price = {price},\n    #else\n{match[0]}\n    #endif"
+            source = source[:start + match.start()] + override + source[start + match.end():]
+    path.write_text(source)
+
+
 def shops(tree):
+    shop_prices(tree)
     append(tree / "data/specials.inc", ".ifdef HorizonM5Enabled\n\tdef_special HorizonM5_ShopMap\n.endif")
     dispatch(tree / "data/scripts/horizon_kanto_campaign.inc", "HorizonKanto_DollMart", "\tgoto HorizonM163_Stones\n")
     dispatch(tree / "data/maps/IndigoPlateau_PokemonCenter_1F_Frlg/scripts.inc",
