@@ -47,7 +47,7 @@ class RegionalBgmTests(unittest.TestCase):
 
     def test_staging_changes_music_only(self):
         rows = {
-            "Johto_Route29": ("MAP_JOHTO_ROUTE29", "MUS_RG_ROUTE1", 503),
+            "Johto_Route29": ("MAP_JOHTO_ROUTE29", "MUS_HORIZON_ROUTE29", 616),
             "Sinnoh_Route224": ("MAP_SINNOH_ROUTE224", "MUS_RG_SEVII_ROUTE", 545),
             "Kanto_Route28_Link": ("MAP_KANTO_ROUTE28_LINK", "MUS_RG_ROUTE3", 505),
             "Kanto_SaffronCity_MagnetTrainStation_1F": (
@@ -75,6 +75,10 @@ class RegionalBgmTests(unittest.TestCase):
                 value = json.loads((maps/name/"map.json").read_text())
                 self.assertEqual(value, originals[name] | {"music": track})
             self.assertEqual(report["Sinnoh"]["tracks"], {"MUS_RG_SEVII_ROUTE": 1})
+            for invalid in (558, 559, 609, 617, 641, 0x7FFF, 0xFFFF):
+                (constants/"songs.h").write_text(f"#define MUS_HORIZON_ROUTE29 {invalid}\n")
+                with patch.dict(bgm.REGIONAL_TOTALS, {"Johto": 1, "Sinnoh": 1}):
+                    self.assertRaisesRegex(ValueError, "MUS_HORIZON_ROUTE29", bgm.install, tree)
 
     def test_unknown_maps_cannot_fall_back_to_generic_music(self):
         self.assertRaisesRegex(ValueError, "No Sinnoh BGM", bgm.track_for, "Sinnoh", "UNCLASSIFIED_ROOM")

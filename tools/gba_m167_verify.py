@@ -148,7 +148,8 @@ class Finale(Game):
     def settle(self, name, frames=1200):
         if self.contender and name == self.contender+" battle result":
             who = self.contender
-            self.wait(lambda: playing(self, CHAMPION), who+" Champion theme", 120)
+            song = {"Lance": 622, "Red": 622, "Cynthia": 636}.get(who, CHAMPION)
+            self.wait(lambda: playing(self, song), who+" Champion theme", 120)
             self.wait(lambda: self.read("gBattlerControllerFuncs") & ~1 in self.symbols["battle_action_handlers"],
                       who+" command menu", 2400, A)
             label = "sHorizonFinalPalette" if who == "Red" else "gBattleEnvironmentPalette_StadiumWallace"

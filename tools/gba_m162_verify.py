@@ -24,8 +24,9 @@ from gba_save_restart_test import HZSV_OFFSET
 # Existing song table indices. The player pointer is checked against the
 # cartridge's song header, including victory music started outside map BGM.
 HEAL, ITEM, TMHM = 368, 370, 372
-VICTORY, RAYQUAZA, GRUNT, GYM, REGI, WEATHER, BOSS, KANTO_GYM, DEOXYS, LEGEND = (
-    424, 470, 475, 477, 479, 480, 483, 508, 551, 553)
+VICTORY, GYM, REGI, KANTO_GYM, DEOXYS, LEGEND = 424, 477, 479, 508, 551, 553
+JOHTO_GYM, ROCKET, LANCE_RED, HO_OH, LUGIA = 620, 621, 622, 623, 624
+GALACTIC, CYRUS, CYNTHIA, DIALGA_PALKIA = 634, 635, 636, 637
 
 
 def checkpoint(game):
@@ -134,17 +135,17 @@ def battles(game, maps, restore):
         ("Phoebe", 262, 24, 354, 82, 477, (), None),
         ("Misty", 882, 4, 121, 28, 121, ("WATER_PULSE",), KANTO_GYM),
         ("Surge", 883, 4, 26, 28, 26, ("SHOCK_WAVE",), KANTO_GYM),
-        ("Bugsy", 865, 1, 14, None, 123, ("U_TURN",), GYM),
+        ("Bugsy", 865, 1, 14, None, 123, ("U_TURN",), JOHTO_GYM),
         ("Steven", 804, 24, 376, None, 376, ("METEOR_MASH", "EARTHQUAKE", "PSYCHIC", "SHADOW_BALL"), None),
-        ("Lance", 880, 8, 149, None, 149, ("OUTRAGE",), None),
-        ("Red", 893, 16, 25, None, 25, ("VOLT_TACKLE", "THUNDERBOLT"), None),
+        ("Lance", 880, 8, 149, None, 149, ("OUTRAGE",), LANCE_RED),
+        ("Red", 893, 16, 25, None, 25, ("VOLT_TACKLE", "THUNDERBOLT"), LANCE_RED),
         ("Blue", 888, 7, 59, None, 59, ("FLAMETHROWER",), KANTO_GYM),
         ("Blaine", 887, 6, 59, None, 59, ("FLAMETHROWER",), KANTO_GYM),
-        ("Clair", 871, 7, 230, None, 230, ("DRAGON_PULSE",), GYM),
-        ("Morty", 867, 3, 94, None, 94, ("SHADOW_BALL",), GYM),
+        ("Clair", 871, 7, 230, None, 230, ("DRAGON_PULSE",), JOHTO_GYM),
+        ("Morty", 867, 3, 94, None, 94, ("SHADOW_BALL",), JOHTO_GYM),
         ("Wattson", 267, 6, 310, 36, 310, ("THUNDERBOLT",), GYM),
-        ("Falkner", 856, 4, 17, None, 17, ("ROOST",), GYM),
-        ("Cynthia", 1916, 8, 445, None, 445, ("EARTHQUAKE", "DRAGON_CLAW"), None),
+        ("Falkner", 856, 4, 17, None, 17, ("ROOST",), JOHTO_GYM),
+        ("Cynthia", 1916, 8, 445, None, 445, ("EARTHQUAKE", "DRAGON_CLAW"), CYNTHIA),
         ("Roark", 1904, 0, 408, None, 408, ("ROCK_SLIDE",), GYM),
     ):
         team = fight(tid, badges, song, qualifications=3 if tid == 262 else 0)
@@ -168,7 +169,7 @@ def battles(game, maps, restore):
         team = fight(tid, 8, KANTO_GYM)
         print("PASS Kanto rematch", tid, KANTO_GYM, team[-1])
     for tid in (*range(872, 876), *range(890, 893), *range(1922, 1932), 1936):
-        song = GRUNT if tid == 1936 else BOSS
+        song = ROCKET if tid < 1904 else CYRUS if 1927 <= tid <= 1929 else GALACTIC
         team = fight(tid, 6, song)
         if tid == 875:
             require(team[-1][0] == 229, f"Archer: {team}")
@@ -182,9 +183,9 @@ def battles(game, maps, restore):
 def legends(game, maps, restore):
     ids = game.symbols
     for label, species, song in (
-        ("M94_Regigigas", 486, REGI), ("M94_Dialga", 483, RAYQUAZA), ("M94_Palkia", 484, RAYQUAZA),
+        ("M94_Regigigas", 486, REGI), ("M94_Dialga", 483, DIALGA_PALKIA), ("M94_Palkia", 484, DIALGA_PALKIA),
         ("M94_Giratina", 487, DEOXYS), ("Sinnoh_Giratina", 1071, DEOXYS), ("M91_Mewtwo", 150, DEOXYS),
-        ("M93_Lugia", 249, WEATHER), ("M93_HoOh", 250, WEATHER), ("M91_Articuno", 144, LEGEND),
+        ("M93_Lugia", 249, LUGIA), ("M93_HoOh", 250, HO_OH), ("M91_Articuno", 144, LEGEND),
         ("M91_Zapdos", 145, LEGEND), ("M91_Moltres", 146, LEGEND), ("M92_Lapras", 131, LEGEND),
         ("M93_Raikou", 243, LEGEND), ("M93_Entei", 244, LEGEND), ("M93_Suicune", 245, LEGEND),
         ("M94_Uxie", 480, LEGEND), ("M94_Mesprit", 481, LEGEND), ("M94_Azelf", 482, LEGEND),

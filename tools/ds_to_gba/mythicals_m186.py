@@ -63,6 +63,7 @@ def stage(tree, rooms):
             edit_cells(tree, layout, {(x, y): 0x3001 for x in range(13, 18) for y in range(11, 16)
                                       if abs(x - 15) + abs(y - 13) <= 2})
         else:
+            room["music"] = "MUS_HORIZON_HALL_OF_ORIGIN"
             origin_m186.hall(tree, layout)
     write_json(tree / "data/layouts/layouts.json", data)
     # The FRLG Mansion slot is retired in the HGSS timeline. Reopen just

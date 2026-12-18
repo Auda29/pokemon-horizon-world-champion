@@ -157,7 +157,7 @@ def topology(maps):
 def audit_bgm(maps, ids, music, checks):
     lock = json.loads((ROOT / "config/gba-engine.lock.json").read_text())
     upstream, _ = private_paths(ROOT, lock["base_engine"])
-    songs = bgm.song_ids((upstream / "include/constants/songs.h").read_text())
+    songs = bgm.song_ids((upstream / "include/constants/songs.h").read_text()) | bgm.SONGS
     names = linked_header_names(maps)
     pinned = {}
     added = set()
@@ -168,6 +168,30 @@ def audit_bgm(maps, ids, music, checks):
             require(header == stores.header(room), "Unexpected Goldenrod floor")
             added.add(header)
             pinned[stores.map_id(room)] = (header, "MUS_POKE_MART", songs["MUS_POKE_MART"])
+    if "HorizonM166_Kurt" in ids:
+        from ds_to_gba import interiors_m166 as rooms
+        for outside, _, room, _ in rooms.DOORS:
+            johto = room in rooms.JOHTO
+            key = rooms.map_id(room) if johto else sinnoh_map(room)
+            header = names[rooms.IDS[key]]
+            require(header == ("Johto_" if johto else "Sinnoh_") + room, key+" header")
+            added.add(header)
+            if room in rooms.CABINS:
+                track = "MUS_RG_SS_ANNE"
+            elif room == rooms.TUNNEL:
+                track = "MUS_MT_PYRE"
+            else:
+                track = bgm.track_for(*outside.split("_", 1))
+            pinned[key] = (header, track, songs[track])
+    if "HorizonM186_Kurt" in ids:
+        from ds_to_gba import mythicals_m186 as myths
+        for room, track in ((myths.FOREST, "MUS_MT_PYRE"), (myths.FLOWERS, "MUS_VERDANTURF"),
+                            (myths.HALL, "MUS_HORIZON_HALL_OF_ORIGIN")):
+            key = sinnoh_map(room)
+            header = names[myths.IDS[key]]
+            require(header == "Sinnoh_" + room, key+" header")
+            added.add(header)
+            pinned[key] = (header, track, songs[track])
     for region, count in bgm.REGIONAL_TOTALS.items():
         rows = music[region]["maps"]
         require(set(rows) == {n for n in names.values() if n.startswith(region + "_")} - added and len(rows) == count,

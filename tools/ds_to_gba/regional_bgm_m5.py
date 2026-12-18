@@ -1,10 +1,11 @@
-"""Assign existing Emerald and FRLG songs to the final M5 regional map roster."""
+"""Assign native and Horizon songs to the final M5 regional map roster."""
 
 from collections import Counter
 import json
 import re
 
 from .pilot import write_json
+from .regional_music_m189 import SONGS
 
 REGIONAL_TOTALS = {"Johto": 197, "Sinnoh": 411}
 DEFAULTS = {"MUS_LITTLEROOT", "MUS_ROUTE101"}
@@ -19,22 +20,22 @@ KANTO_INTERIORS = {
 # the town, dungeon, or route they belong to.
 JOHTO = {
     "NewBarkTown_ElmsLab": "MUS_BIRCH_LAB",
-    "NewBarkTown": "MUS_RG_PALLET",
-    "CherrygroveCity": "MUS_OLDALE",
-    "AzaleaTown": "MUS_VERDANTURF",
-    "MahoganyTown": "MUS_FALLARBOR",
-    "VioletCity": "MUS_RG_PEWTER",
+    "NewBarkTown": "MUS_HORIZON_NEW_BARK",
+    "CherrygroveCity": "MUS_HORIZON_CHERRYGROVE",
+    "AzaleaTown": "MUS_HORIZON_AZALEA",
+    "MahoganyTown": "MUS_HORIZON_CHERRYGROVE",
+    "VioletCity": "MUS_HORIZON_VIOLET",
     "EcruteakCity_DanceTheater": "MUS_RG_SEVII_45",
-    "EcruteakCity": "MUS_SOOTOPOLIS",
+    "EcruteakCity": "MUS_HORIZON_ECRUTEAK",
     "GoldenrodCity_Underground": "MUS_RG_SILPH",
-    "GoldenrodCity": "MUS_RG_CELADON",
-    "OlivineCity": "MUS_RG_VERMILLION",
+    "GoldenrodCity": "MUS_HORIZON_GOLDENROD",
+    "OlivineCity": "MUS_HORIZON_VIOLET",
     "OlivineHarbor": "MUS_SLATEPORT",
     "CianwoodCity": "MUS_DEWFORD",
-    "BlackthornCity": "MUS_FORTREE",
+    "BlackthornCity": "MUS_HORIZON_AZALEA",
     "LakeOfRage": "MUS_ROUTE120",
     "IlexForest": "MUS_RG_VIRIDIAN_FOREST",
-    "NationalPark": "MUS_RG_SEVII_123",
+    "NationalPark": "MUS_HORIZON_NATIONAL_PARK",
     "DarkCave": "MUS_RG_MT_MOON",
     "UnionCave": "MUS_CAVE_OF_ORIGIN",
     "SlowpokeWell": "MUS_ABANDONED_SHIP",
@@ -66,7 +67,7 @@ JOHTO = {
 }
 
 SINNOH = {
-    "TwinleafTown": "MUS_OLDALE",
+    "TwinleafTown": "MUS_HORIZON_TWINLEAF",
     "SandgemTown_RowansLab": "MUS_RG_OAK_LAB",
     "SandgemTown": "MUS_RG_PALLET",
     "FloaromaTown": "MUS_VERDANTURF",
@@ -76,17 +77,17 @@ SINNOH = {
     "PokemonDayCare": "MUS_FALLARBOR",
     "CelesticTown_Cave": "MUS_SEALED_CHAMBER",
     "CelesticTown": "MUS_SOOTOPOLIS",
-    "JubilifeCity": "MUS_RUSTBORO",
-    "JubilifeTV": "MUS_RUSTBORO",
-    "PoketchCo": "MUS_RUSTBORO",
+    "JubilifeCity": "MUS_HORIZON_JUBILIFE",
+    "JubilifeTV": "MUS_HORIZON_JUBILIFE",
+    "PoketchCo": "MUS_HORIZON_JUBILIFE",
     "TrainersSchool": "MUS_SCHOOL",
     "OreburghCity": "MUS_RG_PEWTER",
     "MiningMuseum": "MUS_LILYCOVE_MUSEUM",
-    "EternaCity": "MUS_FORTREE",
-    "CycleShop": "MUS_FORTREE",
-    "HearthomeCity": "MUS_LILYCOVE",
+    "EternaCity": "MUS_HORIZON_ETERNA",
+    "CycleShop": "MUS_HORIZON_ETERNA",
+    "HearthomeCity": "MUS_HORIZON_HEARTHOME",
     "ContestHall": "MUS_CONTEST_LOBBY",
-    "ForeignBuilding": "MUS_LILYCOVE",
+    "ForeignBuilding": "MUS_HORIZON_HEARTHOME",
     "PastoriaCity_Observatory": "MUS_SAFARI_ZONE",
     "PastoriaCity": "MUS_RG_FUCHSIA",
     "VeilstoneCity_GalacticWarehouse": "MUS_RG_ROCKET_HIDEOUT",
@@ -96,7 +97,7 @@ SINNOH = {
     "CanalaveCity": "MUS_SLATEPORT",
     "CanalaveHarbor": "MUS_SLATEPORT",
     "CanalaveLibrary": "MUS_LILYCOVE_MUSEUM",
-    "SnowpointCity": "MUS_RG_SEVII_67",
+    "SnowpointCity": "MUS_HORIZON_SNOWPOINT",
     "FightArea_FrontierGate": "MUS_B_FRONTIER",
     "FightArea": "MUS_B_TOWER_RS",
     "SurvivalArea_Battleground": "MUS_B_ARENA",
@@ -109,8 +110,8 @@ SINNOH = {
     "OreburghGate": "MUS_RG_MT_MOON",
     "RavagedPath": "MUS_CAVE_OF_ORIGIN",
     "WaywardCave": "MUS_RG_SEVII_CAVE",
-    "MtCoronet_Outside": "MUS_ROUTE119",
-    "MtCoronet": "MUS_VICTORY_ROAD",
+    "MtCoronet_Outside": "MUS_HORIZON_MT_CORONET",
+    "MtCoronet": "MUS_HORIZON_MT_CORONET",
     "IronIsland_House": "MUS_DEWFORD",
     "IronIsland": "MUS_ABANDONED_SHIP",
     "StarkMountain": "MUS_B_PYRAMID",
@@ -134,15 +135,15 @@ SINNOH = {
     "PokemonLeague_HallOfFame": "MUS_HALL_OF_FAME_ROOM",
     "PokemonLeague_ChampionRoom": "MUS_ENCOUNTER_CHAMPION",
     "PokemonLeague": "MUS_EVER_GRANDE",
-    "SpearPillar": "MUS_SEALED_CHAMBER",
+    "SpearPillar": "MUS_HORIZON_SPEAR_PILLAR",
     "DistortionWorld": "MUS_UNDERWATER",
     "VerityLakefront": "MUS_ROUTE104",
-    "LakeVerity": "MUS_ROUTE104",
+    "LakeVerity": "MUS_HORIZON_LAKE",
     "LakeVerityLowWater": "MUS_CAVE_OF_ORIGIN",
-    "LakeAcuity": "MUS_ROUTE113",
+    "LakeAcuity": "MUS_HORIZON_LAKE",
     "AcuityLakefront": "MUS_ROUTE113",
     "LakeValorDrained": "MUS_CAVE_OF_ORIGIN",
-    "LakeValor": "MUS_ROUTE120",
+    "LakeValor": "MUS_HORIZON_LAKE",
     "ValorLakefront": "MUS_ROUTE120",
     "GrandLakeValorLakefront": "MUS_ROUTE120",
     "SpringPath": "MUS_MT_PYRE_EXTERIOR",
@@ -158,18 +159,22 @@ SINNOH = {
 ROUTES = {
     "Johto": (
         (range(26, 29), "MUS_RG_ROUTE3"),
-        (range(29, 34), "MUS_RG_ROUTE1"),
-        (range(34, 38), "MUS_ROUTE104"),
+        (range(29, 30), "MUS_HORIZON_ROUTE29"),
+        (range(30, 34), "MUS_HORIZON_ROUTE30"),
+        (range(34, 38), "MUS_HORIZON_ROUTE34"),
         (range(38, 40), "MUS_GSC_ROUTE38"),
         (range(40, 42), "MUS_RG_SURF"),
         (range(42, 44), "MUS_ROUTE120"),
-        (range(44, 47), "MUS_RG_SEVII_ROUTE"),
+        (range(44, 45), "MUS_RG_SEVII_ROUTE"),
+        (range(45, 47), "MUS_HORIZON_ROUTE34"),
     ),
     "Sinnoh": (
         (range(201, 205), "MUS_ROUTE104"),
-        (range(205, 212), "MUS_ROUTE110"),
+        (range(205, 209), "MUS_ROUTE110"),
+        (range(209, 210), "MUS_HORIZON_ROUTE209"),
+        (range(210, 212), "MUS_ROUTE110"),
         (range(212, 216), "MUS_ROUTE120"),
-        (range(216, 218), "MUS_ROUTE113"),
+        (range(216, 218), "MUS_HORIZON_ROUTE216"),
         (range(218, 222), "MUS_RG_SURF"),
         (range(222, 223), "MUS_ROUTE120"),
         (range(223, 224), "MUS_RG_SURF"),
@@ -218,8 +223,10 @@ def install(tree):
     songs = song_ids((tree / "include/constants/songs.h").read_text())
 
     def assign(name, song):
-        if song in DEFAULTS or not 350 <= songs.get(song, 0) <= 558:
-            raise ValueError(f"{name}: {song} is not a curated built-in BGM")
+        number = songs.get(song, 0)
+        valid = SONGS.get(song) == number if song.startswith("MUS_HORIZON_") else 350 <= number <= 558
+        if song in DEFAULTS or not valid:
+            raise ValueError(f"{name}: {song} is not a curated BGM")
         path = maps / name / "map.json"
         data = json.loads(path.read_text())
         data["music"] = song

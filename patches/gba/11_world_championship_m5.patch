@@ -5697,7 +5697,7 @@ diff --git a/src/field_specials.c b/src/field_specials.c
 diff --git a/src/pokemon.c b/src/pokemon.c
 --- a/src/pokemon.c
 +++ b/src/pokemon.c
-@@ -4,6 +4,11 @@
+@@ -4,6 +4,12 @@
  #include "malloc.h"
  #include "apprentice.h"
  #include "battle.h"
@@ -5705,6 +5705,7 @@ diff --git a/src/pokemon.c b/src/pokemon.c
 +#include "horizon_gba_trainer_ids.h"
 +#include "horizon_gba_save.h"
 +#include "horizon_gba_field_actions.h"
++#include "constants/opponents.h"
 +#endif
  #include "battle_ai_util.h"
  #include "battle_anim.h"
@@ -5730,58 +5731,88 @@ diff --git a/src/pokemon.c b/src/pokemon.c
                  currentCondition = TRUE;
              break;
          case IF_KNOWS_MOVE:
-@@ -5102,6 +5105,17 @@
+@@ -5093,6 +5093,27 @@
      {
          switch (GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES))
          {
 +#ifdef HORIZON_M5_WORLD
++        case SPECIES_MEW:
++            return MUS_VS_MEW;
++        case SPECIES_DEOXYS_NORMAL:
++        case SPECIES_DEOXYS_ATTACK:
++        case SPECIES_DEOXYS_DEFENSE:
++        case SPECIES_DEOXYS_SPEED:
 +        case SPECIES_MEWTWO:
 +        case SPECIES_GIRATINA:
 +        case SPECIES_GIRATINA_ORIGIN:
 +            return MUS_RG_VS_DEOXYS;
 +        case SPECIES_HO_OH:
++            return MUS_HORIZON_VS_HO_OH;
 +        case SPECIES_LUGIA:
-+            return MUS_VS_KYOGRE_GROUDON;
++            return MUS_HORIZON_VS_LUGIA;
 +        case SPECIES_DIALGA:
 +        case SPECIES_PALKIA:
++            return MUS_HORIZON_VS_DIALGA_PALKIA;
++        case SPECIES_ARCEUS:
++            return MUS_HORIZON_VS_ARCEUS;
 +#endif
          case SPECIES_RAYQUAZA:
              return MUS_VS_RAYQUAZA;
          case SPECIES_KYOGRE:
-@@ -5135,15 +5149,33 @@
+@@ -5123,9 +5159,53 @@
+             trainerClass = TRAINER_CLASS_EXPERT;
+         else
++        {
++#ifdef HORIZON_M5_WORLD
++            u16 id = TRAINER_BATTLE_PARAM.opponentA;
++            if (id == TRAINER_FALKNER || (id >= TRAINER_BUGSY && id <= TRAINER_CLAIR)
++                || (id >= TRAINER_HORIZON_JOHTO_FALKNER_REMATCH && id <= TRAINER_HORIZON_JOHTO_CLAIR_REMATCH))
++                return MUS_HORIZON_VS_JOHTO_GYM;
++            if ((id >= TRAINER_HORIZON_KANTO_BROCK && id <= TRAINER_HORIZON_KANTO_BLUE)
++                || (id >= TRAINER_HORIZON_KANTO_BROCK_REMATCH && id <= TRAINER_HORIZON_KANTO_BLUE_REMATCH))
++                return MUS_RG_VS_GYM_LEADER;
++            switch (id)
++            {
++            case TRAINER_LANCE:
++            case TRAINER_HORIZON_WORLD_LANCE:
++            case TRAINER_HORIZON_KANTO_RED:
++            case TRAINER_HORIZON_WORLD_RED:
++                return MUS_HORIZON_VS_LANCE_RED;
++            case TRAINER_HORIZON_SINNOH_CYNTHIA:
++            case TRAINER_HORIZON_WORLD_CYNTHIA:
++                return MUS_HORIZON_VS_CYNTHIA;
++            case TRAINER_HORIZON_SINNOH_CYRUS_CELESTIC:
++            case TRAINER_HORIZON_SINNOH_CYRUS_HQ:
++            case TRAINER_HORIZON_SINNOH_CYRUS_DISTORTION:
++                return MUS_HORIZON_VS_CYRUS;
++#ifdef TRAINER_GIOVANNI
++            case TRAINER_GIOVANNI:
++#endif
++            case TRAINER_PROTON:
++            case TRAINER_PETREL:
++            case TRAINER_ARIANA:
++            case TRAINER_ARCHER:
++                return MUS_HORIZON_VS_ROCKET;
++            }
++#endif
+             trainerClass = GetTrainerClassFromId(TRAINER_BATTLE_PARAM.opponentA);
++        }
  
          switch (trainerClass)
          {
 +#ifdef HORIZON_M5_WORLD
 +        case TRAINER_CLASS_EXECUTIVE:
++        case TRAINER_CLASS_TEAM_ROCKET_FRLG:
++            return MUS_HORIZON_VS_ROCKET;
++        case TRAINER_CLASS_GALACTIC:
 +        case TRAINER_CLASS_COMMANDER:
++            return MUS_HORIZON_VS_GALACTIC;
 +        case TRAINER_CLASS_BOSS:
++            return MUS_VS_AQUA_MAGMA_LEADER;
 +#endif
          case TRAINER_CLASS_AQUA_LEADER:
          case TRAINER_CLASS_MAGMA_LEADER:
              return MUS_VS_AQUA_MAGMA_LEADER;
-+#ifdef HORIZON_M5_WORLD
-+        case TRAINER_CLASS_GALACTIC:
-+        case TRAINER_CLASS_TEAM_ROCKET_FRLG:
-+#endif
-         case TRAINER_CLASS_TEAM_AQUA:
-         case TRAINER_CLASS_TEAM_MAGMA:
-         case TRAINER_CLASS_AQUA_ADMIN:
-         case TRAINER_CLASS_MAGMA_ADMIN:
-             return MUS_VS_AQUA_MAGMA;
-         case TRAINER_CLASS_LEADER:
-+#ifdef HORIZON_M5_WORLD
-+            if (!(gBattleTypeFlags & BATTLE_TYPE_FRONTIER))
-+            {
-+                u16 id = TRAINER_BATTLE_PARAM.opponentA;
-+                if ((id >= TRAINER_HORIZON_KANTO_BROCK && id <= TRAINER_HORIZON_KANTO_BLUE)
-+                    || (id >= TRAINER_HORIZON_KANTO_BROCK_REMATCH && id <= TRAINER_HORIZON_KANTO_BLUE_REMATCH))
-+                    return MUS_RG_VS_GYM_LEADER;
-+            }
-+#endif
-             return MUS_VS_GYM_LEADER;
-         case TRAINER_CLASS_CHAMPION:
-             return MUS_VS_CHAMPION;
 @@ -5299,6 +5335,18 @@
  bool32 CannotForgetMove(enum Move move)
  {
@@ -6559,3 +6590,17 @@ diff --git a/src/battle_bg.c b/src/battle_bg.c
 +#endif
          break;
      case 6:
+diff --git a/src/overworld.c b/src/overworld.c
+--- a/src/overworld.c
++++ b/src/overworld.c
+@@ -1215,6 +1215,10 @@
+ static u16 GetNightMusicFromTrack(u16 track)
+ {
++#ifdef HORIZON_M5_WORLD
++    if (track < START_MUS || track >= END_MUS)
++        return track;
++#endif
+     if (GetTimeOfDay() != TIME_NIGHT)
+         return track;
+     if (sNightMusicTable[track - START_MUS] >= START_MUS && sNightMusicTable[track - START_MUS] <= END_MUS)
+         return sNightMusicTable[track - START_MUS];

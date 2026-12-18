@@ -2513,6 +2513,8 @@ def convert(tree, platinum, heartgold=None):
     report["stadium_obj_palettes"] = overworld_palette_budget(tree, stadium_maps)
     report["consistency"] = world_consistency_m5.install(tree)
     report["fixtures"] = props.finish()
+    from . import regional_music_m189
+    report["regional_music"] = regional_music_m189.install(tree)
     report["regional_bgm"] = install_regional_bgm(tree)
     report["hoenn_legendaries"] = install_hoenn_legendaries(tree)
     from . import career_m5
