@@ -3,6 +3,19 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## beta-3.0.0 showcase
+
+Captured on 18 December 2026 from the [Public Beta candidate](../../../config/release-beta-3.0.0.json) reconstructed by the four-ROM CLI. These are full game frames without overlays. Emulator fixtures set up the party, quest progress and location. The game renders the menus, battle backgrounds and encounters.
+
+| Screenshot | Scene |
+| --- | --- |
+| [29 · Distortion World](29-battle-distortion-world.png) | Lucario faces Giratina against the new indigo and cyan rift. This frame replaces the M16.8 capture. |
+| [33 · Career Options](33-career-options-difficulty.png) | START → OPTION → SELECT. The screen shows one difficulty at a time. Cycle through Story, Normal, Hard and Expert with Left and Right. |
+| [34 · Grand Final](34-grand-final-sunset-battle.png) | Typhlosion faces Red’s Snorlax in the gold and navy World Stadium. |
+| [35 · Hall of Origin](35-hall-of-origin-arceus.png) | Arceus on the sky altar above Spear Pillar. |
+| [36 · Flower Paradise](36-flower-paradise-shaymin.png) | Shaymin among the flowers beyond Route 224. |
+| [37 · Newmoon Island](37-newmoon-island-darkrai.png) | Darkrai beside the forest lake. |
+
 ## alpha-2.0.0 showcase
 
 Captured from the [M16.8 release ROM](../../../config/release-alpha-2.0.0.json).
@@ -14,7 +27,6 @@ and do not specify encounter rates or minimum levels.
 | --- | --- |
 | [Coronation](27-world-coronation-professors.png) | Professors Oak, Elm, Birch and Rowan gather beside the podium. |
 | [Grand Final](28-grand-final-red-aside.png) | Red nods and steps away from the open door. |
-| [Distortion World](29-battle-distortion-world.png) | Lucario faces Giratina in the violet rift. |
 | [Route 217](30-battle-route217-snow.png) | Infernape faces Snover on the snowy route. |
 | [Maniac Tunnel](31-steelix-cave-follower.png) | Steelix follows the trainer underground with a 64 × 64 sprite. |
 | [Floaroma Town](32-floaroma-berry-plot.png) | A ripe Oran Berry tree beside the flower shop after watering and an RTC advance. |

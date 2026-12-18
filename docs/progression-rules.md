@@ -1,6 +1,6 @@
 # Progression and Battle Rules, Version 1
 
-The M18.6 development build uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
+The beta-3.0.0 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
 The [trainer data](../content/rules/trainers.json) records the current values under
 `m5`. The top-level interpolation anchors and two-level step belong to the frozen
 M2a–M4 profiles.
@@ -22,7 +22,7 @@ save each time. It rejects counts outside 0–32 badges or 0–3 qualifications.
 Regional story and field actions keep their own requirements. Traveling preserves
 the levels of the player's team. Ordinary wild encounters keep local levels.
 
-## Difficulty in M18.6 development builds
+## Difficulty
 
 During a career, open **START → OPTION → SELECT**. Left and Right cycle
 through Story, Normal, Hard and Expert. The next battle uses the new setting.
@@ -51,7 +51,7 @@ indoor restrictions intact.
 
 ## Mythical encounters in M18.6
 
-The [seven wild quests](player-guide.md#mythical-quests-in-the-m186-development-build) use Model B. Start with the Normal target including qualifications, add the bonus, clamp to the tier, then apply the difficulty modifier once (Story −3, Normal 0, Hard +4, Expert +8). The final level cannot exceed 100.
+The [seven wild quests](player-guide.md#mythical-quests) use Model B. Start with the Normal target including qualifications, add the bonus, clamp to the tier, then apply the difficulty modifier once (Story −3, Normal 0, Hard +4, Expert +8). The final level cannot exceed 100.
 
 | Encounter | Minimum | Bonus | Normal cap |
 | --- | ---: | ---: | ---: |
@@ -97,7 +97,7 @@ Regional support members are 0–3 levels below that ace, bounded below by level
 From 24 badges, the preview adds just one level to T before the Gym bonus. On Normal, with 24 badges the next
 Gym ace is Lv. 60 with no seals and Lv. 68 with two. At 31 badges those
 levels are 68 and 72. With two seals the immediate rematch reaches Lv. 76.
-The published alpha-2.2.0 retains its flat Lv. 60 first-clear ceiling.
+The earlier alpha-2.2.0 had a flat Lv. 60 first-clear ceiling.
 
 Link, Frontier, first-battle and catching tutorials, Safari and Pal Park battles are
 excluded. Hoenn's Route 103 rival battle scales to T+2, including for visiting
@@ -158,7 +158,7 @@ The normally acquired **Exp. Share** item has a new bag **Use** action. It toggl
 party sharing and reports ON/OFF without consuming the item. Sharing defaults to
 OFF and requires ownership in the bag or as a party-held item. The setting lives
 in byte 400 of the **1,024-byte GBA HZSV v3** record. Moving every copy out
-of the Bag and party suspends sharing but preserves the preference in the public alpha.
+of the Bag and party suspends sharing but preserves the preference in the Public Beta.
 In M18.3 the Career page uses the same switch as the Bag. It shows LOCKED
 until the Bag, a party-held item or the shared gift receipt confirms ownership.
 
@@ -209,9 +209,9 @@ handles multiple retrievals and ignores deposited/changed entries. It never
 opens a second application while the daycare conversation owns its windows. The
 field is restored and explicitly faded in after the reminder closes.
 
-## M18.4 development rules for shops and PC release
+## Shop prices and PC release
 
-The [shop price table](player-guide.md#shopping-in-the-m184-development-build) sets standard and rare stones at ₽3,000 and ₽5,000. The Linking Cord and earlier trade items cost ₽6,000, including the Prism Scale. The seven advanced evolution items cost ₽8,000. Incenses cost ₽9,600. Department store TMs cost ₽6,000 or ₽12,000. Marts pay half the purchase price. Only the ten repeatably sold TMs bypass the reusable machine sale restriction. The seven fossils and Odd Keystone retain their sale and disposal protection.
+The [shop price table](player-guide.md#shopping) sets standard and rare stones at ₽3,000 and ₽5,000. The Linking Cord and earlier trade items cost ₽6,000, including the Prism Scale. The seven advanced evolution items cost ₽8,000. Incenses cost ₽9,600. Department store TMs cost ₽6,000 or ₽12,000. Marts pay half the purchase price. Only the ten repeatably sold TMs bypass the reusable machine sale restriction. The seven fossils and Odd Keystone retain their sale and disposal protection.
 
 When a family still has an uncaught National Pokédex entry, the PC blocks release of its last member. This covers the 12 starter families, seven fossil families, Porygon, Riolu, Togepi and Tyrogue, including every Hitmon branch. A second member or Egg in any party, box or Day Care slot satisfies this check. Completing the family also clears the restriction. Native party, Egg, mail and required move checks still apply. The six NPC trades request wild species outside these families.
 
@@ -239,7 +239,7 @@ python3 tools/emulator.py run rules --case share-on
 Other isolated fixture cases are `share-off`, `bonuses`, `regular`, `gym`,
 `gym-late`, `daycare`, and `tutor`. They visibly
 identify trainer **RUN14**, declare artificial progression and preserve all seed
-files. They are not normal-play alpha evidence. `rules` composes only world/save
+files. They are not normal-play evidence. `rules` composes only world/save
 and these rules, independently of entry/travel/map-lab archive appends. Source
 overlays restore only owned bytes; changed inputs or concurrent source edits
 block a build pass. ROMs, resources, screenshots and saves stay private.

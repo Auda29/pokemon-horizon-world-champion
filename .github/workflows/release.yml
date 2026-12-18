@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag in vX.Y.Z or alpha-X.Y.Z format (an uncut tag uses the default branch for a dry run)
+        description: Release tag in vX.Y.Z, alpha-X.Y.Z or beta-X.Y.Z format (an uncut tag uses the default branch for a dry run)
         required: true
         type: string
       publish:
@@ -42,8 +42,8 @@ jobs:
         env:
           PUBLISH_RELEASE: ${{ inputs.publish }}
         run: |
-          if [[ ! "$RELEASE_TAG" =~ ^(v|alpha-)(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo 'Expected a release tag in vX.Y.Z or alpha-X.Y.Z format.' >&2
+          if [[ ! "$RELEASE_TAG" =~ ^(v|alpha-|beta-)(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo 'Expected a release tag in vX.Y.Z, alpha-X.Y.Z or beta-X.Y.Z format.' >&2
             exit 1
           fi
           tag_ref="refs/tags/$RELEASE_TAG"
@@ -141,10 +141,9 @@ jobs:
           fi
           title="Pokémon Horizon: World Champion $RELEASE_TAG"
           flags=()
-          if [[ "$RELEASE_TAG" == alpha-* ]]; then
+          if [[ "$RELEASE_TAG" == alpha-* || "$RELEASE_TAG" == beta-* ]]; then
             flags+=(--prerelease)
           fi
-          gh release create "$RELEASE_TAG" --verify-tag --draft "${flags[@]}" --title "$title" --notes-file RELEASE_NOTES.md
-          gh release upload "$RELEASE_TAG" "${assets[@]}"
+          gh release create "$RELEASE_TAG" --verify-tag --draft "${flags[@]}" --title "$title" --notes-file RELEASE_NOTES.md "${assets[@]}"
           verify_tag
           gh release edit "$RELEASE_TAG" --draft=false

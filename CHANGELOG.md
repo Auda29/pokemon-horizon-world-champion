@@ -1,5 +1,13 @@
 # Changelog
 
+## beta-3.0.0 (2026-12-18) · Public Beta candidate
+
+- **M18.1–M18.2** · Updated onboarding, CI, patch verification and bounded downloads. Continue checks save locations and party sizes before restoring a career.
+- **M18.3** · Press SELECT in START → OPTION for Career Options. Choose Story, Normal, Hard or Expert and toggle Exp. Share All and follower visibility. Saves through alpha-2.2.0 start on Normal with the follower on.
+- **M18.4** · Rebalanced evolution items and TM prices. PC release checks protect the last specimen in incomplete starter, fossil and other rare families.
+- **M18.5** · First-clear Gym battles scale beyond badge 24. New battle art frames the Distortion World and Grand Final. A full Bag no longer delays coronation or the Hall save. The Lobby registrar holds both gifts.
+- **M18.6** · Complete 493/493 Gen I–IV National and 211/211 Hoenn entries solo. Seven wild encounters, the Manaphy Egg and breeding Phione account for all nine Mythicals. [Quest guide](docs/player-guide.md#mythical-quests) · [Verification](docs/gba-beta-3-0-0-release-evidence.md)
+
 ## alpha-2.2.0 (2026-12-17) · Public Alpha
 
 - **M17.3** · All seven fossils and the Odd Keystone are protected from sale and disposal. If an older save is missing a previously collected Root or Claw Fossil, visit the Fossil Maniac on Route 114. Replacement checks now include items held by Pokémon in PC boxes and Day Care.

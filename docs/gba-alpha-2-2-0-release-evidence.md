@@ -1,11 +1,11 @@
 # alpha-2.2.0 Public Alpha verification
 
-This kit packages M17.3 and M17.4 at `0c58224`. The English game spans 1,354 maps,
+Superseded by the [beta-3.0.0 Public Beta candidate](gba-beta-3-0-0-release-evidence.md). This historical kit packages M17.3 and M17.4 at `0c58224`. The English game spans 1,354 maps,
 32 Gyms and four regions. The full human playthrough and sign-off for
 stable v2.0.0 are still pending.
 
 [Release manifest](../config/release-alpha-2.2.0.json) ·
-[Input pins](../config/multirom-inputs.json) ·
+[Current input pins](../config/multirom-inputs.json) ·
 [Previous kit](gba-alpha-2-1-0-release-evidence.md) ·
 [Reproduction commands](build-and-release.md#build-offline-with-docker)
 
@@ -49,7 +49,7 @@ Docker ran with `--network=none --pull=never`, a read-only checkout at
 | --- | ---: | --- |
 | Padded ROM | 33,554,432 | `1b5448ee90b1c36f100f544ae63edac08c6689be99cc8c0d0a7fbc22f572b9ad` |
 | ELF | 32,507,152 | `349310489497163a668007bba3faf3a0af1ccbaf42fa8b8d7e3470db1990e3ea` |
-| [Official HZMP1](patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp) | 9,304,560 | `bc3d33a44d1982d4919a232834d4aa750a9c3b943e8eb3eec1e59c72a9f25337` |
+| Historical HZMP1 | 9,304,560 | `bc3d33a44d1982d4919a232834d4aa750a9c3b943e8eb3eec1e59c72a9f25337` |
 
 | Resource | Used (bytes) | Ceiling (bytes) |
 | --- | ---: | ---: |

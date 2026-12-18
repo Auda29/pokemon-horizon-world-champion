@@ -14,7 +14,7 @@ to challenge Red for the world title.
 You need **4 original US Rev 0 dumps** of Emerald, FireRed, HeartGold and Platinum.
 Your files stay on your device.
 
-**[alpha-2.2.0 · Public Alpha](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/alpha-2.2.0)** · English game text ·
+**[beta-3.0.0 · Public Beta](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0)** · English game text ·
 [How to play](#getting-started) · [Bring your save from v1.0.0 or later](#save-compatibility)
 
 | The animated title screen at dusk | Four regions and the Stadium island |
@@ -23,13 +23,13 @@ Your files stay on your device.
 
 **Take your own route.** After four badges, pick a destination. Opponents scale
 with your career and catch-up experience helps new recruits join the team.
-Collect **484/493 Gen I–IV** and **209/209 Hoenn** entries in one save, whichever
+Collect **493/493 Gen I–IV** and **211/211 Hoenn** entries in one save, whichever
 starters you choose. [See how to complete the Pokédex](docs/player-guide.md#completing-the-pokédex)
 
 ## In-game screenshots
 
-Six gameplay screenshots, shown at 3× native resolution.
-[Explore all 33 screenshots and capture notes](docs/images/screenshots/README.md)
+Gameplay screenshots, shown at 3× native resolution.
+[Explore all 38 screenshots and capture notes](docs/images/screenshots/README.md)
 
 | A battle in the Distortion World | Snow on Route 217 |
 | --- | --- |
@@ -39,8 +39,20 @@ Six gameplay screenshots, shown at 3× native resolution.
 | --- | --- |
 | ![Steelix in Maniac Tunnel](docs/images/screenshots/31-steelix-cave-follower.png) | ![Oran Berries in Floaroma Town](docs/images/screenshots/32-floaroma-berry-plot.png) |
 
+**Career Options** · Press SELECT in START → OPTION to switch between Story, Normal, Hard and Expert. Toggle Exp. Share All after obtaining the item, or let your follower rest.
+
+![Career Options](docs/images/screenshots/33-career-options-difficulty.png)
+
 <details>
-<summary>Show finale screenshots (spoilers)</summary>
+<summary>Show Mythical quests and finale screenshots (spoilers)</summary>
+
+| Flower Paradise | Newmoon Island |
+| --- | --- |
+| ![Shaymin in Flower Paradise](docs/images/screenshots/36-flower-paradise-shaymin.png) | ![Darkrai on Newmoon Island](docs/images/screenshots/37-newmoon-island-darkrai.png) |
+
+| Grand Final | Hall of Origin |
+| --- | --- |
+| ![Sunset at the World Stadium](docs/images/screenshots/34-grand-final-sunset-battle.png) | ![Arceus at the sky altar](docs/images/screenshots/35-hall-of-origin-arceus.png) |
 
 | Red steps aside after the Grand Final | Four professors welcome the new Champion |
 | --- | --- |
@@ -70,57 +82,42 @@ Six gameplay screenshots, shown at 3× native resolution.
 - **A championship across regions.** Defeat Red, Wallace and Cynthia to
   qualify. Charter to the Stadium island and register for the tournament.
 
-## Current status and roadmap
+## New in the Public Beta
 
-- **New in alpha-2.2.0** · M17.3 protects all seven fossils and the Odd Keystone
-  from sale and disposal. On an older save, the Fossil Maniac behind his Route 114
-  house can replace a lost Root or Claw Fossil. M17.4 uses more `SourceCopy`
-  references in the four-ROM patch. The [literal audit](docs/gba-alpha-2-2-0-release-evidence.md#four-rom-hzmp1)
-  found zero matches of 16 bytes or more inside individual inserts.
-- **The campaign** builds on [M16](docs/gba-m16-parity-evidence.md) with a
-  smoother late game across all four regions. Gym rematches reach Lv. 76 and
-  regional Champions reach Lv. 85. In Johto, Ho-Oh starts at Lv. 45 and Lugia
-  at Lv. 70 after the Indigo League, following HeartGold’s order.
-  The full four-region human playtest and sign-off are still pending before
-  **stable v2.0.0**.
-- **Single-save completion** covers all 81 starter combinations and either
-  Fighting Dojo choice. Lost gift fossils and the Odd Keystone can be replaced.
-  Eevee’s Moss Rock and Ice Rock evolutions take priority over friendship.
-  Among 493 species in the game data, nine Mythicals
-  are outside the current completion targets.
-- **Planned for Beta 3.0.0** · Dedicated Mythical Island quests are planned for
-  Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin and Arceus.
-  [Track the roadmap](docs/milestones.md)
+- **All nine Mythicals in one save.** Follow [solo quest clues](docs/player-guide.md#mythical-quests) to seven wild encounters, hatch Manaphy and breed Phione with Ditto. All 81 starter combinations and either Dojo choice can complete the National Dex.
+- **Shopping and PC storage.** Standard stones cost ₽3,000 and a Linking Cord costs ₽6,000. The PC protects the last Pokémon in 23 incomplete families. Keep Manaphy until you hatch Phione.
+- **The last eight badges.** After badge 24, first-clear Gym aces can reach Lv. 72 on Normal. Look for an indigo rift in the Distortion World and a gold sunset in the Grand Final. A full Bag no longer holds up the coronation. Collect both gifts from the Lobby registrar later.
+- **Verification.** The [four-ROM audit](docs/gba-beta-3-0-0-release-evidence.md#four-rom-hzmp1) found zero retail matches of 16 bytes or more within individual inserts. A full four-region human playthrough remains pending.
 
 ## Getting started
 
 1. **Patch locally.** Supply your own legally obtained **US Rev 0** dumps of
    Emerald, FireRed, HeartGold and Platinum. The
    [web patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
-   reads one ROM at a time during assembly to reduce memory use on phones. Check that it displays **alpha-2.2.0**.
-   The [standalone HTML download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/alpha-2.2.0/horizon-patcher.html) includes the patch.
+   reads one ROM at a time during assembly to reduce memory use on phones. Check that it displays **beta-3.0.0**.
+   The [standalone HTML download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html) includes the patch.
    From a checkout, open the [offline patcher](patcher/horizon-patcher.html)
-   and select the [alpha HZMP1 bundle](docs/patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp).
+   and select the [beta HZMP1 bundle](docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp).
    A desktop browser is recommended. Mobile assembly depends on available tab memory.
 2. **Use the command line if you prefer.** The Python standard-library
    [Multi-ROM Patcher CLI](docs/multirom-patcher.md#command-line-patcher) can
    verify inputs, create a bundle from a verified build, inspect it and apply it.
-   Use the manifests in the Public Alpha kit.
+   Use the manifests in the Public Beta kit.
 3. **To build from source**, follow the [build and Docker guide](docs/build-and-release.md).
    Once the pinned dependencies are staged, run `make release-repro` to build
    twice and verify both outputs byte for byte. The guide covers the offline
    Docker build and local BPS patch generation.
-4. **Verify the ROM and play.** The alpha-2.2.0 ROM uses **22,155,152 bytes** of
+4. **Verify the ROM and play.** The beta-3.0.0 ROM uses **22,189,800 bytes** of
    linked space and is padded to **32 MiB**. Its SHA-256 is
-   `1b5448ee90b1c36f100f544ae63edac08c6689be99cc8c0d0a7fbc22f572b9ad`.
+   `922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4`.
    Open it in mGBA with RTC and FLASH1M (128 KiB), choose **New Game** and save in-game.
-   [Release manifest](config/release-alpha-2.2.0.json)
+   [Release manifest](config/release-beta-3.0.0.json)
 
 ## Save compatibility
 
-Back up your **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0** in-game save. The [.sav/.srm inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
+Back up your **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0** in-game save. The [.sav/.srm inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 checks 128 KiB FLASH1M saves with or without a 16-byte RTC footer. Download an
-unchanged copy named `pokemon-horizon-world-champion-alpha-2.2.0.sav` and pair
+unchanged copy named `pokemon-horizon-world-champion-beta-3.0.0.sav` and pair
 it with the new ROM. Choose **Continue**.
 [Save compatibility guide](docs/save-compatibility.md)
 
@@ -136,7 +133,7 @@ Public history starts with the curated **alpha-2.2.0** snapshot. Earlier
 milestones are documented in the changelog and verification notes.
 See [Contributing](CONTRIBUTING.md) for development checks.
 
-- [alpha-2.2.0 release verification](docs/gba-alpha-2-2-0-release-evidence.md)
+- [beta-3.0.0 release verification](docs/gba-beta-3-0-0-release-evidence.md)
 - [M15 items and Itemfinder](docs/gba-m15-donor-items-evidence.md), [M14 trainers and residents](docs/gba-m14-donor-parity-evidence.md) and [M13 playtest polish evidence](docs/gba-m13-playtest-polish-evidence.md)
 - [Player guide](docs/player-guide.md) and [game design](docs/game-design.md)
 - [Offline and command-line patching](docs/multirom-patcher.md) and [build and release](docs/build-and-release.md)
@@ -151,7 +148,7 @@ Run `make check` for the public documentation, data and host-code checks.
 Pokémon Horizon: World Champion is an unofficial, non-commercial fan project.
 Pokémon and related names belong to their respective owners. Use legally
 obtained dumps of your own cartridges. Keep ROMs, local patches, saves and
-extracted game assets out of Git and public CI. The tracked alpha-2.2.0 HZMP1 bundle
+extracted game assets out of Git and public CI. The tracked beta-3.0.0 HZMP1 bundle
 uses zlib to compress literal bytes (`TargetInsert`), donor references
 (`SourceCopy`) and output references (`TargetCopy`). There is no XOR step.
 The literals include compiled Horizon changes and adapted GBA maps and tilesets.

@@ -1,6 +1,6 @@
 # Player guide
 
-Choose Johto or Kanto, then visit the other regions with your original team. The **alpha-2.2.0 Public Alpha** spans 1,354 maps and 32 Gyms. The game is in English. Use the [four-ROM patcher](multirom-patcher.md) and bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
+Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.0.0 Public Beta** spans 1,358 maps and 32 Gyms. The game is in English. Use the [four-ROM patcher](multirom-patcher.md) and bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
 
 ## Emulator settings
 
@@ -8,7 +8,7 @@ Open the `.gba` in standalone mGBA (tested) and choose **New Game** for a fresh 
 
 In mGBA, let the emulator detect the save hardware and use the host's local clock for day and night. VBA-M is another option with GBA RTC and Flash size overrides. If your emulator or flashcart needs manual settings, choose **Flash 128 KiB (1 Mbit)** and enable RTC. Use the in-game Save command for portable progress.
 
-Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0. Close the emulator and back up your .sav or .srm. Check it in the local inspector, then download the unchanged copy as pokemon-horizon-world-champion-alpha-2.2.0.sav. Place it beside the matching .gba or import it and choose Continue. Confirm your party and badges before saving again. Both 128 KiB and 128 KiB plus 16 RTC bytes are supported.
+Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0. Close the emulator and back up your .sav or .srm. Check it in the local inspector, then download the unchanged copy as pokemon-horizon-world-champion-beta-3.0.0.sav. Place it beside the matching .gba or import it and choose Continue. Confirm your party and badges before saving again. Both 128 KiB and 128 KiB plus 16 RTC bytes are supported.
 
 ## Choose a home region
 
@@ -19,7 +19,7 @@ Both starts lead to the same four-region career.
 - **Johto.** Start upstairs in New Bark Town. Visit Professor Elm to choose Chikorita, Cyndaquil, or Totodile and begin the Mystery Egg errand. Falkner in Violet City is your first Gym challenge.
 - **Kanto.** Start upstairs in the third house in Pallet Town. Visit Professor Oak to choose Bulbasaur, Charmander, or Squirtle and get your Pokédex. Brock in Pewter City is your first Gym challenge.
 
-## Career options in the M18.3 development build
+## Career options
 
 After starting or continuing a game, open **START → OPTION** and press
 **SELECT** for Career. Use Up and Down to pick a row and Left and Right to
@@ -27,7 +27,7 @@ change it. Press SELECT again for system settings or B to leave. Changes
 take effect immediately. Save in-game to keep them.
 
 - **Difficulty** changes the target level (T) used for trainer battles and experience. Story lowers T by 3 with a minimum of 5. Normal uses the base target. Hard adds 4 and Expert adds 8. Expert opponents also choose moves more carefully. Stadium teams range from 77–87, 80–90, 84–94 and 88–98 respectively.
-- **Exp. Share** shows LOCKED until you obtain the item. Switching it here or using it in the Bag changes the same setting.
+- **Exp. Share All** shows LOCKED until you obtain the item. Switching it here or using it in the Bag changes the same setting.
 - **Follower** hides or shows your lead Pokémon. When you switch it back on, take a step in an open area to see it follow you.
 
 Older saves start on Normal with the follower on. Your Exp. Share setting
@@ -80,7 +80,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 - **Target Level (`T`).** At 8, 16, 24 and 32 badges, the base target is 37, 47, 56 and 66. Your first two qualifications each add four levels. With 32 badges, the last qualification takes you from 74 to 78. Your team keeps its levels when traveling. [Full target table](progression-rules.md#target-and-story-state)
 - **Trainer Hill.** The challenge on Hoenn Route 111 is closed. If you load an older save upstairs, you return to the lobby and can exit to the route.
-- **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. In alpha-2.2.0 first battles cap at Lv. 60. In M18.5 the Normal ceiling rises to Lv. 72 once you own 24 badges. All 32 Leaders offer rematches up to Lv. 76, three levels above your current target until they reach the cap. Regional Champions top out at Lv. 85. Stadium teams range from Lv. 80 to 90.
+- **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. The Normal first-clear ceiling rises to Lv. 72 once you own 24 badges. All 32 Leaders offer rematches up to Lv. 76, three levels above your current target until they reach the cap. Regional Champions top out at Lv. 85. Stadium teams range from Lv. 80 to 90.
 - **Day Care.** Walking accrues Day Care experience. After a League win or later badge milestones, Pokémon below `T` can earn a full level on a walking interval, up to the target. At or above `T`, they earn one experience point per step. If a level-up move was held back to protect the current moveset, check the Move Reminder after withdrawing the Pokémon.
 - **Exp. Share.** When you visit another region, the professor points you to the local source if you still need it. Turn it on in your Bag and check the setting on your Trainer Card. Keep new recruits healthy in the party while stronger teammates battle trainers. A Pokémon at least 15 levels below `T` gets triple catch-up experience on its share.
   - **Kanto** · Go upstairs in Route 15's west gate.
@@ -93,19 +93,19 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Completing the Pokédex
 
-**M18.6 development build** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The public alpha-2.2.0 still offers **484/493 Gen I–IV species and 209/209 Hoenn entries**. The [linked Pokédex audit](gba-m16-parity-evidence.md#m168-verification-matrix) checks all 81 starter combinations with both Dojo choices.
+**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [linked Pokédex audit](gba-beta-3-0-0-release-evidence.md#single-save-completion) checks all 81 starter combinations with both Dojo choices.
 
 - Talk to Bill and Bebe about Eevee, and leave room for Riley’s Riolu Egg and Cynthia’s Togepi Egg. Revisit the labs later to adopt the other starters.
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
 - Every normal regional Poké Mart stocks the Linking Cord for trade evolutions from four badges (T ≥ 21). The Celadon, Goldenrod and Veilstone Department Stores sell it immediately alongside trade-evolution items and stones. League Marts also carry it. Look for the Prism Scale at an evolution-item counter for Feebas.
 - **M17.3** protects all seven fossils and the Odd Keystone from sale and disposal. If you lost a Root or Claw Fossil on an older save, ask the Fossil Maniac in the tunnel behind his Route 114 house. He replaces one previously collected fossil per visit, unless Devon is reviving it or you already registered its Pokémon. Check items held by Pokémon in PC boxes and Day Care first.
-- **M18.4 development build.** The PC protects the last member of each starter and fossil family and the Porygon, Riolu, Togepi and Tyrogue lines. Register every species in the family as caught or keep a second member in your party, a PC box or Day Care. An Egg of the same family counts. For Tyrogue, remember all three Hitmon evolutions.
+- **PC release protection.** The PC protects the last member of each starter and fossil family and the Porygon, Riolu, Togepi and Tyrogue lines. Register every species in the family as caught or keep a second member in your party, a PC box or Day Care. An Egg of the same family counts. For Tyrogue, remember all three Hitmon evolutions.
 - If you lose a gift fossil before getting its Pokémon, ask the giver again at Mt. Moon (Helix or Dome), Pewter Museum (Old Amber) or Oreburgh Mining Museum (Skull or Armor). Return to Route 208 for a lost Odd Keystone while you still need Spiritomb. Celadon Department Store 4F sells all nine Incenses and the Ice Stone.
 - Level up Eevee in Eterna Forest for Leafeon or on Route 217 for Glaceon. The Moss Rock and Ice Rock take priority over friendship, even if Eevee would otherwise evolve into Espeon or Umbreon. Try Magneton and Nosepass at Mt. Coronet for Magnezone and Probopass.
 - Mindy’s Haunter in Snowpoint’s west house holds an Everstone. Remove it and use a Linking Cord to get Gengar.
 - For the National diploma, register all 484 non-Mythical species. The Game Designer has a special message for all 493 in M18.6. Visit the Game Designer on the second floor of the Cove Lily Motel in Lilycove. Choose **National** or **Hoenn** to view that diploma. **Cancel** or **B** takes you back.
 
-### Shopping in the M18.4 development build
+### Shopping
 
 | Item | Buy | Sell |
 |---|---:|---:|
@@ -119,9 +119,9 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 You can teach a purchased TM as often as you like across all four regions. If you sell it, you’ll need another copy to teach the move again.
 
-### Mythical quests in the M18.6 development build
+### Mythical quests
 
-These solo quests are part of development toward Beta 3.0.0. You can start most of them after winning a regional League. Only the last one requires a World title.
+All nine Mythicals are available solo. You can start most of them after winning a regional League. Only the last one requires a World title.
 
 | Pokémon | When to look | First clue and destination |
 | --- | --- | --- |
@@ -196,9 +196,9 @@ Only a catch retires a Legendary. After a KO, escape or Teleport, leave the enco
 
 Earn all three qualifications in any order by defeating **Red** on Mt. Silver, **Wallace** in the Hoenn League, and **Cynthia** in the Sinnoh League. The shared Indigo League is part of the Johto and Kanto career. The Stadium qualification for that part of the world comes from Red. With all three qualifications, `T` becomes 78. Speak to a World Championship Envoy at one of the four harbors or Indigo Plateau to charter to the island. Use the lobby to heal and prepare, then register for the bracket.
 
-Win the Grand Final and Red steps aside. Walk through the open door to meet Oak, Elm, Birch and Rowan. In alpha-2.2.0, make space in your Bag before the ceremony. Come back to defend your title.
+Win the Grand Final and Red steps aside. Walk through the open door to meet Oak, Elm, Birch and Rowan. Come back to defend your title.
 
-### M18.5 development build
+### Coronation with a full Bag
 
 The Envoys recognize your first seal. Before you face Steven, Lance, Cynthia and Red, check your held items and bring a way to cure status. Entry hazards can punish repeated switches. Trainer Hill is closed, so try Gym rematches for practice.
 
@@ -212,7 +212,7 @@ Check the game code, US Rev 0, byte count and SHA-1 in the slot. Extract archive
 
 ### Why does the patch fail?
 
-Check that the patcher and HZMP1 both say alpha-2.2.0. Use the paired files from the [Public Alpha kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/alpha-2.2.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
+Check that the patcher and HZMP1 both say beta-3.0.0. Use the paired files from the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
 
 ### Why is Continue missing?
 

@@ -1,7 +1,7 @@
-// Release pins mirror config/multirom-inputs.json and config/release-alpha-2.2.0.json.
+// Release pins mirror config/multirom-inputs.json and config/release-beta-3.0.0.json.
 export const PINS = {
-  "release_version": "alpha-2.2.0",
-  "target_rom_sha256": "1b5448ee90b1c36f100f544ae63edac08c6689be99cc8c0d0a7fbc22f572b9ad",
+  "release_version": "beta-3.0.0",
+  "target_rom_sha256": "922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4",
   "target_rom_size_bytes": 33554432,
   "sources": [
     {
@@ -48,12 +48,12 @@ export const PINS = {
     }
   ]
 };
-export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-alpha-2.2.0.gba";
+export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.0.0.gba";
 export const HOSTED_HZMP_PATCH = {
-  "url": "./patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp",
-  "filename": "pokemon-horizon-world-champion-alpha-2.2.0.hzmp",
-  "size_bytes": 9304560,
-  "sha256": "bc3d33a44d1982d4919a232834d4aa750a9c3b943e8eb3eec1e59c72a9f25337",
+  "url": "./patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp",
+  "filename": "pokemon-horizon-world-champion-beta-3.0.0.hzmp",
+  "size_bytes": 9323454,
+  "sha256": "ab2da3d24c318ede36737112d44386272e7a43588a36e671610f55cc8e616076",
 };
 
 // HZMP1 and BPS1 decoding follows the release's standalone patcher.
@@ -275,7 +275,7 @@ function verifyOfficialHzmp(manifest, pins, filename) {
       .every(field => manifest.sources[slot][field] === pin[field]), "Bundle input pin mismatch for " + pin.title + ".");
   }
   require(manifest.target.filename === filename && manifest.target.sha256 === pins.target_rom_sha256 &&
-    manifest.target.size_bytes === pins.target_rom_size_bytes, "The bundle target differs from the alpha-2.2.0 release pins.", "target");
+    manifest.target.size_bytes === pins.target_rom_size_bytes, "The bundle target differs from the beta-3.0.0 release pins.", "target");
 }
 
 // Both passes use the same decoder. Validate every operand before opening
@@ -505,7 +505,7 @@ async function applyCustom(mode, sources, patch, pins, filename) {
   await validateRetailRom(source, pins.sources[0]);
   const output = applyBps(source, patch);
   require(output.length === pins.target_rom_size_bytes &&
-    await digest("SHA-256", output) === pins.target_rom_sha256, "Patched ROM does not match the alpha-2.2.0 SHA-256.", "target");
+    await digest("SHA-256", output) === pins.target_rom_sha256, "Patched ROM does not match the beta-3.0.0 SHA-256.", "target");
   return output;
 }
 
@@ -940,8 +940,9 @@ function saveReport(save, de = false) {
     (de ? "Qualifikationen " : "Qualifications ") + qualifications.length + "/3 " + qualifications.join(", "),
     (de ? "Weltmeisterschaft · " : "World Championship · ") + progress + (de ? " · Titel " : " · Titles ") + save.titles,
     de ? "Continue-Ort geprüft" : "Verified Continue location",
-    save.extended ? (de ? "Erfordert eine neuere Version als alpha-2.2.0." : "Requires a newer build than alpha-2.2.0.") :
-    de ? "Kompatibel mit alpha-2.2.0 über Continue" : "Compatible with alpha-2.2.0 via Continue"].join("\n");
+    de ? "Kompatibel mit beta-3.0.0 über Continue" : "Compatible with beta-3.0.0 via Continue",
+    ...(save.extended ? [de ? "Enthält Beta-Daten. Bewahre die Sicherung für ältere Versionen auf." :
+      "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
 }
 
 function bindInspector(root, filename, isGerman) {
@@ -1003,14 +1004,14 @@ const messages = {
     romRevision: pin => `Falsche Revision. Erwartet: Rev. ${pin.revision}.`,
     romSha1: "SHA-1 stimmt nicht mit dem Originalmodul überein.",
     readError: "Die Datei konnte nicht gelesen werden.",
-    hostedPatchError: "Der offizielle alpha-2.2.0-Patch konnte nicht geladen oder verifiziert werden. Lade die Seite neu und versuche es erneut.",
-    patchError: "Die ROM konnte nicht erstellt werden. Prüfe, ob dein Patch zu alpha-2.2.0 gehört und unbeschädigt ist.",
+    hostedPatchError: "Der offizielle beta-3.0.0-Patch konnte nicht geladen oder verifiziert werden. Lade die Seite neu und versuche es erneut.",
+    patchError: "Die ROM konnte nicht erstellt werden. Prüfe, ob dein Patch zu beta-3.0.0 gehört und unbeschädigt ist.",
     target: "Das Ergebnis stimmt nicht mit der Prüfsumme der veröffentlichten ROM überein.",
     decompression: "Aktualisiere deinen Browser, um komprimierte HZMP-Pakete zu öffnen.",
     count: (verified, total) => `${verified} von ${total} bestätigt`,
     needFiles: "Wähle alle vier benötigten Original-ROMs (US, Rev. 0).",
     ready: "Alle 4 Original-ROMs bestätigt — bereit zum Erstellen.",
-    loadHostedPatch: "Offizieller alpha-2.2.0-Multi-ROM-Patch wird geladen und geprüft …",
+    loadHostedPatch: "Offizieller beta-3.0.0-Multi-ROM-Patch wird geladen und geprüft …",
     readFiles: "ROMs werden gelesen …",
     assemble: "ROM wird erstellt und per SHA-256 geprüft …",
     done: "SHA-256 bestätigt. Deine ROM ist bereit.",
@@ -1034,14 +1035,14 @@ const messages = {
     romRevision: pin => `Wrong revision. Expected Rev ${pin.revision}.`,
     romSha1: "SHA-1 does not match the original cartridge.",
     readError: "The file could not be read.",
-    hostedPatchError: "Could not load or verify the official alpha-2.2.0 patch. Reload the page and try again.",
-    patchError: "The ROM could not be built. Check that the patch is for alpha-2.2.0 and is intact.",
+    hostedPatchError: "Could not load or verify the official beta-3.0.0 patch. Reload the page and try again.",
+    patchError: "The ROM could not be built. Check that the patch is for beta-3.0.0 and is intact.",
     target: "The output does not match the published ROM checksum.",
     decompression: "Update your browser to open compressed HZMP bundles.",
     count: (verified, total) => `${verified} of ${total} verified`,
     needFiles: "Choose all four required original ROMs (US, Rev 0).",
     ready: "All 4 original ROMs verified — ready to build.",
-    loadHostedPatch: "Loading and verifying official alpha-2.2.0 Multi-ROM patch…",
+    loadHostedPatch: "Loading and verifying official beta-3.0.0 Multi-ROM patch…",
     readFiles: "Reading ROMs…",
     assemble: "Building the ROM and verifying SHA-256…",
     done: "SHA-256 verified. Your ROM is ready.",

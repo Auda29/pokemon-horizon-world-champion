@@ -7,7 +7,7 @@
 *.bps
 *.xdelta
 *.hzmp
-!docs/patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp
+!docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp
 
 # Save files and emulator save states
 *.sav

@@ -19,7 +19,7 @@ from time import perf_counter
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "config/gba-engine.lock.json"
-RELEASE_VERSION = "alpha-2.2.0"
+RELEASE_VERSION = "beta-3.0.0"
 MANIFEST_PATH = ROOT / f"config/release-{RELEASE_VERSION}.json"
 DEFAULT_OUT = ROOT / "dist" / RELEASE_VERSION
 RELEASE_STEM = f"pokemon-horizon-world-champion-{RELEASE_VERSION}"

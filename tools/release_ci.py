@@ -27,7 +27,7 @@ else:
 
 ROOT = gba_release.ROOT
 # Update only when the hand-written release notes below have been reviewed.
-RELEASE_NOTES_TAG = "alpha-2.2.0"
+RELEASE_NOTES_TAG = "beta-3.0.0"
 PATCHER = "patcher/horizon-patcher.html"
 HOSTED_PATCH = gba_release.HOSTED_PATCH
 RELEASE_MANIFEST = gba_release.MANIFEST_PATH.relative_to(ROOT).as_posix()
@@ -52,6 +52,7 @@ ARCHIVE_FILES = (
     "config/release-alpha-1.5.0.json",
     "config/release-alpha-2.0.0.json",
     "config/release-alpha-2.1.0.json",
+    "config/release-alpha-2.2.0.json",
     RELEASE_MANIFEST,
     "content/rules/hoenn_trainers.json",
     "content/rules/trainers.json",
@@ -100,6 +101,7 @@ ARCHIVE_FILES = (
     "docs/gba-alpha-2-0-0-release-evidence.md",
     "docs/gba-alpha-2-1-0-release-evidence.md",
     "docs/gba-alpha-2-2-0-release-evidence.md",
+    "docs/gba-beta-3-0-0-release-evidence.md",
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
     "docs/gba-m12-playtest-polish-evidence.md",
@@ -239,8 +241,8 @@ def verify_hosted_patch(data: bytes, size: int, sha256: str) -> None:
 
 
 def prepare(tag: str) -> dict:
-    gba_release.require(re.fullmatch(r"(?:v|alpha-)(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", tag) is not None,
-                        "Expected a release tag in vX.Y.Z format or alpha-X.Y.Z format")
+    gba_release.require(re.fullmatch(r"(?:v|alpha-|beta-)(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", tag) is not None,
+                        "Expected a release tag in vX.Y.Z format or a prerelease in alpha-X.Y.Z or beta-X.Y.Z format")
     manifest = gba_release.read_json(gba_release.MANIFEST_PATH)
     lock = gba_release.read_json(gba_release.LOCK_PATH)
     inputs = gba_release.read_json(multirom_patcher.MANIFEST_PATH)
@@ -277,7 +279,7 @@ def release_notes(metadata: dict) -> str:
     source = f"{REPOSITORY}/blob/{tag}"
     archive = f"pokemon-horizon-world-champion-{tag}-tools"
     return f"""**Four regions. One team. 32 badges.**<br>
-Start in Kanto or Johto and carry your team across Hoenn and Sinnoh to challenge Red in this English-language Public Alpha.
+Start in Kanto or Johto and carry your team across Hoenn and Sinnoh to challenge Red in this English-language Public Beta.
 
 ## How to play
 
@@ -291,14 +293,15 @@ Start in Kanto or Johto and carry your team across Hoenn and Sinnoh to challenge
 
 ## What’s new
 
-- **Fossil protection (M17.3)** · All seven fossils and the Odd Keystone are protected from sale and disposal. Lost a Root or Claw Fossil on an older save? Check held items in your PC and Day Care, then visit the Fossil Maniac behind his Route 114 house. He can replace one previously collected fossil at a time.
-- **Training and quests (M17.1 and M17.2)** · Gym rematches reach Lv. 76 and regional Champions reach Lv. 85. Seek Ho-Oh from Lv. 45 after Goldenrod Radio Tower and Lugia from Lv. 70 after also winning the Indigo League. Ask the original giver to replace a lost gift fossil or Odd Keystone before its quest ends.
-- **One save (M16.1–M16.8)** · Explore 1,354 maps and obtain 484/493 Gen I–IV species and 209/209 Hoenn entries with any of the 81 starter combinations. Nine Mythicals are planned for Beta 3.0.0.
-- **Across the regions** · Find 767 returning trainers in Kanto, Johto and Sinnoh (M14.1–M14.3) and 878 restored pickups (M15.1–M15.3). One Itemfinder works in all four regions.
+- **Complete the Pokédex solo (M18.6)** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find seven wild Mythicals, hatch Manaphy and breed Phione with Ditto.
+- **Career Options (M18.3)** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Older saves through alpha-2.2.0 start on Normal with the follower on. Keep a backup before saving in the beta.
+- **Shopping and storage (M18.4)** · Evolution items and TMs have new prices. The PC protects the last member of incomplete starter, fossil and other rare families.
+- **The final stretch (M18.5)** · First-clear Gym aces scale to Lv. 72 on Normal after 24 badges. Watch for new battle art in the Distortion World and Grand Final. If your Bag fills up, the Lobby registrar keeps both coronation gifts until you have room.
+- **Save and patch checks (M18.1–M18.2)** · Continue validates maps and party sizes. Browser patchers read cartridge files one at a time.
 
 ## Verification and audit
 
-ROM version `{tag}`. [Pinned release manifest]({source}/{RELEASE_MANIFEST}) · [Verification evidence]({source}/docs/gba-alpha-2-2-0-release-evidence.md)
+ROM version `{tag}`. [Pinned release manifest]({source}/{RELEASE_MANIFEST}) · [Verification evidence]({source}/docs/gba-beta-3-0-0-release-evidence.md)
 
 M17.4 uses more HZMP1 `SourceCopy` references to your cartridges. The audit found
 zero matches of 16 bytes or longer inside individual `TargetInsert` literals

@@ -859,7 +859,13 @@ for (const length of [131072, 131088]) {
         let sum = 0;
         for (let i = 0; i < 14144 - 3*3968; i += 4) sum = (sum + sector.readUInt32LE(i)) >>> 0;
         sector.writeUInt16LE((sum + (sum >>> 16)) & 65535, 4086);
-        assert.equal(api.inspectSave(bytes).counter, valid ? 8 : 7, length + "/" + offset + "/" + mask);
+        const result = api.inspectSave(bytes);
+        assert.equal(result.counter, valid ? 8 : 7, length + "/" + offset + "/" + mask);
+        if (valid && (offset === 406 || (offset >= 479 && offset < 483))) {
+            assert.equal(result.extended, true);
+            assert.match(api.saveReport(result), /Compatible with beta-3\.0\.0 via Continue\nContains beta data/);
+            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.0\.0 über Continue\nEnthält Beta-Daten/);
+        }
         record[offset] = 0;
     }
     for (const pos of banks) for (let bit = 1; bit <= 128; bit *= 2) probe(pos, bit, true);
@@ -916,7 +922,7 @@ for (const bytes of [original, Buffer.concat([original, Buffer.alloc(16, 0xa5)])
         }
     }
     assert.equal(link.hidden, false);
-    assert.equal(link.download, "pokemon-horizon-world-champion-alpha-2.2.0.sav");
+    assert.equal(link.download, "pokemon-horizon-world-champion-beta-3.0.0.sav");
     assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
     input.files = [{size: 923456, name: "emulator.state", arrayBuffer: () => assert.fail("read state")}];
     await change();
@@ -958,8 +964,8 @@ for (const [index, raw] of fixtures.entries()) {
     assert.equal(save.total, bank + 1);
     assert.equal(save.qualifications, 1 << (bank % 3));
     assert.deepEqual(api.inspectSave(Buffer.concat([bytes, Buffer.alloc(16, 0x77)])), save);
-    assert.match(api.saveReport(save), /Compatible with alpha-2.2.0 via Continue/);
-    assert.match(api.saveReport(save, true), /Kompatibel mit alpha-2.2.0 über Continue/);
+    assert.match(api.saveReport(save), /Compatible with beta-3.0.0 via Continue/);
+    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.0.0 über Continue/);
 }
 """, [p.read_bytes().hex() for p in paths])
 
@@ -1141,7 +1147,7 @@ const { applyHzmp, applyBps, applyCustom } = HorizonCodecs;
     await assert.rejects(applyCustom("hzmp", inputs, bytes(fixtures.retail_branch), testPins, "fixture.gba"),
         /target differs/);
     await assert.rejects(applyCustom("bps", [inputs[0]], bytes(fixtures.bps), testPins, "fixture.gba"),
-        /does not match the alpha-2.2.0 SHA-256/);
+        /does not match the beta-3.0.0 SHA-256/);
 })().catch(error => {
     console.error(error);
     process.exitCode = 1;

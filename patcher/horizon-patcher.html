@@ -100,7 +100,7 @@
         <h1><span class="mark" aria-hidden="true">⌁</span>Horizon ROM Patcher</h1>
         <p>Assemble Pokémon Horizon World Champion from your own cartridge dumps. All files stay on this device.</p>
       </div>
-      <span class="release">Public Alpha · alpha-2.2.0</span>
+      <span class="release">Public Beta · beta-3.0.0</span>
     </header>
     <label>Diagnostics · Diagnose
       <select id="diagnostic-language"><option value="en">English</option><option value="de">Deutsch</option></select>
@@ -127,23 +127,23 @@
             <p class="verification" id="patch-status" aria-live="polite">Drop a patch here or choose a file.</p>
           </div>
           <details class="device">
-            <summary>Official alpha-2.2.0 Multi-ROM bundle details</summary>
-            <p><code>pokemon-horizon-world-champion-alpha-2.2.0.hzmp</code> · 9,304,560 bytes</p>
-            <p>SHA-256 <code>bc3d33a44d1982d4919a232834d4aa750a9c3b943e8eb3eec1e59c72a9f25337</code></p>
+            <summary>Official beta-3.0.0 Multi-ROM bundle details</summary>
+            <p><code>pokemon-horizon-world-champion-beta-3.0.0.hzmp</code> · 9,323,454 bytes</p>
+            <p>SHA-256 <code>ab2da3d24c318ede36737112d44386272e7a43588a36e671610f55cc8e616076</code></p>
           </details>
         </section>
         <section class="output" aria-labelledby="output-title">
           <h2 id="output-title">Patched ROM</h2>
           <p id="result" role="status">Choose the patch and verify the required ROMs to continue.</p>
           <button type="button" class="primary" id="assemble" disabled>Assemble ROM</button>
-          <a class="download" id="download" hidden>Download pokemon-horizon-world-champion-alpha-2.2.0.gba</a>
+          <a class="download" id="download" hidden>Download pokemon-horizon-world-champion-beta-3.0.0.gba</a>
         </section>
       </div>
     </div>
     <section id="saves" aria-labelledby="inspector-title">
       <h2 id="inspector-title">Save inspector · Spielstand prüfen</h2>
-      <p>Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 or alpha-2.1.0 in-game save. Place the renamed copy beside the ROM, then choose Continue.</p>
-      <p lang="de">Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 oder alpha-2.1.0. Lege die umbenannte Kopie neben die ROM und wähle Continue.</p>
+      <p>Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0 in-game save. Place the renamed copy beside the ROM, then choose Continue.</p>
+      <p lang="de">Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 oder alpha-2.2.0. Lege die umbenannte Kopie neben die ROM und wähle Continue.</p>
       <label>FLASH1M · .sav/.srm · 128 KiB (+ 16 B RTC) <input type="file" id="save-file" accept=".sav,.srm"></label>
       <p id="save-report" role="status"></p>
       <a class="download" id="save-download" hidden>Download renamed .sav · Umbenannte .sav herunterladen</a>
@@ -153,8 +153,8 @@
   <script id="horizon-bundle" type="application/octet-stream"></script>
   <script id="horizon-pins" type="application/json">
 {
-  "release_version": "alpha-2.2.0",
-  "target_rom_sha256": "1b5448ee90b1c36f100f544ae63edac08c6689be99cc8c0d0a7fbc22f572b9ad",
+  "release_version": "beta-3.0.0",
+  "target_rom_sha256": "922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4",
   "target_rom_size_bytes": 33554432,
   "sources": [
     {
@@ -205,12 +205,12 @@
   <script id="horizon-codecs">
 "use strict";
 
-const OUTPUT_FILENAME = "pokemon-horizon-world-champion-alpha-2.2.0.gba";
+const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.0.0.gba";
 const HOSTED_HZMP_PATCH = {
-  "url": "./patches/pokemon-horizon-world-champion-alpha-2.2.0.hzmp",
-  "filename": "pokemon-horizon-world-champion-alpha-2.2.0.hzmp",
-  "size_bytes": 9304560,
-  "sha256": "bc3d33a44d1982d4919a232834d4aa750a9c3b943e8eb3eec1e59c72a9f25337",
+  "url": "./patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp",
+  "filename": "pokemon-horizon-world-champion-beta-3.0.0.hzmp",
+  "size_bytes": 9323454,
+  "sha256": "ab2da3d24c318ede36737112d44386272e7a43588a36e671610f55cc8e616076",
 };
 
 const HorizonCodecs = (() => {
@@ -432,7 +432,7 @@ const HorizonCodecs = (() => {
         .every(field => manifest.sources[slot][field] === pin[field]), "Bundle input pin mismatch for " + pin.title + ".");
     }
     require(manifest.target.filename === filename && manifest.target.sha256 === pins.target_rom_sha256 &&
-      manifest.target.size_bytes === pins.target_rom_size_bytes, "The bundle target differs from the alpha-2.2.0 release pins.", "target");
+      manifest.target.size_bytes === pins.target_rom_size_bytes, "The bundle target differs from the beta-3.0.0 release pins.", "target");
   }
 
   // Both passes use the same decoder. Validate every operand before opening
@@ -662,7 +662,7 @@ const HorizonCodecs = (() => {
     await validateRetailRom(source, pins.sources[0]);
     const output = applyBps(source, patch);
     require(output.length === pins.target_rom_size_bytes &&
-      await digest("SHA-256", output) === pins.target_rom_sha256, "Patched ROM does not match the alpha-2.2.0 SHA-256.", "target");
+      await digest("SHA-256", output) === pins.target_rom_sha256, "Patched ROM does not match the beta-3.0.0 SHA-256.", "target");
     return output;
   }
 
@@ -1026,8 +1026,9 @@ const HorizonCodecs = (() => {
       (de ? "Qualifikationen " : "Qualifications ") + qualifications.length + "/3 " + qualifications.join(", "),
       (de ? "Weltmeisterschaft · " : "World Championship · ") + progress + (de ? " · Titel " : " · Titles ") + save.titles,
       de ? "Continue-Ort geprüft" : "Verified Continue location",
-      save.extended ? (de ? "Erfordert eine neuere Version als alpha-2.2.0." : "Requires a newer build than alpha-2.2.0.") :
-      de ? "Kompatibel mit alpha-2.2.0 über Continue" : "Compatible with alpha-2.2.0 via Continue"].join("\n");
+      de ? "Kompatibel mit beta-3.0.0 über Continue" : "Compatible with beta-3.0.0 via Continue",
+      ...(save.extended ? [de ? "Enthält Beta-Daten. Bewahre die Sicherung für ältere Versionen auf." :
+        "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
   }
 
   function bindInspector(root, filename, isGerman) {
@@ -1181,7 +1182,7 @@ function updateReady() {
 
 function changed() {
   clearDownload();
-  status(result, updateReady() ? "Ready to assemble and verify the alpha-2.2.0 ROM." :
+  status(result, updateReady() ? "Ready to assemble and verify the beta-3.0.0 ROM." :
     patches.has(mode) ? "Verify the required ROMs to continue." :
     "Choose the patch and verify the required ROMs to continue.");
 }
@@ -1279,7 +1280,7 @@ assemble.addEventListener("click", async () => {
     download.href = downloadUrl;
     download.download = filename;
     download.hidden = false;
-    status(result, "Verified · alpha-2.2.0 SHA-256 matches", "ok");
+    status(result, "Verified · beta-3.0.0 SHA-256 matches", "ok");
     download.focus();
   } catch (error) {
     status(result, diagnostic(error), "error");

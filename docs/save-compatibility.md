@@ -8,9 +8,9 @@ The game alternates between two Flash save slots. Each generation carries native
 
 ## Bring an older Horizon save forward
 
-**v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0 and alpha-2.1.0 → alpha-2.2.0** all support cold Continue. The [M16.8 gate](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification](gba-alpha-2-2-0-release-evidence.md) covers both a fresh save on the reconstructed Public Alpha ROM and a cold Continue from alpha-2.1.0. The save layout is unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
+**v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 and alpha-2.2.0 → beta-3.0.0** all support cold Continue. The [M16.8 gate](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification](gba-beta-3-0-0-release-evidence.md) covers both a fresh save on the reconstructed Public Beta ROM and a cold Continue from alpha-2.2.0. SaveBlock sizes are unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
 
-Both .sav/.srm inspectors accept the M16 map and heal locations, including all five exterior Fly stops. The public alpha retains 1,216 item flags and 66 zero-reserved bytes in HZSV v3. The [484/484 National and 209/209 Hoenn goals](player-guide.md#completing-the-pokédex) are for a single career. The nine Mythical quests remain on the v2.1 backlog. Existing progress and encounter choices carry forward. A Silver Wing already earned still opens Lugia’s chamber. If you lack it, win the Indigo League and finish Goldenrod Radio Tower before returning to the sage.
+Both .sav/.srm inspectors validate map and heal locations against the beta tables. HZSV v3 retains 1,216 item flags and 61 zero-reserved bytes. The [493/493 National and 211/211 Hoenn goals](player-guide.md#completing-the-pokédex) include all nine Mythicals. Existing progress and encounter choices carry forward. A Silver Wing already earned still opens Lugia’s chamber. If you lack it, win the Indigo League and finish Goldenrod Radio Tower before returning to the sage.
 
 M14 keeps existing trainer victories and assigns 163 new Johto opponents to HZSV slots 512–674. M15 uses 152 previously reserved bytes in HZSV v3 for virtual item flags `0x1000–0x14BF`. SaveBlock1 stays at 14,144 bytes. If a new item ball occupies your tile, step off it to reveal the ball. A previously collected item stays collected when its replacement reuses the same flag. All four Itemfinder handoffs check the shared receipt (`0x10FF`), Bag and PC before issuing one.
 
@@ -21,18 +21,18 @@ the saved party, regional badges and story flags. [v1.1.0 gameplay sign-off](gba
 The Gold Master carried **all 67 historical Horizon FLASH1M fixtures from `m2a` through `m4.4`** forward through Continue. The tested M4→M5 migration also relocates saves when updated map geometry or actor placements make the old position unsafe. For example, a former harbor-attendant tile or a tile that became solid can resume on a safe nearby tile while conserving the career record.
 
 1. Save through START → SAVE. Close the emulator to flush writes and back up the original.
-2. Open the [offline Public Alpha patcher](../patcher/horizon-patcher.html) or the .sav/.srm inspector in either language on the alpha site. Choose the backup and compare your trainer’s home and current region, badge totals and qualifications.
+2. Open the [offline Public Beta patcher](../patcher/horizon-patcher.html) or the .sav/.srm inspector in either language on the beta site. Choose the backup and compare your trainer’s home and current region, badge totals and qualifications.
 3. Choose **Download renamed .sav**. The download contains exactly the same bytes, including any RTC footer.
-4. Copy the battery save to the new ROM's save location and give the copy the new ROM's basename. For `pokemon-horizon-world-champion-alpha-2.2.0.gba`, use `pokemon-horizon-world-champion-alpha-2.2.0.sav` if your emulator uses the `.sav` extension.
+4. Copy the battery save to the new ROM's save location and give the copy the new ROM's basename. For `pokemon-horizon-world-champion-beta-3.0.0.gba`, use `pokemon-horizon-world-champion-beta-3.0.0.sav` if your emulator uses the `.sav` extension.
 5. Start the new ROM, select **Continue**, and check your trainer, badges, and party. Save again in-game after confirming the state. Keep the original backup if you need to return to the older build.
 
 Save states preserve emulator memory and are tied to the ROM and emulator that created them. For migration, use the battery file from the in-game Save menu. A retail Pokémon Emerald save does not carry a Horizon career.
 
 [M5 legacy verification](gba-m5-world-evidence.md) · [M5.9 verification totals](gba-m5-9-gold-master-evidence.md#4-gold-master-reproducible-builds-budgets-and-verification-matrix)
 
-## M18.2 development build and HZSV v3 allocation
+## HZSV v3 allocation
 
-The development build reads existing saves through alpha-2.2.0 without migration. SaveBlock1 remains 14,144 bytes with 1,728 bytes free. The 1,024-byte version 3 record still uses little-endian fields and a CRC32 over bytes 0–7 and 12–1023. Offsets below are relative to the start of HZSV.
+The Public Beta reads existing saves through alpha-2.2.0 without migration. SaveBlock1 remains 14,144 bytes with 1,728 bytes free. The 1,024-byte version 3 record still uses little-endian fields and a CRC32 over bytes 0–7 and 12–1023. Offsets below are relative to the start of HZSV.
 
 | Bytes | Meaning |
 | --- | --- |
@@ -57,7 +57,7 @@ M5 uses the existing 32-bit word at bytes 479–482. Saves from v1.0.0 through a
 | 12–14 | Unlocked Darkrai, Shaymin, Arceus, respectively |
 | 15–31 | Unassigned |
 
-A full party leaves bit 4 clear. Phione uses its ordinary Pokédex entry, completing the nine additions needed for 493/493. A KO, escape or Teleport leaves the catch bit clear. The Cinnabar research room occupies slot `0x4F05`. Newmoon Island, Flower Paradise and the Hall of Origin occupy new map slots `0x543B`–`0x543D`. Existing map and layout numbers stay in place. Keep your public-alpha backup for use with the public ROM.
+A full party leaves bit 4 clear. Phione uses its ordinary Pokédex entry, completing the nine additions needed for 493/493. A KO, escape or Teleport leaves the catch bit clear. The Cinnabar research room occupies slot `0x4F05`. Newmoon Island, Flower Paradise and the Hall of Origin occupy new map slots `0x543B`–`0x543D`. Existing map and layout numbers stay in place. Keep your backup if you plan to return to alpha-2.2.0 or an older release.
 
 Before choosing a slot, M5 checks the current map against the linked groups and retired entries, verifies that the saved layout exists and checks that the party has at most six members. Scripts can select other valid layouts, for example at high tide. A bad native field permits fallback to the older valid slot. An intact newer unsupported HZSV version still blocks Continue.
 
