@@ -53,6 +53,7 @@ struct HorizonPickupKey
 
 u32 HorizonRules_Target(u32 badges, u32 qualifications);
 #ifdef HORIZON_M5_WORLD
+u32 HorizonRules_MythicalLevel(u32 badges, u32 qualifications, u8 floor, u8 offset, u8 cap);
 u32 HorizonRules_LegendaryLevel(u32 badges, u32 qualifications, u32 canonicalFloor, u32 tierOffset, u32 cap);
 #endif
 u32 HorizonRules_OpponentLevel(u32 badges, u32 qualifications, u32 role, bool8 prospective, u32 distanceFromAce);

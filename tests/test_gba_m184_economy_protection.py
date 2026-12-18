@@ -35,6 +35,7 @@ Anorith Armaldo
 Cranidos Rampardos
 Shieldon Bastiodon
 Porygon Porygon2 Porygon_Z
+Manaphy Phione
 Riolu Lucario
 Togepi Togetic Togekiss
 Tyrogue Hitmonlee Hitmonchan Hitmontop
@@ -130,7 +131,7 @@ u8 caught[256];
                     self.assertTrue(blocked(), (name, other))
                     for store, slot in ((party, 5), (boxes, 0), (boxes, 419), (daycare, 0), (daycare, 1)):
                         store[slot] = self.ids[other]
-                        self.assertFalse(blocked(), (name, other, slot))
+                        self.assertEqual(blocked(), other == "PHIONE", (name, other, slot))
                         store[slot] = 0
                     caught[self.ids[other]] = 1
 

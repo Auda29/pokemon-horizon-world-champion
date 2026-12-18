@@ -93,7 +93,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Completing the Pokédex
 
-**484/493 Gen I–IV species and 209/209 Hoenn entries** are obtainable in one save. The [linked Pokédex audit](gba-m16-parity-evidence.md#m168-verification-matrix) checks all 81 starter combinations with both Dojo choices.
+**M18.6 development build** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The public alpha-2.2.0 still offers **484/493 Gen I–IV species and 209/209 Hoenn entries**. The [linked Pokédex audit](gba-m16-parity-evidence.md#m168-verification-matrix) checks all 81 starter combinations with both Dojo choices.
 
 - Talk to Bill and Bebe about Eevee, and leave room for Riley’s Riolu Egg and Cynthia’s Togepi Egg. Revisit the labs later to adopt the other starters.
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
@@ -103,7 +103,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 - If you lose a gift fossil before getting its Pokémon, ask the giver again at Mt. Moon (Helix or Dome), Pewter Museum (Old Amber) or Oreburgh Mining Museum (Skull or Armor). Return to Route 208 for a lost Odd Keystone while you still need Spiritomb. Celadon Department Store 4F sells all nine Incenses and the Ice Stone.
 - Level up Eevee in Eterna Forest for Leafeon or on Route 217 for Glaceon. The Moss Rock and Ice Rock take priority over friendship, even if Eevee would otherwise evolve into Espeon or Umbreon. Try Magneton and Nosepass at Mt. Coronet for Magnezone and Probopass.
 - Mindy’s Haunter in Snowpoint’s west house holds an Everstone. Remove it and use a Linking Cord to get Gengar.
-- Once you finish both Pokédexes, visit the Game Designer on the second floor of the Cove Lily Motel in Lilycove. Choose **National** or **Hoenn** to view that diploma. **Cancel** or **B** takes you back.
+- For the National diploma, register all 484 non-Mythical species. The Game Designer has a special message for all 493 in M18.6. Visit the Game Designer on the second floor of the Cove Lily Motel in Lilycove. Choose **National** or **Hoenn** to view that diploma. **Cancel** or **B** takes you back.
 
 ### Shopping in the M18.4 development build
 
@@ -119,7 +119,22 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 You can teach a purchased TM as often as you like across all four regions. If you sell it, you’ll need another copy to teach the move again.
 
-**Planned for Beta 3.0.0.** Dedicated Mythical Island quests are planned for Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin and Arceus. These nine are excluded from the current completion targets.
+### Mythical quests in the M18.6 development build
+
+These solo quests are part of development toward Beta 3.0.0. You can start most of them after winning a regional League. Only the last one requires a World title.
+
+| Pokémon | When to look | First clue and destination |
+| --- | --- | --- |
+| Mew | Eight Kanto badges and an Indigo victory | Inspect the ash west of Cinnabar’s Pokémon Center. Ask the researcher in the ruins of Pokémon Mansion 1F about a journal. Take the chart to the Vermilion Harbor gate and explore Faraway Island. |
+| Celebi | Eight Johto badges and an Indigo victory | Visit Kurt in Azalea Town. Bring the GS Ball to the Ilex Forest shrine. |
+| Jirachi | Defeat Wallace | Ask the scientist in the northwest corner of Mossdeep Space Center 1F about the comet. Make a wish at the white rock outside. |
+| Deoxys | Defeat Wallace | Find the sailor on the left side of Lilycove Harbor and sail to Birth Island. |
+| Manaphy and Phione | Defeat Cynthia | Leave one party slot free for the courier at Canalave Harbor. Hatch the blue Egg, then leave Manaphy with Ditto at Day Care. Hatch their Egg to register Phione. The PC protects your sole Manaphy until you register Phione. |
+| Darkrai | Defeat Cynthia and cure Eldritch’s son with the Lunar Wing | Rest in the bed at Canalave Harbor Inn. Follow the dream to Newmoon Island. |
+| Shaymin | Defeat Cynthia | Examine the white rock at the north end of Route 224. Give thanks and follow the flowers to Flower Paradise. |
+| Arceus | Win a World Championship | Inspect the northern altar between the rifts on Spear Pillar. Follow the Azure Flute to the Hall of Origin. |
+
+Talk to Celebi or Jirachi after it appears. If a wild Mythical escapes, teleports or faints, leave the encounter map and come back. Repeat the shrine or rock interaction if needed. Speak to the sailor to leave either ferry island. Walk south past your arrival point to leave the dream, meadow or sky stairs.
 
 ## Itemfinder and ground items
 
@@ -142,7 +157,7 @@ Model B uses your career Target Level T, based on badges and qualifications. Add
 
 Ho-Oh uses T + 6 with a minimum of 45 and a maximum of 80. Giratina starts at 47. Lugia, the Hoenn weather trio, Dialga, Palkia, Regigigas and Heatran start at 70. Giratina and the Lv. 70 group use T + 6. The configured cap is Lv. 85, but T reaches 78, so the highest encounter level is 84. Mewtwo uses T + 10, minimum 70 and maximum 88.
 
-Only a catch retires a Legendary. After a KO, escape or Teleport, leave the encounter map and re-enter it. Story events may still advance and clear a road. Some older saves already recorded cleared story encounters. Event Mythicals such as Darkrai, Shaymin and Arceus are outside this playtest.
+Only a catch retires a Legendary. After a KO, escape or Teleport, leave the encounter map and re-enter it. Story events may still advance and clear a road. Some older saves already recorded cleared story encounters.
 
 ### Kanto
 

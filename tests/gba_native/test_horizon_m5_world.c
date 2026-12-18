@@ -1492,7 +1492,11 @@ TEST("Horizon M9.4a: Sinnoh stable IDs, transitions and chart pins")
     EXPECT_EQ(MAP_SINNOH_FULLMOON_ISLAND_FOREST, 0x540F);
     EXPECT_EQ(MAP_SINNOH_FIGHT_AREA, 0x5410);
     EXPECT_EQ(MAP_SINNOH_ROUTE224, 0x5437);
-    EXPECT_EQ(HORIZON_M5_SINNOH_COUNT, 59);
+    EXPECT_EQ(MAP_SINNOH_MANIAC_TUNNEL, 0x543A);
+    EXPECT_EQ(MAP_SINNOH_NEWMOON_ISLAND_FOREST, 0x543B);
+    EXPECT_EQ(MAP_SINNOH_FLOWER_PARADISE, 0x543C);
+    EXPECT_EQ(MAP_SINNOH_HALL_OF_ORIGIN, 0x543D);
+    EXPECT_EQ(HORIZON_M5_SINNOH_COUNT, 62);
     EXPECT(HorizonM3_BlocksTransition(MAP_SINNOH_SNOWPOINT_CITY, 0x5400));
     HorizonSave_SetFlag(HORIZON_REGION_SINNOH, 203, TRUE);
     for (u8 i = 0; i < HORIZON_M5_SINNOH_COUNT; i++)
@@ -1519,8 +1523,8 @@ TEST("Horizon M9.4a: Sinnoh stable IDs, transitions and chart pins")
         GetMapName(text, section, 0);
         EXPECT_LE(GetStringWidth(GetFontIdToFit(text, FONT_NORMAL, -1, 80), text, 0), 80);
     }
-    EXPECT(!HorizonWorld_ResolveStableId(0x0402543Bu, NULL, NULL, NULL));
-    EXPECT_EQ(HorizonWorld_GetRegionForMap(0x54, 59), HORIZON_REGION_INVALID);
+    EXPECT(!HorizonWorld_ResolveStableId(0x0402543Eu, NULL, NULL, NULL));
+    EXPECT_EQ(HorizonWorld_GetRegionForMap(0x54, 62), HORIZON_REGION_INVALID);
 }
 
 TEST("Horizon M9.4a: Sinnoh virtual event bits survive daily resets without aliasing")

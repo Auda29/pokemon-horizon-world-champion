@@ -38,7 +38,7 @@ class PokedexTests(unittest.TestCase):
         self.assertEqual(len(starters), 12)
         self.assertTrue(starters | GIFTS.keys() | TRADES.keys() <= FLAGS.keys())
 
-    def test_linked_81_careers(self):
+    def test_linked_162_starter_and_dojo_combinations(self):
         selected = os.environ.get("HORIZON_M164_BUNDLE")
         if selected:
             bundle = Path(selected)
@@ -48,11 +48,13 @@ class PokedexTests(unittest.TestCase):
             if not latest.is_file():
                 self.skipTest("No local M5 release")
             bundle = folder / json.loads(latest.read_text())["path"]
-            if "m164" not in json.loads((bundle/"receipt.json").read_text())["conversion"].get("m5_world", {}):
-                self.skipTest("Latest local release predates M16.4")
+            if "m186" not in json.loads((bundle/"receipt.json").read_text())["conversion"].get("m5_world", {}):
+                self.skipTest("Latest local release predates the M18.6 quests")
         with tempfile.TemporaryDirectory() as out:
-            subprocess.run([sys.executable, ROOT/"tools/gba_m164_verify.py", "--bundle", bundle,
-                            "--case", "audit", "--out", out], check=True, cwd=ROOT)
+            result = subprocess.run([sys.executable, ROOT/"tools/gba_m164_verify.py", "--bundle", bundle,
+                                     "--case", "audit", "--out", out], check=True, cwd=ROOT,
+                                    stdout=subprocess.PIPE, text=True)
+            self.assertIn("162/162 paths, 493/493 National, 211/211 Hoenn", result.stdout)
 
 
 if __name__ == "__main__":

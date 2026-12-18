@@ -5055,6 +5055,10 @@ def linked_world_totals(world):
         if "m166" in world:
             from ds_to_gba.interiors_m166 import IDS
             require(world["m166"]["maps"] == IDS, "Incomplete M16.6 interiors")
+            if "m186" in world:
+                from ds_to_gba.mythicals_m186 import IDS as mythicals
+                require(world["m186"]["maps"] == mythicals, "Incomplete M18.6 destinations")
+                return 1358, 3876
             return 1354, 3876
         return 1338, 3827
     return 1331, 3807
@@ -5081,10 +5085,15 @@ def linked_roster_totals(ids, elf=None, world=None):
             warps += delta
     from ds_to_gba.interiors_m166 import IDS
     interiors = {k: v for k, v in ids.items() if k.startswith("MAP_") and
-                 (0x4E4D <= v < 0x4F00 or 0x5438 <= v < 0x5500)}
+                 (0x4E4D <= v < 0x4F00 or 0x5438 <= v < 0x543B)}
     if interiors:
         require(interiors == IDS, "Incomplete or moved M16.6 interiors")
-    require(len(actual) == max(0, maps - 1275) + (3 if interiors else 0), "Unknown or moved Sinnoh expansion slot")
+    from ds_to_gba.mythicals_m186 import IDS as destinations
+    mythicals = {k: v for k, v in ids.items() if k.startswith("MAP_") and
+                 (0x4F05 <= v < 0x5000 or 0x543B <= v < 0x5500)}
+    if mythicals:
+        require(interiors and mythicals == destinations, "Incomplete or moved M18.6 destinations")
+    require(len(actual) == max(0, maps - 1275) + (3 if interiors else 0) + (3 if mythicals else 0), "Unknown or moved Sinnoh expansion slot")
     from ds_to_gba.department_stores_m5 import NEW, map_id
     store = {map_id(n): 0x4E46+i for i, n in enumerate(NEW)}
     suffix = {k: v for k, v in ids.items() if k.startswith("MAP_") and 0x4E46 <= v < 0x4E4D}
@@ -5096,6 +5105,7 @@ def linked_roster_totals(ids, elf=None, world=None):
         require(maps == 1338, "Missing M16.3 prefix")
         maps += 16
         warps += 49
+        maps += len(mythicals)
     if world is not None:
         require((maps, warps) == linked_world_totals(world), "Receipt and linked roster disagree")
     return maps, warps

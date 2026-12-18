@@ -47,7 +47,8 @@ struct MapBinding
 #ifdef HORIZON_M5_WORLD
 _Static_assert(MAP_JOHTO_RUINS_OF_ALPH_PUZZLE_AND_REWARD_CHAMBERS + 1 == 0x4E00 + HORIZON_M5_JOHTO2_COUNT,
                "Johto expansion bounds");
-_Static_assert(MAP_SINNOH_MANIAC_TUNNEL + 1 == 0x5400 + HORIZON_M5_SINNOH_COUNT,
+_Static_assert(MAP_KANTO_CINNABAR_MANSION_1F == 0x4F05, "Kanto mansion binding moved");
+_Static_assert(MAP_SINNOH_HALL_OF_ORIGIN + 1 == 0x5400 + HORIZON_M5_SINNOH_COUNT,
                "Sinnoh expansion bounds");
 #endif
 _Static_assert((int)HORIZON_MAP_HOENN_TRUCK == MAP_INSIDE_OF_TRUCK, "Hoenn truck binding moved");
@@ -88,6 +89,9 @@ static const struct MapBinding sBindings[] =
     HORIZON_KANTO_NEW_BINDINGS(BIND_KANTO_RUNTIME)
 #undef BIND_KANTO_RUNTIME
     {0x02000009u, 0x4F04, HORIZON_REGION_KANTO, 1},
+#ifdef HORIZON_M5_WORLD
+    {0x02014F05u, 0x4F05, HORIZON_REGION_KANTO, 0},
+#endif
 #endif
     {0x01000001u, HORIZON_MAP_JOHTO_NEW_BARK_ROOM, HORIZON_REGION_JOHTO, 0},
     {0x01000002u, HORIZON_MAP_JOHTO_NEW_BARK, HORIZON_REGION_JOHTO, 0},

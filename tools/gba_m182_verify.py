@@ -173,7 +173,7 @@ def slots(rom, ids, out, flash, hole, missing, maximum):
     cases = [
         ({"location": (0, 56), "layout": 411, "party": 0}, 1, 2), ({"location": (83, 6), "layout": 1307, "party": 6}, 1, 2),
         ({"location": (0, 57)}, 255, 1), ({"location": (83, 7)}, 255, 1),
-        ({"location": (84, 59)}, 255, 1), ({"location": (255, 0)}, 255, 1),
+        ({"location": (84, 62)}, 255, 1), ({"location": (255, 0)}, 255, 1),
         ({"location": divmod(hole, 256)}, 255, 1), ({"layout": 0}, 255, 1),
         ({"layout": missing}, 255, 1), ({"layout": maximum+1}, 255, 1),
         ({"party": 7}, 255, 1), ({"party": 255}, 255, 1), ({"options": 8}, 255, 1),

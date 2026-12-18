@@ -418,7 +418,12 @@ def install(tree, budget):
         "\tsetvar VAR_0x8004, 0\n\tspecialvar VAR_RESULT, HorizonM5_NationalComplete\n"
         "\tgoto_if_eq VAR_RESULT, TRUE, HorizonM164_Diploma\n"))
     start("Diploma")
-    emit(f'message {text("Diploma", "All 484 species! Which diploma would you like to see?")}', "waitmessage",
+    emit("setvar VAR_0x8004, 1", "specialvar VAR_RESULT, HorizonM5_NationalComplete",
+         "goto_if_eq VAR_RESULT, TRUE, HorizonM164_Perfect",
+         f'message {text("Diploma", "All 484 required species! Which diploma would you like to see?")}',
+         "goto HorizonM164_Menu", "HorizonM164_Perfect:",
+         f'message {text("Perfect", "All 493, even the Mythical Pokémon! Your Pokédex is complete. Which diploma would you like to see?")}',
+         "HorizonM164_Menu:", "waitmessage",
          f'dynmultipush {text("National", "National")}, TRUE',
          f'dynmultipush {text("Hoenn", "Hoenn")}, FALSE',
          f'dynmultipush {text("Cancel", "Cancel")}, 2',

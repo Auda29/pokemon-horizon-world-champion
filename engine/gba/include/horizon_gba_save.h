@@ -13,6 +13,27 @@
 // HZSV v3 global offsets. Zero is the legacy default for every option.
 #define HORIZON_SAVE_OPTIONS 406
 #define HORIZON_SAVE_MYTHICAL_FLAGS 479
+
+// HZSV v3 bytes 479..482, least significant bit first. Legacy saves
+// start clear. Bits 15..31 remain reserved. Phione uses the Dex alone.
+enum HorizonMythicalFlag
+{
+    HORIZON_MYTHICAL_MEW = 0,
+    HORIZON_MYTHICAL_CELEBI = 1,
+    HORIZON_MYTHICAL_JIRACHI = 2,
+    HORIZON_MYTHICAL_DEOXYS = 3,
+    HORIZON_MYTHICAL_MANAPHY = 4,
+    HORIZON_MYTHICAL_DARKRAI = 5,
+    HORIZON_MYTHICAL_SHAYMIN = 6,
+    HORIZON_MYTHICAL_ARCEUS = 7,
+    HORIZON_MYTHICAL_MEW_UNLOCKED = 8,
+    HORIZON_MYTHICAL_CELEBI_UNLOCKED = 9,
+    HORIZON_MYTHICAL_JIRACHI_UNLOCKED = 10,
+    HORIZON_MYTHICAL_DEOXYS_UNLOCKED = 11,
+    HORIZON_MYTHICAL_DARKRAI_UNLOCKED = 12,
+    HORIZON_MYTHICAL_SHAYMIN_UNLOCKED = 13,
+    HORIZON_MYTHICAL_ARCEUS_UNLOCKED = 14,
+};
 #endif
 
 /* Additional LoadGameSave status for an intact record from another HZSV version. */

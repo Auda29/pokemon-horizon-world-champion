@@ -69,6 +69,9 @@ bool8 HorizonM4_IsChangedKantoMap(u16 map)
     switch (map)
     {
 #define KANTO_CHANGED(value) case value:
+#ifdef HORIZON_M5_WORLD
+    case 0x4F05: // Cinnabar mansion research room
+#endif
         HORIZON_KANTO_CHANGED_MAPS(KANTO_CHANGED)
 #undef KANTO_CHANGED
         return 1;

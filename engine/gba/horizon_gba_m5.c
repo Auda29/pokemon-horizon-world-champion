@@ -344,10 +344,8 @@ u8 HorizonM5_BattleBadgeCount(void)
     return min(HorizonSave_GetTotalBadges(), 8);
 }
 
-// Return the original 1-based choice only after this region's League.
-u16 HorizonM5_GraduateChoice(void)
+static bool8 RegionGraduated(u16 region)
 {
-    u16 region = gSpecialVar_0x8004;
     switch (region)
     {
     case HORIZON_REGION_KANTO:
@@ -366,7 +364,47 @@ u16 HorizonM5_GraduateChoice(void)
     default:
         return 0;
     }
-    return HorizonEntry_GetChoice(region);
+    return TRUE;
+}
+
+// Return the original 1-based choice only after this region's League.
+u16 HorizonM5_GraduateChoice(void)
+{
+    u16 region = gSpecialVar_0x8004;
+    return RegionGraduated(region) ? HorizonEntry_GetChoice(region) : 0;
+}
+
+u16 HorizonM5_MythicalEligible(void)
+{
+    switch (gSpecialVar_0x8004)
+    {
+    case HORIZON_MYTHICAL_MEW:
+        return RegionGraduated(HORIZON_REGION_KANTO);
+    case HORIZON_MYTHICAL_CELEBI:
+        return RegionGraduated(HORIZON_REGION_JOHTO);
+    case HORIZON_MYTHICAL_JIRACHI:
+    case HORIZON_MYTHICAL_DEOXYS:
+        return RegionGraduated(HORIZON_REGION_HOENN);
+    case HORIZON_MYTHICAL_DARKRAI:
+        return RegionGraduated(HORIZON_REGION_SINNOH) && FlagGet(FLAG_HORIZON_M94_AWAKE);
+    case HORIZON_MYTHICAL_MANAPHY:
+    case HORIZON_MYTHICAL_SHAYMIN:
+        return RegionGraduated(HORIZON_REGION_SINNOH);
+    case HORIZON_MYTHICAL_ARCEUS:
+        return HorizonM5_GetTitleCount() >= 1;
+    default:
+        return FALSE;
+    }
+}
+
+u16 HorizonM5_GetMythicalFlag(void)
+{
+    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_ARCEUS_UNLOCKED && HorizonSave_GetMythicalFlag(gSpecialVar_0x8004);
+}
+
+u16 HorizonM5_SetMythicalFlag(void)
+{
+    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_ARCEUS_UNLOCKED && HorizonSave_SetMythicalFlag(gSpecialVar_0x8004, TRUE);
 }
 
 u16 HorizonM5_GiveKenya(void)
@@ -392,7 +430,9 @@ u16 HorizonM5_NationalComplete(void)
         case NATIONAL_DEX_DARKRAI:
         case NATIONAL_DEX_SHAYMIN:
         case NATIONAL_DEX_ARCEUS:
-            continue;
+            if (!gSpecialVar_0x8004)
+                continue;
+            break;
         }
         if (!GetSetPokedexFlag(dex, FLAG_GET_CAUGHT))
             return FALSE;
@@ -1728,6 +1768,7 @@ static const u16 sUniqueFamilies[][4] =
     { SPECIES_CRANIDOS, SPECIES_RAMPARDOS },
     { SPECIES_SHIELDON, SPECIES_BASTIODON },
     { SPECIES_PORYGON, SPECIES_PORYGON2, SPECIES_PORYGON_Z },
+    { SPECIES_MANAPHY, SPECIES_PHIONE, 0, 0 },
     { SPECIES_RIOLU, SPECIES_LUCARIO },
     { SPECIES_TOGEPI, SPECIES_TOGETIC, SPECIES_TOGEKISS },
     { SPECIES_TYROGUE, SPECIES_HITMONLEE, SPECIES_HITMONCHAN, SPECIES_HITMONTOP },
@@ -1743,6 +1784,9 @@ static bool8 InFamily(const u16 *family, u16 species)
 
 static bool8 HasFamilyMon(struct BoxPokemon *mon, const u16 *family)
 {
+    // A Phione Egg cannot replace Manaphy as a parent.
+    if (family[0] == SPECIES_MANAPHY)
+        return GetBoxMonData(mon, MON_DATA_SPECIES) == SPECIES_MANAPHY;
     // SPECIES, unlike SPECIES_OR_EGG, identifies the hatchling too.
     return GetBoxMonData(mon, MON_DATA_SANITY_HAS_SPECIES)
         && InFamily(family, GetBoxMonData(mon, MON_DATA_SPECIES));
@@ -1913,6 +1957,16 @@ static u16 PrepareLegendaryBattle(enum Item item)
         return 0;
 
     CreateScriptedWildMon(species, level, item);
+    return level;
+}
+
+u16 HorizonM5_PrepareMythicalBattle(void)
+{
+    u32 level = HorizonRules_MythicalLevel(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount(),
+                                         gSpecialVar_0x8005, gSpecialVar_0x8006, gSpecialVar_0x8007);
+    if (level == HORIZON_RULES_INVALID || !HorizonRules_IsAllowedSpecies(gSpecialVar_0x8004))
+        return 0;
+    CreateScriptedWildMon(gSpecialVar_0x8004, level, ITEM_NONE);
     return level;
 }
 

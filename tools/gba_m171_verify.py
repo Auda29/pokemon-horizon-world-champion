@@ -15,7 +15,7 @@ from gba_m2b_verify import unpack_mon
 from gba_m3_verify import A, DOWN, JOHTO, KANTO, RIGHT, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
-from gba_m5_verify import dialogue_bytes, dialogue_lines
+from gba_m5_verify import dialogue_bytes, dialogue_lines, linked_world_totals
 from gba_m9_verify import CAUGHT, audit_budgets, escape_or_catch, event_flag, linked_header_names, load_bundle, read, require
 from gba_m15_verify import count, fill, pocket
 from gba_m56_playtest import _elf_symbols, parse_all_elf_map_symbols
@@ -51,15 +51,16 @@ def audit(receipt, ids, maps):
             and receipt["measured"]["save_block1_bytes"] == 14144, "M5 ABI")
     headers = linked_header_names(maps)
     names = {p: n for n, p in parse_all_elf_map_symbols(maps.elf).items() if p in headers}
-    require(len(names) == len(headers) == 1354 and sum(len(maps.rows(n)[1]) for n in names.values()) == 3876,
-            "Map or warp count")
     world = receipt["conversion"]["m5_world"]
+    map_count, warp_count = linked_world_totals(world)
+    require(len(names) == len(headers) == map_count and sum(len(maps.rows(n)[1]) for n in names.values()) == warp_count,
+            "Map or warp count")
     owners = [r["flag_id"] for region in BANKS for kind in ("visible", "hidden")
               for r in world[region+"_items"][kind] if 0x1000 <= r["flag_id"] < 0x14C0]
     reserved = reserved_flags()
     require(len(set(owners)) == len(owners) and not set(owners) & reserved
             and 1216-len(owners)-len(reserved) == 340, "Virtual flags")
-    passed("1354 maps, 3876 warps, 340 free flags, 3152 trainers, MAPSEC_NONE 440", receipt["measured"])
+    passed(f"{map_count} maps, {warp_count} warps, 340 free flags, 3152 trainers, MAPSEC_NONE 440", receipt["measured"])
     # SpeciesInfo.evolutions and the 12-byte Evolution stride match M16.4.
     ptr, = read(maps.rom, "<I", ids["gSpeciesInfo"] + 264*ids["SPECIES_EEVEE"] + 160)
     targets = []

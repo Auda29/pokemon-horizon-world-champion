@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 import subprocess
 
-from ds_to_gba import interiors_m166 as content
+from ds_to_gba import interiors_m166 as content, mythicals_m186
 from ds_to_gba.donor_items_m5 import BANKS, reserved_flags
 from ds_to_gba.donor_placement_m5 import viewport
 from ds_to_gba.sinnoh_reach_m5 import grid_tile
@@ -54,8 +54,11 @@ def plot_approach(name, x, y):
 
 def audit_doors(maps, names):
     headers = linked_header_names(maps)
-    require({names[p]: p for p in headers if 0x4E4D <= p < 0x4F00 or 0x5438 <= p < 0x5500}
-            == content.IDS, "Moved or partial interior suffix")
+    expected = content.IDS
+    if mythicals_m186.IDS.keys() & maps.ids.keys():
+        expected = expected | mythicals_m186.IDS
+    require({names[p]: p for p in headers if 0x4E4D <= p < 0x4F00 or 0x4F05 <= p < 0x5000
+             or 0x5438 <= p < 0x5500} == expected, "Moved or partial interior suffix")
     by_header = {header: names[p] for p, header in headers.items()}
     for n in content.JOHTO + content.SINNOH:
         name = room_id(n)

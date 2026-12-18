@@ -855,8 +855,8 @@ def audit_map_ids(current, legacy, current_constants, legacy_constants):
         end = 0x5438 if 0x5410 in appended else 0x5410
         johto_end = 0x4E4D if 0x4E46 in appended else 0x4E46
         if 0x4E4D in appended or 0x5438 in appended:
-            johto_end, end = 0x4E5A, 0x543B
-        require(appended == [*range(JOHTO2_APPEND, johto_end), *range(0x5400, end)],
+            johto_end, end = 0x4E5A, 0x543E if 0x543B in appended else 0x543B
+        require(appended == [*range(JOHTO2_APPEND, johto_end), *([0x4F05] if end == 0x543E else []), *range(0x5400, end)],
                 "Expected both released Johto suffixes and complete Sinnoh milestones")
     else:
         require(JOHTO2_APPEND + len(appended) <= 0x4F00

@@ -2525,6 +2525,8 @@ def convert(tree, platinum, heartgold=None):
     report["m165"] = dungeons_m165.install(tree, overworld_palette_budget)
     from . import interiors_m166
     report["m166"] = interiors_m166.install(tree, overworld_palette_budget)
+    from . import mythicals_m186
+    report["m186"] = mythicals_m186.install(tree, overworld_palette_budget)
     report["regional_maps"], report["native_charts"] = region_charts_m5.install(tree)
     from . import field_animations_m5, doors_m5
     field_animations_m5.install(tree)

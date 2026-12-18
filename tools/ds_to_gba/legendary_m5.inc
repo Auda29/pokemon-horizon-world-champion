@@ -1,7 +1,7 @@
 	.ifdef HorizonM5Enabled
 
 	@ Model B static encounters share the preparation and battle return.
-	.macro horizon_static_battle species:req, floor:req, offset:req, cap:req, intro:req, start:req, failed:req
+	.macro horizon_static_battle species:req, floor:req, offset:req, cap:req, intro:req, start:req, failed:req, prepare=HorizonM5_PrepareLegendaryBattle
 	lock
 	faceplayer
 	playmoncry \species, CRY_MODE_ENCOUNTER
@@ -12,7 +12,7 @@
 	setvar VAR_0x8005, \floor
 	setvar VAR_0x8006, \offset
 	setvar VAR_0x8007, \cap
-	specialvar VAR_RESULT, HorizonM5_PrepareLegendaryBattle
+	specialvar VAR_RESULT, \prepare
 	goto_if_eq VAR_RESULT, 0, \failed
 	setflag FLAG_SYS_CTRL_OBJ_DELETE
 	special \start

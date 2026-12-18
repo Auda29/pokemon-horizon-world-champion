@@ -8,7 +8,7 @@
 
 #define HORIZON_M5_JOHTO2_COUNT 90
 #define HORIZON_M5_SINNOH_GROUP 0x54
-#define HORIZON_M5_SINNOH_COUNT 59
+#define HORIZON_M5_SINNOH_COUNT 62
 #define HORIZON_M5_IS_SINNOH_EXPANSION(map) \
     ((map) >= 0x5400 && (map) < 0x5400 + HORIZON_M5_SINNOH_COUNT)
 
@@ -124,6 +124,10 @@ u16 HorizonM5_MartTarget(void);
 u16 HorizonM5_GraduateChoice(void);
 u16 HorizonM5_GiveKenya(void);
 u16 HorizonM5_NationalComplete(void);
+u16 HorizonM5_MythicalEligible(void);
+u16 HorizonM5_GetMythicalFlag(void);
+u16 HorizonM5_SetMythicalFlag(void);
+u16 HorizonM5_PrepareMythicalBattle(void);
 u16 HorizonM5_ShopMap(void);
 const u8 *HorizonM5_RegionName(void);
 u16 HorizonM5_AtRoute117DayCare(void);

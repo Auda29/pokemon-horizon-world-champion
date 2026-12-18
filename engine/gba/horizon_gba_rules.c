@@ -78,12 +78,28 @@ static u32 AdjustLevel(u32 level, bool8 isCap)
 }
 #endif
 
+#ifdef HORIZON_M5_WORLD
+static u32 BaseTarget(u32 badges, u32 qualifications)
+{
+    return qualifications == 3 ? 78 : sTarget[badges] + qualifications * 4;
+}
+
+// Apply the career modifier once, after both bounds of the quest tier.
+u32 HorizonRules_MythicalLevel(u32 badges, u32 qualifications, u8 floor, u8 offset, u8 cap)
+{
+    if (badges > 32 || qualifications > 3 || !floor || floor > cap || cap > 100)
+        return HORIZON_RULES_INVALID;
+    u32 level = BaseTarget(badges, qualifications) + offset;
+    return AdjustLevel(level < floor ? floor : level > cap ? cap : level, 0);
+}
+#endif
+
 u32 HorizonRules_Target(u32 badges, u32 qualifications)
 {
     if (badges > 32 || qualifications > 3)
         return HORIZON_RULES_INVALID;
 #ifdef HORIZON_M5_WORLD
-    return AdjustLevel(qualifications == 3 ? 78 : sTarget[badges] + qualifications * 4, 0);
+    return AdjustLevel(BaseTarget(badges, qualifications), 0);
 #else
     return qualifications == 3 ? 78 : sTarget[badges] + qualifications * 2;
 #endif

@@ -1,6 +1,6 @@
 # Progression and Battle Rules, Version 1
 
-The M18.5 development build uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
+The M18.6 development build uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
 The [trainer data](../content/rules/trainers.json) records the current values under
 `m5`. The top-level interpolation anchors and two-level step belong to the frozen
 M2a–M4 profiles.
@@ -22,7 +22,7 @@ save each time. It rejects counts outside 0–32 badges or 0–3 qualifications.
 Regional story and field actions keep their own requirements. Traveling preserves
 the levels of the player's team. Ordinary wild encounters keep local levels.
 
-## Difficulty in M18.5 development builds
+## Difficulty in M18.6 development builds
 
 During a career, open **START → OPTION → SELECT**. Left and Right cycle
 through Story, Normal, Hard and Expert. The next battle uses the new setting.
@@ -48,6 +48,19 @@ Day Care catch-up and shops that use T all read the same adjusted target.
 Legendary encounters retain their individual floors and caps. The Follower
 switch hides the lead Pokémon while leaving story companions and normal
 indoor restrictions intact.
+
+## Mythical encounters in M18.6
+
+The [seven wild quests](player-guide.md#mythical-quests-in-the-m186-development-build) use Model B. Start with the Normal target including qualifications, add the bonus, clamp to the tier, then apply the difficulty modifier once (Story −3, Normal 0, Hard +4, Expert +8). The final level cannot exceed 100.
+
+| Encounter | Minimum | Bonus | Normal cap |
+| --- | ---: | ---: | ---: |
+| Mew, Celebi, Jirachi, Shaymin | 50 | +3 | 82 |
+| Darkrai | 60 | +5 | 84 |
+| Deoxys | 70 | +6 | 85 |
+| Arceus | 80 | +10 | 90 |
+
+With three qualifications, T is 78. Arceus therefore appears at Lv. 88 on Normal and Lv. 96 on Expert, below its adjusted cap of 98. Only a catch retires a wild encounter. The Manaphy gift records receipt once the Egg enters the party. Breeding with Ditto gives Phione. All 493 species count for full recognition, while the National diploma requires the 484 non-Mythicals.
 
 ## Teams at Battle Setup
 

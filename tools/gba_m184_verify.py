@@ -132,9 +132,9 @@ def register(g, members):
         g.write(g.blocks()[0]+offset, bits)
 
 
-def release(g, reset):
+def release(g, reset, cases=None):
     ids = g.symbols
-    for species, party, other in (
+    for species, party, other in cases or (
         ("LILEEP", False, None), ("RIOLU", True, None), ("PORYGON", False, None),
         ("BULBASAUR", True, None), ("LILEEP", True, "box"), ("RIOLU", False, "egg"),
         ("PORYGON", True, "daycare"), ("BULBASAUR", False, "party"), ("LILEEP", False, "complete"),
@@ -150,7 +150,8 @@ def release(g, reset):
             g.run_fixture(struct.pack("<BHHBH", ids["SCR_OP_SETVAR"], 0x8004, 1, ids["SCR_OP_SPECIAL"],
                                       ids["SPECIAL_StoreSelectedPokemonInDaycare"]))
             require(g.read("gPartiesCount", 8) == 1, "Day Care deposit")
-        register(g, (345, 346) if other == "complete" else (ids["SPECIES_"+species],))
+        family = (490, 489) if species == "MANAPHY" else (345, 346)
+        register(g, family if other == "complete" else (ids["SPECIES_"+species],))
         box = g.read("gPokemonStoragePtr")+4
         g.write(ids["gParties"], (target if party else spare) + spare*3)
         g.write(ids["gPartiesCount"], b"\x04")

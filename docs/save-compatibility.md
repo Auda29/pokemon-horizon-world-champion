@@ -42,7 +42,22 @@ The development build reads existing saves through alpha-2.2.0 without migration
 | 479–482 | M18.6 Mythical flags, one little-endian 32-bit word. Bit 0 is the low bit of byte 479. |
 | 17, 113, 209, 305, 277–303, 407, 483–511 | All 61 unallocated bytes must be zero. |
 
-Older saves supply zeros for all five newly assigned bytes, so they start on Normal with a visible follower and no Mythical flags. These settings and quests are reserved for later milestones. **Keep a backup before upgrading.** Older builds reject saves with nonzero values in these five bytes and may load an earlier slot.
+Older saves supply zeros for all five newly assigned bytes, so they start on Normal with a visible follower and no Mythical flags. **Keep a backup before upgrading.** Older builds reject saves with nonzero values in these five bytes and may load an earlier slot.
+
+### M18.6 Mythical quest ledger
+
+M5 uses the existing 32-bit word at bytes 479–482. Saves from v1.0.0 through alpha-2.2.0 start with all bits clear. The 1,024-byte record and the 61 zero-only bytes are unchanged.
+
+| Bit | Meaning |
+| --- | --- |
+| 0–3 | Caught Mew, Celebi, Jirachi, Deoxys, respectively |
+| 4 | Received the Manaphy Egg |
+| 5–7 | Caught Darkrai, Shaymin, Arceus, respectively |
+| 8–11 | Unlocked Mew, Celebi, Jirachi, Deoxys, respectively |
+| 12–14 | Unlocked Darkrai, Shaymin, Arceus, respectively |
+| 15–31 | Unassigned |
+
+A full party leaves bit 4 clear. Phione uses its ordinary Pokédex entry, completing the nine additions needed for 493/493. A KO, escape or Teleport leaves the catch bit clear. The Cinnabar research room occupies slot `0x4F05`. Newmoon Island, Flower Paradise and the Hall of Origin occupy new map slots `0x543B`–`0x543D`. Existing map and layout numbers stay in place. Keep your public-alpha backup for use with the public ROM.
 
 Before choosing a slot, M5 checks the current map against the linked groups and retired entries, verifies that the saved layout exists and checks that the party has at most six members. Scripts can select other valid layouts, for example at high tide. A bad native field permits fallback to the older valid slot. An intact newer unsupported HZSV version still blocks Continue.
 

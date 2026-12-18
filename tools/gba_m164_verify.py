@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 
 from ds_to_gba.donor_items_m5 import BANKS, reserved_flags
+from ds_to_gba.mythicals_m186 import WILD
 from ds_to_gba.pokedex_m164 import FLAGS, FOSSILS, GIFTS, HABITATS, LABS, TRADES
 from gba_m2b_verify import unpack_mon
 from gba_m3_verify import A, B, DOWN, JOHTO, KANTO, LEFT, RIGHT, SINNOH, UP
@@ -27,7 +28,8 @@ from gba_m162_verify import checkpoint
 from gba_m163_verify import lead, talk
 
 MYTHICAL = {151, 251, 385, 386, 489, 490, 491, 492, 493}
-REQUIRED = set(range(1, 494)) - MYTHICAL
+NATIONAL = set(range(1, 494))
+REQUIRED = NATIONAL - MYTHICAL  # Lilycove diploma
 
 
 def encounters(maps, ids):
@@ -155,6 +157,10 @@ def evolution_graph(rom, ids):
             raise ValueError(f"Unterminated evolutions for {species}")
     require({(64, 65, 0), (366, 367, 0), (366, 368, 0), (458, 226, 223),
              (133, 470, 0), (133, 471, 0)} <= edges, "Incomplete evolution paths")
+    # The Day Care has a special offspring rule independent of evolutions.
+    # gba_m186_verify exercises GiveEggFromDaycare with both actual parents.
+    require(490 in breedable and 490 not in parents, "Manaphy breeding data")
+    parents[490] = 489
     return edges, parents, breedable
 
 
@@ -220,6 +226,15 @@ def linked_sources(rom, ids, world):
     for enc in HOENN_ENCOUNTERS:
         if enc.native != "Lati":
             statics[enc.label] = enc.species[0]
+    courier = world["m186"]["actors"]["Courier"]["script"]
+    require(struct.pack("<BH", ids["SCR_OP_GIVEEGG"], ids["SPECIES_MANAPHY"]) in code(courier),
+            "Missing Ranger Egg")
+    sources.add(ids["SPECIES_MANAPHY"])
+    for name in WILD:
+        label = world["m186"]["actors"][name]["script"]
+        require(struct.pack("<BHH", ids["SCR_OP_SPECIALVAR"], 0x800D, ids["SPECIAL_HorizonM5_PrepareMythicalBattle"])
+                in code(label), name+" preparation")
+        statics[label] = name.upper()
     for label, name in statics.items():
         species = ids["SPECIES_"+name]
         op = struct.pack("<BHH", ids["SCR_OP_SETVAR"], 0x8004, species)
@@ -275,8 +290,9 @@ def audit(receipt, ids, maps):
         require(struct.pack("<BHH", ids["SCR_OP_SETVAR"], 0x8005, trade) in
                 read(maps.rom, "<32s", ids["HorizonM164_"+key])[0], key+" trade binding")
         trades[wanted] = offer
-    hoenn = set(read(maps.rom, "<211I", ids["sHoennToNationalOrder"])) - MYTHICAL
-    require(len(hoenn) == 209 and hoenn <= REQUIRED, "Hoenn order")
+    hoenn = set(read(maps.rom, "<211I", ids["sHoennToNationalOrder"]))
+    require(len(hoenn) == 211 and hoenn & MYTHICAL == {385, 386}, "Hoenn order")
+    require((wild | sources) & MYTHICAL == MYTHICAL - {489}, "Phione must come from breeding")
     for choices in product(range(3), repeat=4):
         chosen = {group[i] for group, i in zip(starters, choices)}
         adopted = {s for group, i in zip(starters, choices) for j, s in enumerate(group) if i != j}
@@ -285,9 +301,9 @@ def audit(receipt, ids, maps):
             owned = closure(wild | sources | chosen | adopted | {dojo}, *graph)
             require(trades.keys() <= owned, "Unavailable trade request")
             owned = closure(owned | set(trades.values()), *graph)
-            require(not (REQUIRED - owned), f"{choices} / {dojo}: missing {sorted(REQUIRED - owned)}")
-            require(len(owned & hoenn) == 209, f"Hoenn incomplete {choices}")
-    passed("81 starter combinations × both Dojo choices, 484/484 National, 209/209 Hoenn")
+            require(NATIONAL <= owned, f"{choices} / {dojo}: missing {sorted(NATIONAL - owned)}")
+            require(len(owned & hoenn) == 211, f"Hoenn incomplete {choices}")
+    passed("81 starter combinations × both Dojo choices, 162/162 paths, 493/493 National, 211/211 Hoenn")
 
 
 def speak(g, key):

@@ -783,8 +783,10 @@ const save = api.inspectSave(original);
 assert.equal(save.status, "horizon");
 assert.equal(save.counter, 8);
 for (const [group, number, layout, count, region] of [
-    [83,6,1307,6,"World Stadium"], [0,56,411,0,"Hoenn"], [83,7,1,0], [0,57,1,0], [84,59,1,0],
-    [34,0,1,1], [255,0,1,0], [0,0,0,0], [0,0,451,0], [0,0,1433,0], [0,0,65535,0], [0,0,1,7], [0,0,1,255]
+    [83,6,1307,6,"World Stadium"], [0,56,411,0,"Hoenn"], [83,7,1,0], [0,57,1,0], [84,59,1433,1,"Sinnoh"],
+    [84,60,1434,1,"Sinnoh"], [84,61,1435,1,"Sinnoh"], [84,62,1,0],
+    [79,5,1,0,"Kanto"], [79,6,1,0],
+    [34,0,1,1], [255,0,1,0], [0,0,0,0], [0,0,451,0], [0,0,1436,0], [0,0,65535,0], [0,0,1,7], [0,0,1,255]
 ]) {
     const bytes = flash(fixtures.newer);
     const sector = bytes.subarray(4*4096, 5*4096);
@@ -879,7 +881,8 @@ for (const length of [131072, 131088]) {
     }
     for (const [region, group, start, end, offset, base] of [
         ["Johto", 78, 0x45, 0x59, 52, 0x01024e00],
-        ["Sinnoh", 84, 0x37, 0x3a, 340, 0x04025400],
+        ["Kanto", 79, 5, 5, 148, 0x02014f00],
+        ["Sinnoh", 84, 0x37, 0x3d, 340, 0x04025400],
     ]) {
         record.writeUInt32LE(base, offset);
         for (let id = start; id <= end; id++) {

@@ -6,11 +6,13 @@
 >
 > **M18.2** completed M5 Continue and party bounds checks, [HZSV v3 allocation](save-compatibility.md#m182-development-build-and-hzsv-v3-allocation), runtime stack measurement, streamed patch limits and filename-independent official HZMP verification. These changes are for the development build. The published alpha-2.2.0 ROM and patch are unchanged.
 >
-> **M18.3 · M5 development build.** The [Career page](player-guide.md#career-options-in-the-m183-development-build) adds Story, Normal, Hard and Expert, the shared Bag and Options Exp. Share switch, and follower visibility. The [level rules](progression-rules.md#difficulty-in-m185-development-builds) keep Normal as the legacy default. The Trainer Card shows difficulty and offers SELECT help. START opens the World Map legend.
+> **M18.3 · M5 development build.** The [Career page](player-guide.md#career-options-in-the-m183-development-build) adds Story, Normal, Hard and Expert, the shared Bag and Options Exp. Share switch, and follower visibility. The [level rules](progression-rules.md#difficulty-in-m186-development-builds) keep Normal as the legacy default. The Trainer Card shows difficulty and offers SELECT help. START opens the World Map legend.
 
 > **M18.4 · M5 development build.** [Shop prices](player-guide.md#shopping-in-the-m184-development-build) range from ₽3,000 for standard stones to ₽12,000 for the strongest reusable TMs. A Linking Cord costs ₽6,000. The PC protects the last member of 23 incomplete families. Sinnoh residents explain location evolutions and Mindy’s trade, and the Lilycove Game Designer offers a named diploma menu.
 >
 > **M18.5 · M5 development build.** After 24 badges, [first-clear Gym aces](progression-rules.md) can reach Lv. 72 on Normal. The [World Championship](player-guide.md#m185-development-build) records the first title even with a full Bag. The Lobby registrar keeps unclaimed gifts. Distortion World gets a fractured indigo horizon and the Grand Final uses gold and navy. Oak explains both starter choices, Pallet’s mat covers both exits, and harbor, legendary and Trainer Hill dialogue gives clearer guidance.
+>
+> **M18.6 · M5 development build.** [Solo Mythical quests](player-guide.md#mythical-quests-in-the-m186-development-build) bring the single-save total to **493/493 National** and **211/211 Hoenn** across all 162 starter and Dojo combinations. Seven repeatable encounters, the Manaphy Egg and Phione breeding use the existing [HZSV v3 allocation](save-compatibility.md#m186-mythical-quest-ledger). The National diploma still requires 484 non-Mythicals.
 >
 > **M0 (Feasibility & Budget Spike)** passed with reproducible builds at **15.79 MiB / 32 MiB ROM**, **2,752 B free in `SaveBlock1`** before `HZSV` v3, and **493/493 Gen 1–4 species**. [M0 Feasibility Evidence](gba-m0-evidence.md)
 >
@@ -133,7 +135,6 @@
 
 > **Next milestones** · [D026](decisions.md#d026-complete-4-region-world-expansion-floor-protected-legendary-scaling-non-missable-respawn-and-100-m9-visual-sign-off-m9m11) · [World expansion plan](gba-m9-m11-world-expansion-plan.md)
 > - The owner’s four-region playthrough, review of remaining findings and sign-off are still pending before stable **v2.0.0**.
-> - **v2.1 post-launch backlog** · Add dedicated Mythical Island quests after the World Championship for Mew, Celebi, Jirachi, Deoxys, Phione, Manaphy, Darkrai, Shaymin and Arceus. The proposed destinations include Newmoon Island, Flower Paradise via Seabreak Path and the Hall of Origin. These nine are outside the current single-save goals of **484/484 National** and **209/209 Hoenn**.
 
 ## Engineering references
 
