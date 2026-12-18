@@ -2,6 +2,7 @@
 """Verify a GBA battery save across two headless mGBA 0.10.2 processes."""
 import argparse
 import ctypes
+from functools import cache
 import hashlib
 import json
 import os
@@ -118,11 +119,29 @@ def flash_hzsv(save, counter):
     return record
 
 
+@cache
+def _mgba_library():
+    """Load the optional emulator only when opening a core."""
+    lib = ctypes.CDLL("libmgba.so.0.10")
+    # Suppress the per-DMA trace. The default logger is process-wide. Keep
+    # both the struct and its Python callback alive for the library's lifetime.
+    callback = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p)
+
+    class Logger(ctypes.Structure):
+        _fields_ = [("log", callback), ("filter", ctypes.c_void_p)]
+
+    lib.logger = Logger(callback(lambda *_: None), None)
+    lib.mLogSetDefaultLogger.argtypes = [ctypes.POINTER(Logger)]
+    lib.mLogSetDefaultLogger.restype = None
+    lib.mLogSetDefaultLogger(ctypes.byref(lib.logger))
+    return lib
+
+
 class MGBA:
     """Read memory and send controller input through the Linux x86-64 mCore ABI."""
 
     def __init__(self, rom):
-        self.lib = ctypes.CDLL("libmgba.so.0.10")
+        self.lib = _mgba_library()
         self.version = ctypes.c_char_p.in_dll(self.lib, "projectVersion").value.decode()
         require(sys.platform == "linux" and os.uname().machine == "x86_64"
                 and self.version == "0.10.2", "This runner requires Linux x86-64 libmGBA 0.10.2")

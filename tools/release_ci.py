@@ -283,7 +283,7 @@ Start in Kanto or Johto and carry your team across Hoenn and Sinnoh to challenge
 
 ## How to play
 
-1. **Play via browser (recommended)** · Open the [web patcher]({WEB_PATCHER_URL}) or [Web-Patcher auf Deutsch]({site}/patcher-de.html). No GitHub downloads needed. Select all four of your own **US Rev 0** dumps of Emerald, FireRed, HeartGold and Platinum. Unzip them first and use untrimmed files. All four stay on your device. A desktop browser works best.
+1. **Build in your browser (recommended)** · Open the [web patcher]({WEB_PATCHER_URL}) or [Web-Patcher auf Deutsch]({site}/patcher-de.html). No GitHub downloads needed. Select all four of your own **US Rev 0** dumps of Emerald, FireRed, HeartGold and Platinum. Unzip them first and use untrimmed files. All four stay on your device. A desktop browser works best.
 2. **Prefer offline patching?** Download only [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) and open it on a computer. The patch is embedded. Choose the same four dumps and build.
 3. **Start playing** · Open `{metadata['rom_filename']}` in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
 

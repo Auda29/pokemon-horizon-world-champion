@@ -145,12 +145,12 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(self.manifest["release_date"], "2026-12-18")
         self.assertEqual(len(self.manifest["donor_commits"]), 5)
         self.assertEqual(self.manifest["rom"]["sha256"],
-                         "922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4")
+                         "891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7")
         self.assertEqual(self.manifest["elf"]["sha256"],
-                         "d55c4c203dc8e1615d333060e9ca80af520901502b212da2ca9df3d8ad6a83f9")
-        self.assertEqual(self.manifest["patch"]["size_bytes"], 9323454)
+                         "bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690")
+        self.assertEqual(self.manifest["patch"]["size_bytes"], 9323173)
         self.assertEqual(self.manifest["patch"]["sha256"],
-                         "ab2da3d24c318ede36737112d44386272e7a43588a36e671610f55cc8e616076")
+                         "487870159cc52ffb70eea3b3d39a47ac1471b6386ecd8fb078e1afa5b3e26de2")
         self.assertEqual(self.manifest["docker_image"]["id"],
                          "sha256:6ac8513845e053b622a455ad9287cafae2b3b4ec0f25678019e8338e585e1c52")
         self.assertEqual(self.manifest["frozen_m4"]["rom_sha256"],
@@ -158,7 +158,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(self.manifest["frozen_m4"]["rom_used_bytes"], 20597820)
         self.assertEqual(self.manifest["retail_base_rom"]["sha1"], "f3ae088181bf583e55daf962a92bb46f4f1d07b7")
         measured = self.manifest["measured"]
-        self.assertEqual((measured["rom_used_bytes"], measured["rom_file_bytes"]), (22189800, 33554432))
+        self.assertEqual((measured["rom_used_bytes"], measured["rom_file_bytes"]), (22190040, 33554432))
         self.assertEqual((measured["ewram_used_bytes"], measured["iwram_used_bytes"]), (223770, 28388))
         self.assertEqual((measured["save_block1_bytes"], measured["save_block2_bytes"],
                           measured["save_block3_bytes"], measured["pokemon_storage_bytes"]),

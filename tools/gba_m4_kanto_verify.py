@@ -30,16 +30,6 @@ from gba_save_restart_test import FLASH_BYTES, HZSV_OFFSET, flash_hzsv
 from gba_m4_hoenn_verify import HoennGame, MGBA, ROM_NAME, SINNOH_SHORE_MIGRATED, release_rom, require, symbols_for_rom
 from gba_m4_johto_verify import JohtoTravelGame, johto_symbols
 
-# Suppress libmGBA's per-DMA debug trace; verification uses explicit state checks.
-_LOG_CALLBACK = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_char_p, ctypes.c_void_p)(lambda *_: None)
-class _Logger(ctypes.Structure):
-    _fields_ = [('log', ctypes.c_void_p), ('filter', ctypes.c_void_p)]
-_LOGGER = _Logger(ctypes.cast(_LOG_CALLBACK, ctypes.c_void_p).value, None)
-_lib = ctypes.CDLL('libmgba.so.0.10')
-_lib.mLogSetDefaultLogger.argtypes = [ctypes.c_void_p]
-_lib.mLogSetDefaultLogger.restype = None
-_lib.mLogSetDefaultLogger(ctypes.byref(_LOGGER))
-
 CENTERS = ('ViridianCity', 'PewterCity', 'CeruleanCity', 'VermilionCity', 'LavenderTown',
            'CeladonCity', 'FuchsiaCity', 'SaffronCity', 'CinnabarIsland', 'Route4', 'Route10')
 LOBBIES = {

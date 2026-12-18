@@ -1,6 +1,6 @@
 # beta-3.0.0 Public Beta verification
 
-This unpublished candidate packages M18.1–M18.6 from `f23bd6e`. The English game spans 1,358 maps across four regions. Publication awaits the M18.7 read-only review, the M18.8 three-way re-review and owner approval. A complete four-region human playthrough remains pending.
+This unpublished M18.8 refresh builds on `7961570` and includes M18.1–M18.6. The English game spans 1,358 maps across four regions. Publication awaits the M18.8 three-way re-review and owner approval. A complete four-region human playthrough remains pending.
 
 [Release manifest](../config/release-beta-3.0.0.json) · [Retail input pins](../config/multirom-inputs.json) · [Previous release](gba-alpha-2-2-0-release-evidence.md) · [Reproduction commands](build-and-release.md#build-offline-with-docker)
 
@@ -9,27 +9,28 @@ This unpublished candidate packages M18.1–M18.6 from `f23bd6e`. The English ga
 - **M18.1** updated onboarding, the social preview, favicon and bug form. CI verifies the release tag, asset list and checksums. The beta workflow attaches all assets at draft creation and rechecks the remote tag before publication.
 - **M18.2** validates Continue locations, layouts and party counts. The inspectors use the linked map tables. Browser downloads have size bounds and official HZMP1 checks use content and hashes independently of the local filename.
 - **M18.3** adds [Career Options](player-guide.md#career-options) under START → OPTION → SELECT. Story, Normal, Hard and Expert adjust the target by −3, 0, +4 and +8. The Exp. Share All setting is shared with the Bag. Follower visibility persists across saves.
-- **M18.4** rebalances [shop prices](player-guide.md#shopping), protects the last specimen in 23 incomplete families and clarifies evolutions, trades and diploma choices.
+- **M18.4** rebalances [shop prices](player-guide.md#shopping), adds PC release protection and clarifies evolutions, trades and diploma choices.
 - **M18.5** smooths first-clear Gym scaling after badge 24 up to Lv. 72 on Normal. The Distortion World uses an indigo and cyan battle scene. The Grand Final uses gold and navy. The first coronation and Hall save proceed with a full Bag. The Lobby registrar holds both gifts together. Pallet exits and travel clues were also corrected.
 - **M18.6** adds all nine [solo Mythicals](player-guide.md#mythical-quests), four new rooms and a quest ledger within HZSV v3.
+- **M18.8** defers libmGBA loading until a core opens and extends the [PC release guard](progression-rules.md) to 27 rows covering the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines, plus Manaphy until Phione is registered. A Phione Egg cannot replace Manaphy.
 
 ## Clean builds and budgets
 
-Control A was the clean M18.6 build. Its receipt matched the runner, 31 overlay inputs, 12 patches, 125 converter files, three M5 data inputs, engine and donor pins in the candidate checkout. Control B ran `python3 tools/gba_build.py build --clean --profile m5` in a fresh work root. The third clean build ran in `horizon-release:v1.1.0` on linux/amd64 with `--network=none --pull=never`, a read-only `/workspace` and an independent writable build root.
+Controls A and B each ran `python3 tools/gba_build.py build --clean --profile m5` in separate fresh work roots. The third clean build ran in `horizon-release:v1.1.0` on linux/amd64 with `--network=none --pull=never`, a read-only `/workspace` and an independent writable build root.
 
 Docker image ID `sha256:6ac8513845e053b622a455ad9287cafae2b3b4ec0f25678019e8338e585e1c52`. Compiler `arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009`. The [engine lock](../config/gba-engine.lock.json) and frozen M2a–M4 pins are unchanged.
 
-Both fresh outputs compared byte-for-byte equal to Control A.
+The ROM and ELF from Control B and Docker each matched Control A byte for byte.
 
 | Build | ROM SHA-256 (33,554,432 bytes) | ELF SHA-256 (32,550,828 bytes) |
 | --- | --- | --- |
-| A | `922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4` | `d55c4c203dc8e1615d333060e9ca80af520901502b212da2ca9df3d8ad6a83f9` |
-| B | `922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4` | `d55c4c203dc8e1615d333060e9ca80af520901502b212da2ca9df3d8ad6a83f9` |
-| Offline Docker | `922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4` | `d55c4c203dc8e1615d333060e9ca80af520901502b212da2ca9df3d8ad6a83f9` |
+| A | `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7` | `bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690` |
+| B | `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7` | `bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690` |
+| Offline Docker | `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7` | `bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690` |
 
 | Resource | Used (bytes) | Ceiling (bytes) |
 | --- | ---: | ---: |
-| Linked ROM | 22,189,800 | 31,457,280 |
+| Linked ROM | 22,190,040 | 31,457,280 |
 | EWRAM | 223,770 | 262,144 |
 | Static IWRAM | 28,388 | 32,768 |
 | SaveBlock1 | 14,144 | 15,872 |
@@ -53,7 +54,7 @@ The same driver checked 85 groups, 1,358 maps, 226 holes and 1,232 live layouts 
 
 ## Four-ROM HZMP1
 
-The [official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,323,454 bytes. SHA-256 `ab2da3d24c318ede36737112d44386272e7a43588a36e671610f55cc8e616076`. The Python CLI created it with `custom_inputs=false` and verified the reconstructed target. The following US Rev 0 inputs passed before normalization.
+The [official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,323,173 bytes. SHA-256 `487870159cc52ffb70eea3b3d39a47ac1471b6386ecd8fb078e1afa5b3e26de2`. The Python CLI created it with `custom_inputs=false` and verified the reconstructed target. The following US Rev 0 inputs passed before normalization.
 
 | Cartridge | Code | SHA-1 |
 | --- | --- | --- |
@@ -63,7 +64,7 @@ The [official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 
 | Platinum NTR | CPUE | `c5072bf51a5ecc51ade99d3506c023f5bac3eeb3` |
 | Platinum DSi-signed | CPUE | `ce81046eda7d232513069519cb2085349896dec7` |
 
-`SourceCopy` contributed 5,334,760 from Pokémon Emerald, 631,463 from Pokémon FireRed, 172,829 from Pokémon HeartGold, 22,940 from Pokémon Platinum (bytes). `TargetCopy` supplied 17,012,178 bytes and `TargetInsert` supplied 10,380,262 bytes.
+`SourceCopy` contributed 5,335,029 from Pokémon Emerald, 631,582 from Pokémon FireRed, 172,982 from Pokémon HeartGold, 22,921 from Pokémon Platinum (bytes). `TargetCopy` supplied 17,012,809 bytes and `TargetInsert` supplied 10,379,109 bytes.
 
 The [retail audit](multirom-patcher.md#audit-patch-literals-in-a-development-checkout) ran `python3 tools/multirom_patcher.py audit-literals --min-bytes 16` with the four cartridge arguments and the candidate patch. It returned `TargetInsert matches >= 16 bytes: 0 (longest reported: 0)`. This tests exact runs within individual inserts. Shorter matches, runs across action boundaries and adapted material remain possible. Review distribution rights separately.
 
@@ -82,8 +83,14 @@ The linked M16.4 reachability audit covered **162/162** combinations (81 starter
 
 The M18.6 driver staged prerequisites and exercised seven wild encounters, retry after defeat or escape, capture and retirement, the Manaphy Egg, Manaphy × Ditto breeding and Phione hatching. It used native specials to advance Egg checks. The Hall of Origin test saved and reloaded after capture. These are targeted emulator checks and a reachability analysis. They do not establish a continuous human playthrough.
 
+### PC release protection
+
+The host audit derived 26 multi-member finite families from the linked wild tables, gifts, static encounters, trades, evolutions and breeding rules. All 26 matched the compiled table. Aerodactyl accounts for the remaining row. The wider table adds 240 bytes to linked ROM. Static IWRAM, EWRAM and save sizes are unchanged.
+
+In libmGBA the PC refused the sole boxed, party and cursor-held Beldum, Drifloon and Eevee. It also refused a lone Metang, Drifblim or Vaporeon with the family incomplete. For each line, a spare Egg, a Day Care alternate or a complete National Dex record (3/3, 2/2 and 8/8 respectively) allowed release. A Phione Egg did not allow release of the last Manaphy.
+
 ## Save and kit checks
 
-The reconstructed cartridge booted from frame zero in libmGBA 0.10.2. A new Kanto career took a starter, used native Save and restored its snapshot on cold Continue. A separate cold Continue restored an alpha-2.2.0 Kanto battery save with **Difficulty = Normal**, **Follower = ON** and **mythicalFlags = 0**. Keep the original battery save before upgrading. Older versions can reject newly populated beta fields.
+The reconstructed cartridge booted from frame zero in libmGBA 0.10.2. A new Kanto career took a starter, used native Save and restored its snapshot on cold Continue. The pinned alpha-2.2.0 cartridge loaded an archived alpha-1.3.0 Kanto save and wrote a new generation through the in-game Save command. A separate cold Continue on the beta restored that generation with **Difficulty = Normal**, **Follower = ON** and **mythicalFlags = 0**. Keep the original battery save before upgrading. Older versions can reject newly populated beta fields.
 
 The [packaging commands](build-and-release.md#verify-the-playtest-kit) accept only the exact manifest tag. Both `v3.0.0` and `v2.0.0` were rejected. The eight public assets include seven verified checksum entries and the checksum list. Both archives include `LICENSE`, `CREDITS.md`, the source patcher and the separate bundle. The single-file download embeds the bundle. Neither archives nor loose assets contain ROMs, ELF files, saves or BPS patches.

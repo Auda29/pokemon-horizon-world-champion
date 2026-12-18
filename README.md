@@ -85,7 +85,7 @@ Gameplay screenshots, shown at 3× native resolution.
 ## New in the Public Beta
 
 - **All nine Mythicals in one save.** Follow [solo quest clues](docs/player-guide.md#mythical-quests) to seven wild encounters, hatch Manaphy and breed Phione with Ditto. All 81 starter combinations and either Dojo choice can complete the National Dex.
-- **Shopping and PC storage.** Standard stones cost ₽3,000 and a Linking Cord costs ₽6,000. The PC protects the last Pokémon in 23 incomplete families. Keep Manaphy until you hatch Phione.
+- **Shopping and PC storage.** Standard stones cost ₽3,000 and a Linking Cord costs ₽6,000. The PC protects the last member of the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines. Register every member as caught or keep a spare Pokémon or Egg from that family. Keep Manaphy until you hatch Phione. A Phione Egg alone won’t lift the restriction.
 - **The last eight badges.** After badge 24, first-clear Gym aces can reach Lv. 72 on Normal. Look for an indigo rift in the Distortion World and a gold sunset in the Grand Final. A full Bag no longer holds up the coronation. Collect both gifts from the Lobby registrar later.
 - **Verification.** The [four-ROM audit](docs/gba-beta-3-0-0-release-evidence.md#four-rom-hzmp1) found zero retail matches of 16 bytes or more within individual inserts. A full four-region human playthrough remains pending.
 
@@ -96,22 +96,25 @@ Gameplay screenshots, shown at 3× native resolution.
    [web patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
    reads one ROM at a time during assembly to reduce memory use on phones. Check that it displays **beta-3.0.0**.
    The [standalone HTML download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html) includes the patch.
-   From a checkout, open the [offline patcher](patcher/horizon-patcher.html)
-   and select the [beta HZMP1 bundle](docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp).
    A desktop browser is recommended. Mobile assembly depends on available tab memory.
-2. **Use the command line if you prefer.** The Python standard-library
-   [Multi-ROM Patcher CLI](docs/multirom-patcher.md#command-line-patcher) can
-   verify inputs, create a bundle from a verified build, inspect it and apply it.
-   Use the manifests in the Public Beta kit.
-3. **To build from source**, follow the [build and Docker guide](docs/build-and-release.md).
-   Once the pinned dependencies are staged, run `make release-repro` to build
-   twice and verify both outputs byte for byte. The guide covers the offline
-   Docker build and local BPS patch generation.
-4. **Verify the ROM and play.** The beta-3.0.0 ROM uses **22,189,800 bytes** of
-   linked space and is padded to **32 MiB**. Its SHA-256 is
-   `922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4`.
-   Open it in mGBA with RTC and FLASH1M (128 KiB), choose **New Game** and save in-game.
-   [Release manifest](config/release-beta-3.0.0.json)
+2. **Build and download.** Select **Build my GBA game** online or **Assemble ROM** offline.
+   The patcher verifies the output before offering the 32 MiB `.gba` download.
+3. **Open the game in an emulator.** Use mGBA (tested), Delta on iOS or RetroArch with the mGBA core.
+   In mGBA, use RTC and FLASH1M (128 KiB). Choose **New Game** and save in-game.
+   Returning players should [back up their save](#save-compatibility) before choosing **Continue**.
+
+### Optional verification and developer tools
+
+The [beta-3.0.0 release manifest](config/release-beta-3.0.0.json) records **22,190,040 bytes**
+of linked space. The padded ROM’s SHA-256 is
+`891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7`.
+
+- From a checkout, open the [offline patcher](patcher/horizon-patcher.html)
+  and select the [beta HZMP1 bundle](docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp).
+- The Python [Multi-ROM Patcher CLI](docs/multirom-patcher.md#command-line-patcher)
+  can verify inputs, create a bundle from a verified build, inspect it and apply it.
+- Follow the [build and Docker guide](docs/build-and-release.md) to stage dependencies
+  and run `make release-repro` for two byte-identical source builds.
 
 ## Save compatibility
 

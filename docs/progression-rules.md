@@ -8,7 +8,7 @@ M2a–M4 profiles.
 ## Target and Story State
 
 Read the base target from the total number of badges across all four regions.
-The first two qualifications each add **4**. Earning all three sets **T to 78**.
+The first two qualifications each add **4**. Earning all three sets **T to 78** on Normal.
 Red, Hoenn and Sinnoh count in any order. The engine recalculates T from the
 save each time. It rejects counts outside 0–32 badges or 0–3 qualifications.
 
@@ -60,7 +60,7 @@ The [seven wild quests](player-guide.md#mythical-quests) use Model B. Start with
 | Deoxys | 70 | +6 | 85 |
 | Arceus | 80 | +10 | 90 |
 
-With three qualifications, T is 78. Arceus therefore appears at Lv. 88 on Normal and Lv. 96 on Expert, below its adjusted cap of 98. Only a catch retires a wild encounter. The Manaphy gift records receipt once the Egg enters the party. Breeding with Ditto gives Phione. All 493 species count for full recognition, while the National diploma requires the 484 non-Mythicals.
+With three qualifications on Normal, T is 78. Arceus therefore appears at Lv. 88 on Normal and Lv. 96 on Expert, below its adjusted cap of 98. Only a catch retires a wild encounter. The Manaphy gift records receipt once the Egg enters the party. Breeding with Ditto gives Phione. All 493 species count for full recognition, while the National diploma requires the 484 non-Mythicals.
 
 ## Teams at Battle Setup
 
@@ -213,7 +213,7 @@ field is restored and explicitly faded in after the reminder closes.
 
 The [shop price table](player-guide.md#shopping) sets standard and rare stones at ₽3,000 and ₽5,000. The Linking Cord and earlier trade items cost ₽6,000, including the Prism Scale. The seven advanced evolution items cost ₽8,000. Incenses cost ₽9,600. Department store TMs cost ₽6,000 or ₽12,000. Marts pay half the purchase price. Only the ten repeatably sold TMs bypass the reusable machine sale restriction. The seven fossils and Odd Keystone retain their sale and disposal protection.
 
-When a family still has an uncaught National Pokédex entry, the PC blocks release of its last member. This covers the 12 starter families, seven fossil families, Porygon, Riolu, Togepi and Tyrogue, including every Hitmon branch. A second member or Egg in any party, box or Day Care slot satisfies this check. Completing the family also clears the restriction. Native party, Egg, mail and required move checks still apply. The six NPC trades request wild species outside these families.
+When a family still has an uncaught National Pokédex entry, the PC blocks release of its last member. This covers the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines, including every Hitmon branch. A second member or Egg in any party, box or Day Care slot satisfies this check. Completing the family also clears the restriction. The PC checks cursor-held Pokémon even after they leave their original slot. A separate rule protects the last Manaphy until Phione is registered as caught. A Phione Egg cannot replace Manaphy. Native party, Egg, mail and required move checks still apply. The six NPC trades request wild species outside these families.
 
 ## Reusable Machines and Scope
 

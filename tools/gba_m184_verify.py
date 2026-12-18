@@ -132,17 +132,42 @@ def register(g, members):
         g.write(g.blocks()[0]+offset, bits)
 
 
-def release(g, reset, cases=None):
-    ids = g.symbols
-    for species, party, other in cases or (
+FAMILY_DEX = {
+    "LILEEP": (345, 346),
+    "MANAPHY": (490, 489),
+    "BELDUM": (374, 375, 376),
+    "DRIFLOON": (425, 426),
+    "EEVEE": (133, 134, 135, 136, 196, 197, 470, 471),
+}
+
+
+def release_cases():
+    yield from (
         ("LILEEP", False, None), ("RIOLU", True, None), ("PORYGON", False, None),
         ("BULBASAUR", True, None), ("LILEEP", True, "box"), ("RIOLU", False, "egg"),
         ("PORYGON", True, "daycare"), ("BULBASAUR", False, "party"), ("LILEEP", False, "complete"),
-    ):
+        ("MANAPHY", False, "phione-egg"),
+    )
+    for base, evolved in (("BELDUM", "METANG"), ("DRIFLOON", "DRIFBLIM"), ("EEVEE", "VAPOREON")):
+        yield base, False, None
+        yield base, True, None
+        yield base, False, "cursor"
+        yield evolved, False, None
+        yield base, False, "egg"
+        yield base, True, "daycare"
+        yield base, False, "complete"
+
+
+def release(g, reset, cases=None):
+    ids = g.symbols
+    for species, party, other in cases or release_cases():
+        cursor = other == "cursor"
         reset()
         lead(g, "RATTATA")
         spare = g.party()
-        lead(g, species)
+        # lead() sets 10 PP. Start at full PP so native healing on Place
+        # leaves the cursor target byte-identical after a refused release.
+        lead(g, species, moves=("EARTHQUAKE",))
         target = g.party()
         if other == "daycare":
             g.write(ids["gParties"]+100, target)
@@ -150,8 +175,7 @@ def release(g, reset, cases=None):
             g.run_fixture(struct.pack("<BHHBH", ids["SCR_OP_SETVAR"], 0x8004, 1, ids["SCR_OP_SPECIAL"],
                                       ids["SPECIAL_StoreSelectedPokemonInDaycare"]))
             require(g.read("gPartiesCount", 8) == 1, "Day Care deposit")
-        family = (490, 489) if species == "MANAPHY" else (345, 346)
-        register(g, family if other == "complete" else (ids["SPECIES_"+species],))
+        register(g, FAMILY_DEX[species] if other == "complete" else (ids["SPECIES_"+species],))
         box = g.read("gPokemonStoragePtr")+4
         g.write(ids["gParties"], (target if party else spare) + spare*3)
         g.write(ids["gPartiesCount"], b"\x04")
@@ -161,22 +185,33 @@ def release(g, reset, cases=None):
             g.write(box+419*80, target[:80])
         if other == "party":
             g.write(ids["gParties"]+100, target)
-        if other == "egg":
-            g.run_fixture(struct.pack("<BH", ids["SCR_OP_GIVEEGG"], ids["SPECIES_RIOLU"]))
-            require(g.party(4)[19] & 4, "Riolu Egg")
+        if other in ("egg", "phione-egg"):
+            hatchling = "PHIONE" if other == "phione-egg" else species
+            g.run_fixture(struct.pack("<BH", ids["SCR_OP_GIVEEGG"], ids["SPECIES_"+hatchling]))
+            require(g.party(4)[19] & 4, hatchling+" Egg")
         g.start_fixture(struct.pack("<BH", ids["SCR_OP_SPECIAL"], ids["SPECIAL_ShowPokemonStorageSystemPC"]))
         wait_task(g, "Task_PCMainMenu")
-        if not party:
+        if cursor:
+            g.gba.press(DOWN)  # Move Pokémon
+            g.gba.press(DOWN)
+        elif not party:
             g.gba.press(DOWN)
         g.gba.press(A)
         wait_task(g, "Task_PokeStorageMain")
         g.gba.press(A)
         wait_task(g, "Task_OnSelectedMon")
-        for _ in range(3):
+        if cursor:
+            g.gba.press(A)  # Move
+            wait_task(g, "Task_PokeStorageMain")
+            require(g.gba.read(box, 80) == bytes(80), "Move did not vacate box")
+            g.gba.press(A)
+            wait_task(g, "Task_OnSelectedMon")
+        for _ in range(4 if cursor else 3):
             g.gba.press(DOWN)
         g.gba.press(A, 40)
         addr = ids["gParties"] if party else box
-        if other:
+        allowed = other in ("box", "party", "daycare", "egg", "complete")
+        if allowed:
             require(g.task("Task_ReleaseMon") is not None, f"{species} blocked with {other}")
             g.gba.press(UP)
             g.gba.press(A)
@@ -187,8 +222,19 @@ def release(g, reset, cases=None):
                     dialogue_bytes(REFUSAL) in g.gba.read(g.read("sStorage"), 0x4000), "No refusal "+species)
             g.gba.press(B)
             wait_task(g, "Task_PokeStorageMain")
+            if cursor:
+                g.gba.press(A)
+                wait_task(g, "Task_OnSelectedMon")
+                g.gba.press(A)  # Place the refused Pokémon back in its box
+                wait_task(g, "Task_PokeStorageMain")
             require(g.gba.read(addr, 80) == target[:80], "Refused target changed")
-        passed("Party" if party else "Box", species, "released with "+other if other else "refused")
+        result = "released with "+other if allowed else "refused"
+        if other == "phione-egg":
+            result += " with Phione Egg"
+        if other == "complete":
+            size = len(FAMILY_DEX[species])
+            result += f" {size}/{size}"
+        passed("Cursor" if cursor else "Party" if party else "Box", species, result)
 
 
 def hints(g, reset):

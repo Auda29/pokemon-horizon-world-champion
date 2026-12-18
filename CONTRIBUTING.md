@@ -1,6 +1,6 @@
 # Contributing to Pokémon Horizon
 
-## Testing the Public Alpha
+## Testing Public Pre-Releases
 
 Check the [player guide](docs/player-guide.md) and search [open issues](https://github.com/Auda29/pokemon-horizon-world-champion/issues)
 before [reporting a bug](https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml).

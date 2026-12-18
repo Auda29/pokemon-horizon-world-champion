@@ -5,12 +5,12 @@
   "profile": "m5",
   "rom": {
     "filename": "pokemon-horizon-world-champion-beta-3.0.0.gba",
-    "sha256": "922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4",
+    "sha256": "891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7",
     "game_code": "BPEE",
     "revision": 0
   },
   "elf": {
-    "sha256": "d55c4c203dc8e1615d333060e9ca80af520901502b212da2ca9df3d8ad6a83f9"
+    "sha256": "bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690"
   },
   "compiler": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
   "upstream_commit": "79dd436920845ebc145577649de624f65298c209",
@@ -52,7 +52,7 @@
     "iwram_used_bytes": 28388,
     "pokemon_storage_bytes": 34144,
     "rom_file_bytes": 33554432,
-    "rom_used_bytes": 22189800,
+    "rom_used_bytes": 22190040,
     "save_block1_bytes": 14144,
     "save_block1_headroom_after_hzsv_bytes": 1728,
     "save_block2_bytes": 2544,
@@ -65,8 +65,8 @@
   },
   "patch": {
     "filename": "pokemon-horizon-world-champion-beta-3.0.0.hzmp",
-    "size_bytes": 9323454,
-    "sha256": "ab2da3d24c318ede36737112d44386272e7a43588a36e671610f55cc8e616076"
+    "size_bytes": 9323173,
+    "sha256": "487870159cc52ffb70eea3b3d39a47ac1471b6386ecd8fb078e1afa5b3e26de2"
   },
   "docker_image": {
     "tag": "horizon-release:v1.1.0",

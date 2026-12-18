@@ -1,7 +1,7 @@
 // Release pins mirror config/multirom-inputs.json and config/release-beta-3.0.0.json.
 export const PINS = {
   "release_version": "beta-3.0.0",
-  "target_rom_sha256": "922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4",
+  "target_rom_sha256": "891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7",
   "target_rom_size_bytes": 33554432,
   "sources": [
     {
@@ -52,8 +52,8 @@ export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.0.0.gba";
 export const HOSTED_HZMP_PATCH = {
   "url": "./patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp",
   "filename": "pokemon-horizon-world-champion-beta-3.0.0.hzmp",
-  "size_bytes": 9323454,
-  "sha256": "ab2da3d24c318ede36737112d44386272e7a43588a36e671610f55cc8e616076",
+  "size_bytes": 9323173,
+  "sha256": "487870159cc52ffb70eea3b3d39a47ac1471b6386ecd8fb078e1afa5b3e26de2",
 };
 
 // HZMP1 and BPS1 decoding follows the release's standalone patcher.

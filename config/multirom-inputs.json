@@ -1,6 +1,6 @@
 {
   "release_version": "beta-3.0.0",
-  "target_rom_sha256": "922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4",
+  "target_rom_sha256": "891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7",
   "target_rom_size_bytes": 33554432,
   "sources": [
     {

@@ -1,9 +1,9 @@
 # Multi-ROM patcher · Public Beta
 
-The patcher assembles beta-3.0.0 from your own cartridge dumps. The output is `pokemon-horizon-world-champion-beta-3.0.0.gba`, 33,554,432 bytes, with SHA-256 `922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4`. [Release manifest](../config/release-beta-3.0.0.json)
+The patcher assembles beta-3.0.0 from your own cartridge dumps. The output is `pokemon-horizon-world-champion-beta-3.0.0.gba`, 33,554,432 bytes, with SHA-256 `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7`. [Release manifest](../config/release-beta-3.0.0.json)
 
 The official `pokemon-horizon-world-champion-beta-3.0.0.hzmp` bundle is
-**9,323,454 bytes**. Its SHA-256 is `ab2da3d24c318ede36737112d44386272e7a43588a36e671610f55cc8e616076`.
+**9,323,173 bytes**. Its SHA-256 is `487870159cc52ffb70eea3b3d39a47ac1471b6386ecd8fb078e1afa5b3e26de2`.
 [Download the official bundle](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp)
 
 ## Web Patcher and offline browser patcher
@@ -18,19 +18,18 @@ computer or the [Python CLI](#command-line-patcher) if assembly fails.
 
 1. Open the hosted [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html) (or [German version](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)).
 2. Extract ZIP files first. Drop your four legally obtained **US Rev 0** cartridge dumps (**Emerald, FireRed, HeartGold and Platinum**) onto their slots. Each slot verifies size, header game code, revision, and exact SHA-1 locally in your browser.
-3. Click **Build ROM**. The page fetches the official bundle from the same
+3. Click **Build my GBA game**. The page fetches the official bundle from the same
    origin and verifies its size and SHA-256. It assembles the ROM locally and
    offers the download after verifying the output SHA-256.
 
 ### Standalone offline HTML5 patcher
 
-1. Use [horizon-patcher.html](../patcher/horizon-patcher.html) from the kit and open it directly in an up-to-date desktop browser. The single HTML file uses local Web Crypto and, for compressed HZMP1 bundles, the browser's built-in deflate decoder. No connection or server is required.
-2. Select **Multi-ROM (.hzmp)** for the official four-ROM bundle or **Single-ROM (.bps)** for a locally generated Emerald-only patch.
-3. Drop your legally obtained dumps on their corresponding slots or use **Choose ROM**, and check the patch slot. The standalone release download automatically loads its embedded HZMP1. In a checkout or extracted archive, choose the separate patch from `docs/patches/`.
+1. Download [horizon-patcher.html](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html) from the beta release and open it directly in an up-to-date desktop browser. The single HTML file uses local Web Crypto and, for compressed HZMP1 bundles, the browser's built-in deflate decoder. No connection or server is required.
+2. Select **Multi-ROM (.hzmp)**. The official patch is embedded in the download.
+3. Drop each unzipped dump onto its slot or use **Choose ROM**.
 4. Select **Assemble ROM**. The download becomes available after the patch, cartridge dumps and beta-3.0.0 output all pass verification.
 
-The browser accepts official retail patch inputs. Custom test bundles are
-available through the CLI. For v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0 games, back up your
+Open the downloaded `.gba` in mGBA (tested), Delta on iOS or RetroArch with the mGBA core. For v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0 games, back up your
 battery save. Use the .sav/.srm inspector in either patcher without selecting a ROM.
 Check the two regions, badges, qualifications and World titles, then download
 the unchanged copy and choose **Continue**. [Save compatibility](save-compatibility.md)
@@ -60,6 +59,8 @@ GBA stores the four ASCII game-code bytes at `0xAC–0xAF` and the revision at `
 - For a missing Continue option or a damaged save, see [save troubleshooting](save-compatibility.md#save-inspector-and-troubleshooting). The [walkthrough](player-guide.md) includes field actions and Legendary locations.
 
 ## Command-line patcher
+
+In a checkout or extracted tools archive, the [source HTML](../patcher/horizon-patcher.html) needs the separate bundle from `docs/patches/`. Choose **Single-ROM (.bps)** only for a locally generated Emerald-only patch. Use the CLI for custom test bundles.
 
 The CLI uses Python 3 and the standard library. Run these commands from the repository root, substituting paths to your private files. The shell's `"$@"` expands to the four input arguments set in the first command.
 

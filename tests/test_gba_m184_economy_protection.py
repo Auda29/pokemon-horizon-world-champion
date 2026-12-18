@@ -1,9 +1,12 @@
-"""Asset-free checks for the M5 shop data and the actual PC release predicate."""
+"""M5 shop and PC release checks, plus an optional linked acquisition audit."""
 
 import ctypes
+import json
+import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -35,6 +38,9 @@ Anorith Armaldo
 Cranidos Rampardos
 Shieldon Bastiodon
 Porygon Porygon2 Porygon_Z
+Beldum Metang Metagross
+Drifloon Drifblim
+Eevee Vaporeon Jolteon Flareon Espeon Umbreon Leafeon Glaceon
 Manaphy Phione
 Riolu Lucario
 Togepi Togetic Togekiss
@@ -75,6 +81,66 @@ class Economy(unittest.TestCase):
                 self.assertEqual({name: int(n) for name, n in actual.items()},
                                  items if defined else dict.fromkeys(items, 100))
             self.assertIn(multi, generated)
+
+
+class Acquisition(unittest.TestCase):
+    def test_finite_families_from_linked_sources(self):
+        selected = os.environ.get("HORIZON_M164_BUNDLE")
+        if selected:
+            bundle = Path(selected)
+        else:
+            folder = Path(os.environ.get("HORIZON_GBA_WORK_ROOT", ROOT / ".local")) / "artifacts/gba"
+            latest = folder / "latest.json"
+            if not latest.is_file():
+                self.skipTest("No local M5 release")
+            bundle = folder / json.loads(latest.read_text())["path"]
+            if "m186" not in json.loads((bundle/"receipt.json").read_text())["conversion"].get("m5_world", {}):
+                self.skipTest("Latest local release predates the M18.6 quests")
+
+        sys.path.insert(0, str(ROOT / "tools"))
+        try:
+            from gba_m164_verify import encounters, evolution_graph, linked_sources, load_bundle, read
+            _, receipt, ids, maps = load_bundle(bundle)
+        finally:
+            sys.path.pop(0)
+        wild = {s for area in encounters(maps, ids).values() for group in area.values() for _, _, s in group}
+        sources, starters = linked_sources(maps.rom, ids, receipt["conversion"]["m5_world"])
+        # Route 119 Feebas uses its own repeatable fishing table.
+        wild.add(read(maps.rom, "<BBH", ids["gWildFeebas"])[2])
+        sources.update(*starters, (106, 107))  # Either Dojo choice
+        for *_, trade in TRADES.values():
+            entry = ids["sIngameTrades"] + ids["INGAME_TRADE_"+trade]*60
+            sources.add(read(maps.rom, "<H", entry+14)[0])
+
+        # Connect evolution branches in both directions. The breeding graph
+        # also links Manaphy and Phione, which have no evolution edge.
+        edges, parents, _ = evolution_graph(maps.rom, ids)
+        neighbors = {i: set() for i in range(1, 494)}
+        for a, b in {(s, t) for s, t, _ in edges} | set(parents.items()):
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+        finite = set()
+        for source in sources:
+            family, pending = set(), {source}
+            while pending:
+                member = pending.pop()
+                family.add(member)
+                pending.update(neighbors[member] - family)
+            if len(family) > 1 and family.isdisjoint(wild):
+                finite.add(frozenset(family))
+
+        # Check the compiled table, including the full-width Eevee row.
+        table = ids["sUniqueFamilies"]
+        protected = set()
+        for i in range(27):
+            row = read(maps.rom, "<8H", table + 16*i)
+            members = row[:row.index(0)] if 0 in row else row
+            self.assertFalse(any(row[len(members):]), row)
+            protected.add(frozenset(members))
+        self.assertEqual(len(protected), 27)
+        self.assertIn(frozenset({ids["SPECIES_AERODACTYL"]}), protected)
+        self.assertEqual(len(finite), 26)  # Aerodactyl is the only singleton.
+        self.assertEqual(finite, {family for family in protected if len(family) > 1})
 
 
 class Release(unittest.TestCase):

@@ -568,7 +568,7 @@ class ReleaseKitTests(unittest.TestCase):
     def test_prepare_pins_and_tag_validation(self):
         manifest = json.loads((ROOT / "config/release-beta-3.0.0.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["rom"]["sha256"],
-                         "922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4")
+                         "891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7")
         data = json.loads(self.release("prepare", "--tag", TAG).stdout)
         self.assertEqual(data["release_tag"], TAG)
         self.assertEqual(data["rom_version"], manifest["version"].removeprefix("v"))

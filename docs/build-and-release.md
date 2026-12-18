@@ -37,11 +37,11 @@ The local build package contains the ROM, `SHA256SUMS.txt` and `release-receipt.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| ROM | `922722533651e902a91d190c210f665412d059a6ca5a60bb40658ef6f5d22cf4` |
-| ELF | `d55c4c203dc8e1615d333060e9ca80af520901502b212da2ca9df3d8ad6a83f9` |
-| HZMP1 (9,323,454 bytes) | `ab2da3d24c318ede36737112d44386272e7a43588a36e671610f55cc8e616076` |
+| ROM | `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7` |
+| ELF | `bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690` |
+| HZMP1 (9,323,173 bytes) | `487870159cc52ffb70eea3b3d39a47ac1471b6386ecd8fb078e1afa5b3e26de2` |
 
-The linked ROM occupies 22,189,800 bytes. Padding brings the playable file to
+The linked ROM occupies 22,190,040 bytes. Padding brings the playable file to
 33,554,432 bytes. SaveBlock1 retains 1,728 bytes after HZSV v3.
 
 ## Build offline with Docker
