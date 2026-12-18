@@ -76,7 +76,7 @@ CERULEAN_WILD = {
 HINTS = (
     ("horizon_kanto_campaign", "HorizonKanto_Text_CaveGuardOpen",
      "GUARD: Sixteen. Keep to dry stone.\nIf the cave goes quiet, slow down.\n"
-     "One climber swears MEWTWO was\nwatching from the deepest ledge."),
+     "MEWTWO lurks on the deepest ledge.\nBe ready for Lv. 70+!"),
     ("horizon_m83_kanto", "HorizonM83_SEAFOAM_ISLANDS_B4F_Resident5_Text",
      "Watch the current outside the Gym.\nTwo boulders might slow it down.\n"
      "They say ARTICUNO roosts above\nthe water on the north side."),

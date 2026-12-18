@@ -27,7 +27,7 @@ diff --git a/data/event_scripts.s b/data/event_scripts.s
 diff --git a/data/specials.inc b/data/specials.inc
 --- a/data/specials.inc
 +++ b/data/specials.inc
-@@ -638,6 +638,36 @@
+@@ -638,6 +638,37 @@
  	def_special UpdateTrainerCardPhotoIcons
  	def_special StickerManGetBragFlags
  	def_special CheckAddCoins
@@ -57,6 +57,7 @@ diff --git a/data/specials.inc b/data/specials.inc
 +	def_special HorizonM5_SpecialDoorOpen
 +	def_special HorizonM5_SyncArenaObjects
 +	def_special HorizonM5_SpecialPrepareHall
++	def_special HorizonM5_SpecialClaimGifts
 +	def_special HorizonM5_SpecialPlayHall
 +	def_special HorizonField_SpecialPrepareBadgeHint
 +	def_special HorizonM5_GetDepartureIndex
@@ -3395,7 +3396,7 @@ index 0187d4d..502d44e 100644
 diff --git a/src/main_menu.c b/src/main_menu.c
 --- a/src/main_menu.c
 +++ b/src/main_menu.c
-@@ -478,11 +478,34 @@
+@@ -478,11 +478,40 @@
  };
  
  #ifdef HORIZON_M3_HUB
@@ -3417,6 +3418,12 @@ diff --git a/src/main_menu.c b/src/main_menu.c
 +                                             "First, let me get to know you.\p");
 +static const u8 sHorizonText_OakPlayer[] = _("Good to meet you, {PLAYER}!\n"
 +                                            "I'll be glad to hear where you go.\p");
++static const u8 sHorizonText_OakHome[] = _("In Johto, choose Chikorita,\n"
++                                          "Cyndaquil or Totodile.\p"
++                                          "In Kanto, choose Bulbasaur,\n"
++                                          "Charmander or Squirtle.\p"
++                                          "Either path unites all four regions.\n"
++                                          "Where will you make your home?");
 +static const u8 sHorizonText_OakReady[] = _("Find a partner you can count on.\n"
 +                                           "The first step is yours, {PLAYER}.\p");
 +#else
@@ -3527,7 +3534,7 @@ diff --git a/src/main_menu.c b/src/main_menu.c
  #ifdef HORIZON_M3_HUB
          NewGameBirchSpeech_ClearWindow(0);
 +#ifdef HORIZON_M5_WORLD
-+        StringCopy(gStringVar4, COMPOUND_STRING("Where will you make your home?\nYour adventure begins there."));
++        StringCopy(gStringVar4, sHorizonText_OakHome);
 +#else
          StringCopy(gStringVar4, COMPOUND_STRING("Where will your journey begin?"));
 +#endif
@@ -5875,7 +5882,7 @@ diff --git a/src/data/battle_environment.h b/src/data/battle_environment.h
      {
 +#ifdef HORIZON_M5_WORLD
 +        .entry = ENVIRONMENT_ENTRY(Rayquaza),
-+        .background = ENVIRONMENT_BACKGROUND(Rayquaza),
++        .background = ENVIRONMENT_BACKGROUND(HorizonRift),
 +        .palette = sHorizonRiftPalette,
 +        .battleIntroSlide = PLAIN_BATTLE_INTRO_SLIDE,
 +#endif
@@ -6502,3 +6509,53 @@ diff --git a/src/pokemon_storage_system.c b/src/pokemon_storage_system.c
 +            }
 +#endif
              else
+diff --git a/data/maps/Route111/scripts.inc b/data/maps/Route111/scripts.inc
+--- a/data/maps/Route111/scripts.inc
++++ b/data/maps/Route111/scripts.inc
+@@ -713,5 +713,11 @@
+ Route111_Text_TrainerHillSign:
++	.ifdef HorizonM5Enabled
++	.string "Sorry, Trainer Hill is closed.\p"
++	.string "Try Gym rematches or visit\n"
++	.string "the World Stadium!$"
++	.else
+ 	.string "{RIGHT_ARROW} TRAINER HILL ENTRANCE\p"
+ 	.string "“Scale the heights, you hot-blooded\n"
+ 	.string "TRAINERS!”$"
++	.endif
+ 
+diff --git a/src/battle_bg.c b/src/battle_bg.c
+--- a/src/battle_bg.c
++++ b/src/battle_bg.c
+@@ -872,3 +872,15 @@
++#ifdef HORIZON_M5_WORLD
++#include "constants/maps.h"
++static const u16 *HorizonBattlePalette(u16 environment)
++{
++    if (environment == BATTLE_ENVIRONMENT_CHAMPION
++        && gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_HORIZON_WORLD_STADIUM_GRAND_FINAL)
++        && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_HORIZON_WORLD_STADIUM_GRAND_FINAL))
++        return sHorizonFinalPalette;
++    return gBattleEnvironmentInfo[environment].palette;
++}
++#endif
++
+ // Loads the initial battle environment.
+ static void LoadBattleEnvironmentGfx(u16 environment)
+ {
+@@ -881,3 +894,7 @@
++#ifdef HORIZON_M5_WORLD
++    LoadPalette(HorizonBattlePalette(environment), BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
++#else
+     LoadPalette(gBattleEnvironmentInfo[environment].palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
++#endif
+ }
+ 
+@@ -1347,3 +1364,7 @@
++#ifdef HORIZON_M5_WORLD
++        LoadPalette(HorizonBattlePalette(GetBattleEnvironmentOverride()), BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
++#else
+         LoadPalette(gBattleEnvironmentInfo[GetBattleEnvironmentOverride()].palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
++#endif
+         break;
+     case 6:

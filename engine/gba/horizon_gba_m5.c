@@ -2621,34 +2621,35 @@ u16 HorizonM5_SpecialLabRegion(void)
     return HorizonWorld_GetRegionForMap(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
 }
 
+// Keep the pair atomic so the original HZSV receipt also covers delayed claims.
+u16 HorizonM5_SpecialClaimGifts(void)
+{
+    if (!HorizonM5_IsWorldChampion() || HorizonM5_HasClaimedFirstReward())
+        return 0;
+    if (!CheckBagHasSpace(ITEM_MASTER_BALL, 1) || !CheckBagHasSpace(ITEM_SACRED_ASH, 1)
+        || !AddBagItem(ITEM_MASTER_BALL, 1))
+        return 3;
+    if (!AddBagItem(ITEM_SACRED_ASH, 1))
+    {
+        RemoveBagItem(ITEM_MASTER_BALL, 1);
+        return 3;
+    }
+    HorizonM5_MarkFirstRewardClaimed();
+    return 1;
+}
+
 u16 HorizonM5_SpecialPrepareHall(void)
 {
+    bool8 defense = HorizonM5_IsWorldChampion();
     if (CurrentMap() != MAP_HORIZON_WORLD_STADIUM_HALL_OF_CHAMPIONS
-        || HorizonM5_GetBracketState() != HORIZON_M5_HALL_PENDING
-        || !HorizonM5_HasAllQualifications())
+        || !HorizonM5_CompleteChampionship())
         return 0;
-
-    bool8 firstReward = !HorizonM5_HasClaimedFirstReward();
-    if (firstReward)
-    {
-        if (!CheckBagHasSpace(ITEM_MASTER_BALL, 1) || !CheckBagHasSpace(ITEM_SACRED_ASH, 1)
-            || !AddBagItem(ITEM_MASTER_BALL, 1))
-            return 3;
-        if (!AddBagItem(ITEM_SACRED_ASH, 1))
-        {
-            RemoveBagItem(ITEM_MASTER_BALL, 1);
-            return 3;
-        }
-    }
-    HorizonM5_CompleteChampionship();
-    if (firstReward)
-        HorizonM5_MarkFirstRewardClaimed();
 
     HealPlayerParty();
     SetLastHealLocationWarp(HEAL_LOCATION_HORIZON_WORLD_STADIUM);
     SetContinueGameWarpStatus();
     SetContinueGameWarpToHealLocation(HEAL_LOCATION_HORIZON_WORLD_STADIUM);
-    return firstReward ? 1 : 2;
+    return defense ? 2 : 1;
 }
 
 void HorizonM5_SpecialPlayHall(void)

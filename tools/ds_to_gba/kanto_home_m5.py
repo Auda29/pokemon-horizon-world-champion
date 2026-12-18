@@ -1,7 +1,7 @@
 """Install native Kanto rooms without changing the saved map and layout IDs."""
 
 import json
-from struct import iter_unpack
+from struct import iter_unpack, pack_into, unpack_from
 
 from .m3 import KANTO_NAMES, write_json
 
@@ -58,6 +58,19 @@ def install(tree):
             room["warp_events"].append(dict(warp, dest_map=target, dest_warp_id=index))
 
         if floor == 1:
+            # The donor mat spans half a tile on either side of one warp.
+            # Extend its center (including MB_SOUTH_ARROW_WARP) and door trim
+            # over both exits without editing the shared FireRed tileset.
+            blocks_path = tree / entry["blockdata_filepath"]
+            data = bytearray(blocks_path.read_bytes())
+            if [(w["x"], w["y"]) for w in room["warp_events"][:2]] != [(5, 8), (4, 8)]:
+                raise ValueError("Pallet exit coordinates changed")
+            for y, center, edge in ((8, 0x300A, 0x300B), (9, 0x0410, 0x0411)):
+                offset = 2 * (y * entry["width"] + 4)
+                if unpack_from("<3H", data, offset) != (center, edge, 0x3000 if y == 8 else 0x0404):
+                    raise ValueError("Pallet doorway art changed")
+                pack_into("<2H", data, offset + 2, center, edge)
+            blocks_path.write_bytes(data)
             room["object_events"] = [dict(room["object_events"][0], x=8, y=4, elevation=3,
                                           graphics_id="OBJ_EVENT_GFX_MOM_FRLG",
                                           movement_type="MOVEMENT_TYPE_FACE_LEFT")]

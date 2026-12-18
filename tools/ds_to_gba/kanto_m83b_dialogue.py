@@ -314,8 +314,8 @@ STORY_DIALOGUE = {
                       "Would you like to take it?",
     "TrainClosed": "ATTENDANT: We need power on the line and a MAGNET TRAIN PASS. "
                    "Both regions must also be on your travel record before I can seat you.",
-    "CaveGuard": "GUARD: You need 16 total career badges to enter Cerulean Cave. "
-                 "I count badges from all four regions.",
+    "CaveGuard": "GUARD: Bring 16 career badges from any region to enter Cerulean Cave.\n"
+                 "Beware! MEWTWO is Lv. 70+!",
     "CaveGuardOpen": "GUARD: Sixteen. All right. Keep your feet on dry stone if you can. "
                      "If the cave goes quiet, stop and listen before taking another step.",
     "SilverSign": "ROUTE 28\nMT. SILVER ahead. Bring both Indigo badge sets and a League victory.",

@@ -243,6 +243,17 @@ def opening(game, shot, out, home, checks):
     if show_intro:
         picture(shot, out, "intro-12-confirm-name")
     game.gba.press(A)
+    # Earlier M5 builds go straight to the selector.
+    prompt = dialogue_bytes("In Johto, choose")
+    game.wait(lambda: game.task("Task_HorizonChooseStartRegion") is not None
+              or game.gba.read(game.symbols["gStringVar4"], len(prompt)) == prompt, "home prompt", 900)
+    if game.task("Task_HorizonChooseStartRegion") is None:
+        for region in ("johto", "kanto"):
+            previous = next_page(game, previous)
+            assert_dialogue_width(game, previous[0])
+            if show_intro:
+                picture(shot, out, "intro-starters-" + region)
+            game.gba.press(A)
     game.wait(lambda: game.task("Task_HorizonChooseStartRegion") is not None, "region selector", 900)
     game.gba.step(10)
     if home == KANTO:

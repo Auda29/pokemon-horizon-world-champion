@@ -1990,6 +1990,7 @@ STADIUM_COHESION_TEXT = {
         r"REGISTRAR: The stands are full.\nYou're on the card if you want in.\p"
         r"Four singles matches. We heal your\nteam between rounds. Lose or forfeit\l"
         r"and you'll have to start over.\pFirst STEVEN, then LANCE, then\nCYNTHIA. RED has the last room.\p"
+        r"Check held items and cure status.\nWatch for hazards when switching.\p"
         r"Need practice? Gym Leaders offer\nrematches up to Lv. 76.\p"
         r"Shall I announce your name?",
     "HorizonWorld_DefenseText":

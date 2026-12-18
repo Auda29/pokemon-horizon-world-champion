@@ -83,9 +83,11 @@ class Finale(unittest.TestCase):
         body = block(self.common, "Gifts", "ReturnFromHall")
         self.assertLess(body.index("msgbox HorizonWorld_GiftsText"), body.index("SpecialPrepareHall"))
         self.assertLess(body.index("3, HorizonWorld_RewardFull"), body.index("HorizonWorld_FirstReward"))
-        self.assertIn("call_if_eq VAR_RESULT, 1, HorizonWorld_FirstReward", body)
+        self.assertIn("call_if_eq VAR_RESULT, 1, HorizonWorld_ClaimGifts", body)
+        self.assertIn("call HorizonWorld_ClaimGifts", block(self.common, "LobbyGifts", "TitleDefense"))
         self.assertIn("goto HorizonWorld_Record", block(body, "DefenseCeremony", "FirstReward"))
-        self.assertIn("goto HorizonWorld_Close", block(body, "RewardFull", "CheerRight"))
+        self.assertIn("return", block(body, "RewardFull", "CheerRight"))
+        self.assertNotIn("goto HorizonWorld_Close", block(body, "RewardFull", "CheerRight"))
         self.assertNotIn("AbortOrLoseBracket", body)
         self.assertIn("Titles won: {STR_VAR_1}", body)
 

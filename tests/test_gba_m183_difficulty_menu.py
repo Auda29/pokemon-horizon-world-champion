@@ -40,12 +40,14 @@ class Difficulty(unittest.TestCase):
                     with self.subTest(mode=mode, badges=b, qualifications=q):
                         t, preview = (max(5, (78 if q == 3 else BASE[i]+4*q) + delta)
                                       for i in (b, min(b+1, 32)))
+                        if b >= 24:
+                            preview = min(preview, t+1)
                         self.assertEqual(self.lib.HorizonRules_Target(b, q), t)
                         aces = (t, min(76+bonus, t+3), t+7, min(85+bonus, t+11), min(80+bonus, t+15), t+2)
                         for distance in range(4):
                             for role, ace in enumerate(aces):
                                 self.assertEqual(level(b, q, role, 0, distance), ace-distance)
-                            self.assertEqual(level(b, q, 1, 1, distance), min(60+bonus, preview+3)-distance)
+                            self.assertEqual(level(b, q, 1, 1, distance), min((72 if b >= 24 else 60)+bonus, preview+3)-distance)
                         for distance in range(11):
                             self.assertEqual(level(b, q, 6, 0, distance), 90+delta-distance)
                         legendary = self.lib.HorizonRules_LegendaryLevel

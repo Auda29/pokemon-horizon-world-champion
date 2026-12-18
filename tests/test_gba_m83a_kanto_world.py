@@ -26,7 +26,7 @@ def layout(width, height, open_tiles):
 
 def plain_text_assets(tree):
     # Synthetic mono-width font to test box wrapping even with no engine donor.
-    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789.!?'é:,-"
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz 0123456789.!?'é:,-+"
     values = (c.replace("'", "\\'") for c in alphabet)
     (tree / "charmap.txt").write_text("\n".join(f"'{c}' = {i:02X}" for i, c in enumerate(values)))
     (tree / "src").mkdir(exist_ok=True)

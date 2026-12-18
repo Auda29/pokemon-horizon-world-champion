@@ -157,7 +157,7 @@ EXTRA = set("""
     Task_HandleYesNoInput Task_HandleScrollingMultichoiceInput Task_BuyMenu Task_ShopMenu
     Task_BuyHowManyDialogueHandleInput
     Task_PCMainMenu Task_PokeStorageMain Task_MoveRelearner_HandleInput CB2_DoHallOfFameScreen
-    Task_Hof_DisplayPlayer HorizonWorld_QualificationNumbersText
+    Task_Hof_DisplayPlayer HorizonWorld_QualificationNumbersText HorizonWorld_SealGreeting
     HorizonWorld_QualificationStatusText HorizonWorld_MartStock
     HorizonWorld_RoundFinishedText HorizonWorld_RewardFullText
     HorizonWorld_PlazaInscription HorizonWorld_PlazaChampionInscription
@@ -684,8 +684,10 @@ class WorldGame(SinnohRuntimeGame):
 
     def refusal(self, mask):
         badges = sum(n.bit_count() for n in self.badges())
+        if mask:
+            self.wait(lambda: self.message_is("HorizonWorld_SealGreeting"), "earned seal greeting", 900)
         self.wait(lambda: self.message_is("HorizonWorld_QualificationNumbersText"),
-                  "badge and target report", 1500)
+                  "badge and target report", 1500, A if mask else 0)
         report = self.gba.read(self.symbols["gStringVar4"], 160).split(b"\xff", 1)[0]
         require(encoded(str(badges)) in report, "Envoy printed the wrong badge count")
         digits = encoded(str(target_level(badges, mask.bit_count())))
@@ -900,11 +902,6 @@ class WorldGame(SinnohRuntimeGame):
         self.face_actor(7, 5)
         before = self.rewards()
         if full_bag:
-            slots, original = self.campaign_bag_full()
-            self.talk("HorizonWorld_RewardFullText")
-            require(self.titles() == 0 and self.save_variable(STATE) == 5 and not self.flag(HOENN, 201),
-                    "Full bag committed an incomplete first reward")
-            self.write(slots, original)
             self.walk_to((7, 11))
             self.face_for_step(DOWN)
             self.gba.step(24, DOWN)
@@ -916,12 +913,34 @@ class WorldGame(SinnohRuntimeGame):
             self.settle("return to the Hall of Champions")
             require(self.map_is(HALL) and self.save_variable(STATE) == 5, "Registrar did not resume the pending ceremony")
             self.face_actor(7, 5)
+            self.campaign_bag_full()
         capture(shot, out, "hall-of-champions")
         counter = self.read("gSaveCounter")
         self.gba.press(A)
-        self.finish_ceremony(shot, out, title, before, counter)
+        if full_bag:
+            self.wait(lambda: self.message_is("HorizonWorld_RewardFullText"), "gift notice", 3600, A)
+        self.finish_ceremony(shot, out, title, before, counter, pending=full_bag)
+        if full_bag:
+            self.free_prize_slot(0)
+            self.claim_prizes(before)
 
-    def finish_ceremony(self, shot, out, title, before, counter):
+    def free_prize_slot(self, pocket):
+        # The Hall save can rekey and move the Bag. Resolve the new pointer.
+        slots, packed = struct.unpack("<IH", self.gba.read(self.symbols["gBagPockets"] + 8*pocket, 6))
+        key = self.gba.read16(self.gba.core, self.blocks()[1]+0x44)
+        self.write(slots + ((packed & 1023)-1)*4, struct.pack("<HH", 0, key))
+
+    def claim_prizes(self, before):
+        for attempt in range(2):
+            self.face_actor(8, 3)
+            self.gba.press(A)
+            self.menu(3, "cancel defense after gift check", advance=attempt == 0)
+            self.settle("return to Lobby after gift check")
+            require(self.flag(HOENN, 201) and self.rewards() == [n+1 for n in before]
+                    and self.titles() == 1 and self.save_variable(STATE) == 0,
+                    "Registrar lost or duplicated a prize or title")
+
+    def finish_ceremony(self, shot, out, title, before, counter, *, pending=False):
         self.wait(lambda: self.callback("CB2_DoHallOfFameScreen"), "World Hall of Fame callback", 3600, A)
         self.wait(lambda: self.task("Task_Hof_DisplayPlayer") is not None,
                   "record native Hall of Fame team", 10000, A)
@@ -937,9 +956,9 @@ class WorldGame(SinnohRuntimeGame):
         self.gba.press(A)
         self.settle("return from Hall of Fame", 3000)
         require(self.map_is(LOBBY) and self.read("gSaveCounter") == counter + 1, "Hall did not save and return to lobby")
-        require(self.titles() == title and self.flag(HOENN, 200) and self.flag(HOENN, 201)
+        require(self.titles() == title and self.flag(HOENN, 200) and self.flag(HOENN, 201) == (not pending)
                 and self.save_variable(STATE) == 0, "Hall title/reward flags did not commit")
-        require(self.rewards() == [count + (title == 1) for count in before], "First-clear reward duplicated or missing")
+        require(self.rewards() == [count + (title == 1 and not pending) for count in before], "First-clear reward duplicated or missing")
 
     def battle(self, label, trainer=None, *, key=A, double=False, intro=None):
         self.prepare_campaign_party()

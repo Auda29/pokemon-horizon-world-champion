@@ -26,7 +26,7 @@ After starting or continuing a game, open **START → OPTION** and press
 change it. Press SELECT again for system settings or B to leave. Changes
 take effect immediately. Save in-game to keep them.
 
-- **Difficulty** changes the target level (T) used for trainer battles and experience. Story lowers T by 3 with a minimum of 5. Normal keeps the public alpha balance. Hard adds 4 and Expert adds 8. Expert opponents also choose moves more carefully. Stadium teams range from 77–87, 80–90, 84–94 and 88–98 respectively.
+- **Difficulty** changes the target level (T) used for trainer battles and experience. Story lowers T by 3 with a minimum of 5. Normal uses the base target. Hard adds 4 and Expert adds 8. Expert opponents also choose moves more carefully. Stadium teams range from 77–87, 80–90, 84–94 and 88–98 respectively.
 - **Exp. Share** shows LOCKED until you obtain the item. Switching it here or using it in the Bag changes the same setting.
 - **Follower** hides or shows your lead Pokémon. When you switch it back on, take a step in an open area to see it follow you.
 
@@ -80,7 +80,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 - **Target Level (`T`).** At 8, 16, 24 and 32 badges, the base target is 37, 47, 56 and 66. Your first two qualifications each add four levels. With 32 badges, the last qualification takes you from 74 to 78. Your team keeps its levels when traveling. [Full target table](progression-rules.md#target-and-story-state)
 - **Trainer Hill.** The challenge on Hoenn Route 111 is closed. If you load an older save upstairs, you return to the lobby and can exit to the route.
-- **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. First battles cap at Lv. 60. All 32 Leaders offer rematches up to Lv. 76, three levels above your current target until they reach the cap. Regional Champions top out at Lv. 85. Stadium teams range from Lv. 80 to 90.
+- **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. In alpha-2.2.0 first battles cap at Lv. 60. In M18.5 the Normal ceiling rises to Lv. 72 once you own 24 badges. All 32 Leaders offer rematches up to Lv. 76, three levels above your current target until they reach the cap. Regional Champions top out at Lv. 85. Stadium teams range from Lv. 80 to 90.
 - **Day Care.** Walking accrues Day Care experience. After a League win or later badge milestones, Pokémon below `T` can earn a full level on a walking interval, up to the target. At or above `T`, they earn one experience point per step. If a level-up move was held back to protect the current moveset, check the Move Reminder after withdrawing the Pokémon.
 - **Exp. Share.** When you visit another region, the professor points you to the local source if you still need it. Turn it on in your Bag and check the setting on your Trainer Card. Keep new recruits healthy in the party while stronger teammates battle trainers. A Pokémon at least 15 levels below `T` gets triple catch-up experience on its share.
   - **Kanto** · Go upstairs in Route 15's west gate.
@@ -146,7 +146,7 @@ Only a catch retires a Legendary. After a KO, escape or Teleport, leave the enco
 
 ### Kanto
 
-- **Mewtwo.** With 16 career badges, enter Cerulean Cave. Use Rock Smash on 2F and descend to B1F.
+- **Mewtwo (Lv. 70–88).** With 16 career badges, enter Cerulean Cave. Use Rock Smash on 2F and descend to B1F.
 - **Articuno.** Drop Strength boulders to tame the Seafoam Islands currents. Surf to the B4F ice shelf.
 - **Zapdos · Electrode.** Surf from Route 10 to the Power Plant. Search the generator room and check the two moving item balls.
 - **Moltres.** Search the shared Victory Road 2F on the Indigo approach.
@@ -181,7 +181,13 @@ Only a catch retires a Legendary. After a KO, escape or Teleport, leave the enco
 
 Earn all three qualifications in any order by defeating **Red** on Mt. Silver, **Wallace** in the Hoenn League, and **Cynthia** in the Sinnoh League. The shared Indigo League is part of the Johto and Kanto career. The Stadium qualification for that part of the world comes from Red. With all three qualifications, `T` becomes 78. Speak to a World Championship Envoy at one of the four harbors or Indigo Plateau to charter to the island. Use the lobby to heal and prepare, then register for the bracket.
 
-Win the Grand Final and Red steps aside. Walk through the open door to meet Oak, Elm, Birch and Rowan. If your Bag is full, make space and return for the reward. Come back to defend your title.
+Win the Grand Final and Red steps aside. Walk through the open door to meet Oak, Elm, Birch and Rowan. In alpha-2.2.0, make space in your Bag before the ceremony. Come back to defend your title.
+
+### M18.5 development build
+
+The Envoys recognize your first seal. Before you face Steven, Lance, Cynthia and Red, check your held items and bring a way to cure status. Entry hazards can punish repeated switches. Trainer Hill is closed, so try Gym rematches for practice.
+
+A full Bag no longer delays the four professors’ salutes, your home professor’s tribute or the Hall of Fame save. If either prize won't fit, the **Lobby registrar** at the north counter holds the Master Ball and Sacred Ash together. Make room in both the Poké Balls and Items pockets and speak to him. You can cancel the defense menu and keep the gifts.
 
 ## Troubleshooting FAQ
 

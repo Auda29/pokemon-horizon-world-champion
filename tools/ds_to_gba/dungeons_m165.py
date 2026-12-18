@@ -67,23 +67,75 @@ def headers(name, room):
         room["battle_scene"] = "MAP_BATTLE_SCENE_GYM"
 
 
+# 4bpp banks: backdrop stripes, platform edges/fill, sky ramp. The third
+# bank is used by the sliding entry animation. Colors are native RGB555.
+RIFT = (
+    (0, 0, 0), (3, 3, 8), (6, 5, 14), (8, 24, 31),
+    (10, 9, 22), (14, 11, 25), (22, 16, 31), (11, 10, 21),
+    (13, 12, 24), (9, 7, 18), (6, 5, 13), (1, 1, 4),
+    (2, 1, 6), (2, 2, 7), (3, 2, 8), (3, 3, 9),
+)
+FINAL = (
+    (0, 0, 0), (6, 7, 13), (10, 10, 16), (31, 25, 10),
+    (31, 29, 19), (25, 14, 6), (31, 31, 26), (31, 21, 7),
+    (31, 23, 8), (16, 11, 12), (24, 14, 6), (31, 24, 10),
+    (31, 18, 7), (25, 11, 9), (15, 8, 13), (4, 6, 12),
+)
+
+
+def rift_graphics(tree):
+    from PIL import Image, ImageDraw
+
+    root = tree / "graphics/battle_environment"
+    dest = root / "horizon_rift"
+    dest.mkdir(exist_ok=True)
+    tiles = Image.open(root / "sky/tiles.png")
+    grid = bytearray((root / "sky/map.bin").read_bytes())
+    # Replace the empty strip above the platforms with a broken, backlit
+    # horizon. Repeat the strip across both screen blocks for intro pans.
+    strip = Image.new("P", (128, 32), 15)
+    draw = ImageDraw.Draw(strip)
+    ridge = [(0, 17), (19, 13), (15, 18), (46, 9), (51, 15), (73, 14),
+             (66, 21), (99, 12), (111, 16), (122, 7), (118, 15), (128, 17)]
+    for dy, ink in ((-6, 9), (-4, 4), (-2, 5), (0, 11)):
+        draw.polygon([(x, y+dy) for x, y in ridge] + [(128, 32), (0, 32)], fill=ink)
+    draw.line(ridge, fill=6)
+    for crack in ([(46, 9), (35, 18), (41, 17), (20, 29)],
+                  [(99, 12), (83, 23), (89, 22), (79, 30)]):
+        draw.line(crack, fill=4, width=3)
+        draw.line(crack, fill=3)
+    for x, y in ((7, 4), (25, 3), (57, 6), (76, 2), (106, 4)):
+        draw.point((x, y), fill=3)
+    tiles.paste(strip, (0, 64))
+    for block in (0, 2048):
+        for y in range(4):
+            for x in range(32):
+                offset = block + 64*(y+2) + 2*x
+                if struct.unpack_from("<H", grid, offset)[0] != 0x2060:
+                    raise ValueError("Unexpected sky platform position")
+                struct.pack_into("<H", grid, offset, 0x2080 + 16*y + x%16)
+    tiles.save(dest / "tiles.png", bits=4)
+    (dest / "map.bin").write_bytes(grid)
+
+
 def palettes(tree):
-    # Derive 3 complete 16-color banks per scene from the matching native
-    # tileset's luminance. Animation and background share these banks.
-    lines = []
-    for key, source, dark, light in (
-        ("Snow", "rock", (28, 54, 108), (246, 255, 255)),
-        ("Rift", "sky", (20, 6, 45), (255, 165, 234)),
-    ):
-        rows = (tree / f"graphics/battle_environment/{source}/palette.pal").read_text().splitlines()[3:]
-        if len(rows) != 48:
-            raise ValueError(source)
+    rift_graphics(tree)
+    lines = [
+        'static const u32 gBattleEnvironmentTiles_HorizonRift[] = INCGFX_U32("graphics/battle_environment/horizon_rift/tiles.png", ".4bpp.smol");',
+        'static const u32 gBattleEnvironmentTilemap_HorizonRift[] = INCGFX_U32("graphics/battle_environment/horizon_rift/map.bin", ".smolTM");',
+    ]
+    rows = (tree / "graphics/battle_environment/rock/palette.pal").read_text().splitlines()[3:]
+    if len(rows) != 48:
+        raise ValueError("rock")
+    snow = []
+    for row in rows:
+        r, g, b = map(int, row.split())
+        luma = (3*r + 6*g + b) // 10
+        snow.append(tuple((lo + (hi-lo)*luma//255) >> 3
+                          for lo, hi in zip((28, 54, 108), (246, 255, 255))))
+    for key, colors in (("Snow", snow), ("Rift", RIFT*3), ("Final", FINAL*3)):
         lines.append(f"static const u16 sHorizon{key}Palette[48] = {{")
-        for row in rows:
-            r, g, b = map(int, row.split())
-            luma = (3*r + 6*g + b) // 10
-            rgb = [(lo + (hi-lo)*luma//255) >> 3 for lo, hi in zip(dark, light)]
-            lines.append("    RGB(%d, %d, %d)," % tuple(rgb))
+        lines.extend("    RGB(%d, %d, %d)," % rgb for rgb in colors)
         lines.append("};")
     (tree / "include/horizon_m165_palettes.h").write_text("\n".join(lines) + "\n")
 

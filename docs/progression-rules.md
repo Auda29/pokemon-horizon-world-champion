@@ -1,6 +1,6 @@
 # Progression and Battle Rules, Version 1
 
-The alpha-2.2.0 GBA campaign uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
+The M18.5 development build uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
 The [trainer data](../content/rules/trainers.json) records the current values under
 `m5`. The top-level interpolation anchors and two-level step belong to the frozen
 M2a–M4 profiles.
@@ -22,7 +22,7 @@ save each time. It rejects counts outside 0–32 badges or 0–3 qualifications.
 Regional story and field actions keep their own requirements. Traveling preserves
 the levels of the player's team. Ordinary wild encounters keep local levels.
 
-## Difficulty in M18.3 development builds
+## Difficulty in M18.5 development builds
 
 During a career, open **START → OPTION → SELECT**. Left and Right cycle
 through Story, Normal, Hard and Expert. The next battle uses the new setting.
@@ -30,12 +30,12 @@ Use the normal in-game Save command to keep it. The base curve above and
 the examples below describe **Normal**, including saves from alpha-2.2.0
 and earlier.
 
-| Mode | Effective T | New Gym cap | Rematch cap | Champion cap | Red cap | World Stadium |
+| Mode | Effective T | New Gym cap at 0–23 / 24+ badges | Rematch cap | Champion cap | Red cap | World Stadium |
 | --- | --- | --- | --- | --- | --- | --- |
-| Story | base − 3 | 60 | 76 | 85 | 80 | 77–87 |
-| Normal | base | 60 | 76 | 85 | 80 | 80–90 |
-| Hard | base + 4 | 64 | 80 | 89 | 84 | 84–94 |
-| Expert | base + 8 | 68 | 84 | 93 | 88 | 88–98 |
+| Story | base − 3 | 60 / 72 | 76 | 85 | 80 | 77–87 |
+| Normal | base | 60 / 72 | 76 | 85 | 80 | 80–90 |
+| Hard | base + 4 | 64 / 76 | 80 | 89 | 84 | 84–94 |
+| Expert | base + 8 | 68 / 80 | 84 | 93 | 88 | 88–98 |
 
 Apply the modifier after qualifications and clamp T to 5–100. A first Gym
 battle previews the next badge before applying that modifier. Support offsets
@@ -71,7 +71,7 @@ member can attack.
 | Role | Ace level before support offsets |
 | --- | --- |
 | Regular trainer | T |
-| Gym Leader, badge not yet owned | `min(60, T(min(b+1,32),q)+3)` |
+| Gym Leader, badge not yet owned | `min(60, T(b+1,q)+3)` below 24 badges, then `min(72, T(b,q)+4)` |
 | Gym rematch, badge already owned | `min(76, T(b,q)+3)` |
 | Elite Four | T+7 |
 | Regional Champion | `min(85,T+11)` |
@@ -80,7 +80,12 @@ member can attack.
 | World Stadium | Fixed teams at levels 80–90 |
 
 Regional support members are 0–3 levels below that ace, bounded below by level 1. Thus the
-1st/8th/16th/24th/32nd new Gym aces are 12/40/50/59/60 without qualifications.
+1st/8th/16th/24th/32nd new Gym aces are 12/40/50/59/68 without qualifications.
+From 24 badges, the preview adds just one level to T before the Gym bonus. On Normal, with 24 badges the next
+Gym ace is Lv. 60 with no seals and Lv. 68 with two. At 31 badges those
+levels are 68 and 72. With two seals the immediate rematch reaches Lv. 76.
+The published alpha-2.2.0 retains its flat Lv. 60 first-clear ceiling.
+
 Link, Frontier, first-battle and catching tutorials, Safari and Pal Park battles are
 excluded. Hoenn's Route 103 rival battle scales to T+2, including for visiting
 trainers. Allied trainers and every player-owned party are excluded. All 32 Gym

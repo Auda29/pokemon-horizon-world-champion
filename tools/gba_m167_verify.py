@@ -151,7 +151,8 @@ class Finale(Game):
             self.wait(lambda: playing(self, CHAMPION), who+" Champion theme", 120)
             self.wait(lambda: self.read("gBattlerControllerFuncs") & ~1 in self.symbols["battle_action_handlers"],
                       who+" command menu", 2400, A)
-            palette = self.gba.read(self.symbols["gBattleEnvironmentPalette_StadiumWallace"], 96)
+            label = "sHorizonFinalPalette" if who == "Red" else "gBattleEnvironmentPalette_StadiumWallace"
+            palette = self.gba.read(self.symbols[label], 96)
             require(self.gba.read(self.symbols["gPlttBufferUnfaded"]+64, 96) == palette, who+" Champion background")
             self.snap_frame(who+"-battle")
             self.wait(lambda: playing(self, VICTORY), who+" League victory theme", frames, A)
@@ -178,30 +179,22 @@ class Finale(Game):
             self.face_actor(x, y, (x + (1 if x < 7 else -1), y))
             self.talk("HorizonWorld_"+prof+"Greeting")
         self.face_actor(7, 5)
-        for bag, item in (("ITEMS", "ITEM_POTION"), ("POKE_BALLS", "ITEM_POKE_BALL")):
-            fill(self, bag, item)
-        self.gba.press(A)
-        self.pages("RewardFullText")
-        self.settle("Full Bag deferral")
-        require(not self.titles() and not self.flag(HOENN, 201) and self.rewards() == [0, 0], "Partial title")
+        # The player can still step out before speaking to the attendant.
         self.walk_to((7, 11))
         self.face_for_step(DOWN)
         self.gba.step(24, DOWN)
         self.wait(lambda: self.map_is(LOBBY) and self.field_control(), "Hall south door", 1800)
         require(self.save_variable(STATE) == 5, "Lost pending title")
-        # Simulate depositing one slot per pocket after the warp has rekeyed the Bag.
-        for bag in ("ITEMS", "POKE_BALLS"):
-            slots, raw = pocket(self, bag)
-            key = self.gba.read16(self.gba.core, self.blocks()[1]+0x44)
-            self.write(slots+len(raw)-4, struct.pack("<HH", 0, key))
         self.face_actor(8, 3)
         self.gba.press(A)
         self.menu(0, "Resume Bracket")
         self.settle("Hall resume")
         self.podium()
-        passed("All four greetings, two full pockets, south exit, free two slots in Lobby, resume")
+        fill(self, "ITEMS", "ITEM_POTION")
+        fill(self, "POKE_BALLS", "ITEM_POKE_BALL")
+        passed("All four greetings, south exit, resume and fill both pockets")
 
-    def crown(self, title):
+    def crown(self, title, *, pending=False):
         before, counter = self.rewards(), self.read("gSaveCounter")
         self.gba.press(A)
         self.pages("CeremonyText")
@@ -216,12 +209,23 @@ class Finale(Game):
             self.snap_frame("home-tribute")
             self.pages("GiftsText")
             require(self.rewards() == before and not self.titles(), "Prizes preceded gift announcement")
-            self.pages("FirstRewardText")
+            self.pages("RewardFullText" if pending else "FirstRewardText")
         else:
             self.pages("DefenseCeremonyText")
         self.pages("CrownText")
         require(self.read("gStringVar1", 8) == encoded(str(title))[0], "Wrong title count")
-        self.finish_ceremony(self.shot, self.out, title, before, counter)
+        self.finish_ceremony(self.shot, self.out, title, before, counter, pending=pending)
+        if pending:
+            self.free_prize_slot(self.symbols["POCKET_ITEMS"])
+            self.face_actor(8, 3)
+            self.gba.press(A)
+            self.pages("RewardFullText")
+            self.menu(3, "defer gifts with full Ball pocket", advance=True)
+            self.settle("return after deferral")
+            require(self.rewards() == before and not self.flag(HOENN, 201), "Partial delivery")
+            self.free_prize_slot(self.symbols["POCKET_POKE_BALLS"])
+            self.claim_prizes(before)
+            passed("Both gifts held through Hall save, one pocket still full, then exactly one claim")
         abi(self)
         self.walk_to((8, 7))
         self.visible_actor(FOLLOWER, self.object_tile(FOLLOWER))
@@ -266,10 +270,11 @@ def tributes(g):
         species = g.gba.read(g.symbols["gStringVar1"], 16).split(b"\xff", 1)[0]
         require(species in (dialogue_bytes(starter), dialogue_bytes(starter.upper())), prof+" starter")
         g.pages("RewardFullText")
-        g.settle("Full Ball pocket")
-        require(g.rewards() == before and not g.titles() and g.save_variable(STATE) == 5,
+        g.pages("CrownText")
+        require(g.rewards() == before and g.titles() == 1 and g.save_variable(STATE) == 0
+                and g.flag(HOENN, 200) and not g.flag(HOENN, 201),
                 "A full Ball pocket lost the prize")
-        g.podium()
+        g.visible_actor(lid, (home[0]+(1 if home[0] > 7 else -1), home[1]))
         passed(prof, "steps forward and returns, remembers", starter, "full Ball pocket")
 
 
@@ -387,7 +392,7 @@ def championship(g):
         g.bracket(names)
         if title == 1:
             g.defer()
-        g.crown(title)
+        g.crown(title, pending=title == 1)
     g.plaza()
 
 

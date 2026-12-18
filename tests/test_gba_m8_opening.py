@@ -81,6 +81,11 @@ class PalletHouseTest(unittest.TestCase):
                                     layout_version="emerald", blockdata_filepath=f"data/layouts/{name}/map.bin",
                                     border_filepath=f"data/layouts/{name}/border.bin"))
 
+            donor_path = tree / layouts[2]["blockdata_filepath"]
+            native = [0x3008] * (13 * 10)
+            native[8*13+3:8*13+7] = [0x3009, 0x300A, 0x300B, 0x3000]
+            native[9*13+3:9*13+7] = [0x040F, 0x0410, 0x0411, 0x0404]
+            donor_path.write_bytes(pack("<130H", *native))
             layout_path = write("data/layouts/layouts.json", dict(layouts=layouts))
             pal = write("data/maps/PalletTown_Frlg/map.json", dict(warp_events=[
                 warp(6, 7, "MAP_PALLET_TOWN_PLAYERS_HOUSE_1F", 0), warp(6, 14, lower_id, 0)
@@ -111,7 +116,14 @@ class PalletHouseTest(unittest.TestCase):
                 for key in ("width", "height", "primary_tileset", "secondary_tileset"):
                     self.assertEqual(installed[key], donor[key])
                 for key in ("blockdata_filepath", "border_filepath"):
-                    self.assertEqual((tree / installed[key]).read_bytes(), (tree / donor[key]).read_bytes())
+                    expected = (tree / donor[key]).read_bytes()
+                    if tree / donor[key] == donor_path:
+                        self.assertEqual(expected, pack("<130H", *native))
+                        aligned = native.copy()
+                        aligned[8*13+5:8*13+7] = [0x300A, 0x300B]
+                        aligned[9*13+5:9*13+7] = [0x0410, 0x0411]
+                        expected = pack("<130H", *aligned)
+                    self.assertEqual((tree / installed[key]).read_bytes(), expected)
             self.assertEqual(lower_room["warp_events"], [
                 warp(5, 8, "MAP_PALLET_TOWN", 1), warp(4, 8, "MAP_PALLET_TOWN", 1), warp(10, 2, upper_id, 0)
             ])

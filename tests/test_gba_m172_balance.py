@@ -35,12 +35,14 @@ class Balance(unittest.TestCase):
                     with self.subTest(badges=b, qualifications=q):
                         t = 78 if q == 3 else base[b] + step*q
                         preview = 78 if q == 3 else base[min(b+1, 32)] + step*q
+                        if m5 and b >= 24:
+                            preview = min(preview, t+1)
                         self.assertEqual(target(b, q), t)
                         for distance in range(4):
                             for role, ace in enumerate((t, min(76 if m5 else 60, t+3), t+7,
                                                         min(85 if m5 else 100, t+11), min(80, t+15), t+2)):
                                 self.assertEqual(level(b, q, role, False, distance), ace-distance)
-                            self.assertEqual(level(b, q, 1, True, distance), min(60, preview+3)-distance)
+                            self.assertEqual(level(b, q, 1, True, distance), min(72 if m5 and b >= 24 else 60, preview+3)-distance)
                         if m5:
                             for floor, cap in ((45, 80), (70, 85)):
                                 self.assertEqual(rules.HorizonRules_LegendaryLevel(b, q, floor, 6, cap),
@@ -50,7 +52,8 @@ class Balance(unittest.TestCase):
 
     def test_m5_rules(self):
         self.assertEqual(RULES["m5"], dict(target_by_badges=M5, qualification_step=4,
-                                           gym_cap=60, gym_rematch_cap=76, champion_cap=85))
+                                           gym_cap=60, gym_cap_from_24_badges=72, gym_preview_step_from_24_badges=1,
+                                           gym_rematch_cap=76, champion_cap=85))
         self.assertTrue(all(1 <= y-x <= 4 for x, y in zip(M5, M5[1:])))
         self.check_rules(True)
 

@@ -112,7 +112,12 @@ u32 HorizonRules_OpponentLevel(u32 badges, u32 qualifications, u32 role, bool8 p
     if (badges > 32 || qualifications > 3 || role > HORIZON_OPPONENT_WORLD
      || distanceFromAce > (role == HORIZON_OPPONENT_WORLD ? 10 : 3))
         return HORIZON_RULES_INVALID;
+#ifdef HORIZON_M5_WORLD
+    bool8 lateGym = badges >= 24;
+    if (role == HORIZON_OPPONENT_GYM && prospective && !lateGym)
+#else
     if (role == HORIZON_OPPONENT_GYM && prospective && badges < 32)
+#endif
         badges++;
 
     u32 level = HorizonRules_Target(badges, qualifications);
@@ -121,7 +126,10 @@ u32 HorizonRules_OpponentLevel(u32 badges, u32 qualifications, u32 role, bool8 p
     case HORIZON_OPPONENT_GYM:
 #ifdef HORIZON_M5_WORLD
         {
-            u32 cap = AdjustLevel(prospective ? 60 : 76, 1);
+            u32 cap = AdjustLevel(!prospective ? 76 : lateGym ? 72 : 60, 1);
+            // Preview only one level across late two-level badge jumps.
+            if (prospective && lateGym && badges < 32)
+                level++;
             level = level + 3 > cap ? cap : level + 3;
         }
 #else

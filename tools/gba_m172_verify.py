@@ -97,7 +97,9 @@ def opponents(g, reset):
                     (tid, badges, team))
             passed(tid, badges, "badges, unique team with live attacks", team)
     # The last missing badge is Volkner's. Sinnoh reuses its leader IDs.
-    for tid, badges, q, expected in ((1911, 31, 2, 60), (1911, 32, 1, 73),
+    for tid, badges, q, expected in ((1911, 24, 0, 60), (1911, 24, 2, 68),
+                                     (1911, 31, 0, 68), (1911, 31, 2, 72),
+                                     (1911, 32, 2, 76), (1911, 32, 1, 73),
                                      (1912, 16, 0, 54), (1916, 16, 0, 58),
                                      (261, 24, 1, 67), (335, 24, 1, 71),
                                      (893, 32, 2, 80), (1912, 32, 2, 81),

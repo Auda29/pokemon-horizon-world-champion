@@ -33,6 +33,10 @@ HorizonWorld_BoardChoice:
     end
 
 HorizonWorld_Unqualified:
+    specialvar VAR_RESULT, HorizonM5_GetMissingQualificationMask
+    goto_if_eq VAR_RESULT, 7, HorizonWorld_ShowProgress
+    msgbox HorizonWorld_SealGreeting, MSGBOX_DEFAULT
+HorizonWorld_ShowProgress:
     special HorizonM5_SpecialQualificationNumbers
     msgbox HorizonWorld_QualificationNumbersText, MSGBOX_DEFAULT
     special HorizonM5_SpecialQualificationStatus
@@ -47,12 +51,14 @@ HorizonWorld_Registrar::
     specialvar VAR_RESULT, HorizonM5_GetBracketState
     goto_if_ne VAR_RESULT, 0, HorizonWorld_ActiveBracket
     specialvar VAR_RESULT, HorizonM5_IsWorldChampion
-    goto_if_eq VAR_RESULT, TRUE, HorizonWorld_TitleDefense
+    goto_if_eq VAR_RESULT, TRUE, HorizonWorld_LobbyGifts
     msgbox HorizonWorld_RulesText, MSGBOX_YESNO
     goto_if_ne VAR_RESULT, YES, HorizonWorld_Close
     setvar VAR_0x8004, 0
     goto HorizonWorld_StartBracket
 
+HorizonWorld_LobbyGifts:
+    call HorizonWorld_ClaimGifts
 HorizonWorld_TitleDefense:
     specialvar VAR_0x8004, HorizonM5_GetTitleCount
     buffernumberstring STR_VAR_1, VAR_0x8004
@@ -371,9 +377,8 @@ HorizonWorld_Gifts:
     msgbox HorizonWorld_GiftsText, MSGBOX_DEFAULT
 HorizonWorld_Record:
     specialvar VAR_RESULT, HorizonM5_SpecialPrepareHall
-    goto_if_eq VAR_RESULT, 3, HorizonWorld_RewardFull
     goto_if_eq VAR_RESULT, 0, HorizonWorld_Close
-    call_if_eq VAR_RESULT, 1, HorizonWorld_FirstReward
+    call_if_eq VAR_RESULT, 1, HorizonWorld_ClaimGifts
     specialvar VAR_0x8004, HorizonM5_GetTitleCount
     buffernumberstring STR_VAR_1, VAR_0x8004
     msgbox HorizonWorld_CrownText, MSGBOX_DEFAULT
@@ -388,6 +393,10 @@ HorizonWorld_DefenseCeremony:
     msgbox HorizonWorld_DefenseCeremonyText, MSGBOX_DEFAULT
     goto HorizonWorld_Record
 
+HorizonWorld_ClaimGifts:
+    specialvar VAR_RESULT, HorizonM5_SpecialClaimGifts
+    goto_if_eq VAR_RESULT, 3, HorizonWorld_RewardFull
+    goto_if_ne VAR_RESULT, 1, HorizonWorld_GiftsDone
 HorizonWorld_FirstReward:
     playfanfare MUS_OBTAIN_ITEM
     msgbox HorizonWorld_FirstRewardText, MSGBOX_DEFAULT
@@ -396,7 +405,8 @@ HorizonWorld_FirstReward:
 
 HorizonWorld_RewardFull:
     msgbox HorizonWorld_RewardFullText, MSGBOX_DEFAULT
-    goto HorizonWorld_Close
+HorizonWorld_GiftsDone:
+    return
 
 HorizonWorld_CheerRight:
     face_right
@@ -469,6 +479,9 @@ HorizonWorld_BoardText:
 HorizonWorld_ChampionBoardText:
     .string "Welcome back, WORLD CHAMPION!\n"
     .string "Board for the WORLD STADIUM?$"
+HorizonWorld_SealGreeting:
+    .string "A qualifying seal! Word of your win\n"
+    .string "reached port before you did!$"
 HorizonWorld_QualificationNumbersText:
     .string "Let me see your Trainer Card.\n"
     .string "Badges: {STR_VAR_1}/32   Target Level: {STR_VAR_2}$"
@@ -578,11 +591,10 @@ HorizonWorld_FirstRewardText:
     .string "{PLAYER} received a Master Ball\n"
     .string "and Sacred Ash!$"
 HorizonWorld_RewardFullText:
-    .string "Your BAG is full. I'll hold both\n"
-    .string "gifts here. Make room for one item\l"
-    .string "and one Poké Ball.\p"
-    .string "Take the south door to the lobby.\n"
-    .string "Choose Resume Bracket to return.$"
+    .string "Bag full! The Lobby registrar\n"
+    .string "will hold both gifts for you.\p"
+    .string "Make room in Items and Poké Balls,\n"
+    .string "then speak to him in the Lobby.$"
 
 HorizonM5_PalletHomeTV::
 	msgbox HorizonM5_Text_PalletHomeTV, MSGBOX_SIGN
