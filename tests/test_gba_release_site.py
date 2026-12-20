@@ -1305,7 +1305,7 @@ class ReleaseKitTests(unittest.TestCase):
             self.assertIn(command, package)
         self.assertIn('if [[ ! "$RELEASE_TAG" =~ ^(v|alpha-|beta-)', package)
         self.assertIn('if [[ "$RELEASE_TAG" == alpha-* || "$RELEASE_TAG" == beta-* ]]; then', publish)
-        self.assertIn("flags+=(--prerelease)", publish)
+        self.assertIn("PRERELEASE=true", publish)
         self.assertIn("git rev-parse HEAD", package)
         self.assertIn("needs.package.outputs.commit", publish)
         self.assertIn("needs.package.outputs.sums", publish)
@@ -1318,11 +1318,13 @@ class ReleaseKitTests(unittest.TestCase):
         self.assertNotIn("contents: write", package)
         self.assertIn("contents: write", publish)
         self.assertIn("sha256sum -c --strict SHA256SUMS.txt", publish)
-        self.assertRegex(publish, r'gh release create "\$RELEASE_TAG" --verify-tag')
+        self.assertIn('RELEASE_ID=$(gh api --method POST "repos/$GH_REPO/releases"', publish)
+        self.assertIn('-F draft=true -F prerelease="$PRERELEASE" | verify_release created)', publish)
         self.assertNotIn("gh release upload", publish)
-        self.assertRegex(publish, r'gh release create [^\n]*--draft [^\n]*"\$\{assets\[@\]\}"')
-        self.assertLess(publish.index("gh release create"), publish.rindex("verify_tag"))
-        self.assertLess(publish.rindex("verify_tag"), publish.index("--draft=false"))
+        self.assertNotIn("gh release edit", publish)
+        self.assertIn('gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false', publish)
+        self.assertLess(publish.index("RELEASE_ID=$(gh api --method POST"), publish.rindex("verify_tag"))
+        self.assertLess(publish.rindex("verify_tag"), publish.index('gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false'))
 
 
 if __name__ == "__main__":
