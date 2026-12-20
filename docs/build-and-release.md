@@ -1,6 +1,6 @@
 # Build and release beta-3.0.0
 
-The **beta-3.0.0 Public Beta** candidate packages M18.1–M18.6. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Publication awaits M18.7, M18.8 and owner approval.
+The **beta-3.0.0 Public Beta** candidate includes the [M18.9 regional music](player-guide.md#regional-music) and M18.10 patch refresh. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Publication awaits owner approval.
 
 Only pushes of `v[0-9]*` tags trigger automatic release runs. For this beta,
 use the manual workflow with `beta-3.0.0`. It defaults to a dry run.
@@ -37,11 +37,11 @@ The local build package contains the ROM, `SHA256SUMS.txt` and `release-receipt.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| ROM | `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7` |
-| ELF | `bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690` |
-| HZMP1 (9,323,173 bytes) | `487870159cc52ffb70eea3b3d39a47ac1471b6386ecd8fb078e1afa5b3e26de2` |
+| ROM | `ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a` |
+| ELF | `14646729cd1f2c5830d66282a94058d5d5692afa1fbdcad0bfee321eeed883ff` |
+| HZMP1 (9,438,252 bytes) | `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9` |
 
-The linked ROM occupies 22,190,040 bytes. Padding brings the playable file to
+The linked ROM occupies 22,392,128 bytes. Padding brings the playable file to
 33,554,432 bytes. SaveBlock1 retains 1,728 bytes after HZSV v3.
 
 ## Build offline with Docker

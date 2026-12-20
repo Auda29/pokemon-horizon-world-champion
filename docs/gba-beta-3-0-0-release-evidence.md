@@ -1,6 +1,6 @@
 # beta-3.0.0 Public Beta verification
 
-This unpublished M18.8 refresh builds on `7961570` and includes M18.1–M18.6. The English game spans 1,358 maps across four regions. Publication awaits the M18.8 three-way re-review and owner approval. A complete four-region human playthrough remains pending.
+The unpublished M18.10 candidate uses the M5 game sources at `a451aafa7b9dcd74c048b86216ed7d0351f4ca72` (`a451aaf`) on `beta-3.0.0-rc`. The patch, release pins, documentation and kit were refreshed locally after that commit. The English game spans 1,358 maps across four regions. Publication awaits owner approval. A complete four-region human playthrough remains pending.
 
 [Release manifest](../config/release-beta-3.0.0.json) · [Retail input pins](../config/multirom-inputs.json) · [Previous release](gba-alpha-2-2-0-release-evidence.md) · [Reproduction commands](build-and-release.md#build-offline-with-docker)
 
@@ -13,24 +13,26 @@ This unpublished M18.8 refresh builds on `7961570` and includes M18.1–M18.6. T
 - **M18.5** smooths first-clear Gym scaling after badge 24 up to Lv. 72 on Normal. The Distortion World uses an indigo and cyan battle scene. The Grand Final uses gold and navy. The first coronation and Hall save proceed with a full Bag. The Lobby registrar holds both gifts together. Pallet exits and travel clues were also corrected.
 - **M18.6** adds all nine [solo Mythicals](player-guide.md#mythical-quests), four new rooms and a quest ledger within HZSV v3.
 - **M18.8** defers libmGBA loading until a core opens and extends the [PC release guard](progression-rules.md) to 27 rows covering the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines, plus Manaphy until Phione is registered. A Phione Egg cannot replace Manaphy.
+- **M18.9** brings [31 authentic Johto and Sinnoh signature tracks](player-guide.md#regional-music) to the native GBA soundfont. See the [arrangement credits](../CREDITS.md).
+- **M18.10** rebuilds the cartridge, four-ROM patch and eight public beta assets.
 
 ## Clean builds and budgets
 
-Controls A and B each ran `python3 tools/gba_build.py build --clean --profile m5` in separate fresh work roots. The third clean build ran in `horizon-release:v1.1.0` on linux/amd64 with `--network=none --pull=never`, a read-only `/workspace` and an independent writable build root.
+Control A reuses the clean M18.9 build `2b2e1ee1877b43c08740ea86e660074a`. All 173 input digests matched `a451aaf` (12 patches, 31 overlay files, 126 converter files, three M5 data and generator files and the build runner). The compiler, engine, five donor commits and budgets also matched. Control B ran `python3 tools/gba_build.py build --clean --profile m5` in a fresh work root. The third clean build ran in `horizon-release:v1.1.0` on linux/amd64 with `--network=none --pull=never`, a read-only `/workspace` and an independent writable build root.
 
 Docker image ID `sha256:6ac8513845e053b622a455ad9287cafae2b3b4ec0f25678019e8338e585e1c52`. Compiler `arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009`. The [engine lock](../config/gba-engine.lock.json) and frozen M2a–M4 pins are unchanged.
 
-The ROM and ELF from Control B and Docker each matched Control A byte for byte.
+The ROM and ELF from Control B and Docker each matched Control A byte for byte. Temporary compiler object paths vary in the linker maps, so the map hashes in the build receipts differ.
 
-| Build | ROM SHA-256 (33,554,432 bytes) | ELF SHA-256 (32,550,828 bytes) |
+| Build | ROM SHA-256 (33,554,432 bytes) | ELF SHA-256 (33,057,980 bytes) |
 | --- | --- | --- |
-| A | `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7` | `bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690` |
-| B | `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7` | `bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690` |
-| Offline Docker | `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7` | `bc59f5a617ef8078b39373a21702a7331f919608c3b3c4e00ba6bade7dee9690` |
+| A | `ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a` | `14646729cd1f2c5830d66282a94058d5d5692afa1fbdcad0bfee321eeed883ff` |
+| B | `ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a` | `14646729cd1f2c5830d66282a94058d5d5692afa1fbdcad0bfee321eeed883ff` |
+| Offline Docker | `ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a` | `14646729cd1f2c5830d66282a94058d5d5692afa1fbdcad0bfee321eeed883ff` |
 
 | Resource | Used (bytes) | Ceiling (bytes) |
 | --- | ---: | ---: |
-| Linked ROM | 22,190,040 | 31,457,280 |
+| Linked ROM | 22,392,128 | 31,457,280 |
 | EWRAM | 223,770 | 262,144 |
 | Static IWRAM | 28,388 | 32,768 |
 | SaveBlock1 | 14,144 | 15,872 |
@@ -52,9 +54,17 @@ The M18.2 libmGBA probe tracks the system stack pointer at instruction granulari
 
 The same driver checked 85 groups, 1,358 maps, 226 holes and 1,232 live layouts among 1,435 entries against both browser tables. Invalid map, layout and party fixtures exercised slot fallback and unsupported-version handling.
 
+### Regional music and stack margin
+
+M18.9 adds **202,088 bytes** of linked ROM over M18.8 and **0 bytes** of static EWRAM, IWRAM or save data. Songs 610–640 use the existing GBA mixer. Sixteen arrangements combine parts to fit its ten-track limit. All 298 parts have in-track loop targets.
+
+On the reconstructed ROM, libmGBA checked 21 daytime and eight nighttime map arrivals, 17 trainer battles and five legendary encounters. All 31 songs played with their expected headers, active parts, a nonzero BGM-owned Direct Sound envelope and looping cursors. The M5 night lookup returns tracks outside `[START_MUS, END_MUS)` unchanged before indexing the table. The Hall of Origin kept song 640 at noon and 22:00. Arceus used song 639. These checks do not assess the mix by ear.
+
+A separate one-slot Continue through Cynthia’s ten-part battle reached SP `0x030072f8` (2,888 bytes deep). The sentinel confirmed **1,044 bytes** untouched, just 20 above the 1,024-byte guard. The M18.2 result of 1,556 bytes applies to its standard battle fixture. Neither probe establishes a worst-case bound.
+
 ## Four-ROM HZMP1
 
-The [official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,323,173 bytes. SHA-256 `487870159cc52ffb70eea3b3d39a47ac1471b6386ecd8fb078e1afa5b3e26de2`. The Python CLI created it with `custom_inputs=false` and verified the reconstructed target. The following US Rev 0 inputs passed before normalization.
+The [official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,438,252 bytes. SHA-256 `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9`. The Python CLI created it with `custom_inputs=false` and verified the reconstructed target. The 11,947,091 action bytes compressed to a 9,436,838-byte zlib payload. The following US Rev 0 inputs passed before normalization.
 
 | Cartridge | Code | SHA-1 |
 | --- | --- | --- |
@@ -64,7 +74,7 @@ The [official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 
 | Platinum NTR | CPUE | `c5072bf51a5ecc51ade99d3506c023f5bac3eeb3` |
 | Platinum DSi-signed | CPUE | `ce81046eda7d232513069519cb2085349896dec7` |
 
-`SourceCopy` contributed 5,335,029 from Pokémon Emerald, 631,582 from Pokémon FireRed, 172,982 from Pokémon HeartGold, 22,921 from Pokémon Platinum (bytes). `TargetCopy` supplied 17,012,809 bytes and `TargetInsert` supplied 10,379,109 bytes.
+`SourceCopy` contributed 5,309,272 from Pokémon Emerald, 625,160 from Pokémon FireRed, 167,819 from Pokémon HeartGold, 23,263 from Pokémon Platinum (bytes). `TargetCopy` supplied 16,881,991 bytes and `TargetInsert` supplied 10,546,927 bytes.
 
 The [retail audit](multirom-patcher.md#audit-patch-literals-in-a-development-checkout) ran `python3 tools/multirom_patcher.py audit-literals --min-bytes 16` with the four cartridge arguments and the candidate patch. It returned `TargetInsert matches >= 16 bytes: 0 (longest reported: 0)`. This tests exact runs within individual inserts. Shorter matches, runs across action boundaries and adapted material remain possible. Review distribution rights separately.
 
@@ -75,7 +85,7 @@ The [retail audit](multirom-patcher.md#audit-patch-literals-in-a-development-che
 | Source standalone HTML in Node | 2/2 | 4/4 rejected |
 | Kit HTML with embedded patch in Node | 2/2 | 4/4 rejected |
 
-The Node harness streamed the hosted patch from a local response and decoded the embedded copy directly from the kit. Each run read donors in slot order and detached the previous file buffer before the next read. Peaks were one live donor, 128 MiB of donor file data and one concurrent read. These figures exclude codec storage, the output ROM and runtime overhead.
+The Node harness streamed the hosted patch from a local response and decoded the embedded copy directly from the kit. Each run read donors in slot order and used weak references and forced garbage collection to verify that the previous file buffer was collectible before the next read. Peaks were one live donor, 128 MiB of donor file data and one concurrent read. These figures exclude codec storage, the output ROM and runtime overhead.
 
 ## Single-save completion
 

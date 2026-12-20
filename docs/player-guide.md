@@ -19,6 +19,13 @@ Both starts lead to the same four-region career.
 - **Johto.** Start upstairs in New Bark Town. Visit Professor Elm to choose Chikorita, Cyndaquil, or Totodile and begin the Mystery Egg errand. Falkner in Violet City is your first Gym challenge.
 - **Kanto.** Start upstairs in the third house in Pallet Town. Visit Professor Oak to choose Bulbasaur, Charmander, or Squirtle and get your Pokédex. Brock in Pewter City is your first Gym challenge.
 
+## Regional music
+
+The beta brings **31 authentic Johto and Sinnoh signature tracks** to the native GBA soundfont. They play automatically and use no extra RAM or save space.
+
+- **Johto** · Step outside in New Bark Town, visit Goldenrod and Ecruteak, then challenge a Gym Leader. Listen for Team Rocket, Lance and Red, Ho-Oh and Lugia.
+- **Sinnoh** · Hear Twinleaf, Jubilife, Hearthome and Snowpoint, then climb Mt. Coronet to Spear Pillar. Listen for Team Galactic, Cyrus, Cynthia and Dialga or Palkia. In the Hall of Origin, the music changes when you face Arceus.
+
 ## Career options
 
 After starting or continuing a game, open **START → OPTION** and press

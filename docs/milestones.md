@@ -1,6 +1,6 @@
 # Development milestones
 
-> **[beta-3.0.0 · Public Beta candidate](gba-beta-3-0-0-release-evidence.md)** · 2026-12-18. The M18.8 refresh includes the M18.1–M18.6 changes. The 22,190,040-byte linked ROM retains 1,728 bytes of SaveBlock1 headroom. Publication is on hold for M18.8 three-way re-review and owner approval.
+> **[beta-3.0.0 · Public Beta candidate](gba-beta-3-0-0-release-evidence.md)** · 2026-12-18. The linked ROM uses 22,392,128 bytes. SaveBlock1 retains 1,728 bytes of headroom. Publication awaits owner approval.
 >
 > **Previous releases.** Active development runs on **`pokeemerald-expansion` 1.17.2 (GBA)** under [decisions D021](decisions.md#d021-migrate-to-pokeemerald-expansion-1172-gba-base-option-2a), [D024](decisions.md#d024-native-handcrafted-gba-overhaul-for-johto-m55g-and-sinnoh-m55h), [D025](decisions.md#d025-full-authentic-regional-storytelling-living-worlds-and-player-first-v110-quality-bar-option-a) & [D026](decisions.md#d026-complete-4-region-world-expansion-floor-protected-legendary-scaling-non-missable-respawn-and-100-m9-visual-sign-off-m9m11). **`v1.1.0` (`M8.1`–`M8.6`) was the previous stable milestone** (`855ff8f`, **20.11 MiB / 30 MiB** linked ROM, **1,728 B** `SaveBlock1` headroom). **M9.1–M9.7**, **M10.0–M10.5**, **M12.1–M12.3**, **M13.1–M13.3**, **M14.1–M14.3**, **M15.1–M15.3**, **M16.1–M16.8** and **M17.1–M17.4** were packaged as the **`alpha-2.2.0` Public Alpha** (`1b5448ee…` / `34931048…`, **21.13 MiB / 30 MiB** linked ROM, **1,728 B** `SaveBlock1` headroom). See the [M13 engineering record](gba-m13-playtest-polish-evidence.md), [M14 trainers, residents and PT4-05](gba-m14-donor-parity-evidence.md), [M15 ground items and Itemfinder](gba-m15-donor-items-evidence.md) and [alpha-2.2.0 release verification](gba-alpha-2-2-0-release-evidence.md).
 >
@@ -15,6 +15,12 @@
 > **M18.5 · Public Beta.** After 24 badges, [first-clear Gym aces](progression-rules.md) can reach Lv. 72 on Normal. The [World Championship](player-guide.md#coronation-with-a-full-bag) records the first title even with a full Bag. The Lobby registrar keeps unclaimed gifts. Distortion World gets a fractured indigo horizon and the Grand Final uses gold and navy. Oak explains both starter choices, Pallet’s mat covers both exits, and harbor, legendary and Trainer Hill dialogue gives clearer guidance.
 >
 > **M18.6 · Public Beta.** [Solo Mythical quests](player-guide.md#mythical-quests) bring the single-save total to **493/493 National** and **211/211 Hoenn** across all 162 starter and Dojo combinations. Seven repeatable encounters, the Manaphy Egg and Phione breeding use the existing [HZSV v3 allocation](save-compatibility.md#m186-mythical-quest-ledger). The National diploma still requires 484 non-Mythicals.
+>
+> **M18.7 and M18.8** reviewed the unpublished candidate and expanded PC release protection to 27 families.
+>
+> **M18.9** added [31 authentic Johto and Sinnoh signature tracks](player-guide.md#regional-music) using the native GBA soundfont. The arrangements add 202,088 bytes of linked ROM and zero bytes of RAM or save data.
+>
+> **M18.10** rebuilt the candidate from `a451aaf`, compared two native builds with offline Docker and refreshed the four-ROM patch and eight release assets.
 >
 > **M0 (Feasibility & Budget Spike)** passed with reproducible builds at **15.79 MiB / 32 MiB ROM**, **2,752 B free in `SaveBlock1`** before `HZSV` v3, and **493/493 Gen 1–4 species**. [M0 Feasibility Evidence](gba-m0-evidence.md)
 >
@@ -136,7 +142,7 @@
 > **[alpha-2.2.0 Public Alpha](gba-alpha-2-2-0-release-evidence.md)** · Two local builds and offline Docker reproduce the same ROM and ELF. Both Platinum editions reconstruct the same game with all four decoders. Native Save and cold Continue cover the new ROM and an alpha-2.1.0 save.
 
 > **Next milestones** · [D026](decisions.md#d026-complete-4-region-world-expansion-floor-protected-legendary-scaling-non-missable-respawn-and-100-m9-visual-sign-off-m9m11) · [World expansion plan](gba-m9-m11-world-expansion-plan.md)
-> - M18.7 and M18.8 review the unpublished beta candidate. Owner approval is required for release. The full four-region human playthrough remains open.
+> - The public beta awaits owner approval. The full four-region human playthrough remains open.
 
 ## Engineering references
 

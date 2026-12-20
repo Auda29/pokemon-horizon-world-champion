@@ -1,9 +1,9 @@
 # Multi-ROM patcher · Public Beta
 
-The patcher assembles beta-3.0.0 from your own cartridge dumps. The output is `pokemon-horizon-world-champion-beta-3.0.0.gba`, 33,554,432 bytes, with SHA-256 `891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7`. [Release manifest](../config/release-beta-3.0.0.json)
+The patcher assembles beta-3.0.0 from your own cartridge dumps. The output is `pokemon-horizon-world-champion-beta-3.0.0.gba`, 33,554,432 bytes, with SHA-256 `ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a`. [Release manifest](../config/release-beta-3.0.0.json)
 
 The official `pokemon-horizon-world-champion-beta-3.0.0.hzmp` bundle is
-**9,323,173 bytes**. Its SHA-256 is `487870159cc52ffb70eea3b3d39a47ac1471b6386ecd8fb078e1afa5b3e26de2`.
+**9,438,252 bytes**. Its SHA-256 is `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9`.
 [Download the official bundle](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp)
 
 ## Web Patcher and offline browser patcher

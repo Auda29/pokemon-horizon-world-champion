@@ -568,7 +568,7 @@ class ReleaseKitTests(unittest.TestCase):
     def test_prepare_pins_and_tag_validation(self):
         manifest = json.loads((ROOT / "config/release-beta-3.0.0.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["rom"]["sha256"],
-                         "891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7")
+                         "ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a")
         data = json.loads(self.release("prepare", "--tag", TAG).stdout)
         self.assertEqual(data["release_tag"], TAG)
         self.assertEqual(data["rom_version"], manifest["version"].removeprefix("v"))
@@ -691,6 +691,8 @@ class ReleaseKitTests(unittest.TestCase):
                 f"{hashlib.sha256((first / name).read_bytes()).hexdigest()}  {name}"
                 for name in sorted(expected - {"SHA256SUMS.txt"})
             ])
+            notes = (first / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+            self.assertIn("31 authentic Johto and Sinnoh signature tracks", notes)
             standalone = (first / "horizon-patcher.html").read_bytes()
             embedded = re.search(rb'<script id="horizon-bundle" [^>]+>([^<]+)</script>', standalone)[1]
             self.assertEqual(base64.b64decode(embedded, validate=True), (ROOT / HOSTED_PATCH).read_bytes())

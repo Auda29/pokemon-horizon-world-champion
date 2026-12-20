@@ -7,6 +7,8 @@
 - **M18.4** · Rebalanced evolution items and TM prices. PC release checks protect the last specimen in incomplete starter, fossil and other rare families.
 - **M18.5** · First-clear Gym battles scale beyond badge 24. New battle art frames the Distortion World and Grand Final. A full Bag no longer delays coronation or the Hall save. The Lobby registrar holds both gifts.
 - **M18.6** · Complete 493/493 Gen I–IV National and 211/211 Hoenn entries solo. Seven wild encounters, the Manaphy Egg and breeding Phione account for all nine Mythicals. [Quest guide](docs/player-guide.md#mythical-quests) · [Verification](docs/gba-beta-3-0-0-release-evidence.md)
+- **M18.9** · Hear 31 authentic Johto and Sinnoh signature tracks arranged for the native GBA soundfont, from Goldenrod and Jubilife to the battles with Lugia and Arceus. The music uses no extra RAM or save space.
+- **M18.10** · Rebuilt the beta candidate, refreshed the four-ROM HZMP1 patch and bundled it in the offline patcher.
 
 ## alpha-2.2.0 (2026-12-17) · Public Alpha
 

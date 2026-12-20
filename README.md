@@ -85,6 +85,7 @@ Gameplay screenshots, shown at 3× native resolution.
 ## New in the Public Beta
 
 - **All nine Mythicals in one save.** Follow [solo quest clues](docs/player-guide.md#mythical-quests) to seven wild encounters, hatch Manaphy and breed Phione with Ditto. All 81 starter combinations and either Dojo choice can complete the National Dex.
+- **31 authentic Johto and Sinnoh signature tracks.** Hear New Bark Town as you step outside, then listen for familiar battle themes when you face Lance, Red and Cynthia. [Explore the soundtrack](docs/player-guide.md#regional-music).
 - **Shopping and PC storage.** Standard stones cost ₽3,000 and a Linking Cord costs ₽6,000. The PC protects the last member of the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines. Register every member as caught or keep a spare Pokémon or Egg from that family. Keep Manaphy until you hatch Phione. A Phione Egg alone won’t lift the restriction.
 - **The last eight badges.** After badge 24, first-clear Gym aces can reach Lv. 72 on Normal. Look for an indigo rift in the Distortion World and a gold sunset in the Grand Final. A full Bag no longer holds up the coronation. Collect both gifts from the Lobby registrar later.
 - **Verification.** The [four-ROM audit](docs/gba-beta-3-0-0-release-evidence.md#four-rom-hzmp1) found zero retail matches of 16 bytes or more within individual inserts. A full four-region human playthrough remains pending.
@@ -105,9 +106,9 @@ Gameplay screenshots, shown at 3× native resolution.
 
 ### Optional verification and developer tools
 
-The [beta-3.0.0 release manifest](config/release-beta-3.0.0.json) records **22,190,040 bytes**
+The [beta-3.0.0 release manifest](config/release-beta-3.0.0.json) records **22,392,128 bytes**
 of linked space. The padded ROM’s SHA-256 is
-`891bfcf8b0da69a90e9c72dc7ae2e19d4452be3f058a2fb9cb555fa101bb4eb7`.
+`ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a`.
 
 - From a checkout, open the [offline patcher](patcher/horizon-patcher.html)
   and select the [beta HZMP1 bundle](docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp).

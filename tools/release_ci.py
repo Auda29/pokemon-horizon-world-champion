@@ -294,6 +294,7 @@ Start in Kanto or Johto and carry your team across Hoenn and Sinnoh to challenge
 ## What’s new
 
 - **Complete the Pokédex solo (M18.6)** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find seven wild Mythicals, hatch Manaphy and breed Phione with Ditto.
+- **Regional music (M18.9)** · Hear 31 authentic Johto and Sinnoh signature tracks arranged for the native GBA soundfont. Listen for New Bark Town, the climb up Mt. Coronet and the battles with Lance, Red and Cynthia.
 - **Career Options (M18.3)** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Older saves through alpha-2.2.0 start on Normal with the follower on. Keep a backup before saving in the beta.
 - **Shopping and storage (M18.4)** · Evolution items and TMs have new prices. The PC protects the last member of incomplete starter, fossil and other rare families.
 - **The final stretch (M18.5)** · First-clear Gym aces scale to Lv. 72 on Normal after 24 badges. Watch for new battle art in the Distortion World and Grand Final. If your Bag fills up, the Lobby registrar keeps both coronation gifts until you have room.
