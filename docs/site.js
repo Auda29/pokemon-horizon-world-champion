@@ -48,7 +48,8 @@ if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
   lightbox.addEventListener('close', () => {
     fullImage.removeAttribute('src');
     fullImage.alt = caption.textContent = position.textContent = count.textContent = '';
-    opener.focus();
+    opener?.focus();
+    opener = undefined;
   });
   lightbox.addEventListener('keydown', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -77,35 +78,49 @@ if (tracker) {
   const total = tracker.querySelector('[data-total]');
   const note = tracker.querySelector('[data-storage]');
 
-  function updateTotal() {
-    const checked = boxes.filter(box => box.checked).map(box => box.value);
-    total.textContent = german ? `${checked.length} von ${boxes.length}` : `${checked.length} of ${boxes.length}`;
-    return checked;
-  }
+  let persistent = true;
+  note.textContent = german
+    ? 'Deine Häkchen bleiben in diesem Browser erhalten. Dein Spielstand bleibt unverändert.'
+    : 'Your checks stay in this browser. Your game save stays unchanged.';
 
   function temporary() {
+    persistent = false;
     note.textContent = german
       ? 'Speichern im Browser ist gesperrt. Deine Häkchen gelten nur für diese Seite.'
       : 'Browser storage is unavailable. Your checks last only on this page.';
   }
 
-  try {
-    const saved = (localStorage.getItem(key) || '').split(',');
-    for (const box of boxes) box.checked = saved.includes(box.value);
-    note.textContent = german
-      ? 'Deine Häkchen bleiben in diesem Browser erhalten. Dein Spielstand bleibt unverändert.'
-      : 'Your checks stay in this browser. Your game save stays unchanged.';
-  } catch {
-    temporary();
-  }
-  updateTotal();
-  tracker.addEventListener('change', () => {
-    const checked = updateTotal();
-    try {
-      if (checked.length) localStorage.setItem(key, checked.join(','));
-      else localStorage.removeItem(key);
-    } catch {
-      temporary();
+  function sync(changed) {
+    if (persistent) {
+      try {
+        // A change can arrive before another tab's storage event. Keep only
+        // the user's new choice here and refresh every other box from storage.
+        const saved = new Set((localStorage.getItem(key) || '').split(','));
+        for (const box of boxes) {
+          if (box !== changed) box.checked = saved.has(box.value);
+        }
+      } catch {
+        temporary();
+      }
     }
+    const checked = boxes.filter(box => box.checked).map(box => box.value);
+    total.textContent = german ? `${checked.length} von ${boxes.length}` : `${checked.length} of ${boxes.length}`;
+    if (changed && persistent) {
+      try {
+        if (checked.length) localStorage.setItem(key, checked.join(','));
+        else localStorage.removeItem(key);
+      } catch {
+        temporary();
+      }
+    }
+  }
+
+  sync();
+  tracker.addEventListener('change', event => {
+    if (boxes.includes(event.target)) sync(event.target);
   });
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) sync();
+  });
+  window.addEventListener('pageshow', () => sync());
 }

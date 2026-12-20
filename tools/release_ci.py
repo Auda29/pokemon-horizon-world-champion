@@ -156,7 +156,11 @@ ARCHIVE_FILES = (
     "tools/ds_to_gba/kanto_m4_ledger.json",
     "tools/ds_to_gba/kanto_polish_m5.py",
     "tools/ds_to_gba/native_assembly.py",
+    "tools/ds_to_gba/nitro_m189.py",
+    "tools/ds_to_gba/paradise_m186.py",
     "tools/ds_to_gba/pilot.py",
+    "tools/ds_to_gba/regional_bgm_m5.py",
+    "tools/ds_to_gba/regional_music_m189.py",
     "tools/ds_to_gba/sinnoh_items_m5.py",
     "tools/ds_to_gba/sinnoh_m14_actors.json",
     "tools/ds_to_gba/sinnoh_m15_items.json",
@@ -284,10 +288,12 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 ## How to play
 
 1. **Prepare four US Rev 0 ROMs.** Unzip your own Emerald and FireRed (`.gba`) dumps plus full, untrimmed HeartGold and Platinum (`.nds`) dumps. All four stay on your device.
-2. **Build in your browser.** Open the [Web Patcher]({WEB_PATCHER_URL}) ([Deutsch]({site}/patcher-de.html)) or download [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) with the patch included and open it offline. Select all four files, choose **Build my GBA game** and download the verified 32 MiB `.gba`. A desktop browser works best.
+2. **Build in your browser.** Select all four files in a desktop browser and download the verified 32 MiB `.gba`.
+   - In the [Web Patcher]({WEB_PATCHER_URL}) ([Deutsch]({site}/patcher-de.html)), choose **Build my GBA game**, then **Download verified .gba**. The updated standalone template on the development branch uses the same controls.
+   - In the published [{tag} offline download]({OFFLINE_PATCHER_URL}), choose **Assemble ROM**, then **Download {metadata['rom_filename']}**. The patch is included. The German setting translates diagnostics only.
 3. **Play in your emulator.** Open `{metadata['rom_filename']}` in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
 
-**Already playing Horizon?** Save in-game, close the emulator and back up your `.sav` or `.srm`. [Inspect and copy the save]({WEB_PATCHER_URL}#saves), then choose **Continue** and check your party and badges.
+**Already playing Horizon?** Save in-game, close the emulator and back up your `.sav` or `.srm`. For the latest safety checks, use the [Web Patcher’s save inspector]({WEB_PATCHER_URL}#saves) even if you patched offline. Import the unchanged copy, choose **Continue** and check your party and badges before saving again.
 
 [Report a bug]({REPOSITORY}/issues/new?template=bug_report.yml) · [Player guide]({site}/guide.html)
 
@@ -321,7 +327,7 @@ The Web Patcher fetches the patch for you. For offline use, download just the fi
 
 | File | Who needs it |
 | --- | --- |
-| [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) | Offline players. This single download includes the patch. |
+| [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) | Offline players. The published download includes the patch and uses **Assemble ROM**. |
 | `{archive}.zip` | CLI users who prefer ZIP. Includes the tools, guides and separate patch. |
 | `{archive}.tar.gz` | Same kit for tar users. Pick one archive. |
 | `{metadata['patch_filename']}` | Users of the checkout patcher or CLI who need just the patch. |

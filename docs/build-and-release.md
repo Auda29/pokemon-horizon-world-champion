@@ -99,15 +99,21 @@ The BPS file can also be applied with a compatible local patcher such as Floatin
 
 ## Web Patcher and standalone offline patching
 
-The web patcher automatically loads and verifies the official beta-3.0.0 HZMP1
-bundle. Supply your US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
-For offline use, download [horizon-patcher.html](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html)
-with the official patch embedded. In the source tree or extracted archives,
-open the [checkout HTML](../patcher/horizon-patcher.html) and select the separate patch.
-Choose **Build my GBA game** in either patcher. The CLI guide lists the exact cartridge pins and patch
-size and checksum. [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
-· [Official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp)
-· [Patcher guide](multirom-patcher.md)
+Supply your US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
+
+- In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html),
+  choose **Build my GBA game**, then **Download verified .gba**. It fetches and verifies the official beta-3.0.0 HZMP1 bundle.
+- The published [beta-3.0.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html)
+  embeds the patch. Choose **Assemble ROM**, then **Download pokemon-horizon-world-champion-beta-3.0.0.gba**.
+  The German setting translates diagnostics only. The tagged source and tools archives use these same buttons.
+- The development branch’s updated [standalone template](../patcher/horizon-patcher.html)
+  uses the Web Patcher’s English and German controls. In any source checkout or tools archive,
+  select the [separate patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp).
+  Packaging embeds it in the standalone download. Running the packager on this
+  branch with `--tag beta-3.0.0` still uses this branch’s template.
+
+For the latest safety checks, use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
+even if you patched offline. The [patcher guide](multirom-patcher.md) lists the cartridge pins, patch size and checksum.
 
 ## Verify the playtest kit
 

@@ -105,8 +105,8 @@
           <p>Öffne die .gba in mGBA (getestet), Delta auf iOS oder RetroArch mit dem mGBA-Kern. Wähle <strong lang="en">New Game</strong>. <a href="guide-de.html#emulator">Emulator einrichten</a></p>
         </li>
       </ol>
-      <p>Lieber offline? Öffne <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html">horizon-patcher.html</a> am Computer. Die Datei enthält den Patch.</p>
-      <p>Du spielst schon? Sichere deinen Spielstand, <a href="patcher-de.html#saves">kopiere deine .sav oder .srm</a> und wähle <strong lang="en">Continue</strong>.</p>
+      <p>Lieber offline? Der <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html">Download für beta-3.0.0</a> enthält den Patch. Öffne ihn am Computer, wähle alle vier Dateien aus und klicke auf <strong lang="en">Assemble ROM</strong>. Die Sprachwahl übersetzt nur die Diagnosemeldungen.</p>
+      <p>Du spielst schon? Sichere deine .sav oder .srm. Für die neuesten Sicherheitsprüfungen <a href="patcher-de.html#saves">prüfe und kopiere deinen Spielstand im Web-Patcher</a>, bevor du <strong lang="en">Continue</strong> wählst.</p>
       <details class="encounter">
         <summary>Spielstände, CLI, Quellcode und Prüfsummen</summary>
         <p>Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 oder alpha-2.2.0. <a href="patcher-de.html#saves">Prüfe und kopiere deine .sav/.srm</a>, dann wähle Continue.</p>
@@ -115,7 +115,7 @@
         <p>Die Python-CLI prüft deine Abbilder von Emerald, FireRed, HeartGold und Platinum und kann HZMP1-Pakete erstellen, prüfen oder anwenden. M17.4 nutzt mehr <code>SourceCopy</code>-Verweise. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p>
         <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md">CLI-Anleitung auf Englisch</a></p>
         <h3>Aus dem Quellcode bauen</h3>
-        <p>Nachdem du die festgelegten Abhängigkeiten eingerichtet hast, baut <code>make release-repro</code> zweimal und vergleicht ROM und ELF bytegenau. Der Build läuft auch in Docker.</p>
+        <p>Richte die festgelegten Abhängigkeiten ein und führe <code>make release-repro</code> vom Tag beta-3.0.0 aus. Der Befehl erstellt zwei Builds und vergleicht ROM und ELF bytegenau. Das geht auch in Docker.</p>
         <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/build-and-release.md">Build- und Docker-Anleitung auf Englisch</a></p>
         <div class="checksum"><strong>beta-3.0.0 · SHA-256 der ROM-Datei</strong><code>ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a</code></div>
       </details>
@@ -132,7 +132,7 @@
         <a class="gallery-photo" data-gallery href="images/screenshots/01-world-map.png" aria-label="Bild vergrößern · Weltkarte">
           <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="Weltkarte mit vier Regionen, offener Stadionroute und Hilfe über START">
         </a>
-        <figcaption><strong>Weltkarte</strong> · Alle vier Regionen, die Indigo-Liga und das Stadion auf dem japanischen Archipel.</figcaption>
+        <figcaption><strong>Weltkarte</strong> (Entwicklungsversion) · Alle vier Regionen, die Indigo-Liga und das Stadion auf dem japanischen Archipel.</figcaption>
       </figure>
       <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/33-career-options-difficulty.png" aria-label="Bild vergrößern · Career Options">
@@ -317,7 +317,7 @@
           <a class="gallery-photo" data-gallery href="images/screenshots/36-flower-paradise-shaymin.png" aria-label="Bild vergrößern · Blumenparadies">
             <img class="pixel" src="images/screenshots/36-flower-paradise-shaymin.png" width="720" height="480" loading="lazy" decoding="async" alt="Blumenparadies · Shaymin steht auf einer runden Steinfläche jenseits von Route 224.">
           </a>
-          <figcaption><strong>Blumenparadies</strong> · Shaymin steht auf einer runden Steinfläche jenseits von Route 224.</figcaption>
+          <figcaption><strong>Blumenparadies</strong> (Entwicklungsversion) · Shaymin steht auf einer runden Steinfläche jenseits von Route 224.</figcaption>
         </figure>
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/37-newmoon-island-darkrai.png" aria-label="Bild vergrößern · Neumondinsel">
@@ -338,7 +338,7 @@
           <a class="gallery-photo" data-gallery href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Bild vergrößern · Trainerpass mit 32 Orden">
             <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Trainerpass auf Expert mit 32 Orden, drei Qualifikationen und Ziellevel 86">
           </a>
-          <figcaption><strong>Trainerpass mit 32 Orden</strong> · Auf Expert liegt das Ziellevel mit allen drei Siegeln bei 86. Der EP-Teiler ist aktiv.</figcaption>
+          <figcaption><strong>Trainerpass mit 32 Orden</strong> (Entwicklungsversion) · Auf Expert liegt das Ziellevel mit allen drei Siegeln bei 86. Der EP-Teiler ist aktiv.</figcaption>
         </figure>
         <figure class="gallery-lead">
           <a class="gallery-photo" data-gallery href="images/screenshots/02-world-stadium-plaza.png" aria-label="Bild vergrößern · Stadionplatz">
@@ -404,7 +404,7 @@
         <a class="gallery-photo" data-gallery-open href="images/screenshots/01-world-map.png" aria-label="Bild vergrößern · Weltkarte">
           <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="Weltkarte mit vier Regionen, offener Stadionroute und Hilfe über START">
         </a>
-        <figcaption><strong>Weltkarte</strong> · Alle vier Regionen, die Indigo-Liga und das Stadion auf dem japanischen Archipel.</figcaption>
+        <figcaption><strong>Weltkarte</strong> (Entwicklungsversion) · Alle vier Regionen, die Indigo-Liga und das Stadion auf dem japanischen Archipel.</figcaption>
       </figure>
     </div>
   </section>

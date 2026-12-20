@@ -197,7 +197,10 @@ The **target level T** is the level a Pokémon is expected to have at the player
 
 ### Calculating T
 
-[Progression Rules v1](progression-rules.md) fixes the executable formula, zero-badge value, rounding and all 132 badge/qualification inputs. The anchors below describe the design; Run 14 qualifies their implementation.
+**Historical design.** The table and qualification bonuses below describe the original proposal.
+For the current M5 values, see [Target and Story State](progression-rules.md#target-and-story-state).
+On Normal, the base target reaches 56 at 24 badges and 66 at 32 badges.
+The first two qualifications each add four levels.
 
 | Total badges | Base value of T |
 | --- | --- |
@@ -228,7 +231,9 @@ T is the single reference value for all level-related systems:
 
 ### Opponent Levels
 
-No opponent level depends directly on the number of badges. Every opponent level is a fixed offset from the current T:
+**Historical design.** The table and examples below used fixed offsets from T and
+a flat Gym cap of 60. See the [M5 difficulty and level caps](progression-rules.md#difficulty)
+for the published beta-3.0.0 rules and the development build’s gradual increases.
 
 | Opponent | Level |
 | --- | --- |
@@ -246,7 +251,7 @@ No opponent level depends directly on the number of badges. Every opponent level
 - **Red** stays the strongest regional opponent: about 4 levels above the Champions and 12 above the Gym Leaders. Depending on when he is challenged, he is at about level 62 to 76 (the HG/SS original is 80–88). Because of EXP damping, the team typically sits at about T+3 to T+5. A larger lead would leave a gap that never closes, since Red scales with T.
 - The World Championship should be difficult mainly because of its teams, held items, and smarter AI, not only because of levels.
 
-All values are initial targets and will be refined through playtesting.
+These initial targets informed playtesting.
 
 ## Catch-up Mechanics
 

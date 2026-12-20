@@ -2,10 +2,15 @@
 
 Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.0.0 Public Beta** spans 1,358 maps and 32 Gyms. The game is in English. Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
 
-In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
-or the [offline HTML download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html),
-select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
-Choose **Build my GBA game** and download the verified 32 MiB `.gba`.
+Select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
+
+- In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html),
+  choose **Build my GBA game**, then **Download verified .gba** (32 MiB).
+  The development branch’s updated standalone template uses the same buttons.
+- In the [beta-3.0.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html),
+  the patch is included. Choose **Assemble ROM**, then **Download pokemon-horizon-world-champion-beta-3.0.0.gba**.
+  The German setting translates diagnostics only.
+
 [File requirements and troubleshooting](multirom-patcher.md)
 
 ## Emulator settings
@@ -14,7 +19,13 @@ Open the `.gba` in standalone mGBA (tested) and choose **New Game** for a fresh 
 
 In mGBA, let the emulator detect the save hardware and use the host's local clock for day and night. VBA-M is another option with GBA RTC and Flash size overrides. If your emulator or flashcart needs manual settings, choose **Flash 128 KiB (1 Mbit)** and enable RTC. Use the in-game Save command for portable progress.
 
-Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0. Close the emulator and back up your .sav or .srm. Check it in the local inspector, then download the unchanged copy as pokemon-horizon-world-champion-beta-3.0.0.sav. Place it beside the matching .gba or import it and choose Continue. Confirm your party and badges before saving again. Both 128 KiB and 128 KiB plus 16 RTC bytes are supported.
+Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0. Close the emulator and back up your .sav or .srm.
+
+For the latest safety checks, use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
+even if you patched offline. It checks your 128 KiB save locally and accepts an optional 16-byte RTC footer.
+Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.0.0.sav`.
+Place it beside the matching .gba or import it and choose **Continue**.
+Confirm your party and badges before saving again.
 
 ## Choose a home region
 
@@ -78,7 +89,7 @@ Open **START → WORLD MAP** at any point in the career. Press **SELECT** on the
 - **Hoenn.** Meet Birch as a visiting trainer. From Rustboro, cross to Dewford and Slateport. Continue through Mauville and Lavaridge, return to Norman in Petalburg, then head through Fortree to the coast. Follow Magma and Aqua, use Dive to reach the Seafloor Cavern, resolve the Sootopolis crisis and challenge Wallace at Ever Grande.
 - **Sinnoh.** Start at Twinleaf and Lake Verity. Visit Rowan, then head through Jubilife to Oreburgh. Free the Valley Windworks, reach Eterna and follow Galactic through the lakes and Veilstone HQ. Climb Mt. Coronet to Spear Pillar. Follow Cynthia through the Distortion World, report to Rowan in Sandgem and finish Sunyshore and the League. After Cynthia, explore Route 224 and sail from Snowpoint to the Battle Zone and Routes 225–230.
 
-Five outdoor Fly stops reward exploration. Visit Mt. Silver in Johto and the Fight, Survival and Resort Areas in Sinnoh. The fifth stop is the north side of the Sinnoh Pokémon League. Reaching the southern entrance alone leaves it locked.
+Five outdoor Fly stops reward exploration. In Johto, reach Mt. Silver through the 16-badge gate. In Sinnoh, visit the Fight, Survival and Resort Areas and the north side of the Pokémon League. The southern entrance alone leaves the northern stop locked.
 
 </details>
 
@@ -102,7 +113,7 @@ Find each action's item once to unlock it for the entire career. Then earn the l
 | Rock Climb | Kanto's Earth | Earth | — | Icicle |
 | Defog | — | — | — | Relic |
 
-A dash means the action has no local authorization. On shared **Johto–Kanto border maps** such as Routes 26–28, Tohjo Falls, Victory Road, and Indigo Plateau, either region's eligible badge works. On those shared maps, Johto's **Rising Badge** also authorizes Rock Climb. In ordinary Johto maps, Rock Climb requires **Kanto's Earth Badge**. You still need to acquire Rock Climb, and the 16-badge Mt. Silver entry gate is separate.
+A dash means the action has no local authorization. On shared **Johto–Kanto border maps** such as Routes 26–28, Tohjo Falls, Victory Road, and Indigo Plateau, either region's eligible badge works. On those shared maps, Johto's **Rising Badge** also authorizes Rock Climb. In ordinary Johto maps, Rock Climb requires **Kanto's Earth Badge**. You still need to acquire Rock Climb.
 
 [Field-action decision](decisions.md#d022-eleven-team-slot-free-unified-field-actions)
 

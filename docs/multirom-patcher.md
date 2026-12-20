@@ -16,26 +16,35 @@ Use **Emerald** and **FireRed** (`.gba`) plus full, untrimmed **HeartGold** and
 2. Choose or drop one file in each matching slot. Wait for all four checks.
 3. Select **Build my GBA game** (**GBA-Spiel erstellen** in German). The page
    downloads the official bundle and checks its size and SHA-256 automatically.
+   Choose **Download verified .gba** (**Geprüfte .gba herunterladen**).
 
 ### Standalone offline HTML5 patcher
 
-1. Download [horizon-patcher.html](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html)
-   and open it directly in an up-to-date desktop browser. The single file includes
-   the patch. It uses local Web Crypto and the built-in deflate decoder and works offline.
+1. Download [horizon-patcher.html from beta-3.0.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html)
+   and open it directly in an up-to-date desktop browser. The patch is included.
+   Choosing **Deutsch** under **Diagnostics · Diagnose** translates diagnostics only.
 2. Leave **Multi-ROM (.hzmp)** selected. Look for **Included** under Patch file.
    Drop each unzipped dump onto its slot or use **Choose ROM**.
-3. Select **Build my GBA game**. The patcher verifies all four dumps, the patch
-   and the finished ROM before it offers the download.
+3. Select **Assemble ROM**. After verification, choose
+   **Download pokemon-horizon-world-champion-beta-3.0.0.gba**.
+
+The published beta-3.0.0 tools archives use the same English buttons and require
+the separate patch from `docs/patches/`. The development branch’s updated
+[standalone template](../patcher/horizon-patcher.html) uses the Web Patcher’s
+**Build my GBA game** and **Download verified .gba** buttons, with German
+controls available. Select the separate patch when opening the template
+directly. A local package embeds it in the standalone file.
 
 ### Open your game
 
-In either patcher, select **Download verified .gba**. Open the 32 MiB file in
+Open the verified 32 MiB file in
 **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core.
 Choose **New Game** and save in-game. [Emulator setup](player-guide.md#emulator-settings)
 
 Upgrading from v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0?
-Save in-game, close the emulator and back up your battery save. Use the
-`.sav`/`.srm` inspector in either patcher without selecting a ROM. Check both
+Save in-game, close the emulator and back up your battery save. For the latest
+safety checks, use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
+even if you patched offline. Select the `.sav` or `.srm` without a ROM. Check both
 regions, badges, qualifications and World titles. Download the unchanged copy,
 pair it with the game or import it and choose **Continue**.
 [Save compatibility](save-compatibility.md)
@@ -44,6 +53,10 @@ The [player guide](player-guide.md#completing-the-pokédex) covers the single-sa
 493/493 National and 211/211 Hoenn goals and all nine solo Mythicals.
 
 ### File verification
+
+The standalone `horizon-patcher.html` in the [published beta-3.0.0 release](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0)
+is **12,645,591 bytes**. Its SHA-256 is `4c579eda96099a1bb56a7ce85dcc6cbab6b84b93fe0467cb2f7eac5c8f957702`.
+Packaging the updated development template produces a different HTML file even with the same patch.
 
 The patcher assembles beta-3.0.0 from your own cartridge dumps. The output is `pokemon-horizon-world-champion-beta-3.0.0.gba`, 33,554,432 bytes, with SHA-256 `ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a`. [Release manifest](../config/release-beta-3.0.0.json)
 

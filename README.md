@@ -7,11 +7,12 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 
 1. **Prepare four US Rev 0 ROMs.** Unzip your own legally obtained cartridge dumps of
    **Emerald** and **FireRed** (`.gba`) plus full, untrimmed **HeartGold** and **Platinum** (`.nds`).
-2. **Patch on your device.** Open the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
-   ([Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)) or download
-   [horizon-patcher.html](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html)
-   with the patch included and open it offline. Check for **beta-3.0.0**, select all four files,
-   choose **Build my GBA game** and download the verified 32 MiB `.gba`. A desktop browser works best.
+2. **Patch on your device.** Select all four files in a desktop browser and download the verified 32 MiB `.gba`.
+   - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
+     ([Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)), choose **Build my GBA game**, then **Download verified .gba**.
+   - Offline, open [horizon-patcher.html for beta-3.0.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html)
+     with the patch included. Choose **Assemble ROM**, then **Download pokemon-horizon-world-champion-beta-3.0.0.gba**.
+     The German setting translates diagnostics only.
 3. **Play in your emulator.** Open the `.gba` in **mGBA** (tested), **Delta** on iOS or
    **RetroArch** with the mGBA core. Choose **New Game** and save in-game.
    Returning to Horizon? [Back up and copy your save](#save-compatibility) before choosing **Continue**.
@@ -20,7 +21,7 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 
 ## Highlights
 
-| The title screen at dusk | Your route across four regions |
+| The title screen at dusk | Your route across four regions (development build) |
 | --- | --- |
 | ![The Horizon logo over a coastline at sunset](docs/images/screenshots/00-horizon-title.png) | ![The World Map with Kanto, Johto, Hoenn and Sinnoh](docs/images/screenshots/01-world-map.png) |
 
@@ -73,7 +74,7 @@ Toggle Exp. Share All after obtaining the item, or let your follower rest.
 | --- | --- |
 | ![Giratina and Cynthia at the summit](docs/images/screenshots/11-sinnoh-spear-pillar.png) | ![Lucario faces Giratina against the indigo rift](docs/images/screenshots/29-battle-distortion-world.png) |
 
-| Flower Paradise | Newmoon Island |
+| Flower Paradise (development build) | Newmoon Island |
 | --- | --- |
 | ![Shaymin on a round stone clearing among the flowers](docs/images/screenshots/36-flower-paradise-shaymin.png) | ![Darkrai at the lake](docs/images/screenshots/37-newmoon-island-darkrai.png) |
 
@@ -82,7 +83,7 @@ Leave Manaphy with Ditto at Day Care and hatch their Egg to register Phione.
 Until then the PC protects your only Manaphy, even if you have a Phione Egg.
 [All nine Mythical quests](docs/player-guide.md#mythical-quests)
 
-[The Expert Trainer Card](docs/images/screenshots/13-trainer-card-32-badges.png) shows all 32 badges and three seals.
+[The Expert Trainer Card](docs/images/screenshots/13-trainer-card-32-badges.png) (development build) shows all 32 badges and three seals.
 Defeat Red at Mt. Silver, Wallace in Hoenn and Cynthia in Sinnoh in any order
 to qualify for the Stadium. Red returns for the Grand Final.
 
@@ -104,8 +105,9 @@ If your Bag is full, collect both gifts from the Lobby registrar later.
 
 Upgrading from **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0**?
 Use **START → SAVE**, close the emulator and keep a separate backup of your `.sav` or `.srm`.
-The [local save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
-accepts a 128 KiB FLASH1M battery save with or without a 16-byte RTC footer.
+For the latest safety checks, use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
+even if you patched offline. It checks a 128 KiB FLASH1M battery save with or
+without a 16-byte RTC footer locally on your device.
 
 Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.0.0.sav`.
 Pair it with the matching ROM or import it into your emulator. Choose **Continue**
@@ -126,8 +128,10 @@ actual result and any error text. Remove private paths. **Never upload ROMs or p
 - The Python [Multi-ROM Patcher CLI](docs/multirom-patcher.md#command-line-patcher)
   verifies inputs, creates bundles from verified builds, inspects them and applies them.
   The checkout and tools archives use a [separate HZMP1 bundle](docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp).
+  The development branch’s updated standalone template uses the Web Patcher’s
+  **Build my GBA game** and **GBA-Spiel erstellen** buttons.
 - Follow the [build and Docker guide](docs/build-and-release.md) to stage dependencies
-  and run `make release-repro` for two byte-identical source builds.
+  and run `make release-repro` from the beta-3.0.0 tag for two byte-identical source builds.
 - Run `make check` for documentation, data and host-code checks.
   [Contributing](CONTRIBUTING.md) · [![Public Checks](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml/badge.svg)](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml)
 

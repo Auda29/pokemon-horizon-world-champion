@@ -63,7 +63,7 @@
     <div class="wrap">
       <div class="patcher-instructions">
         <p class="patcher-mode-info">Unzip <strong>Emerald and FireRed</strong> (.gba) and use full, untrimmed <strong>HeartGold and Platinum</strong> (.nds) files. Choose one per slot. The patch downloads when you select <strong>Build my GBA game</strong>.</p>
-        <p id="offline">On mobile, files load one at a time to save RAM. For best results, use a desktop browser, the <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html">offline HTML patcher</a> or the <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md#command-line-patcher">Python CLI</a>.</p>
+        <p id="offline">On mobile, files load one at a time to save RAM. A desktop browser works best. The <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html">beta-3.0.0 offline patcher</a> uses <strong>Assemble ROM</strong>. Its German setting translates diagnostics only. Use <a href="#saves">this page’s save inspector</a> for the latest safety checks. <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md#command-line-patcher">Python CLI</a></p>
       </div>
       <noscript><p>Enable JavaScript to check your files and build the ROM in your browser.</p></noscript>
       <p id="patcher-unsupported" hidden>Open this HTTPS page in a browser with Web Crypto support.</p>
@@ -138,7 +138,7 @@
           </label>
           <p id="save-report" role="status"></p>
           <a class="button" id="save-download" hidden>Download renamed .sav</a>
-          <p>The copy preserves every byte. Put it beside the matching ROM or import it into your emulator, then choose <strong>Continue</strong>. Check your party and badges before saving again.</p>
+          <p>The copy preserves every byte, including both save slots. Renaming cannot force the game to load an older slot. Import the copy or put it beside the matching ROM, then choose <strong>Continue</strong>. If your party or badges look wrong, quit without saving and use your backup.</p>
           <p><code>pokemon-horizon-world-champion-beta-3.0.0.sav</code></p>
           <p>M17.3 protects all seven fossils and the Odd Keystone from sale and disposal. See <a href="guide.html#pokedex">how the Fossil Maniac can help with an older save</a>.</p>
           <ul class="patcher-links">

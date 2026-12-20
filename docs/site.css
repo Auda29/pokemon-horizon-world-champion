@@ -295,8 +295,8 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 }
 .badge-table th:first-child { position: sticky; inset-inline-start: 0; }
 .badge-table thead th:first-child { background: var(--deep-emerald); }
-.badge-table tbody th { background: var(--paper); }
-.badge-table tbody tr:nth-child(odd) th { background: var(--paper-shade); }
+.badge-table tbody tr { background: var(--paper); }
+.badge-table tbody th { background: inherit; }
 .table-tip { display: none; }
 .career-table { margin-block: 1rem; font-variant-numeric: tabular-nums; }
 .career-table td, .career-table th:not(:first-child) { text-align: center; }

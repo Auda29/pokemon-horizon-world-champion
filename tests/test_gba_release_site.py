@@ -87,7 +87,8 @@ SPOILER_TERMS = re.compile(
     r"Regigigas|Heatran|Dialga|Palkia|Zapdos|Moltres|Lavados|Raikou|Entei|Suicune|Siegfried|"
     r"Kyogre|Groudon|Latias|Latios|Mew|Celebi|Jirachi|Deoxys|Manaphy|Phione|Ditto|"
     r"Darkrai|Shaymin|Arceus|Hall of Origin|Halle des Beginns|Flower Paradise|Newmoon Island|"
-    r"Neumondinsel|Blumenparadies)\b",
+    r"Neumondinsel|Blumenparadies|Mt\. Silver|Silberberg|Battle Zone|Kampfzone|"
+    r"Survival and Resort Areas|Erholungsareal)\b",
     re.IGNORECASE,
 )
 REQUIRED_ARCHIVE_FILES = {
@@ -109,10 +110,15 @@ REQUIRED_ARCHIVE_FILES = {
     "docs/multirom-patcher.md", "docs/player-guide.md", "docs/save-compatibility.md",
     "docs/gba-m8-6-cohesion-signoff-evidence.md", HOSTED_PATCH,
     "patcher/horizon-patcher.html", "tools/bps.py", "tools/gba_release.py", "tools/hzmp.py",
+    "tools/ds_to_gba/nitro_m189.py", "tools/ds_to_gba/paradise_m186.py",
+    "tools/ds_to_gba/regional_bgm_m5.py", "tools/ds_to_gba/regional_music_m189.py",
     "tools/multirom_patcher.py",
 }
 FORBIDDEN_SUFFIXES = {".gba", ".elf", ".nds", ".bps", ".hzmp", ".sav", ".srm", ".xdelta"}
 TAG = "beta-3.0.0"
+# The published single-file download predates the bilingual checkout template.
+TAGGED_BUILD = "Assemble ROM"
+TAGGED_DOWNLOAD = f"Download pokemon-horizon-world-champion-{TAG}.gba"
 ARCHIVE_STEM = f"pokemon-horizon-world-champion-{TAG}-tools"
 OFFLINE_PATCHER_URL = (
     f"https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/{TAG}/horizon-patcher.html"
@@ -396,6 +402,18 @@ class SiteTests(unittest.TestCase):
         for i in (1, 13, 36):
             self.assertIn(SCREENSHOTS[i], development)
             self.assertNotIn(SCREENSHOTS[i], history)
+        for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
+            with self.subTest(page=name):
+                html = (DOCS / name).read_text(encoding="utf-8")
+                label = "(Entwicklungsversion)" if Page(DOCS / name).lang == "de" else "(development build)"
+                figures = re.findall(r"<figure\b[^>]*>(.*?)</figure>", html, re.S)
+                for i in (1, 13, 36):
+                    captures = [figure for figure in figures if SCREENSHOTS[i] in figure]
+                    self.assertEqual(len(captures), html.count(f'src="images/screenshots/{SCREENSHOTS[i]}"'))
+                    for figure in captures:
+                        caption = re.search(r"<figcaption>(.*?)</figcaption>", figure, re.S)
+                        self.assertIsNotNone(caption, SCREENSHOTS[i])
+                        self.assertIn(label, caption[1], SCREENSHOTS[i])
         for name in PAGE_PAIRS[0]:
             page = Page(DOCS / name)
             descriptions = {Path(a["src"]).name: a["alt"] for tag, a in page.tags if tag == "img" and "src" in a}
@@ -418,6 +436,28 @@ class SiteTests(unittest.TestCase):
         self.assertIn("## In-game screenshots", showcase)
         for term in ("<details>", "CLI", "Docker", "make release-repro"):
             self.assertIn(term, dev)
+        self.assertIn(f"`make release-repro` from the {TAG} tag", dev)
+        for name, qualifier in zip(PAGE_PAIRS[0], (f"from the {TAG} tag", f"vom Tag {TAG}")):
+            html = (DOCS / name).read_text(encoding="utf-8")
+            self.assertIn(f"<code>make release-repro</code> {qualifier}", html)
+
+    def test_bilingual_fly_spoilers_and_legendary_level_caps(self):
+        for name, stops, cap in (
+            ("guide.html", ("Mt. Silver", "Fight, Survival and Resort Areas", "north side"),
+             "On Hard and Expert the Lv. 85 cap applies"),
+            ("guide-de.html", ("Silberberg", "Kampf-, Überlebens- und Erholungsareal", "Nordseite"),
+             "Auf Hard und Expert gilt die Obergrenze von Lv. 85"),
+        ):
+            with self.subTest(page=name):
+                html = (DOCS / name).read_text(encoding="utf-8")
+                walkthrough = html.split('<section id="walkthrough"', 1)[1].split("</section>", 1)[0]
+                spoiler = walkthrough.split('<details class="spoilers">', 1)[1].split("</details>", 1)[0]
+                for stop in stops:
+                    self.assertIn(stop, spoiler)
+                self.assertIn(cap, html)
+                if name == "guide-de.html":
+                    self.assertIn("Tohjo-Fälle (Tohjo Falls)", spoiler)
+                    self.assertNotIn("Tojo-Fälle", html)
 
     def test_guide_quick_reference_and_quest_tracker(self):
         quests = "mew celebi jirachi deoxys manaphy phione darkrai shaymin arceus".split()
@@ -506,9 +546,16 @@ class SiteTests(unittest.TestCase):
     def test_offline_patcher_downloads_follow_pinned_release(self):
         for name in PUBLIC_PAGES:
             with self.subTest(page=name):
-                links = [attrs["href"] for tag, attrs in Page(DOCS / name).tags
+                page = Page(DOCS / name)
+                links = [attrs["href"] for tag, attrs in page.tags
                          if tag == "a" and attrs.get("href", "").endswith("/horizon-patcher.html")]
                 self.assertEqual(links, [OFFLINE_PATCHER_URL])
+                visible = " ".join(page.ungated)
+                self.assertIn(TAGGED_BUILD, visible)
+                self.assertIn("nur die Diagnosemeldungen" if page.lang == "de" else "diagnostics only", visible)
+                self.assertIn("neuesten Sicherheitsprüfungen" if page.lang == "de" else "latest safety checks", visible)
+                if name in PAGE_PAIRS[1]:
+                    self.assertIn(TAGGED_DOWNLOAD, visible)
                 if name not in PAGE_PAIRS[1]:
                     self.assertIn(f'href="{Path(HOSTED_PATCH).relative_to("docs").as_posix()}" download',
                                   (DOCS / name).read_text(encoding="utf-8"))
@@ -518,8 +565,14 @@ class SiteTests(unittest.TestCase):
                 source = path.read_text(encoding="utf-8")
                 links = re.findall(r"\]\((https://[^)]+/horizon-patcher\.html)\)", source)
                 self.assertEqual(links, [OFFLINE_PATCHER_URL])
+                self.assertIn(SITE + "patcher.html#saves", source)
+                self.assertIn("latest safety checks", " ".join(source.split()))
                 if path.name != "save-compatibility.md":
                     self.assertIn(f"**{BUILD_LABELS[0]}**", source)
+                    self.assertIn(f"**{TAGGED_BUILD}**", source)
+                    self.assertIn(f"**{TAGGED_DOWNLOAD}**", source)
+                    self.assertIn("diagnostics only", source)
+                    self.assertIn("development branch", source)
 
     def test_patcher_routes_and_local_only_processing(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8").split("## Highlights")[0]
@@ -748,6 +801,8 @@ const document = {
 };
 runInNewContext(readFileSync("docs/site.js", "utf8"), {document});
 const image = nodes.get("img");
+dialog.listeners.close(); // A programmatic close need not have an opener.
+assert.equal(focus, undefined);
 const key = key => dialog.listeners.keydown({key, preventDefault() {}});
 for (open of [false, true, false]) {
     links[0].listeners.click({button: 0, preventDefault() {}});
@@ -768,15 +823,20 @@ for (open of [false, true, false]) {
 }
 """)
 
-    def test_tracker_shares_progress_between_languages_and_works_without_storage(self):
+    def test_tracker_syncs_open_translations_and_works_without_storage(self):
         self.run_node(r"""
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 const script = readFileSync("docs/site.js", "utf8");
+const key = "horizon.mythicals";
 function load(lang, localStorage) {
-    const boxes = ["mew", "celebi"].map(value => ({value, checked: false}));
+    const html = readFileSync(lang === "de" ? "docs/guide-de.html" : "docs/guide.html", "utf8");
+    const boxes = Array.from(html.matchAll(/<input type="checkbox" value="(\w+)"/g),
+                             ([, value]) => ({value, checked: false}));
+    assert.equal(boxes.length, 9);
     const note = {}, total = {};
+    const window = {addEventListener(type, handler) { this[type] = handler; }};
     const tracker = {
         querySelectorAll: () => boxes,
         querySelector: key => key === "[data-total]" ? total : note,
@@ -786,24 +846,58 @@ function load(lang, localStorage) {
         documentElement: {lang}, querySelectorAll: () => [],
         querySelector: key => key === "[data-tracker]" ? tracker : null,
     };
-    runInNewContext(script, {document, localStorage});
-    return {boxes, note, total, check() { boxes[1].checked = !boxes[1].checked; tracker.change(); }};
+    runInNewContext(script, {document, window, localStorage});
+    return {
+        window, note,
+        toggle(value) {
+            const target = boxes.find(box => box.value === value);
+            target.checked = !target.checked;
+            tracker.change({target});
+        },
+        expect(count, ...values) {
+            assert.equal(total.textContent, count);
+            assert.deepEqual(boxes.filter(box => box.checked).map(box => box.value), values);
+        },
+    };
 }
 const store = new Map();
 const storage = {getItem: k => store.get(k), setItem: (k,v) => store.set(k,v), removeItem: k => store.delete(k)};
 const en = load("en", storage);
-assert.equal(en.total.textContent, "0 of 2");
-en.check();
-assert.deepEqual([...store.values()], ["celebi"]);
 const de = load("de", storage);
-assert.equal(de.total.textContent, "1 von 2");
-assert.equal(de.boxes[1].checked, true);
-de.check();
+en.toggle("mew");
+en.expect("1 of 9", "mew");
+// Simulate the second click before delivery of the first storage event.
+de.expect("0 von 9");
+de.toggle("celebi");
+de.expect("2 von 9", "mew", "celebi");
+en.window.storage({key});
+en.expect("2 of 9", "mew", "celebi");
+load("en", storage).expect("2 of 9", "mew", "celebi");
+en.toggle("mew");
+de.window.pageshow({persisted: true});
+de.expect("1 von 9", "celebi");
+de.toggle("celebi");
+de.expect("0 von 9");
 assert.equal(store.size, 0);
+en.window.storage({key, newValue: null});
+en.expect("0 of 9");
+load("de", storage).expect("0 von 9");
+en.toggle("mew");
+store.clear();
+en.window.storage({key: null});
+en.expect("0 of 9");
+
 const ephemeral = load("en", undefined);
-ephemeral.check();
-assert.equal(ephemeral.total.textContent, "1 of 2");
+ephemeral.toggle("celebi");
+ephemeral.window.pageshow({persisted: true});
+ephemeral.expect("1 of 9", "celebi");
 assert.match(ephemeral.note.textContent, /unavailable/);
+const full = load("de", {...storage, setItem() { throw new Error("quota"); }});
+full.toggle("mew");
+full.toggle("celebi");
+full.window.pageshow({persisted: true});
+full.expect("2 von 9", "mew", "celebi");
+assert.match(full.note.textContent, /gesperrt/);
 """)
 
     def test_hzmp_and_bps_parity_with_python_and_release_validation(self):
@@ -1167,6 +1261,9 @@ class ReleaseKitTests(unittest.TestCase):
             check_project_links(self, notes)
             self.assertIn(OFFLINE_PATCHER_URL, notes)
             self.assertIn(SITE + "patcher.html", notes)
+            for term in (f"**{TAGGED_BUILD}**", f"**{TAGGED_DOWNLOAD}**", "diagnostics only",
+                         "development branch", "latest safety checks", SITE + "patcher.html#saves"):
+                self.assertIn(term, notes)
             for path in ("docs/multirom-patcher.md", "docs/build-and-release.md",
                          "docs/player-guide.md", "docs/save-compatibility.md", "CREDITS.md"):
                 self.assertIn(f"{release_ci.REPOSITORY}/blob/{TAG}/{path}", notes)

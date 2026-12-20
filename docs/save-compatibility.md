@@ -10,7 +10,7 @@ The game alternates between two Flash save slots. Each generation carries native
 
 **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 and alpha-2.2.0 → beta-3.0.0** all support cold Continue. The [M16.8 gate](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification](gba-beta-3-0-0-release-evidence.md) covers both a fresh save on the reconstructed Public Beta ROM and a cold Continue from alpha-2.2.0. SaveBlock sizes are unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
 
-Both .sav/.srm inspectors validate map and heal locations against the beta tables. HZSV v3 retains 1,216 item flags and 61 zero-reserved bytes. The [493/493 National and 211/211 Hoenn goals](player-guide.md#completing-the-pokédex) include all nine Mythicals. Existing progress and encounter choices carry forward.
+HZSV v3 retains 1,216 item flags and 61 zero-reserved bytes. The [493/493 National and 211/211 Hoenn goals](player-guide.md#completing-the-pokédex) include all nine Mythicals. Existing progress and encounter choices carry forward.
 
 <details>
 <summary>Johto encounter on an older save (spoilers)</summary>
@@ -28,10 +28,12 @@ the saved party, regional badges and story flags. [v1.1.0 gameplay sign-off](gba
 The Gold Master carried **all 67 historical Horizon FLASH1M fixtures from `m2a` through `m4.4`** forward through Continue. The tested M4→M5 migration also relocates saves when updated map geometry or actor placements make the old position unsafe. For example, a former harbor-attendant tile or a tile that became solid can resume on a safe nearby tile while conserving the career record.
 
 1. Save through START → SAVE. Close the emulator to flush writes and back up the original.
-2. Open the [offline Public Beta patcher](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html) or the [online save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves). Choose the backup and compare your trainer’s home and current region, badge totals and qualifications.
+2. For the latest safety checks, open the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves) even if you patched offline. Choose the backup and compare your trainer’s home and current region, badge totals and qualifications. If you see a warning about different save slots, read the [recovery advice](#save-inspector-and-troubleshooting) before proceeding.
 3. Choose **Download renamed .sav**. The download contains exactly the same bytes, including any RTC footer.
 4. Copy the battery save to the new ROM's save location and give the copy the new ROM's basename. For `pokemon-horizon-world-champion-beta-3.0.0.gba`, use `pokemon-horizon-world-champion-beta-3.0.0.sav` if your emulator uses the `.sav` extension.
 5. Start the new ROM, select **Continue**, and check your trainer, badges, and party. Save again in-game after confirming the state. Keep the original backup if you need to return to the older build.
+
+The [beta-3.0.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html) has an older inspector. Its report can reveal a late-game opponent and lacks the newer safety checks. The Web Patcher and the updated standalone template on the development branch check saves locally without uploading them.
 
 Save states preserve emulator memory and are tied to the ROM and emulator that created them. For migration, use the battery file from the in-game Save menu. A retail Pokémon Emerald save does not carry a Horizon career.
 
@@ -77,8 +79,9 @@ Development builds after beta-3.0.0 and both current inspectors also check that 
 
 ## Save inspector and troubleshooting
 
-The inspector runs locally with no uploads and needs no ROM. It checks both rotating 14-sector generations and reports the latest usable counter, including rollover. The 1,024-byte HZSV v3 block has a separate CRC32. Regional badge totals, the three qualifications and World Championship titles come from that record. The saved map determines the current region. A valid HZSV checksum alone cannot verify the Continue location. The inspector checks the map, layout and party bounds separately. It cannot verify every tile or story event.
+The inspector needs no ROM. It checks both rotating 14-sector generations and their counters, including rollover. The 1,024-byte HZSV v3 block has a separate CRC32. Regional badge totals, the three qualifications and World Championship titles come from that record. The saved map determines the current region. A valid HZSV checksum alone cannot verify the Continue location. The inspector checks the map, layout and party bounds separately. It cannot verify every tile or story event.
 
+- **Different save slots** — The published beta can accept a newer slot that fails the stricter development checks. Renaming a file preserves both slots and cannot force Continue to load the older one. Keep the original untouched. If the game resumes unexpected progress, quit without saving and use a known-good backup.
 - **No Continue** — Check that the emulator is loading the correct file. Some emulators use a dedicated save folder. Remove browser-added suffixes such as ` (1)` or a second extension. Import the file through the emulator if needed.
 - **Invalid or corrupt** — Use a backup or export a raw battery save. Supported lengths are 131,072 and 131,088 bytes. A damaged newer slot can leave an earlier valid save available. Verify the counter and progress before saving again.
 - **Non-Horizon Emerald or unsupported HZSV** — Renaming cannot convert the file. The inspector only offers a download for a valid Horizon v3 career.

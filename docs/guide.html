@@ -62,7 +62,7 @@
         <a class="gallery-photo" data-gallery href="images/screenshots/01-world-map.png" aria-label="Enlarge image · World Map">
           <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" fetchpriority="high" alt="World Map showing four regions, the open Stadium route and START for help">
         </a>
-        <figcaption><strong>World Map</strong> · All four regions, the Indigo League and the Stadium on the Japanese archipelago.</figcaption>
+        <figcaption><strong>World Map</strong> (development build) · All four regions, the Indigo League and the Stadium on the Japanese archipelago.</figcaption>
       </figure>
     </div>
   </section>
@@ -123,7 +123,8 @@
 
         <section id="emulator" aria-labelledby="emulator-title">
           <h2 id="emulator-title">Emulator and saves</h2>
-          <p>In the <a href="patcher.html">Web Patcher</a> or the <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html">offline HTML download</a>, select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum. Choose <strong>Build my GBA game</strong> and download the verified 32 MiB .gba.</p>
+          <p>Select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum. In the <a href="patcher.html">Web Patcher</a>, choose <strong>Build my GBA game</strong> and then <strong>Download verified .gba</strong> (32 MiB). The updated standalone template on the development branch uses the same buttons.</p>
+          <p>The <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html">beta-3.0.0 offline download</a> includes the patch. Choose <strong>Assemble ROM</strong>, then <strong>Download pokemon-horizon-world-champion-beta-3.0.0.gba</strong>. The German setting translates diagnostics only.</p>
           <p>Open the .gba file in standalone mGBA (tested) and choose <strong>New Game</strong> for a fresh start. You can also import the file into Delta on iOS or use the mGBA core in RetroArch.</p>
           <p>In mGBA, let the emulator detect the save hardware and enable the real-time clock (RTC) for day and night. If your emulator or flashcart needs an override, choose <strong>FLASH1M (128 KiB)</strong>. VBA-M also offers RTC and flash-size overrides.</p>
           <h3 id="save-upgrade">Save upgrade checklist</h3>
@@ -131,7 +132,7 @@
           <ol class="checklist">
             <li><strong>Save in-game</strong> with START → SAVE. Close the emulator.</li>
             <li><strong>Back up the original</strong> .sav or .srm outside the save folder. Emulator save states cannot transfer a career.</li>
-            <li><a href="patcher.html#saves">Inspect and copy the save</a>. Download the unchanged copy as <code>pokemon-horizon-world-champion-beta-3.0.0.sav</code>.</li>
+            <li>For the latest safety checks, use the <a href="patcher.html#saves">Web Patcher’s save inspector</a> even if you patched offline. Download the unchanged copy as <code>pokemon-horizon-world-champion-beta-3.0.0.sav</code>.</li>
             <li><strong>Import the copy</strong> or place it in the emulator’s save folder with the same basename as the .gba.</li>
             <li>Choose <strong>Continue</strong>. Check your party and badges before saving again. Keep the backup for the older version.</li>
           </ol>
@@ -150,7 +151,6 @@
         <section id="travel" aria-labelledby="travel-title">
           <h2 id="travel-title">Travel and maps</h2>
           <p><strong>Regional music.</strong> The public beta includes 31 regional tracks. The development build covers all 634 maps with 168 authentic tracks (63 for Johto and 105 for Sinnoh). Listen for the night arrangement in Jubilife and the Sinnoh Gym Leader battle theme. Visit New Bark, Ecruteak and Goldenrod in Johto. In Sinnoh, listen as you travel through Twinleaf, Jubilife, Hearthome and Snowpoint, then climb Mt. Coronet.</p>
-          <p>Visit five new outdoor Fly stops. Look for Mt. Silver, the Fight, Survival and Resort Areas and the north side of the Sinnoh League. The southern entrance alone leaves the northern stop locked.</p>
           <ul>
           <li><strong>Ferries.</strong> After four total badges, get the Travel Pass from your home professor. Ferries run from Olivine, Vermilion, Slateport and Canalave. Your first crossing leads into the destination’s opening story. Speak to the harbor attendant once you reach the harbor so later ferries can drop you there. A guest-house host can help you return to a region you have already reached while a local route is closed.</li>
           <li><strong>Magnet Train.</strong> The train runs both ways between Goldenrod and Saffron. After repairing Kanto’s Power Plant, bring Copycat a Poké Doll from the Celadon Department Store for the separate Train Pass.</li>
@@ -175,6 +175,7 @@
               <li><strong>Hoenn.</strong> Meet Birch as a visiting trainer. From Rustboro, cross to Dewford and Slateport. Continue through Mauville and Lavaridge, return to Norman in Petalburg, then head through Fortree to the coast. Follow Magma and Aqua, use Dive to reach the Seafloor Cavern, resolve the Sootopolis crisis and challenge Wallace at Ever Grande.</li>
               <li><strong>Sinnoh.</strong> Start at Twinleaf and Lake Verity. Visit Rowan, then head through Jubilife to Oreburgh. Free the Valley Windworks, reach Eterna and follow Galactic through the lakes and Veilstone HQ. Climb Mt. Coronet to Spear Pillar. Follow Cynthia through the Distortion World, report to Rowan in Sandgem and finish Sunyshore and the League. After Cynthia, explore Route 224 and sail from Snowpoint to the Battle Zone and Routes 225–230.</li>
             </ul>
+            <p>Five outdoor Fly stops reward exploration. In Johto, reach Mt. Silver through the 16-badge gate. In Sinnoh, visit the Fight, Survival and Resort Areas and the north side of the Pokémon League. The southern entrance alone leaves the northern stop locked.</p>
           </details>
         </section>
 
@@ -203,7 +204,7 @@
               </tbody>
             </table>
           </div>
-          <p>A dash means there is no local badge for that action. On shared Johto–Kanto border maps, including Routes 26–28, Tohjo Falls, Victory Road and Indigo Plateau, either region’s eligible badge works. Johto’s Rising Badge also authorizes Rock Climb there. On ordinary Johto maps, Rock Climb requires Kanto’s Earth Badge. You still need to obtain Rock Climb. The 16-badge gate to Mt. Silver is separate.</p>
+          <p>A dash means there is no local badge for that action. On shared Johto–Kanto border maps, including Routes 26–28, Tohjo Falls, Victory Road and Indigo Plateau, either region’s eligible badge works. Johto’s Rising Badge also authorizes Rock Climb there. On ordinary Johto maps, Rock Climb requires Kanto’s Earth Badge. You still need to obtain Rock Climb.</p>
           <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/decisions.md#d022-eleven-team-slot-free-unified-field-actions">Field-action rules (D022)</a></p>
         </section>
 
@@ -338,7 +339,7 @@
               <a class="gallery-photo" data-gallery href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Enlarge image · 32-Badge Trainer Card">
                 <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Expert Trainer Card with 32 badges, three qualifications and target level 86">
               </a>
-              <figcaption><strong>32-Badge Trainer Card</strong> · On Expert, the target level is 86 with all three seals. Exp. Share is on.</figcaption>
+              <figcaption><strong>32-Badge Trainer Card</strong> (development build) · On Expert, the target level is 86 with all three seals. Exp. Share is on.</figcaption>
             </figure>
             <figure class="guide-photo">
               <a class="gallery-photo" data-gallery href="images/screenshots/02-world-stadium-plaza.png" aria-label="Enlarge image · World Stadium Plaza">

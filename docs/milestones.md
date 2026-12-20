@@ -1,6 +1,8 @@
 # Development milestones
 
-> **[beta-3.0.0 · Public Beta candidate](gba-beta-3-0-0-release-evidence.md)** · 2026-12-18. The linked ROM uses 22,392,128 bytes. SaveBlock1 retains 1,728 bytes of headroom. Publication awaits owner approval.
+> **[Published Public Beta · beta-3.0.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0)** · Tagged 2026-12-20. The linked ROM uses 22,392,128 bytes. SaveBlock1 retains 1,728 bytes of headroom.
+>
+> **Historical release candidate · 2026-12-18.** The [verification record](gba-beta-3-0-0-release-evidence.md) describes the candidate while it was awaiting publication approval.
 >
 > **Previous releases.** Active development runs on **`pokeemerald-expansion` 1.17.2 (GBA)** under [decisions D021](decisions.md#d021-migrate-to-pokeemerald-expansion-1172-gba-base-option-2a), [D024](decisions.md#d024-native-handcrafted-gba-overhaul-for-johto-m55g-and-sinnoh-m55h), [D025](decisions.md#d025-full-authentic-regional-storytelling-living-worlds-and-player-first-v110-quality-bar-option-a) & [D026](decisions.md#d026-complete-4-region-world-expansion-floor-protected-legendary-scaling-non-missable-respawn-and-100-m9-visual-sign-off-m9m11). **`v1.1.0` (`M8.1`–`M8.6`) was the previous stable milestone** (`855ff8f`, **20.11 MiB / 30 MiB** linked ROM, **1,728 B** `SaveBlock1` headroom). **M9.1–M9.7**, **M10.0–M10.5**, **M12.1–M12.3**, **M13.1–M13.3**, **M14.1–M14.3**, **M15.1–M15.3**, **M16.1–M16.8** and **M17.1–M17.4** were packaged as the **`alpha-2.2.0` Public Alpha** (`1b5448ee…` / `34931048…`, **21.13 MiB / 30 MiB** linked ROM, **1,728 B** `SaveBlock1` headroom). See the [M13 engineering record](gba-m13-playtest-polish-evidence.md), [M14 trainers, residents and PT4-05](gba-m14-donor-parity-evidence.md), [M15 ground items and Itemfinder](gba-m15-donor-items-evidence.md) and [alpha-2.2.0 release verification](gba-alpha-2-2-0-release-evidence.md).
 >
@@ -142,7 +144,7 @@
 > **[alpha-2.2.0 Public Alpha](gba-alpha-2-2-0-release-evidence.md)** · Two local builds and offline Docker reproduce the same ROM and ELF. Both Platinum editions reconstruct the same game with all four decoders. Native Save and cold Continue cover the new ROM and an alpha-2.1.0 save.
 
 > **Next milestones** · [D026](decisions.md#d026-complete-4-region-world-expansion-floor-protected-legendary-scaling-non-missable-respawn-and-100-m9-visual-sign-off-m9m11) · [World expansion plan](gba-m9-m11-world-expansion-plan.md)
-> - The public beta awaits owner approval. The full four-region human playthrough remains open.
+> - The 2026-12-18 release candidate was awaiting approval at the time. The [beta-3.0.0 tag](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0) is now published. The full four-region human playthrough remains open.
 
 ## Engineering references
 
