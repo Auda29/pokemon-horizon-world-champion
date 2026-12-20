@@ -9,18 +9,21 @@ from ds_to_gba.dungeons_m165 import FINAL, RIFT
 from gba_m2b_verify import unpack_mon
 from gba_m3_verify import A, DOWN, UP
 from gba_m4_kanto_verify import symbols
-from gba_m5_verify import GRAND, HALL, HOENN, LOBBY, STATE, dialogue_bytes, encoded
+from gba_m5_verify import GRAND, HALL, HOENN, LOBBY, STATE, dialogue_bytes, dialogue_lines, encoded
 from gba_m8_verify import KANTO_1F, no_fade, picture
-from gba_m9_verify import load_bundle, read, require
+from gba_m9_verify import load_bundle, read, require, travel, walk_portal
 from gba_m15_verify import fill
 from gba_m86_verify import cartridge, script_text, text_width
 from gba_m94a_verify import progress
-from gba_m95_verify import GIRATINA
+from gba_m95_verify import GAME_CLEAR, GIRATINA
 from gba_m132_verify import passed
 from gba_m161_verify import save
 from gba_m162_verify import checkpoint
 from gba_m167_verify import Finale, prepare
-from gba_save_restart_test import FLASH_BYTES, Game as Restart
+from gba_m186_verify import FERRIES, actor, arrive, interact
+from gba_m56_playtest import _set_hzsv_badges
+from gba_m84_verify import set_flags
+from gba_save_restart_test import FLASH_BYTES, HZSV_OFFSET, Game as Restart
 
 
 def audit(ids, maps):
@@ -29,7 +32,7 @@ def audit(ids, maps):
     for label, fragments in {
         "HorizonM93_SilverAward": ("LUGIA", warning),
         "HorizonM93_WingsDirections": ("SILVER WING", "LUGIA", warning),
-        "HorizonM186_MeteorText": ("Birth Island", "DEOXYS", warning),
+        "HorizonM186_MeteorText": ("Birth Island", "DEOXYS", dialogue_bytes("Lv. ") + b"\xfd\x02"),
         "HorizonKanto_Text_CaveGuard": ("MEWTWO", warning),
         "HorizonKanto_Text_CaveGuardOpen": ("MEWTWO", warning),
         "HorizonWorld_RulesText": ("held items", "status", "hazards", "switching"),
@@ -81,6 +84,43 @@ def pallet(g, out):
         passed("Pallet re-entry and exit", x, 8)
 
 
+def deoxys(g, reset):
+    """Compare the expanded pre-sailing warning to the actual enemy at both ends of Model B."""
+    key, back, enter, _ = FERRIES["Deoxys"]
+    dock = actor(g, back)["map"]
+    row = actor(g, "Deoxys")
+    widths = g.gba.read(g.symbols["gFontNormalLatinGlyphWidths"], 256)
+    for badges, seals, levels in (([0, 0, 255, 0], 2, (67, 70, 74, 78)), ([255]*4, 7, (81, 84, 88, 92))):
+        for mode, expected in zip((1, 0, 2, 3), levels):
+            reset()
+            _set_hzsv_badges(g, badges)
+            g.set_qualifications(seals)
+            set_flags(g, [GAME_CLEAR], True)
+            g.write(g.blocks()[0] + HZSV_OFFSET + 406, bytes([mode]))
+            interact(g, key)
+            g.wait(lambda: g.task("Task_HandleYesNoInput") is not None, "Birth Island passage", 2400, A)
+            message = g.gba.read(g.symbols["gStringVar4"], 256).split(b"\xff")[0]
+            width = max(sum(widths[glyph] for glyph in line) for line in dialogue_lines(message))
+            require(0 < width <= 208, ("Expanded Birth Island warning", mode, width))
+            require(dialogue_bytes("DEOXYS awaits at Lv. ") + encoded(str(expected)) + b"\xab" in message,
+                    ("Deoxys warning", mode, expected, message))
+            require(g.badges() == badges and g.record()[13] == seals, "Deoxys progress changed")
+            g.yes(key)
+            arrive(g, dock)
+            walk_portal(g, g.maps, dock, row["map"], point=enter,
+                        inactive_coords=[r[:2] for r in g.maps.rows(dock)[2]])
+            travel(g, g.maps, adjacent=tuple(row["position"]))
+            g.gba.press(A)
+            g.wait(lambda: g.callback("CB2_InitBattle"), "Deoxys battle", 4000, A)
+            g.wait(lambda: g.read("gBattle_BG0_Y", 16) == 160, "Deoxys action menu", 6000, A)
+            enemy = g.party(0, enemy=True)
+            require((unpack_mon(enemy)[5], enemy[84]) == (g.symbols["SPECIES_DEOXYS"], expected),
+                    ("Deoxys encounter", mode, enemy[84], expected))
+            passed("Birth Island preview and battle", "1 seal" if seals == 2 else "3 seals",
+                   "mode", mode, "Lv.", expected, "width", width, "px")
+    reset()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path, required=True)
@@ -95,6 +135,7 @@ def main():
         with cartridge(rom, ids, args.out, "m185", Finale) as (g, shot, private):
             prepare(g, shot, maps, receipt["conversion"]["m5_world"], out)
             reset = checkpoint(g)
+            deoxys(g, reset)
             progress(g, 159, 174, 175, 192, 193, 194, 195, 200)
             g.place(GIRATINA, 12, 11, UP)
             battle(g, RIFT, "distortion-battle", args.out)

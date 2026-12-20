@@ -17,6 +17,7 @@
 #include "constants/layouts.h"
 #include "constants/maps.h"
 #include "constants/opponents.h"
+#include "constants/songs.h"
 #include "data.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -33,6 +34,7 @@
 #include "horizon_gba_world.h"
 #include "item.h"
 #include "load_save.h"
+#include "m4a.h"
 #include "menu.h"
 #include "move.h"
 #include "new_game.h"
@@ -1020,6 +1022,148 @@ TEST("Horizon M9.7: SELECT clears only when the registered quest key retires")
     }
 }
 
+TEST("Horizon M18.2: Continue checks signed player coordinates against the selected layout")
+{
+    NewGameInitData();
+    struct SaveBlock1 *save = gSaveBlock1Ptr;
+    const u8 *chunk = (const u8 *)save;
+    save->continueGameWarp = save->dynamicWarp = save->escapeWarp = save->lastHealLocation = (struct WarpData){0};
+    save->mapView[0] = 0x3001;
+    const struct { u8 group, number; u16 layout; s16 width, height; } cases[] = {
+        {0, 9, 10, 20, 20}, {77, 11, 827, 20, 20}, {77, 12, 828, 20, 20},
+        {77, 11, 958, 14, 9}, {77, 12, 959, 14, 10},
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(cases); i++)
+    {
+        save->location = (struct WarpData){.mapGroup = cases[i].group, .mapNum = cases[i].number};
+        save->mapLayoutId = cases[i].layout;
+        s16 w = cases[i].width, h = cases[i].height;
+        save->pos = (struct Coords16){0, 0};
+        EXPECT(HorizonM5_ValidContinue(chunk));
+        save->pos = (struct Coords16){w-1, h-1};
+        EXPECT(HorizonM5_ValidContinue(chunk));
+        save->pos.x = w;
+        EXPECT(!HorizonM5_ValidContinue(chunk));
+        save->pos.x = -1;
+        EXPECT(!HorizonM5_ValidContinue(chunk));
+        save->pos = (struct Coords16){w-1, h};
+        EXPECT(!HorizonM5_ValidContinue(chunk));
+        save->pos.y = -1;
+        EXPECT(!HorizonM5_ValidContinue(chunk));
+    }
+    EXPECT_EQ(save->mapView[0], 0x3001);
+    NewGameInitData();
+}
+
+TEST("Horizon M18.2: retired Pallet tiles are repaired only after slot selection")
+{
+    NewGameInitData();
+    struct SaveBlock1 *save = gSaveBlock1Ptr;
+    save->continueGameWarp = save->dynamicWarp = save->escapeWarp = save->lastHealLocation = (struct WarpData){0};
+    const struct { u16 map; struct Coords16 old, landing, invalid; } cases[] = {
+        {MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_2F, {6, 10}, {7, 3}, {7, 9}},
+        {MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_1F, {12, 10}, {5, 7}, {12, 13}},
+        {MAP_PALLET_TOWN, {10, 20}, {6, 15}, {10, 25}},
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(cases); i++)
+    {
+        u8 group = MAP_GROUP(cases[i].map), number = MAP_NUM(cases[i].map);
+        save->location = (struct WarpData){.mapGroup = group, .mapNum = number};
+        save->mapLayoutId = Overworld_GetMapHeaderByGroupAndId(group, number)->mapLayoutId;
+        save->pos = cases[i].invalid;
+        EXPECT(!HorizonM5_ValidContinue((const u8 *)save));
+        save->pos = cases[i].old;
+        EXPECT(HorizonM5_ValidContinue((const u8 *)save));
+        EXPECT_EQ(save->pos.x, cases[i].old.x);
+        EXPECT_EQ(save->pos.y, cases[i].old.y);
+        EXPECT(HorizonM5_RepairPalletPosition());
+        EXPECT_EQ(save->pos.x, cases[i].landing.x);
+        EXPECT_EQ(save->pos.y, cases[i].landing.y);
+        EXPECT(!HorizonM5_RepairPalletPosition());
+        save->pos = cases[i].old;
+        const u16 badLayouts[] = {0, 451, 0xFFFF};
+        for (u32 j = 0; j < ARRAY_COUNT(badLayouts); j++)
+        {
+            save->mapLayoutId = badLayouts[j];
+            EXPECT(!HorizonM5_RepairPalletPosition());
+            EXPECT_EQ(save->pos.x, cases[i].old.x);
+            EXPECT_EQ(save->pos.y, cases[i].old.y);
+        }
+    }
+    NewGameInitData();
+}
+
+TEST("Horizon M18.2: restored music accepts only BGM entries and supported map tokens")
+{
+    NewGameInitData();
+    const u16 valid[] = {0, MUS_NONE, MUS_ROUTE118, MUS_CYCLING, MUS_RG_CYCLING,
+                         MUS_FOLLOW_ME, MUS_RG_TEACHY_TV_MENU, 777};
+    const u16 invalid[] = {SE_USE_ITEM, 349, MUS_LEVEL_UP, FIRST_PHONEME_SONG, LAST_PHONEME_SONG,
+                           778, 0xBEEF, 0xFFFE};
+    EXPECT_EQ(HORIZON_SONG_COUNT, 778);
+    for (u32 i = 0; i < ARRAY_COUNT(valid); i++)
+    {
+        gSaveBlock1Ptr->savedMusic = valid[i];
+        HorizonM5_ValidateSavedMusic();
+        EXPECT_EQ(gSaveBlock1Ptr->savedMusic, valid[i]);
+    }
+    for (u16 music = 610; music < HORIZON_SONG_COUNT; music++)
+    {
+        gSaveBlock1Ptr->savedMusic = music;
+        HorizonM5_ValidateSavedMusic();
+        EXPECT_EQ(gSaveBlock1Ptr->savedMusic, music);
+    }
+    for (u32 i = 0; i < ARRAY_COUNT(invalid); i++)
+    {
+        gSaveBlock1Ptr->savedMusic = invalid[i];
+        HorizonM5_ValidateSavedMusic();
+        EXPECT_EQ(gSaveBlock1Ptr->savedMusic, 0);
+    }
+    m4aSoundInit();
+    m4aSongNumStart(778);
+    EXPECT(gMPlayInfo_BGM.songHeader == gSongTable[MUS_DUMMY].header);
+    m4aSongNumStart(0xBEEF);
+    EXPECT(gMPlayInfo_BGM.songHeader == gSongTable[MUS_DUMMY].header);
+}
+
+TEST("Horizon M18.9: retiring the sixth Direct Sound voice detaches a cry and preserves a lower effect")
+{
+    m4aSoundInit();
+    // Pin the owner's chain between mixer ticks so channel allocation
+    // cannot vary with the emulator's VBlank timing.
+    u16 ime = REG_IME;
+    REG_IME = 0;
+    struct SoundChannel *upper = &gSoundInfo.chans[5], *lower = &gSoundInfo.chans[4];
+    struct MusicPlayerInfo *cry = &gPokemonCryMusicPlayers[0];
+    struct MusicPlayerTrack *effect = gMPlayInfo_SE1.tracks;
+    m4aSongNumStart(MUS_HORIZON_NEW_BARK);
+    EXPECT_EQ(gSoundInfo.maxChans, 6);
+    *upper = (struct SoundChannel){.track = cry->tracks, .statusFlags = SOUND_CHANNEL_SF_ENV_SUSTAIN};
+    cry->tracks->chan = upper;
+    EXPECT(IsPokemonCryPlaying(cry));
+    m4aSongNumStart(MUS_ROUTE101);
+    EXPECT_EQ(gSoundInfo.maxChans, 5);
+    EXPECT_EQ(gSoundInfo.ident, ID_NUMBER);
+    EXPECT(!IsPokemonCryPlaying(cry));
+    EXPECT(!upper->track && !cry->tracks->chan && !upper->statusFlags);
+
+    m4aSongNumStart(MUS_HORIZON_NEW_BARK);
+    *upper = (struct SoundChannel){.track = effect, .statusFlags = SOUND_CHANNEL_SF_ENV_SUSTAIN,
+                                   .nextChannelPointer = lower};
+    *lower = (struct SoundChannel){.track = effect, .statusFlags = SOUND_CHANNEL_SF_ENV_SUSTAIN,
+                                   .prevChannelPointer = upper};
+    effect->chan = upper;
+    m4aSongNumStart(MUS_ROUTE101);
+    EXPECT(!upper->track && !upper->statusFlags);
+    EXPECT(effect->chan == lower && lower->track == effect && !lower->prevChannelPointer);
+    EXPECT_EQ(lower->statusFlags, SOUND_CHANNEL_SF_ENV_SUSTAIN);
+    EXPECT_EQ(gSoundInfo.ident, ID_NUMBER);
+    RealClearChain(lower);
+    lower->statusFlags = 0;
+    REG_IME = ime;
+    m4aSoundInit();
+}
+
 TEST("Horizon M18.2: Continue only accepts matching layouts, safe warps and bounded parties")
 {
     NewGameInitData();
@@ -1034,6 +1178,7 @@ TEST("Horizon M18.2: Continue only accepts matching layouts, safe warps and boun
     save->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM),
                                        .mapNum = MAP_NUM(MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM)};
     save->mapLayoutId = LAYOUT_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM;
+    save->pos = (struct Coords16){1, 1};
     save->playerPartyCount = 0;
     EXPECT(HorizonM5_ValidContinue(chunk));
     save->mapLayoutId = LAYOUT_SHOAL_CAVE_HIGH_TIDE_ENTRANCE_ROOM;

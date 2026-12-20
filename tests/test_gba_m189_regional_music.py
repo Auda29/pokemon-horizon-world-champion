@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from tools.ds_to_gba import nitro_m189 as nitro, regional_bgm_m5 as bgm, regional_music_m189 as music
-from tools.gba_m189_music_verify import battle_intro, budgets, has_voice, track_position
+from tools.gba_m189_music_verify import battle_intro, budgets, decode_part, has_voice, observe_controls, track_position
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / ".local/pokeemerald-expansion"
@@ -53,8 +53,10 @@ def loop_ticks(asm, name, count):
 class RegionalSoundtrack(unittest.TestCase):
     def test_expanded_score_preserves_integrated_ram_and_save_budgets(self):
         measured = json.loads((ROOT / "config/release-beta-3.0.0.json").read_text())["measured"]
-        measured.update(ewram_used_bytes=223766, iwram_used_bytes=27984)
+        measured.update(ewram_used_bytes=223774, iwram_used_bytes=27996)
         budgets(measured)
+        budgets({**measured, "ewram_used_bytes": measured["ewram_used_bytes"] - 4,
+                 "iwram_used_bytes": measured["iwram_used_bytes"] - 4})
         for key in ("ewram_used_bytes", "iwram_used_bytes", "save_block1_bytes", "save_block2_bytes",
                     "save_block3_bytes", "hzsv_v3_bytes", "save_block1_headroom_after_hzsv_bytes"):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
@@ -72,7 +74,7 @@ class RegionalSoundtrack(unittest.TestCase):
         self.assertEqual(music.SONGS["MUS_HORIZON_ROUTE216"], 631)
         self.assertEqual(music.SONGS["MUS_HORIZON_HALL_OF_ORIGIN"], 640)
         self.assertEqual(len(music.FOLDS), 49)
-        self.assertEqual(len(music.PLATINUM), 54)
+        self.assertEqual(len(music.PLATINUM), 56)
         self.assertEqual(len([s for s in music.SONGS if s.endswith("_NIGHT")]), 25)
         for stem, sequence in (("pl_vs_sinnoh_gym", "BATTLE_GYM_LEADER"), ("pl_vs_giratina", "BATTLE_GIRATINA"),
                                ("pl_distortion_world", "SEQ_PL_D_GIRATINA")):
@@ -119,6 +121,60 @@ class RegionalSoundtrack(unittest.TestCase):
         self.assertIn((0, b"\xc0\0"), rows)
         self.assertIn((0, b"\xb0\x07\x20"), rows)
         self.assertNotIn((0, part[0][1]), rows)
+
+    def test_fade_to_zero_resets_expression_and_other_loop_controls(self):
+        part = [(0, b"\xb0\x07\x64"), (2, b"\xb0\x0b\x40"), (3, b"\xb0\x0a\x2c"),
+                (24, b"\x90\x3c\x60"), (44, b"\x80\x3c\x00"), (45, b"\xb0\x0b\x00"),
+                (46, b"\xb0\x0a\x50"), (46, b"\xb0\x01\x40"), (47, b"\xe0\x00\x50")]
+        rendered = music.render_part("dpp", [(0, part)], 24, 48, 0)
+        boundary = [msg for tick, msg in rendered if tick == 24]
+        self.assertEqual(boundary[:4], [b"\xb0\x07\x32", b"\xb0\x0a\x2c", b"\xb0\x01\x00", b"\xe0\x00\x40"])
+        self.assertEqual(boundary[-1], part[3][1])
+        self.assertIn((45, b"\xb0\x07\x00"), rendered)
+
+    def test_loop_at_zero_has_explicit_defaults_and_keeps_boundary_events(self):
+        notes = [(0, b"\x90\x3c\x60"), (24, b"\x80\x3c\0"), (47, b"\xb0\x07\0")]
+        rows = music.render_part("dpp", [(0, notes)], 0, 48, 0)
+        self.assertEqual(rows[0], (0, b"\xb0\x07\x7f"))
+        cc = [(0, b"\xb0\x07\x50"), (0, b"\xb0\x0b\x40"), (0, b"\xb0\x0a\x30")]
+        rows = music.render_part("dpp", [(0, cc + notes)], 0, 48, 0)
+        self.assertEqual([msg for tick, msg in rows if tick == 0 and msg[0] == 176],
+                         [cc[0][1], b"\xb0\x07\x28", cc[2][1]])
+
+    def test_linked_repeat_detects_missing_vol_and_changed_pan_bend_mod_or_tempo(self):
+        def decode(boundary, tail):
+            # One two-tick phrase with an end fade, followed by a real
+            # GOTO back to its tick-zero controller commands.
+            start = 0x08000000
+            body = bytes([*boundary, 0xD0, 60, 90, 0x81, *tail, 0x81]) + struct.pack("<BI", 0xB2, start)
+            return decode_part(body, tuple(range(49)), start, start, start+len(body), 0, 2, "fixture")
+
+        attacks, _, _ = decode([0xBE, 90], [0xBE, 0])
+        self.assertEqual((len(attacks), attacks[0][:4]), (1, (0, 60, 90, 1)))
+        with self.assertRaisesRegex(ValueError, "first attack precedes loop VOL"):
+            decode([], [0xBE, 0])
+        for command in (0xBF, 0xC0, 0xC4, 0xBB):
+            with self.subTest(command=command):
+                with self.assertRaisesRegex(ValueError, "attack at"):
+                    decode([0xBE, 90], [command, 15])
+                decode([0xBE, 90, command, 64], [command, 15])
+
+    def test_oreburgh_and_floaroma_live_regression_ticks(self):
+        game = Mock()
+        controls = (75, 0, 90, 64, 64, 2, 22, 0, 0, 0, 64)
+        reference = [([0], [controls])]*8
+        for number, length in ((686, 5952), (687, 6144)):
+            with self.subTest(number=number), patch("tools.gba_m189_music_verify.live_controls",
+                                                     return_value=controls[1:]):
+                snapshots = {}
+                previous = [None]*8
+                game.read.side_effect = lambda name, *args: 150 if name == "gMPlayInfo_BGM" else 90
+                for tick in (220, 5500, 220+length, 5500+length):
+                    observe_controls(game, number, tick, 0, length, reference, previous, snapshots)
+                self.assertEqual(len(snapshots), 4)
+                game.read.side_effect = lambda *args: 0
+                with self.assertRaisesRegex(ValueError, "volume dropout"):
+                    observe_controls(game, number, 5500+length, 0, length, reference, previous, snapshots)
 
     def test_live_one_bar_loop_can_keep_the_same_outer_cursor(self):
         # Legend Appears ends with either W96 or a call to a single bar.
@@ -206,7 +262,7 @@ class RegionalSoundtrack(unittest.TestCase):
             return [(0, b"\xc0\x00"), (start, b"\x90\x3c\x50"), (end, b"\x80\x3c\x00")]
 
         part = music.render_part("hg", [(0, phrase(0, 120)), (1, phrase(60, 180))], 0, 240, 0)
-        self.assertEqual([(t, m[0]) for t, m in part if m[0] != 192],
+        self.assertEqual([(t, m[0]) for t, m in part if m[0] >> 4 in (8, 9)],
                          [(0, 144), (60, 128), (60, 144), (180, 128)])
 
     def test_instrument_changes_respect_native_tick_resolution(self):
@@ -282,7 +338,9 @@ class RegionalSoundtrack(unittest.TestCase):
             # skipped phrase changing both the receipt and generated MIDI.
             for name, original, loop in (("vs_sinnoh_gym", 9, [1920, 13248]),
                                          ("vs_giratina", 11, [1536, 16896]),
-                                         ("distortion_world", 10, [5952, 13440])):
+                                         ("distortion_world", 10, [5952, 13440]),
+                                         ("pastoria", 10, [192, 3456]),
+                                         ("sandgem", 9, [384, 5184])):
                 row = rows["mus_horizon_" + name]
                 self.assertEqual((row["division"], row["original"], row["tracks"], row["loop"]),
                                  (48, original, min(original, 10), loop))
@@ -331,4 +389,9 @@ class RegionalSoundtrack(unittest.TestCase):
                     self.assertTrue(tempos and all(1 <= t // 2 <= 255 for t in tempos))
                     voices = [int(p) for p in re.findall(r"VOICE\s*,\s*(\d+)", asm)]
                     self.assertTrue(voices and max(voices) < 128)
+                    if name in ("mus_horizon_sandgem", "mus_horizon_pastoria"):
+                        # MIXED dispatches drum keys to RS and FRLG. It is not a third kit.
+                        self.assertEqual((row["id"], Path(row["path"]).stem, len(set(voices) - {music.MIXED})),
+                                         (684, "SEQ_TOWN02_D", 9) if name.endswith("sandgem")
+                                         else (688, "SEQ_CITY06_D", 11))
                     self.assertIn("voicegroup_horizon_gm", asm)

@@ -46,7 +46,7 @@ JOHTO = {
     "bell_tower": "TinTower BellchimeTrail",
     "lighthouse": "OlivineLighthouse MtSilver",
     "team_rocket_hq": "RocketHQ",
-    "johto_victory_road": "VictoryRoad MtSilver_Outside",
+    "johto_victory_road": "VictoryRoad",
     "johto_hall_of_fame": "IndigoPlateau_HallOfFame",
     "pokemon_league": "IndigoPlateau",
 }
@@ -61,23 +61,23 @@ SINNOH = {
     "jubilife_tv": "JubilifeTV",
     "oreburgh": "OreburghCity MiningMuseum",
     "eterna": "EternaCity CycleShop CelesticTown",
-    "hearthome": "HearthomeCity ForeignBuilding",
+    "hearthome": "HearthomeCity",
     "contest": "ContestHall",
     "veilstone": "VeilstoneCity",
     "sunyshore": "SunyshoreCity SunyshoreMarket VistaLighthouse",
     "canalave": "CanalaveCity CanalaveHarbor CanalaveLibrary",
     "snowpoint": "SnowpointCity",
-    "battle_hall": "FightArea_FrontierGate SurvivalArea_Battleground",
+    "battle_hall": "FightArea_FrontierGate",
     "fight_area": "FightArea SurvivalArea",
     "eterna_forest": "EternaForest SolaceonRuins FullmoonIsland SnowpointTemple Route209_LostTower",
     "old_chateau": "OldChateau TurnbackCave CanalaveCity_HarborInn NewmoonIsland",
-    "oreburgh_mine": "OreburghMine IronIsland FuegoIronworks_Building ManiacTunnel",
+    "oreburgh_mine": "OreburghMine IronIsland FuegoIronworks_Building",
     "cave": "OreburghGate RavagedPath WaywardCave MtCoronet",
     "mt_coronet": "MtCoronet_1F_TunnelRoom MtCoronet_Outside MtCoronet_4F MtCoronet_5F MtCoronet_6F MtCoronet_7F",
     "stark_mountain": "StarkMountain",
     "lake_caverns": "VerityCavern AcuityCavern ValorCavern",
     "galactic_lobby": "TeamGalacticEternaBuilding GalacticHQ_1F ValleyWindworks_Building LakeValorDrained",
-    "galactic_hq": "GalacticHQ VeilstoneCity_GalacticWarehouse",
+    "galactic_hq": "GalacticHQ",
     "galactic_control": "GalacticHQ_ControlRoom GalacticHQ_Laboratory",
     "sinnoh_victory_road": "VictoryRoad",
     "sinnoh_hall_of_fame": "PokemonLeague_HallOfFame PokemonLeague_HallwayToHallOfFame",
@@ -118,9 +118,22 @@ THEMES = {region: sorted(((compact(area), "MUS_HORIZON_" + song.upper())
                          key=lambda row: -len(row[0]))
           for region, areas in (("Johto", JOHTO), ("Sinnoh", SINNOH))}
 
+# Exact donor headers take precedence over facility and area families.
+LANDMARKS = {
+    ("Johto", "goldenrodcitydepartmentstoreb1f"): "MUS_HORIZON_GOLDENROD",
+    ("Johto", "mtsilveroutside"): "MUS_HORIZON_POKEMON_LEAGUE",
+    ("Johto", "mtsilversummit"): "MUS_NONE",
+    ("Sinnoh", "veilstonecitygalacticwarehouse"): "MUS_HORIZON_VEILSTONE",
+    ("Sinnoh", "maniactunnel"): "MUS_HORIZON_ETERNA_FOREST",
+    ("Sinnoh", "survivalareabattleground"): "MUS_HORIZON_FIGHT_AREA",
+    ("Sinnoh", "foreignbuilding"): "MUS_NONE",
+}
+
 
 def track_for(region, name):
     key = compact(name)
+    if (region, key) in LANDMARKS:
+        return LANDMARKS[region, key]
     if region == "Johto":
         # These labels describe services inside the League lobby, the
         # pharmacy and a souvenir shop. Their original area theme continues.
@@ -166,6 +179,8 @@ def install(tree):
     def assign(name, song):
         number = songs.get(song, 0)
         valid = SONGS.get(song) == number if song.startswith("MUS_HORIZON_") else 350 <= number <= 558
+        if song == "MUS_NONE":
+            valid = number == 0xFFFF and name in ("Johto_MtSilverSummit", "Sinnoh_FOREIGN_BUILDING")
         if song in DEFAULTS or not valid:
             raise ValueError(f"{name}: {song} is not a curated BGM")
         path = maps / name / "map.json"
@@ -178,7 +193,7 @@ def install(tree):
                 raise ValueError(f"{name}: missing or misnumbered {night}")
             data["night_music"] = night
             row.update(night_song=night, night_song_id=songs[night])
-        elif song in SONGS:
+        elif song in SONGS or song == "MUS_NONE":
             data.pop("night_music", None)
         write_json(path, data)
         return row

@@ -166,7 +166,7 @@
         </section>
         <section class="output" aria-labelledby="output-title">
           <h2 id="output-title" data-de="Spielbare ROM">Playable ROM</h2>
-          <p id="result" role="status">Choose the patch and verify the required ROMs to continue.</p>
+          <p id="result" role="status" tabindex="-1">Choose the patch and verify the required ROMs to continue.</p>
           <button type="button" class="primary" id="assemble" aria-describedby="result" data-de="GBA-Spiel erstellen" disabled>Build my GBA game</button>
           <a class="download" id="download" data-de="Geprüfte .gba herunterladen" hidden>Download verified .gba</a>
           <div class="next-step">
@@ -1015,6 +1015,34 @@ const HorizonCodecs = (() => {
   const hoennGroups = continueMaps.slice(0, 34).map(group => group.length);
   // Generated [group, map, event] triples whose landing tiles are outside the layout.
   const offMapWarpEvents = [[0,1,9],[9,9,2],[9,9,3],[26,19,0],[26,19,1],[26,20,0],[26,20,1]];
+  const alternateSizes = {"827":[20,20],"828":[20,20]};
+
+  // The published beta has the same live maps, but accepts any live layout
+  // on any map and does not check the position or secondary warps.
+  const betaLayouts = [[1,450],[452,454],[457,462],[465,465],[467,467],[473,473],[481,489],[491,523],
+    [527,527],[531,545],[554,563],[571,572],[574,578],[581,590],[592,599],[602,604],[609,613],[621,623],
+    [625,631],[665,665],[668,668],[675,678],[680,681],[710,710],[786,1435]];
+
+  // Shared BGM entries plus the 31 regional cues in the published cartridge.
+  // MUS_ROUTE118 is a field selector. Only development resolves it when restored.
+  const betaBgm = [[350,366],[373,375],[377,377],[379,386],[392,458],[461,465],[467,487],[489,528],[533,549],[551,558],[610,640]];
+
+  function validContinue(block) {
+    const data = view(block);
+    const group = block[4], number = block[5], layout = data.getUint16(0x32, true);
+    const map = continueMaps[group]?.[number];
+    if (!map || (layout !== map[0] && !map.includes(layout, 4)) || block[0x234] > 6) return false;
+    const x = data.getInt16(0, true), y = data.getInt16(2, true);
+    const [width, height] = alternateSizes[layout] ?? [map[2], map[3]];
+    if (x < 0 || y < 0 || x >= width || y >= height) {
+      // Exactly the positions repaired by HorizonM5_RepairPalletPosition.
+      const pier = group === 37 && number === 0 && (x === 10 || x === 11) && y >= 20 && y <= 24;
+      const house = group === 76 && x >= 1 && x <= 14 && y >= 3 && y <= 12 &&
+        (number === 1 || (number === 0 && !(y === 4 && x === 14) && !(y === 9 && (x === 7 || x === 8))));
+      if (!pier && !house) return false;
+    }
+    return [0x0c, 0x14, 0x1c, 0x24].every(offset => validSecondaryWarp(block, offset));
+  }
 
   function validSecondaryWarp(block, offset) {
     const group = block[offset], number = block[offset + 1], id = block[offset + 2];
@@ -1078,21 +1106,24 @@ const HorizonCodecs = (() => {
 
   function inspectSave(flash) {
     if (flash.length !== flashSize && flash.length !== flashSize + 16) return {status: "invalid", size: flash.length};
-    // CheckSaveSlot validates HZSV before GetSaveValidStatus compares counters.
-    // A newer unsupported version blocks Continue, a bad CRC permits fallback.
-    let warning;
-    const [a, b] = [0, 1].map(index => {
-      const slot = readSlot(flash, index);
-      if (!slot) return null;
-      const save = inspectSlot(slot);
-      if (save.nativeInvalid) warning = save;
-      return save.status === "invalid" ? null : save;
-    });
-    const selected = !a || (b && ((b.counter - a.counter) >>> 0) < 0x80000000) ? b : a;
-    if (selected?.status === "horizon" && warning && ((warning.counter - selected.counter) >>> 0) < 0x80000000) {
-      return {...selected, recovered: warning};
+    const slots = [0, 1].map(index => readSlot(flash, index)).filter(Boolean).map(inspectSlot);
+    // GetSaveValidStatus compares only eligible Horizon generations. A
+    // checksum-valid retail slot must never displace one, even at rollover.
+    const newer = (a, b) => ((a.counter - b.counter) >>> 0) < 0x80000000;
+    const newest = predicate => slots.filter(predicate).reduce((a, b) => !a || newer(b, a) ? b : a, null);
+    const eligible = save => save.status === "horizon" || save.status === "unsupported";
+    const selected = newest(eligible);
+    const beta = newest(save => eligible(save) || save.betaEligible);
+    const warning = newest(save => save.nativeInvalid);
+    if (!beta && !selected) return newest(save => save.status === "emerald") ?? warning ?? {status: "invalid"};
+    const result = {...(selected ?? beta)};
+    if (selected?.status === "horizon" && warning && newer(warning, selected)) result.recovered = warning;
+    if (selected !== beta) result.conflict = {beta: beta?.counter ?? null, development: selected?.counter ?? null};
+    else if (result.status === "horizon") {
+      const music = result.savedMusic;
+      if (music !== 0 && music !== 0xffff && !inRanges(music, betaBgm)) result.musicWarning = music;
     }
-    return selected ?? warning ?? {status: "invalid"};
+    return result;
   }
 
   function inspectSlot({counter, block, candidates}) {
@@ -1129,18 +1160,36 @@ const HorizonCodecs = (() => {
       total += badges[region];
     }
     const group = block[4], number = block[5], layout = view(block).getUint16(0x32, true);
-    const map = continueMaps[group]?.[number];
-    if (!map || (layout !== map[0] && !map.includes(layout, 4)) || block[0x234] > 6 ||
-        ![0x0c, 0x14, 0x1c, 0x24].every(offset => validSecondaryWarp(block, offset))) {
-      return {...invalid, nativeInvalid: true, counter, group, number, layout, party: block[0x234]};
+    if (!validContinue(block)) {
+      const betaEligible = Boolean(continueMaps[group]?.[number]) && inRanges(layout, betaLayouts) && block[0x234] <= 6;
+      return {...invalid, nativeInvalid: true, betaEligible, counter, group, number, layout, party: block[0x234]};
     }
     const extended = Boolean(record[406] || record.subarray(479, 483).some(Boolean));
     const flags = 16 + 2 * 96 + 4; // Hoenn story flags 200 and 208..215.
-    return {status: "horizon", extended, counter, crc, home: regions[record[12]], current: mapRegion(block[4], block[5]),
+    return {status: "horizon", extended, counter, crc, savedMusic: view(block).getUint16(0x2c, true),
+      home: regions[record[12]], current: mapRegion(block[4], block[5]),
       badges, total, qualifications: record[13], champion: Boolean(record[flags + 25] & 1), titles: record[flags + 26]};
   }
 
   function saveReport(save, de = false) {
+    if (save.conflict) {
+      const {beta, development} = save.conflict;
+      const choice = value => value === null ? (de ? "keinen gültigen Speicherstand" : "no eligible save") :
+        (de ? "Speicherzähler " : "save counter ") + value;
+      const choices = de ?
+        `beta-3.0.0 wählt ${choice(beta)}. Die Entwicklungsversion wählt ${choice(development)}.` :
+        `beta-3.0.0 selects ${choice(beta)}. The development build selects ${choice(development)}.`;
+      const caution = de ?
+        "Umbenennen kann die Wiederherstellung in beta-3.0.0 nicht erzwingen. Sichere das Original. Der Download bleibt unverändert." :
+        "Renaming cannot force recovery on beta-3.0.0. Back up the original. The download keeps every byte unchanged.";
+      return [choices, caution, saveReport({...save, conflict: null, unconfirmed: true}, de)].join("\n");
+    }
+    if (save.musicWarning) {
+      const warning = de ?
+        `Die Musik-ID ${save.musicWarning} ist in beta-3.0.0 keine unterstützte Hintergrundmusik. Continue ist nicht bestätigt. Der Download bleibt unverändert.` :
+        `Saved music ID ${save.musicWarning} is unsupported as background music in beta-3.0.0. Continue is unverified. The download keeps every byte unchanged.`;
+      return warning + "\n" + saveReport({...save, musicWarning: null, unconfirmed: true}, de);
+    }
     if (save.size !== undefined) {
       const size = save.size.toLocaleString(de ? "de-DE" : "en-US");
       return de ? `${size} Byte. Erwartet werden 131.072 oder 131.088 Byte. Exportiere den im Spiel gespeicherten Spielstand (.sav/.srm) aus mGBA, Delta oder RetroArch. Emulator-Savestates sind ungeeignet.` :
@@ -1152,8 +1201,8 @@ const HorizonCodecs = (() => {
     }
     if (save.nativeInvalid) {
       const details = `${save.group}:${save.number} · Layout ${save.layout} · Team ${save.party}`;
-      return (de ? "HZSV v3 intakt. Continue nicht bestätigt. Ungültige Karte, Layout-ID, Zielposition oder Teamgröße. " :
-        "HZSV v3 integrity passed. Continue unverified. Invalid map, layout ID, warp destination or party size. ") + details;
+      return (de ? "HZSV v3 intakt. Continue nicht bestätigt. Ungültige Karte, Layout-ID, Spielerposition, Zielposition oder Teamgröße. " :
+        "HZSV v3 integrity passed. Continue unverified. Invalid map, layout ID, player position, warp destination or party size. ") + details;
     }
     if (save.status === "invalid") return de ? "Ungültiger oder beschädigter Spielstand. Prüfe deine Sicherung." :
       "Invalid or corrupt save. Check your backup.";
@@ -1173,8 +1222,9 @@ const HorizonCodecs = (() => {
       ["Kanto", "Johto", "Hoenn", "Sinnoh"].map(name => name + " " + save.badges[name] + "/8").join(" · "),
       (de ? "Qualifikationen " : "Qualifications ") + qualifications.length + "/3 " + qualifications.join(", "),
       (de ? "Weltmeisterschaft · " : "World Championship · ") + progress + (de ? " · Titel " : " · Titles ") + save.titles,
-      de ? "Continue-Ort geprüft" : "Verified Continue location",
-      de ? "Kompatibel mit beta-3.0.0 über Continue" : "Compatible with beta-3.0.0 via Continue",
+      de ? "Karte, Layout, Positionsgrenzen, Warp-Ziele und Teamgröße geprüft." :
+        "Checked map, layout, position bounds, warp destinations and party size.",
+      ...(save.unconfirmed ? [] : [de ? "Kompatibel mit beta-3.0.0 über Continue" : "Compatible with beta-3.0.0 via Continue"]),
       ...(save.extended ? [de ? "Enthält Beta-Daten. Bewahre die Sicherung für ältere Versionen auf." :
         "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
   }
@@ -1202,8 +1252,8 @@ const HorizonCodecs = (() => {
         const save = bytes ? inspectSave(bytes) : {status: "invalid", size: file.size};
         lastSave = save;
         report.textContent = saveReport(save, isGerman());
-        report.dataset.state = save.status === "horizon" ? "ok" : "error";
-        if (save.status === "horizon") {
+        report.dataset.state = save.status === "horizon" && !save.conflict && !save.musicWarning ? "ok" : "error";
+        if (save.status === "horizon" || save.conflict) {
           link.href = URL.createObjectURL(new Blob([bytes], {type: "application/octet-stream"}));
           link.download = filename.replace(/\.gba$/, ".sav");
           link.hidden = false;
@@ -1289,6 +1339,7 @@ const roms = new Map();
 let mode = "hzmp";
 let working = false;
 let downloadUrl;
+let buildError;
 
 function status(element, message, state = "") {
   element.textContent = message;
@@ -1342,6 +1393,7 @@ function updateReady() {
 }
 
 function changed() {
+  buildError = undefined;
   clearDownload();
   status(result, updateReady() ? translate("Ready to build and verify your game.", "Dein Spiel kann jetzt erstellt und geprüft werden.") :
     patches.has(mode) ? translate("Verify the required ROMs to continue.", "Wähle die benötigten ROMs zur Prüfung aus.") :
@@ -1407,7 +1459,10 @@ function updateMode(keepDownload = false) {
   if (!file && mode === "hzmp" && embeddedError) status(patchStatus, diagnostic(embeddedError), "error");
   else if (file && file === includedPatch) status(patchStatus, translate("Included", "Enthalten"), "ok");
   else status(patchStatus, file ? file.name : translate("Drop a patch here or choose a file.", "Lege hier einen Patch ab oder wähle eine Datei."));
-  if (keepDownload && downloadUrl) {
+  if (keepDownload && buildError) {
+    updateReady();
+    status(result, diagnostic(buildError), "error");
+  } else if (keepDownload && downloadUrl) {
     updateReady();
     verifiedOutput();
   } else {
@@ -1439,6 +1494,7 @@ for (const radio of document.querySelectorAll('input[name="mode"]')) {
 assemble.addEventListener("click", async () => {
   if (working || !updateReady()) return;
   working = true;
+  buildError = undefined;
   clearDownload();
   updateReady();
   for (const input of document.querySelectorAll("input")) input.disabled = true;
@@ -1457,7 +1513,9 @@ assemble.addEventListener("click", async () => {
     verifiedOutput();
     download.focus();
   } catch (error) {
+    buildError = error;
     status(result, diagnostic(error), "error");
+    result.focus();
   } finally {
     working = false;
     for (const input of document.querySelectorAll("input")) input.disabled = false;

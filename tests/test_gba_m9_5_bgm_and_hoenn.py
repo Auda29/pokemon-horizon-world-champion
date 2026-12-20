@@ -25,7 +25,7 @@ class RegionalBgmTests(unittest.TestCase):
             ("Johto", "RuinsOfAlph_Outside", "UNION_CAVE"),
             ("Johto", "RuinsOfAlph_B1F", "RUINS_OF_ALPH"),
             ("Johto", "OlivineHarbor", "VIOLET"),
-            ("Johto", "GoldenrodCity_DepartmentStore_B1F", "POKE_MART"),
+            ("Johto", "GoldenrodCity_DepartmentStore_B1F", "GOLDENROD"),
             ("Johto", "SSAqua_RoomNE", "SS_AQUA"),
             ("Sinnoh", "HEARTHOME_CITY_GYM_LEADER_ROOM", "SINNOH_GYM"),
             ("Sinnoh", "POKEMON_LEAGUE_NORTH_POKECENTER_2F", "POKECENTER"),
@@ -35,15 +35,31 @@ class RegionalBgmTests(unittest.TestCase):
             ("Sinnoh", "ROUTE_218_GATE_TO_JUBILIFE_CITY", "ROUTE203"),
             ("Sinnoh", "ROUTE_218_GATE_TO_CANALAVE_CITY", "ROUTE203"),
             ("Sinnoh", "ROUTE_221_HOUSE", "ROUTE206"),
-            ("Sinnoh", "VEILSTONE_CITY_GALACTIC_WAREHOUSE", "GALACTIC_HQ"),
+            ("Sinnoh", "VEILSTONE_CITY_GALACTIC_WAREHOUSE", "VEILSTONE"),
             ("Sinnoh", "FlowerParadise", "FLOAROMA"),
             ("Sinnoh", "HallOfOrigin", "HALL_OF_ORIGIN"),
             ("Sinnoh", "NewmoonIsland_Forest", "OLD_CHATEAU"),
-            ("Sinnoh", "ManiacTunnel", "OREBURGH_MINE"),
+            ("Sinnoh", "ManiacTunnel", "ETERNA_FOREST"),
             ("Sinnoh", "CanalaveCity_HarborInn", "OLD_CHATEAU"),
         ):
             with self.subTest(name=name):
                 self.assertEqual(bgm.track_for(region, name), "MUS_HORIZON_" + track)
+
+    def test_landmark_day_night_pairs_and_intentional_silence(self):
+        for region, name, day, night in (
+            ("Johto", "GoldenrodCity_DepartmentStore_B1F", 614, None),
+            ("Johto", "MtSilver_Outside", 661, None),
+            ("Johto", "MtSilverSummit", 0xFFFF, None),
+            ("Sinnoh", "VEILSTONE_CITY_GALACTIC_WAREHOUSE", 689, 758),
+            ("Sinnoh", "ManiacTunnel", 693, None),
+            ("Sinnoh", "SurvivalArea_Battleground", 737, 738),
+            ("Sinnoh", "FOREIGN_BUILDING", 0xFFFF, None),
+            ("Sinnoh", "FlowerParadise", 686, 742),
+        ):
+            with self.subTest(name=name):
+                cue = bgm.track_for(region, name)
+                self.assertEqual((bgm.SONGS | {"MUS_NONE": 0xFFFF})[cue], day)
+                self.assertEqual(bgm.SONGS.get(cue + "_NIGHT"), night)
 
     def test_area_families_use_only_regional_music(self):
         for region in ("Johto", "Sinnoh"):

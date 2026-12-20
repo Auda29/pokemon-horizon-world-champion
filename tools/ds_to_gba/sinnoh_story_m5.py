@@ -363,7 +363,7 @@ class Story:
         for label in ("CampaignLoad", "CampaignEnter"):
             self.block(label + "Script", f"\tspecial {PREFIX}{label}\n\tend\n")
         self.block("StoryFull", self.say("StoryFull", "Your Bag has no room for this. Make space and come back to finish here.") + END)
-        self.block("StoryBlackout", CLEAR_CAST + "\tspecial SetCB2WhiteOut\n\twaitstate\n\tend\n")
+        self.block("StoryBlackout", CLEAR_CAST + "\tspecial SetCB2WhiteOut\n\tend\n")
         for name, text in GATE_NOTICES.items():
             label = "Gate" + name
             steps = ""

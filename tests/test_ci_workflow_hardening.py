@@ -40,23 +40,28 @@ class WorkflowTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        stem = f"pokemon-horizon-world-champion-{TAG}"
+        self.stage_release(TAG)
+
+    def stage_release(self, tag):
+        self.tag = tag
+        stem = f"pokemon-horizon-world-champion-{tag}"
         names = sorted(["horizon-patcher.html", "multirom-inputs.json", "RELEASE_NOTES.md",
-                        f"{stem}-tools.tar.gz", f"{stem}-tools.zip", f"{stem}.hzmp", f"release-{TAG}.json"])
+                        f"{stem}-tools.tar.gz", f"{stem}-tools.zip", f"{stem}.hzmp", f"release-{tag}.json"])
         digests = {name: hashlib.sha256(name.encode()).hexdigest() for name in names}
         for name in names:
             (self.root / name).write_text(name)
         sums = "".join(f"{digest}  {name}\n" for name, digest in digests.items())
         (self.root / "SHA256SUMS.txt").write_text(sums)
         self.sums = digests["SHA256SUMS.txt"] = hashlib.sha256(sums.encode()).hexdigest()
-        self.draft = {"tag_name": TAG, "draft": True, "assets": [
-            {"name": name, "digest": "sha256:" + digest, "state": "uploaded"}
-            for name, digest in reversed(digests.items())]}
+        self.draft = {"id": 41, "url": "https://api.github.com/repos/test/example/releases/41",
+                      "tag_name": tag, "draft": True, "prerelease": tag.startswith(("alpha-", "beta-")), "assets": [
+            {"id": i, "name": name, "digest": "sha256:" + digest, "state": "uploaded"}
+            for i, (name, digest) in enumerate(reversed(digests.items()), 101)]}
 
-    def publish(self, damage="", success=False, fault=""):
+    def publish(self, damage="", success=False, fault="", created=None, published=None):
         script = textwrap.dedent(RELEASE.split("\n  publish:\n")[1].split("        run: |\n")[1])
-        # Only the actual workflow can mark the stub draft published. Exercise
-        # sha256sum, loops, pipefail and the inline verifier without a token.
+        # Serve the REST resources by their immutable IDs. Unknown endpoints
+        # (including any tag-based publication) cannot mark the test a success.
         stubs = r"""
 git() {
     [[ "$1" == ls-remote ]] || return 1
@@ -64,41 +69,120 @@ git() {
     printf '%s\trefs/tags/%s\n' "$PACKAGE_SHA" "$RELEASE_TAG"
 }
 gh() {
-    case "$1 $2" in
-        "release view")
-            [[ -f created && "$4" == --json && "$5" == apiUrl && "$6" == --jq && "$7" == .apiUrl ]] || return 1
-            echo draft-api ;;
-        "release create") [[ " $* " == *" --draft "* ]] && touch created ;;
-        "api draft-api")
+    [[ "$1" == api ]] || return 1
+    local repo="repos/test/example/releases" method=GET
+    shift
+    if [[ "$1" == --method ]]; then method=$2; shift 2; fi
+    case "$method $1" in
+        "GET --paginate")
+            [[ "$2" == "$repo?per_page=100" ]] || return 1
+            case "$FAULT" in
+                empty) return 0 ;;
+                malformed) echo '{"message":"unavailable"}'; return ;;
+                truncated) echo '[{"tag_name":"older"}]'; printf '[{"tag_name":'; return ;;
+                lookup) echo '[]'; return 1 ;;
+                exists) echo '[{"tag_name":"older"}]'; printf '[{"tag_name":"%s"}]' "$RELEASE_TAG"; return ;;
+            esac
+            echo '[{"tag_name":"older"}]'; echo '[]' ;;
+        "POST $repo")
+            touch created
+            [[ " $* " == *" -f tag_name=$RELEASE_TAG "* && " $* " == *" -F body=@RELEASE_NOTES.md "* &&
+               " $* " == *" -F draft=true -F prerelease=$EXPECTED_PRERELEASE "* ]] || return 1
+            cat created.json
+            [[ "$FAULT" != creation ]] ;;
+        "POST https://uploads.github.com/$repo/41/assets?name="*)
+            [[ "$2" == -H && "$3" == "Content-Type: application/octet-stream" &&
+               "$4" == --input && "$5" == "${1##*=}" && -f "$5" ]] || return 1
+            echo "$5" >> uploads
+            [[ "$FAULT" != upload ]] ;;
+        "GET $repo/41")
+            diff -u <(printf '%s\n' "${assets[@]}" | sort) <(sort uploads) || return 1
             if [[ "$FAULT" == unavailable ]]; then return 1; fi
-            if [[ -f downloaded && "$FAULT" == changed ]]; then cat changed.json; else cat draft.json; fi ;;
-        "release download")
-            [[ "$3" == "$RELEASE_TAG" && "$4" == --dir ]] || return 1
+            if [[ -f downloaded && "$FAULT" == changed ]]; then cat changed.json
+            elif [[ -f downloaded && "$FAULT" == replacement ]]; then cat replacement.json
+            elif [[ -f downloaded && "$FAULT" == missing ]]; then return 1
+            elif [[ -f downloaded && "$FAULT" == swapped ]]; then cat swapped.json
+            else cat draft.json; fi ;;
+        "GET $repo/assets/"*)
+            [[ "$2" == -H && "$3" == "Accept: application/octet-stream" ]] || return 1
+            local file
+            file=$(cat "asset-${1##*/}") || return 1
             touch downloaded
-            cp "${assets[@]}" "$5/"
-            if [[ -n "$DAMAGE" ]]; then echo tampered >> "$5/$DAMAGE"; fi ;;
-        "release edit") [[ "$3" == "$RELEASE_TAG" && "$4" == --draft=false ]] && touch published ;;
-        *) return 1 ;;
+            cat "$file"
+            if [[ "$DAMAGE" == "$file" ]]; then echo tampered; fi
+            [[ "$FAULT" != download ]] ;;
+        "PATCH $repo/41")
+            [[ "$2" == -F && "$3" == draft=false && -f downloaded ]] || return 1
+            touch attempted
+            cat published.json
+            [[ "$FAULT" != finalize ]] ;;
+        *) echo "Unexpected API request $method $*" >&2; return 1 ;;
     esac
 }
 """
-        for marker in ("created", "downloaded", "published"):
+        for marker in ("created", "uploads", "downloaded", "attempted"):
             (self.root / marker).unlink(missing_ok=True)
-        (self.root / "draft.json").write_text(json.dumps(self.draft))
-        (self.root / "changed.json").write_text(json.dumps(dict(self.draft, assets=self.draft["assets"][:-1])))
+        for asset in self.draft["assets"]:
+            (self.root / f'asset-{asset["id"]}').write_text(asset["name"])
+        replacement = dict(self.draft, id=42, url=self.draft["url"].replace("/41", "/42"))
+        swapped = [dict(a, id=a["id"] + 20) for a in self.draft["assets"]]
+        for name, response in (
+            ("created", {**self.draft, "assets": [], **(created or {})}),
+            ("draft", self.draft), ("changed", dict(self.draft, assets=self.draft["assets"][:-1])),
+            ("swapped", dict(self.draft, assets=swapped)), ("replacement", replacement),
+            ("published", {**self.draft, "draft": False, **(published or {})}),
+        ):
+            (self.root / f"{name}.json").write_text(json.dumps(response))
         result = subprocess.run(["bash", "-ec", stubs + script], cwd=self.root, capture_output=True,
                                 text=True, env={"PATH": os.environ["PATH"], "TMPDIR": str(self.root),
                                                 "DAMAGE": damage, "FAULT": fault, "GH_REPO": "test/example",
                                                 "GITHUB_SERVER_URL": "https://example.invalid",
-                                                "RELEASE_TAG": TAG, "PACKAGE_SHA": "1" * 40, "SUMS_SHA": self.sums})
-        self.assertTrue((self.root / "created").exists(), result.stderr)
-        self.assertEqual((self.root / "downloaded").exists(), success or bool(damage) or fault in ("changed", "tag-moved"),
-                         result.stderr)
+                                                "EXPECTED_PRERELEASE": str(self.tag.startswith(("alpha-", "beta-"))).lower(),
+                                                "RELEASE_TAG": self.tag, "PACKAGE_SHA": "1" * 40, "SUMS_SHA": self.sums})
+        lookup_failed = fault in ("lookup", "empty", "exists", "malformed", "truncated")
+        finalized = success or published is not None or fault == "finalize"
+        downloaded = finalized or bool(damage) or fault in (
+            "changed", "tag-moved", "replacement", "missing", "swapped", "download")
+        self.assertEqual((self.root / "created").exists(), not lookup_failed, result.stderr)
+        self.assertEqual((self.root / "downloaded").exists(), downloaded, result.stderr)
+        self.assertEqual((self.root / "attempted").exists(), finalized, result.stderr)
         self.assertEqual(result.returncode == 0, success, result.stderr)
-        self.assertEqual((self.root / "published").exists(), success, result.stderr)
+        if created is not None or lookup_failed or fault == "creation":
+            self.assertFalse((self.root / "uploads").exists(), result.stderr)
 
     def test_exact_draft_can_publish(self):
-        self.publish(success=True)
+        for tag in (TAG, "alpha-1.0.0", "v3.1.0"):
+            with self.subTest(tag=tag):
+                self.stage_release(tag)
+                self.publish(success=True)
+
+    def test_existing_draft_or_failed_lookup_prevents_creation(self):
+        for fault in ("lookup", "empty", "malformed", "truncated", "exists"):
+            with self.subTest(fault=fault):
+                self.publish(fault=fault)
+
+    def test_creation_response_must_identify_the_requested_empty_draft(self):
+        for field, value in (("id", True), ("id", 0), ("url", "https://api.github.com/repos/other/repo/releases/41"),
+                             ("tag_name", "v1.0.0"), ("draft", False), ("prerelease", False),
+                             ("assets", self.draft["assets"])):
+            with self.subTest(field=field):
+                self.publish(created={field: value})
+
+    def test_replacement_draft_or_asset_cannot_publish(self):
+        for fault in ("replacement", "missing", "swapped"):
+            with self.subTest(fault=fault):
+                self.publish(fault=fault)
+
+    def test_failed_or_wrong_finalization_is_not_success(self):
+        self.publish(fault="finalize")
+        assets = self.draft["assets"]
+        for field, value in (("draft", True), ("id", 42), ("prerelease", False), ("tag_name", "wrong"),
+                             ("url", "https://api.github.com/repos/other/repo/releases/41"),
+                             ("assets", assets[:-1]), ("assets", [dict(assets[0], id=999)] + assets[1:]),
+                             ("assets", [dict(assets[0], state="starter")] + assets[1:]),
+                             ("assets", [dict(assets[0], digest=None)] + assets[1:])):
+            with self.subTest(field=field):
+                self.publish(published={field: value})
 
     def test_wrong_tag_or_non_draft_cannot_publish(self):
         for field, value in (("draft", False), ("tag_name", "v1.0.0")):
@@ -109,13 +193,15 @@ gh() {
                 self.draft[field] = previous
 
     def test_api_failure_or_change_during_download_cannot_publish(self):
-        for fault in ("unavailable", "changed", "tag-moved"):
+        for fault in ("creation", "upload", "unavailable", "download", "changed", "tag-moved"):
             with self.subTest(fault=fault):
                 self.publish(fault=fault)
 
     def test_remote_inventory_must_match_including_checksum_asset(self):
         assets = self.draft["assets"]
         for wrong in (assets[:-1], assets + [assets[-1]], assets[:-1] + [assets[0]],
+                      [dict(assets[0], id=assets[1]["id"])] + assets[1:],
+                      [dict(assets[0], id=False)] + assets[1:],
                       [dict(assets[0], digest=None)] + assets[1:],
                       [dict(assets[0], digest="sha256:" + "0" * 64)] + assets[1:],
                       assets[:-1] + [dict(assets[-1], digest="sha256:" + "0" * 64)],

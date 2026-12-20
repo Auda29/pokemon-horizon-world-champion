@@ -88,10 +88,17 @@ def stage(tree, rooms):
     return pin
 
 
+class QuestDialogue(Dialogue):
+    def width(self, line):
+        # The ferry inserts the battle level at runtime. Reserve three digits
+        # while wrapping, but keep the variable in the emitted dialogue.
+        return super().width(line.replace("{STR_VAR_1}", "100"))
+
+
 def install(tree, budget):
     root = tree / "data/maps"
     rooms, actors, body = {}, {}, []
-    dialogue = Dialogue(tree)
+    dialogue = QuestDialogue(tree)
 
     def room(n):
         if n not in rooms:
@@ -191,7 +198,13 @@ def install(tree, budget):
     start("Meteor")
     eligible("Deoxys")
     set_bit("Deoxys_Unlocked")
-    sail("Meteor", "A meteor fell near Birth Island.\nDEOXYS awaits at Lv. 70+!\nShall we sail to Birth Island?", "BirthIsland_Harbor", (8, 4))
+    # Preview the same Model B tier and difficulty as the battle, without
+    # generating a Pokémon or consuming RNG.
+    floor, offset, cap = WILD["Deoxys"][2]
+    emit(f"setvar VAR_0x8005, {floor}", f"setvar VAR_0x8006, {offset}", f"setvar VAR_0x8007, {cap}",
+         "specialvar VAR_RESULT, HorizonM5_MythicalLevel", "buffernumberstring STR_VAR_1, VAR_RESULT")
+    sail("Meteor", "A meteor fell near Birth Island.\nDEOXYS awaits at Lv. {STR_VAR_1}!\nShall we sail to Birth Island?",
+         "BirthIsland_Harbor", (8, 4))
     for key, n, dest, xy, port in (("Mainland", "FarawayIsland_Entrance", harbor, (7, 8), "Vermilion"),
                                    ("Home", "BirthIsland_Harbor", lily, (4, 13), "Lilycove")):
         bind(n, key, local=1)
@@ -307,7 +320,7 @@ def install(tree, budget):
     templates = max(len(r["object_events"]) for r in rooms.values())
     if max(palettes.values()) > 14 or visible > 16 or templates > 64:
         raise ValueError((palettes, visible, templates))
-    specials = ("GetMythicalFlag", "SetMythicalFlag", "MythicalEligible", "PrepareMythicalBattle")
+    specials = ("GetMythicalFlag", "SetMythicalFlag", "MythicalEligible", "PrepareMythicalBattle", "MythicalLevel")
     append(tree / "data/specials.inc", ".ifdef HorizonM5Enabled\n" +
            "".join(f"\tdef_special HorizonM5_{s}\n" for s in specials) + ".endif")
     append(tree / "data/scripts/horizon_world_championship.inc",

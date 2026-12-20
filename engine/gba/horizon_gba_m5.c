@@ -49,6 +49,7 @@
 #include "roamer.h"
 #include "load_save.h"
 #include "main.h"
+#include "m4a.h"
 #include "menu.h"
 #include "metatile_behavior.h"
 #include "overworld.h"
@@ -535,6 +536,70 @@ bool8 HorizonM5_RepeatDungeonSection(void)
         && source->regionMapSectionId == gMapHeader.regionMapSectionId;
 }
 
+// Only BGM-player entries can be restored. The count comes from the staged
+// song table, including regional tracks after the native phoneme bank.
+void HorizonM5_ValidateSavedMusic(void)
+{
+    u16 music = gSaveBlock1Ptr->savedMusic;
+    if (music == MUS_DUMMY || music == MUS_NONE || music == MUS_ROUTE118)
+        return;
+    if (music < START_MUS || music >= HORIZON_SONG_COUNT
+     || (music >= FIRST_PHONEME_SONG && music <= LAST_PHONEME_SONG)
+     || gSongTable[music].ms != 0)
+        gSaveBlock1Ptr->savedMusic = MUS_DUMMY;
+}
+
+// Use the requested destination, even while the player is still on the
+// departure map. Scripted and saved overrides bypass this field selection.
+u16 HorizonM5_FieldMusic(u16 map, const struct MapHeader *header, bool8 night)
+{
+    switch (map)
+    {
+    case MAP_SINNOH_VALLEY_WINDWORKS_BUILDING:
+        if (HorizonSave_GetFlag(HORIZON_REGION_SINNOH, 135)) // Mars
+            return night ? MUS_HORIZON_ROUTE205_NIGHT : MUS_HORIZON_ROUTE205;
+        break;
+    case MAP_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_1F:
+    case MAP_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_2F:
+    case MAP_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_3F:
+    case MAP_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_4F:
+        if (HorizonSave_GetFlag(HORIZON_REGION_SINNOH, 137)) // Jupiter
+            return night ? MUS_HORIZON_ETERNA_NIGHT : MUS_HORIZON_ETERNA;
+        break;
+    case MAP_SINNOH_GALACTIC_HQ_1F:
+    case MAP_SINNOH_GALACTIC_HQ_2F:
+    case MAP_SINNOH_GALACTIC_HQ_3F:
+    case MAP_SINNOH_GALACTIC_HQ_4F:
+    case MAP_SINNOH_GALACTIC_HQ_B1F:
+    case MAP_SINNOH_GALACTIC_HQ_B2F:
+    case MAP_SINNOH_GALACTIC_HQ_CONTROL_ROOM:
+    case MAP_SINNOH_GALACTIC_HQ_LABORATORY:
+        // The assembly hall keeps its own score, as in Platinum.
+        if (HorizonSave_GetFlag(HORIZON_REGION_SINNOH, 159)) // Release the trio
+            return night ? MUS_HORIZON_VEILSTONE_NIGHT : MUS_HORIZON_VEILSTONE;
+        if (map == MAP_SINNOH_GALACTIC_HQ_1F && HorizonSave_GetFlag(HORIZON_REGION_SINNOH, 156))
+            return MUS_HORIZON_GALACTIC_HQ;
+        break;
+    case MAP_SINNOH_LAKE_VALOR_DRAINED:
+    case MAP_SINNOH_VALOR_CAVERN:
+    case MAP_SINNOH_LAKE_VERITY:
+    case MAP_SINNOH_LAKE_ACUITY:
+    case MAP_SINNOH_LAKE_ACUITY_LOW_WATER:
+    {
+        u8 cleared = map == MAP_SINNOH_LAKE_VERITY ? 149
+                   : (map == MAP_SINNOH_LAKE_ACUITY || map == MAP_SINNOH_LAKE_ACUITY_LOW_WATER) ? 150 : 148;
+        if ((map == MAP_SINNOH_LAKE_VALOR_DRAINED || HorizonSave_GetFlag(HORIZON_REGION_SINNOH, 147))
+         && !HorizonSave_GetFlag(HORIZON_REGION_SINNOH, cleared)
+         && !HorizonSave_GetFlag(HORIZON_REGION_SINNOH, 159))
+            return MUS_HORIZON_GALACTIC_LOBBY;
+        return map == MAP_SINNOH_VALOR_CAVERN ? MUS_HORIZON_LAKE_CAVERNS : MUS_HORIZON_LAKE;
+    }
+    }
+    if (night && header->nightMusic != MUS_NONE)
+        return header->nightMusic;
+    return HorizonM5_RegionalMusic(header->music);
+}
+
 // Look up generic field cues at playback time. A saved cycling override
 // stays portable across maps and older saves keep their original song IDs.
 u16 HorizonM5_RegionalMusic(u16 music)
@@ -958,6 +1023,47 @@ static const struct { u16 map, layout; } sContinueLayoutOverrides[] =
     {MAP_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_2F, LAYOUT_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_2F},
 };
 
+static const struct MapLayout *ContinueLayout(u16 id)
+{
+    return id && id <= HORIZON_M5_LAYOUT_COUNT ? GetMapLayout(id) : NULL;
+}
+
+static bool8 InsideLayout(const struct MapLayout *layout, struct Coords16 pos)
+{
+    return pos.x >= 0 && pos.y >= 0 && pos.x < layout->width && pos.y < layout->height;
+}
+
+// These maps reused their layout IDs when they shrank. Accept only the
+// retired pier and walkable portions of the old 16x16 Pallet house floors
+// outside the new walls. The two Sandgem floors have distinct layout IDs
+// and are validated against their original 20x20 layouts instead.
+static bool8 LegacyPalletLanding(u16 map, struct Coords16 *pos)
+{
+    s16 x = pos->x, y = pos->y;
+    if (map == MAP_PALLET_TOWN && (x == 10 || x == 11) && y >= 20 && y <= 24)
+        *pos = (struct Coords16){6, 15};
+    else if (x < 1 || x > 14 || y < 3 || y > 12)
+        return FALSE;
+    else if (map == MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_1F)
+        *pos = (struct Coords16){5, 7};
+    else if (map == MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_2F
+          && !(y == 4 && x == 14) && !(y == 9 && (x == 7 || x == 8)))
+        *pos = (struct Coords16){HORIZON_M5_PALLET_BEDROOM_X, HORIZON_M5_PALLET_BEDROOM_Y};
+    else
+        return FALSE;
+    return TRUE;
+}
+
+// The selector operates on a copy. Apply the same repair only to the
+// winning slot, before the saved map view or live object grid is loaded.
+bool8 HorizonM5_RepairPalletPosition(void)
+{
+    struct SaveBlock1 *save = gSaveBlock1Ptr;
+    const struct MapLayout *layout = ContinueLayout(save->mapLayoutId);
+    return layout && !InsideLayout(layout, save->pos)
+        && LegacyPalletLanding(CurrentMap(), &save->pos);
+}
+
 static bool8 ValidSecondaryWarp(const u8 *chunk, size_t offset)
 {
     struct WarpData warp;
@@ -1005,7 +1111,9 @@ static bool8 ValidSecondaryWarp(const u8 *chunk, size_t offset)
 
 // Check only offsets in the first authenticated SaveBlock1 sector. Never
 // install a candidate in live state before both slots have been evaluated.
-bool8 HorizonM5_ValidContinue(const u8 *chunk)
+// Keep a callable copy of the exact release predicate for the optional
+// linked ARM sweep in gba_m182_verify.py.
+__attribute__((noipa)) bool8 HorizonM5_ValidContinue(const u8 *chunk)
 {
     const u8 *location = chunk + offsetof(struct SaveBlock1, location);
     const u8 *bytes = chunk + offsetof(struct SaveBlock1, mapLayoutId);
@@ -1013,8 +1121,12 @@ bool8 HorizonM5_ValidContinue(const u8 *chunk)
     u8 group = location[offsetof(struct WarpData, mapGroup)];
     u8 number = location[offsetof(struct WarpData, mapNum)];
     const struct MapHeader *header = CheckedMapHeader(group, number);
+    const struct MapLayout *selected = ContinueLayout(layout);
+    struct Coords16 pos;
+    u16 map = HorizonWorld_PackMapId(group, number);
 
-    _Static_assert(offsetof(struct SaveBlock1, location) == 4
+    _Static_assert(offsetof(struct SaveBlock1, pos.x) == 0 && offsetof(struct SaveBlock1, pos.y) == 2
+                && sizeof(struct Coords16) == 4 && offsetof(struct SaveBlock1, location) == 4
                 && offsetof(struct SaveBlock1, continueGameWarp) == 0x0C
                 && offsetof(struct SaveBlock1, dynamicWarp) == 0x14
                 && offsetof(struct SaveBlock1, lastHealLocation) == 0x1C
@@ -1023,23 +1135,30 @@ bool8 HorizonM5_ValidContinue(const u8 *chunk)
                 && offsetof(struct WarpData, x) == 4 && offsetof(struct WarpData, y) == 6
                 && sizeof(struct WarpEvent) == 8 && offsetof(struct WarpEvent, x) == 0
                 && offsetof(struct WarpEvent, y) == 2
+                && offsetof(struct SaveBlock1, savedMusic) == 0x2C
                 && offsetof(struct SaveBlock1, mapLayoutId) == 0x32
+                && offsetof(struct SaveBlock1, mapView) == 0x34
                 && offsetof(struct SaveBlock1, playerPartyCount) == 0x234, "Continue inspector ABI");
     if (chunk[offsetof(struct SaveBlock1, playerPartyCount)] > PARTY_SIZE
-     || !layout || layout > HORIZON_M5_LAYOUT_COUNT || GetMapLayout(layout) == NULL
-     || !header || !header->mapLayout
+     || !selected || !header || !header->mapLayout)
+        return FALSE;
+    if (layout != header->mapLayoutId)
+    {
+        u32 i;
+        for (i = 0; i < ARRAY_COUNT(sContinueLayoutOverrides); i++)
+            if (map == sContinueLayoutOverrides[i].map && layout == sContinueLayoutOverrides[i].layout)
+                break;
+        if (i == ARRAY_COUNT(sContinueLayoutOverrides))
+            return FALSE;
+    }
+    memcpy(&pos, chunk + offsetof(struct SaveBlock1, pos), sizeof(pos));
+    if ((!InsideLayout(selected, pos) && !LegacyPalletLanding(map, &pos))
      || !ValidSecondaryWarp(chunk, offsetof(struct SaveBlock1, continueGameWarp))
      || !ValidSecondaryWarp(chunk, offsetof(struct SaveBlock1, dynamicWarp))
      || !ValidSecondaryWarp(chunk, offsetof(struct SaveBlock1, lastHealLocation))
      || !ValidSecondaryWarp(chunk, offsetof(struct SaveBlock1, escapeWarp)))
         return FALSE;
-    if (layout == header->mapLayoutId)
-        return TRUE;
-    u16 map = HorizonWorld_PackMapId(group, number);
-    for (u32 i = 0; i < ARRAY_COUNT(sContinueLayoutOverrides); i++)
-        if (map == sContinueLayoutOverrides[i].map && layout == sContinueLayoutOverrides[i].layout)
-            return TRUE;
-    return FALSE;
+    return TRUE;
 }
 
 static bool8 EscapeTile(const struct MapHeader *header, s16 x, s16 y, u8 elevation, bool8 live)
@@ -1137,6 +1256,7 @@ void HorizonM5_DiscoverFlyLocations(bool8 continuing)
 
 void HorizonM5_ResumeCareer(void)
 {
+    HorizonM5_ValidateSavedMusic();
     // Older releases stored level zero on floors that now need Flash.
     if (gMapHeader.cave && !gSaveBlock1Ptr->flashLevel)
         SetDefaultFlashLevel();
@@ -2192,11 +2312,17 @@ static u16 PrepareLegendaryBattle(enum Item item)
     return level;
 }
 
-u16 HorizonM5_PrepareMythicalBattle(void)
+u16 HorizonM5_MythicalLevel(void)
 {
     u32 level = HorizonRules_MythicalLevel(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount(),
                                          gSpecialVar_0x8005, gSpecialVar_0x8006, gSpecialVar_0x8007);
-    if (level == HORIZON_RULES_INVALID || !HorizonRules_IsAllowedSpecies(gSpecialVar_0x8004))
+    return level == HORIZON_RULES_INVALID ? 0 : level;
+}
+
+u16 HorizonM5_PrepareMythicalBattle(void)
+{
+    u16 level = HorizonM5_MythicalLevel();
+    if (!level || !HorizonRules_IsAllowedSpecies(gSpecialVar_0x8004))
         return 0;
     CreateScriptedWildMon(gSpecialVar_0x8004, level, ITEM_NONE);
     return level;
@@ -2297,7 +2423,8 @@ bool8 HorizonM5_ShouldSkipSavedMapView(void)
 
     // Regional map scripts rebuild mutable tiles from their saved story state.
     // The native Hoenn facilities still use the saved viewport as map state.
-    return region == HORIZON_REGION_SINNOH || region == HORIZON_REGION_KANTO
+    return !gMapHeader.mapLayout || !InsideLayout(gMapHeader.mapLayout, gSaveBlock1Ptr->pos)
+        || region == HORIZON_REGION_SINNOH || region == HORIZON_REGION_KANTO
         || region == HORIZON_REGION_JOHTO || HorizonM4_ShouldSkipSavedMapView();
 }
 

@@ -2,6 +2,7 @@
 """Check linked M5 Continue tables, rotated flash slots and the IWRAM system stack."""
 import argparse
 import ctypes
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -25,7 +26,7 @@ from gba_m161_verify import save
 from gba_m162_verify import CYNTHIA, trainer_fixture
 from gba_m173_verify import holder, wait_task
 from gba_m183_verify import card_and_map, close, options
-from gba_save_restart_test import FLASH_BYTES, Game, HZSV_OFFSET, flash_hzsv
+from gba_save_restart_test import FLASH_BYTES, Game, HZSV_OFFSET, MGBA, flash_hzsv
 
 ROOT = Path(__file__).resolve().parents[1]
 SP = 0x03007E40
@@ -33,6 +34,209 @@ IRQ_SP = 0x03007FA0
 IWRAM_END = 0x03008000
 MIN_MARGIN = 1024
 EMPTY_SAMPLE = (SP, 0, 0, IWRAM_END, IWRAM_END)
+
+
+def audit_build_log(path, measured):
+    """Allow only the pinned graphics metadata and unused newlib stub diagnostics."""
+    png = {"libpng warning: bKGD: invalid index": 209, "libpng warning: iCCP: known incorrect sRGB profile": 3}
+    stubs = {"_close", "_lseek", "_read", "_write"}
+    log = re.sub(r"\x1b\[[0-9;]*m", "", path.read_text())
+    require(f'Audited {measured["rom_used_bytes"]:,} ROM bytes' in log, "Incomplete or stale M5 build log")
+    graphics = 0
+    for line in log.splitlines():
+        if not re.search(r"\b(?:warning|error|fatal error):", line, re.I):
+            continue
+        # Concurrent make jobs can interleave stdout and libpng stderr.
+        for warning in png:
+            count = line.count(warning)
+            require(count <= png[warning], f"More than the pinned {warning} diagnostics")
+            png[warning] -= count
+            graphics += count
+            line = line.replace(warning, "")
+        if not re.search(r"\b(?:warning|error):", line, re.I):
+            continue
+        stub = re.fullmatch(r".*/newlib/libc/reent/\w+r\.c:\d+:\(\.text\+0x[0-9a-f]+\): warning: "
+                            r"(_\w+) is not implemented and will always fail", line)
+        if stub and stub[1] in stubs:
+            stubs.remove(stub[1])
+            continue
+        raise ValueError(f"Unexpected build diagnostic: {line}")
+    print("PASS build log, no C/LTO/script warnings,", graphics, "known PNG and", 4-len(stubs), "newlib diagnostics")
+
+
+# The sweep runs the exact linked Thumb routine on a private copy of the
+# cartridge. Only its entry branch and padding are replaced. No test hooks,
+# RAM tables or callbacks are needed in the shipped engine.
+ARM_SWEEP = r"""
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef u8 (*Check)(const u8 *);
+__asm__(".arm\n.global _start\n_start:\nldr sp, =0x03007e40\nb sweep\n");
+static u8 at(u16 *pos, int x, int y) {
+    pos[0] = x;
+    pos[1] = y;
+    return ((Check)VALIDATOR)((const u8 *)pos);
+}
+void sweep(void) {
+    u16 words[0x238/2];
+    u8 *block = (u8 *)words;
+    volatile u32 *out = (volatile u32 *)0x02001000;
+    const u8 *counts = (const u8 *)COUNTS;
+    const u32 *const *layouts = (const u32 *const *)LAYOUT_TABLE;
+    Check check = (Check)VALIDATOR;
+    u32 hits = 0, calls = 0, bad = 0, kept = 0;
+    for (u32 i = 0; i < sizeof(words); i++) block[i] = 0;
+    for (u32 g = 0; g < GROUPS; g++) {
+        block[4] = g;
+        for (u32 n = 0; n < counts[g]; n++) {
+            block[5] = n;
+            for (u32 i = 0; i <= LAYOUTS+2; i++) {
+                u32 layout = i == LAYOUTS+2 ? 65535 : i;
+                block[0x32] = layout;
+                block[0x33] = layout >> 8;
+                if (check(block)) {
+                    u32 pair = (g << 24) | (n << 16) | layout;
+                    if (hits < 4096) out[5+hits] = pair;
+                    hits++;
+                    if (!layout || layout > LAYOUTS || !layouts[layout-1]) {
+                        bad = pair;
+                    } else {
+                        int w = layouts[layout-1][0], h = layouts[layout-1][1];
+                        if (!at(words, w-1, h-1) || !at(words, w-1, 0) || !at(words, 0, h-1)
+                         || at(words, -1, 0) || at(words, 0, -1) || at(words, w, 0) || at(words, 0, h)
+                         || at(words, -32768, -32768) || at(words, 32767, 32767))
+                            bad = pair;
+                        words[0] = words[1] = 0;
+                    }
+                }
+                calls++;
+            }
+        }
+    }
+    // Use this private sector as SaveBlock1. Record both input and output
+    // so an invalid override silently remapped to a real song also fails.
+    *(u8 *volatile *)SAVE_PTR = block;
+    volatile u16 *music = words + 0x2c/2;
+    for (u32 i = 0; i <= 65535; i++) {
+        *music = i;
+        ((void (*)(void))VALIDATE_MUSIC)();
+        if (*music) {
+            if (kept < 1024) out[4101+kept] = (i << 16) | *music;
+            kept++;
+        }
+    }
+    out[1] = calls;
+    out[2] = hits;
+    out[3] = bad;
+    out[4] = kept;
+    out[0] = 0x485a5356;
+    for (;;) {}
+}
+"""
+
+
+def sweep_arm(rom, ids, counts, size, out, calls):
+    base = 0x09F00000
+    elf = out / "sweep.elf"
+    binary = out / "sweep.bin"
+    private = out / "sweep.gba"
+    require(0x08000000 <= ids["HorizonM5_ValidContinue"] < base, "Missing release validator")
+    require(0x08000000 <= ids["HorizonM5_ValidateSavedMusic"] < base, "Missing saved music validator")
+    subprocess.run(["arm-none-eabi-gcc", "-mcpu=arm7tdmi", "-marm", "-Os", "-ffreestanding", "-nostdlib",
+                    "-Wall", "-Werror", f"-Wl,-Ttext={base:#x}", f'-DVALIDATOR={ids["HorizonM5_ValidContinue"] | 1}',
+                    f'-DVALIDATE_MUSIC={ids["HorizonM5_ValidateSavedMusic"] | 1}',
+                    f'-DSAVE_PTR={ids["gSaveBlock1Ptr"]}', f'-DLAYOUT_TABLE={ids["gMapLayouts"]}',
+                    f'-DCOUNTS={ids["MAP_GROUP_COUNT"]}', f"-DGROUPS={len(counts)}", f"-DLAYOUTS={size}",
+                    "-o", elf, "-x", "c", "-"], input=ARM_SWEEP, text=True, check=True)
+    subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", elf, binary], check=True)
+    entry, = struct.unpack_from("<I", elf.read_bytes(), 24)
+    stub = binary.read_bytes()
+    offset = base - 0x08000000
+    image = bytearray(rom)
+    require(base <= entry < base + len(stub) and not entry % 4 and len(image) >= offset+len(stub)
+            and set(image[offset:offset+len(stub)]) <= {0, 255}, "Expected unused cartridge padding")
+    struct.pack_into("<I", image, 0, 0xEA000000 | ((entry - 0x08000008) >> 2))
+    image[offset:offset+len(stub)] = stub
+    private.write_bytes(image)
+    gba = MGBA(private)
+    try:
+        for _ in range(1200):
+            gba.step(32)
+            if gba.read32(gba.core, 0x02001000) == 0x485A5356:
+                break
+        else:
+            raise ValueError("Timed out executing linked ARM Continue sweep")
+        checked, count, bad, kept = struct.unpack("<4I", gba.read(0x02001004, 16))
+        require(checked == calls and count <= 4096, ("ARM sweep count", checked, count))
+        require(not bad, f"ARM position bounds mismatch for map/layout {bad:#010x}")
+        require(kept <= 1024, ("ARM savedMusic sweep count", kept))
+        music = struct.unpack(f"<{kept}I", gba.read(0x02001000+4101*4, kept*4))
+        return list(struct.unpack(f"<{count}I", gba.read(0x02001014, count*4))), list(music)
+    finally:
+        gba.close()
+
+
+def exhaustive(maps, ids, size, out):
+    """Compare every group slot and layout, including holes and invalid IDs."""
+    headers = dict(linked_maps(maps.rom, maps.groups, list(_elf_symbols(maps.elf))))
+    counts = read(maps.rom, "<85B", ids["MAP_GROUP_COUNT"])
+    expected = sorted([packed << 16 | read(maps.rom, "<H", addr+18)[0] for packed, addr in headers.items()]
+                      + [g << 24 | n << 16 | layout for g, n, layout in LAYOUT_VARIANTS])
+    calls = sum(counts) * (size+3)
+    require(len(expected) == len(set(expected)) == 1376 and calls == 2277792, "Unexpected map/layout roster")
+    actual, music = sweep_arm(maps.rom, ids, counts, size, out, calls)
+    require(actual == expected, f"ARM Continue mismatch: {sorted(set(actual) ^ set(expected))[:10]}")
+    songs = [i for i in (*range(350, 559), *range(610, 778))
+             if read(maps.rom, "<H", ids["gSongTable"] + i*8 + 4)[0] == 0] + [0x7fff, 0xffff]
+    require(music == [i << 16 | i for i in songs], "ARM savedMusic sanitization differs from the linked BGM roster")
+    print("PASS all 65536 savedMusic values,", len(songs), "nonzero overrides retained")
+    pointers = read(maps.rom, f"<{size}I", ids["gMapLayouts"])
+    dimensions = {pair & 65535: read(maps.rom, "<II", pointers[(pair & 65535)-1]) for pair in expected}
+    script = r"""
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const {counts, size, expected, calls, dimensions} = JSON.parse(readFileSync(0, "utf8"));
+const js = readFileSync("docs/patcher-app.js", "utf8");
+const html = readFileSync("patcher/horizon-patcher.html", "utf8");
+const offline = html.match(/<script id="horizon-codecs">([\s\S]*?)<\/script>/)[1];
+for (const validate of [
+    Function(js.replace(/^export \{.*?\};/gm, "").replace(/^export /gm, "") + "\nreturn validContinue;")(),
+    Function(offline.replace("return {validateSelection,", "return {validContinue, validateSelection,")
+             + "\nreturn HorizonCodecs.validContinue;")()
+]) {
+    const block = new Uint8Array(0x238), data = new DataView(block.buffer);
+    let checked = 0;
+    const accepted = [];
+    for (let g = 0; g < counts.length; g++) for (let n = 0; n < counts[g]; n++) {
+        block[4] = g;
+        block[5] = n;
+        for (let i = 0; i <= size+2; i++) {
+            const layout = i === size+2 ? 65535 : i;
+            data.setUint16(0x32, layout, true);
+            if (validate(block)) {
+                accepted.push(((g << 24) | (n << 16) | layout) >>> 0);
+                const [w, h] = dimensions[layout];
+                for (const [x, y] of [[w-1, h-1], [w-1, 0], [0, h-1], [-1, 0], [0, -1],
+                                       [w, 0], [0, h], [-32768, -32768], [32767, 32767]]) {
+                    data.setInt16(0, x, true);
+                    data.setInt16(2, y, true);
+                    assert.equal(validate(block), x >= 0 && y >= 0 && x < w && y < h,
+                                 `Map ${g}:${n}, layout ${layout}, position ${x},${y}`);
+                }
+                data.setUint32(0, 0, true);
+            }
+            checked++;
+        }
+    }
+    assert.equal(checked, calls);
+    assert.deepEqual(accepted, expected);
+}
+"""
+    subprocess.run(["node", "--input-type=module", "--eval", script], cwd=ROOT, check=True, text=True,
+                   input=json.dumps(dict(counts=counts, size=size, expected=expected, calls=calls, dimensions=dimensions)))
+    print("PASS exhaustive linked ARM and both JS validators,", calls, "pairs each,", len(expected),
+          "accepted with all four corners and six out-of-bounds positions checked")
 
 
 def stack_start(elf, used):
@@ -92,8 +296,21 @@ def check_tables(maps, ids, receipt, write):
     require(ids["gMapLayouts"] + 4*size == min(headers.values()), "Unexpected layout table extent")
     layouts = read(maps.rom, f"<{size}I", ids["gMapLayouts"])
     tables, off_map = continue_maps(maps.rom, rows, counts, headers, layouts)
+    alternate = {layout: list(read(maps.rom, "<II", layouts[layout-1]))
+                 for group in tables for row in group if row for layout in row[4:]
+                 if list(read(maps.rom, "<II", layouts[layout-1])) != row[2:4]}
+    # beta-3.0.0 shares the live layouts and the first 641 song entries.
+    # Check its pinned ranges independently of the stricter pairing rule.
+    beta_layouts = {i for i, pointer in enumerate(layouts, 1) if pointer}
+    beta_music = {i for i in (*range(350, 559), *range(610, 641))
+                  if read(maps.rom, "<H", ids["gSongTable"] + i*8 + 4)[0] == 0}
+    require(len(beta_layouts) == 1232, "Published layout roster changed")
     for path in (ROOT / "docs/patcher-app.js", ROOT / "patcher/horizon-patcher.html"):
         source = path.read_text()
+        for key, expected in (("betaLayouts", beta_layouts), ("betaBgm", beta_music)):
+            literal, = re.findall(rf"const {key} = (\[.*?\]);", source, re.DOTALL)
+            present = {i for low, high in json.loads(literal) for i in range(low, high+1)}
+            require(present == expected, f"Unexpected published {key} in {path}")
         indent = "  " if path.suffix == ".html" else ""
         groups = [json.dumps(group, separators=(",", ":")) for group in tables]
         literal = "const continueMaps = [\n" + ",\n".join(indent + "  " + g for g in groups) + "\n" + indent + "];"
@@ -102,10 +319,20 @@ def check_tables(maps, ids, receipt, write):
         events = "const offMapWarpEvents = " + json.dumps(off_map, separators=(",", ":")) + ";"
         source, found = re.subn(r"const offMapWarpEvents = \[.*?\];", events, source)
         require(found == 1, f"Missing or repeated offMapWarpEvents in {path}")
+        sizes = "const alternateSizes = " + json.dumps(alternate, separators=(",", ":")) + ";"
+        source, found = re.subn(r"const alternateSizes = \{.*?\};", sizes, source)
+        require(found == 1, f"Missing or repeated alternateSizes in {path}")
         if write:
             path.write_text(source)
         require(source == path.read_text(), f"Stale {path} (regenerate with --write-tables)")
     measured = receipt["measured"]
+    # The linker can repack BSS padding across LTO partitions. Account
+    # separately for the pre-existing sized symbols and the linked extent.
+    for bank, memory, expected in ((2, "ewram", (700, 223457)), (3, "iwram", (311, 27491))):
+        sizes = [size for _, addr, size, section in rows if section < 0xff00 and size and addr >> 24 == bank]
+        require((len(sizes), sum(sizes)) == expected, f"Static {memory.upper()} symbol budget changed")
+        print("PASS", memory.upper(), len(sizes), "sized symbols,", sum(sizes), "bytes in",
+              measured[memory+"_used_bytes"], "linked bytes")
     require(measured["hzsv_v3_bytes"] == 1024 and measured["save_block1_bytes"] == 14144
             and measured["save_block1_headroom_after_hzsv_bytes"] == 1728
             and measured["rom_used_bytes"] < 30*1024*1024 and ids["MAPSEC_NONE"] == 440
@@ -198,7 +425,7 @@ class Stack:
         self.sample[:] = EMPTY_SAMPLE
 
 
-def candidate(flash, *, location=None, layout=None, party=None, warps=None, version=3,
+def candidate(flash, *, location=None, layout=None, pos=None, music=None, party=None, warps=None, version=3,
               record_length=1024, bad_crc=False, options=0, flags=0, single=False, generation=2):
     """Clone generation one into slot zero. Recompute CRC and both affected checksums."""
     require(generation in (0, 2), "Slot zero must be just older or newer than generation one")
@@ -213,6 +440,12 @@ def candidate(flash, *, location=None, layout=None, party=None, warps=None, vers
         if index == 1:
             if location is not None:
                 chunk[4:6] = bytes(location)
+                if pos is None:
+                    pos = (1, 1)
+            if pos is not None:
+                struct.pack_into("<hh", chunk, 0, *pos)
+            if music is not None:
+                struct.pack_into("<H", chunk, 0x2C, music)
             for offset, warp in (warps or {}).items():
                 require(offset in (0x0C, 0x14, 0x1C, 0x24), f"Unexpected warp offset {offset}")
                 struct.pack_into("<BBBxhh", chunk, offset, *warp)
@@ -251,6 +484,9 @@ LEGACY_HEALS = {
     (37, 9, 255, 11, 7): (39, 4, 255, 7, 4),   # Retired Indigo exterior to Viridian
 }
 LEGACY_FLOORS = {
+    ((37, 0), 481): (481, (6, 15)),  # Retired Pallet pier
+    ((76, 0), 814): (814, (7, 3)),   # Old Horizon House 2F
+    ((76, 1), 815): (815, (5, 7)),   # Old Horizon House 1F
     ((77, 11), 827): (958, (7, 4)),  # Sandgem Center 1F
     ((77, 12), 828): (959, (7, 7)),  # Sandgem Center 2F
 }
@@ -259,6 +495,11 @@ OFF_MAP_EVENTS = ((0, 1, 9), (9, 9, 2), (9, 9, 3), (26, 19, 0), (26, 19, 1), (26
 
 def slot_cases(hole, missing, maximum):
     """Expected native status and counter after checking both rotated slots."""
+    for pos in ((0, 0), (29, 29)):
+        yield dict(location=(0, 0), layout=1, pos=pos), 1, 2
+    for location, layout, pos in (((37, 0), 481, (11, 24)), ((76, 0), 814, (6, 10)), ((76, 1), 815, (12, 10)),
+                                  ((77, 11), 827, (19, 19)), ((77, 12), 828, (19, 19))):
+        yield dict(location=location, layout=layout, pos=pos), 1, 2
     yield dict(location=(0, 56), layout=411, party=0), 1, 2
     yield dict(location=(83, 6), layout=1307, party=6), 1, 2
     for group, number, layout in LAYOUT_VARIANTS:
@@ -268,6 +509,12 @@ def slot_cases(hole, missing, maximum):
     for warp in LEGACY_HEALS:
         yield dict(warps={0x1C: warp}), 1, 2
     invalid = [
+        *(dict(location=(0, 0), layout=1, pos=pos)
+          for pos in ((-1, 0), (0, -1), (30, 0), (0, 30), (-32768, 0), (0, 32767))),
+        *(dict(location=(77, n), layout=layout, pos=pos) for n, layout in ((11, 827), (12, 828)) for pos in ((0, 20), (20, 0))),
+        dict(location=(77, 11), layout=958, pos=(7, 9)), dict(location=(77, 12), layout=959, pos=(14, 7)),
+        dict(location=(37, 0), layout=481, pos=(10, 25)), dict(location=(76, 0), layout=814, pos=(7, 9)),
+        dict(location=(76, 1), layout=815, pos=(12, 13)),
         dict(location=(0, 57)), dict(location=(83, 7)), dict(location=(84, 62)),
         dict(location=(255, 0)), dict(location=divmod(hole, 256)), dict(layout=0),
         dict(layout=missing), dict(layout=maximum+1), dict(party=7), dict(party=255),
@@ -320,17 +567,168 @@ import {runInThisContext} from "node:vm";
 import * as hosted from "./docs/patcher-app.js";
 const html = readFileSync("patcher/horizon-patcher.html", "utf8");
 const offline = runInThisContext(html.match(/<script id="horizon-codecs">([\s\S]*?)<\/script>/)[1] + "\nHorizonCodecs");
-for (const [label, hex, status, counter] of JSON.parse(readFileSync(0, "utf8"))) {
+for (const [label, hex, status, counter, beta] of JSON.parse(readFileSync(0, "utf8"))) {
     for (const api of [hosted, offline]) {
         const result = api.inspectSave(Buffer.from(hex, "hex"));
         assert.equal(result.status, status, label);
         if (status !== "invalid") assert.equal(result.counter, counter, label);
+        if (beta !== undefined) {
+            assert.deepEqual(result.conflict, beta === counter ? undefined : {beta, development: counter}, label);
+        }
     }
 }
 """
     subprocess.run(["node", "--input-type=module", "--eval", script], cwd=ROOT,
                    input=json.dumps(cases), text=True, check=True)
     print("PASS both JS inspectors agree with native slot selection on", len(cases), "battery images")
+
+
+def menu_status(g):
+    g.wait(lambda: g.callback("CB2_MainMenu"), "title", 1800, START)
+    g.gba.step(120)
+    return g.read("gSaveFileStatus", 16), g.read("gSaveCounter")
+
+
+def continue_recovery(g, counter):
+    g.wait(lambda: g.task("Task_DisplayMainMenu") is not None, "Continue menu", 600, A)
+    g.gba.step(60)
+    g.gba.press(A)
+    g.wait(g.field_control, "Continue field", 1200)
+    require(g.record()[12] == KANTO and g.read("gSaveCounter") == counter, "wrong Continue slot")
+
+
+def mixed_cases(flash):
+    """Build two complete, checksummed slots. Only Horizon counters may compete."""
+    for counter, retail, version in ((1, 2, 3), (2, 3, 3), (0xFFFFFFFF, 0, 3), (0, 0xFFFFFFFF, 3),
+                                     (1, 2, 4), (0, 0xFFFFFFFF, 4), (1, 2, None)):
+        horizon = candidate(flash, version=version or 3)[:14*4096]
+        image = bytearray(flash)
+        for generation in (counter, retail):
+            for i in range(14):
+                pos = ((generation % 2)*14+i)*4096
+                if generation == retail or version is None:
+                    # An all-zero sector has a valid zero checksum at both
+                    # Horizon and Emerald lengths, and contains no HZSV.
+                    image[pos:pos+4096] = bytes(4096)
+                    struct.pack_into("<HHII", image, pos+4084, i, 0, 0x08012025, generation)
+                else:
+                    image[pos:pos+4096] = horizon[i*4096:(i+1)*4096]
+                    struct.pack_into("<I", image, pos+4092, generation)
+        expected = {None: (2, 0, "emerald", retail), 3: (255, counter, "horizon", counter),
+                    4: (3, counter, "unsupported", counter)}[version]
+        yield f"v{version} #{counter} plus retail #{retail}", bytes(image), expected
+
+
+def mixed_slots(rom, ids, out, flash):
+    cases = []
+    for label, image, (status, counter, verdict, reported) in mixed_cases(flash):
+        with cartridge(rom, ids, out, "mixed", WorldMapGame, image) as (g, _, private):
+            actual = menu_status(g)
+            require(actual == (status, counter), (label, actual, status, counter))
+            if status == 255:
+                continue_recovery(g, counter)
+            require(private.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == image, label+" wrote Flash")
+            cases.append((label, image.hex(), verdict, reported))
+            print("PASS mixed slot", label, actual)
+    check_inspectors(cases)
+
+
+def published_beta(beta_rom, rom, ids, out, flash):
+    """Compare both actual title screens without loading a damaged viewport in beta."""
+    data = beta_rom.read_bytes()
+    pin = json.loads((ROOT / "config/release-beta-3.0.0.json").read_text())["rom"]["sha256"]
+    require(sha256(data).hexdigest() == pin, "Expected the published beta-3.0.0 ROM")
+    private = out / "published-beta.gba"
+    private.write_bytes(data)
+    battery = private.with_suffix(".sav")
+    cases = []
+    for edit, beta, dev in (({}, 2, 2), (dict(pos=(-1, 0)), 2, 1), (dict(pos=(30, 0)), 2, 1),
+                            (dict(layout=411), 2, 1), (dict(warps={0x14: (0, 0, 255, 30, 0)}), 2, 1),
+                            (dict(layout=451), 1, 1), (dict(party=7), 1, 1)):
+        # A legal options change gives the two generations distinct CRCs.
+        image = candidate(flash, options=1, **edit)
+        records = {n: flash_hzsv(image, n) for n in (1, 2)}
+        require(records[1] != records[2], "Ambiguous generation markers")
+        battery.write_bytes(image)
+        gba = MGBA(private)
+        try:
+            for _ in range(70):
+                gba.press(START, 12)
+            gba.step(120)
+            ram = gba.read(0x02000000, 0x40000)
+        finally:
+            gba.close()
+        # No beta ELF required. Match the entire record at its SaveBlock1
+        # offset and the corresponding first sector header, excluding scratch
+        # copies of the individual sectors used during validation.
+        chosen = []
+        for n, record in records.items():
+            first = (n % 2)*14*4096
+            header, = [image[i:i+0x34] for i in range(first, first+14*4096, 4096)
+                       if struct.unpack_from("<H", image, i+4084)[0] == 1]
+            start = ram.find(header)
+            while start >= 0:
+                if ram.startswith(record, start + HZSV_OFFSET):
+                    chosen.append(n)
+                start = ram.find(header, start+1)
+        require(chosen == [beta] and battery.read_bytes()[:FLASH_BYTES] == image, ("beta selection", edit, chosen))
+        with cartridge(rom, ids, out, "development", WorldMapGame, image) as (g, _, dev_rom):
+            require(menu_status(g) == (1 if dev == 2 else 255, dev), ("development selection", edit))
+            require(dev_rom.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == image, "Development rewrote Flash")
+        cases.append((str(edit), image.hex(), "horizon", dev, beta))
+        print("PASS beta and development counters", edit, beta, dev)
+    check_inspectors(cases)
+
+
+def hoenn_continue(rom, ids, maps, out, beta_rom=None):
+    """Keep the saved viewport nonempty and exercise actual cold field/music loads."""
+    from gba_m95_verify import open_floor
+
+    room = "MAP_PETALBURG_CITY"
+    with cartridge(rom, ids, out, "hoenn-writer", WorldMapGame) as (g, _, private):
+        g.new_game(KANTO)
+        g.at(PROFESSORS[KANTO])
+        g.starter_menu(KANTO, 0)
+        g.repel_warp(room, *open_floor(maps, room))
+        g.wait(lambda: g.map_is(room) and g.field_control(), room, 1200)
+        point = g.tile()
+        flash = save(g, private)
+    block, = [flash[i:i+3968] for i in range(14*4096, 28*4096, 4096)
+              if struct.unpack_from("<H", flash, i+4084)[0] == 1]
+    require(any(block[0x34:0x234]) and struct.unpack_from("<hh", block) == point, "Empty Hoenn viewport")
+    require(ids["gHorizonSongTableEnd"] - ids["gSongTable"] == 778*8, "Unexpected linked song count")
+    if beta_rom:
+        published_beta(beta_rom, rom, ids, out, flash)
+    cases = []
+    for point_bad in ((-1, 0), (0, -1), (30, 0), (0, 30), (0x7FFF, 0x7FFF)):
+        for single in (True, False):
+            image = candidate(flash, pos=point_bad, single=single)
+            label = f"Hoenn viewport {point_bad}, single={single}"
+            with cartridge(rom, ids, out, "hoenn-viewport", WorldMapGame, image) as (g, _, private):
+                actual = menu_status(g)
+                require(actual == ((2, 0) if single else (255, 1)), (label, actual))
+                if not single:
+                    continue_recovery(g, 1)
+                    require(g.map_is(room) and g.tile() == point, (label, g.tile(), point))
+                require(private.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == image, label+" wrote Flash")
+            cases.append((label, image.hex(), "invalid" if single else "horizon", 0 if single else 1))
+            print("PASS", label)
+    for saved in (0, 1, 349, 367, 559, 609, 778, 0xBEEF, 0xFFFF, 0x7FFF, 403, 420, 558, 610, 777):
+        image = candidate(flash, music=saved)
+        value = 0 if saved in (1, 349, 367, 559, 609, 778, 0xBEEF) else saved
+        expected = {0: 362, 0x7FFF: 360 if point[0] < 24 else 402}.get(value, value)
+        with cartridge(rom, ids, out, "restored-music", WorldMapGame, image) as (g, _, private):
+            Game.continue_game(g)
+            g.gba.step(60)
+            actual = (g.gba.read16(g.gba.core, g.blocks()[0]+0x2C), g.read("sCurrentMapMusic", 16),
+                      g.read("gMPlayInfo_BGM"))
+            song = g.read("gSongTable", offset=8*(0 if expected == 0xFFFF else expected))
+            require(actual == (value, expected, song), (saved, actual, (value, expected, song)))
+            require(g.map_is(room) and g.tile() == point and g.read("gSaveCounter") == 2, room)
+            require(private.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == image, "Music repair wrote Flash")
+            print("PASS restored savedMusic", saved, "->", value, "playing", expected)
+            cases.append((f"savedMusic {saved}", image.hex(), "horizon", 2))
+    check_inspectors(cases)
 
 
 def slots(rom, ids, out, flash, hole, missing, maximum):
@@ -340,14 +738,15 @@ def slots(rom, ids, out, flash, hole, missing, maximum):
         old_heal = edits.get("warps", {}).get(0x1C)
         old_escape = edits.get("warps", {}).get(0x24)
         floor = LEGACY_FLOORS.get((edits.get("location"), edits.get("layout")))
+        if status != 1:
+            floor = None
         repair = status == 1 and (old_heal == ERASED or old_heal in LEGACY_HEALS or old_escape == LEGACY_ESCAPE)
         with cartridge(rom, ids, out, "slot", WorldMapGame, battery) as (g, _, private):
             if repair or floor:
                 Game.continue_game(g)
+                actual = g.read("gSaveFileStatus", 16), g.read("gSaveCounter")
             else:
-                g.wait(lambda: g.callback("CB2_MainMenu"), "title", 1800, START)
-                g.gba.step(120)
-            actual = g.read("gSaveFileStatus", 16), g.read("gSaveCounter")
+                actual = menu_status(g)
             require(actual == (status, counter), f"{edits}: {actual} expected {(status, counter)}")
             if status == 3:
                 # The unsupported-version warning must block both Continue and New Game.
@@ -355,15 +754,11 @@ def slots(rom, ids, out, flash, hole, missing, maximum):
                     g.gba.press(key, 15)
                 require(g.task("Task_WaitForSaveFileErrorWindow") is not None, f"Dismissed warning: {edits}")
             if status == 255:
-                g.wait(lambda: g.task("Task_DisplayMainMenu") is not None, "Continue menu", 600, A)
-                g.gba.step(60)
-                g.gba.press(A)
-                g.wait(g.field_control, "Continue field", 1200)
-                require(g.record()[12] == KANTO and g.read("gSaveCounter") == counter, "wrong Continue slot")
+                continue_recovery(g, counter)
             if floor:
                 layout = g.gba.read16(g.gba.core, g.blocks()[0] + 0x32)
                 require(Game.location(g)[:2] == edits["location"] and (layout, g.tile()) == floor,
-                        f"Sandgem floor migration failed: {edits}")
+                        f"Legacy position migration failed: {edits}, got {layout}, {g.tile()}")
             if repair:
                 heal, escape = struct.iter_unpack("<BBBxhh", g.gba.read(g.blocks()[0] + 0x1C, 16))
                 if old_escape == LEGACY_ESCAPE:
@@ -595,10 +990,48 @@ def championship(rom, ids, out, start, monitor):
         stack.check("late-game World Map and landmark status")
 
 
+def script_returns(rom, ids, maps, out):
+    """Check that the two implicit waitstates still return field control."""
+    from gba_m3_verify import ARRIVALS
+    from gba_m8_verify import no_fade
+    from gba_m95_verify import open_floor
+    from gba_m121_verify import Game as FieldGame
+    from gba_m162_verify import start_label
+
+    # This task lacks the Task_ prefix that linked_ids normally normalizes.
+    ids = ids | {"PlayerPCProcessMenuInput": ids["PlayerPCProcessMenuInput"] & ~1}
+    with cartridge(rom, ids, out, "script-returns", FieldGame) as (g, _, _):
+        g.maps = maps
+        g.begin(KANTO)
+        g.place(ARRIVALS[KANTO], 1, 2, UP)
+        g.gba.press(A)
+        g.wait(lambda: g.task("PlayerPCProcessMenuInput") is not None, "bedroom PC item menu", 900, A)
+        g.gba.step(12)
+        g.gba.press(B)
+        g.wait(g.field_control, "bedroom PC closes", 600)
+        require(g.map_is(ARRIVALS[KANTO]) and g.tile() == (1, 2), "PC return moved player")
+        print("PASS Pallet bedroom PC opens and releases field control")
+
+        g.place("MAP_SINNOH_SANDGEM_TOWN", *open_floor(maps, "MAP_SINNOH_SANDGEM_TOWN"))
+        g.run_fixture(struct.pack("<BH", ids["SCR_OP_SETRESPAWN"], ids["HEAL_LOCATION_SINNOH_SANDGEM"]))
+        g.write(ids["gParties"]+86, bytes(2))
+        g.write(ids["gBattleOutcome"], bytes([2]))
+        start_label(g, "HorizonSinnoh_StoryBlackout")
+        g.wait(lambda: g.callback("CB2_WhiteOut"), "scripted blackout", 600)
+        g.wait(lambda: g.field_control() and no_fade(g), "blackout return", 6000, A)
+        require(g.map_is("MAP_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_1F") and g.tile() == (7, 4)
+                and struct.unpack_from("<H", g.party(), 86)[0] > 0, "Unsafe blackout return")
+        print("PASS Sinnoh scripted blackout heals at Sandgem and releases field control")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--write-tables", action="store_true", help="refresh both JS tables from this build")
+    parser.add_argument("--exhaustive", action="store_true",
+                        help="sweep all ARM and browser map/layout pairs, position bounds and ARM saved music IDs")
+    parser.add_argument("--build-log", type=Path, help="check the completed release build log for new warnings")
+    parser.add_argument("--beta-rom", type=Path, help="compare title-screen slot choices with a private beta-3.0.0 ROM")
     args = parser.parse_args()
     rom, receipt, ids, maps = load_bundle(args.bundle)
     ids = symbols(rom) | ids
@@ -608,11 +1041,18 @@ def main():
             and read(maps.rom, "<I", ids["sp_irq"])[0] == IRQ_SP, "Startup stack boundaries changed")
     with tempfile.TemporaryDirectory(prefix="m182-") as directory:
         out = Path(directory)
+        if args.build_log:
+            audit_build_log(args.build_log, receipt["measured"])
+        if args.exhaustive:
+            exhaustive(maps, ids, bounds[-1], out)
         monitor = build_monitor(out)
         flash = exercise(rom, ids, maps, out, start, monitor)
         cynthia(rom, ids, maps, out, start, monitor, flash)
         daycare(rom, ids, out, start, monitor)
         championship(rom, ids, out, start, monitor)
+        script_returns(rom, ids, maps, out)
+        mixed_slots(rom, ids, out, flash)
+        hoenn_continue(rom, ids, maps, out, args.beta_rom)
         slots(rom, ids, out, flash, *bounds)
 
 

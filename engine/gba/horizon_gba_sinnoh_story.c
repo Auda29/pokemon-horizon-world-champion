@@ -700,8 +700,17 @@ u16 HorizonSinnoh_StoryComplete(void)
     if(e->receipt==137 && !CheckBagHasItem(ITEM_MACH_BIKE,1))
         if(!CheckBagHasSpace(ITEM_MACH_BIKE,1) || !AddBagItem(ITEM_MACH_BIKE,1)) return 3;
 #endif
+#ifdef HORIZON_M5_WORLD
+    // The battle return can restore the occupation theme before the
+    // winning script commits its story flag. Refresh only that field cue.
+    u16 before = GetCurrLocationDefaultMusic();
+#endif
     SET_SFLAG(e->receipt,TRUE);
     HorizonSinnoh_CampaignSync();
+#ifdef HORIZON_M5_WORLD
+    if (GetCurrentMapMusic() == before && before != GetCurrLocationDefaultMusic())
+        Overworld_PlaySpecialMapMusic();
+#endif
     return 1;
 }
 

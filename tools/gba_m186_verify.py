@@ -7,10 +7,10 @@ import struct
 
 from ds_to_gba.mythicals_m186 import IDS, PATHS, PREFIX, WILD
 from gba_m2b_verify import unpack_mon
-from gba_m3_verify import A, B, DOWN, HOENN, JOHTO, KANTO, SINNOH, UP
+from gba_m3_verify import A, B, DOWN, HOENN, JOHTO, KANTO, RIGHT, SINNOH, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
-from gba_m5_verify import live_object
+from gba_m5_verify import FOLLOWER, live_object
 from gba_m8_verify import picture
 from gba_m9_verify import CAUGHT, RAN, WON, escape_or_catch, load_bundle, read, require, save_fixture, travel, walk_portal
 from gba_m15_verify import linked_objects, viewport
@@ -174,7 +174,13 @@ def enter(g, name, *, approach=False):
     else:
         interact(g, name+"Call")
         g.settle(name+" appearance", 3000)
-    if approach:
+    if approach and name == "Darkrai":
+        # Approach from the west so the follower trails behind the player.
+        x, y = row["position"]
+        travel(g, g.maps, goal=(x-3, y))
+        travel(g, g.maps, goal=(x-2, y))
+        g.face_for_step(RIGHT)
+    elif approach:
         travel(g, g.maps, goal=(15, 16))
         g.face_for_step(UP)
     elif name not in SUMMON:
@@ -237,12 +243,18 @@ def wild(g, shot, out, name):
     for outcome, mode, delta in ((WON, 0, 0), (RAN, 1, -3), (RAN, 2, 4), (CAUGHT, 3, 8)):
         g.write(g.blocks()[0]+HZSV_OFFSET+406, bytes([mode]))
         g.prepare_campaign_party()
-        approach = name == "Shaymin" and outcome == WON
+        approach = name in ("Darkrai", "Shaymin") and outcome == WON
         enter(g, name, approach=approach)
         require(ledger(g) == unlocked and live_object(g, row["local_id"]), name+" missing on entry")
         if outcome == WON:
             frame = picture(shot, out, name)
-        if approach:
+        if approach and name == "Darkrai":
+            x, y = row["position"]
+            require((g.tile(), g.object_tile(FOLLOWER), g.object_tile(row["local_id"]))
+                    == ((x-2, y), (x-3, y), (x, y)), "Darkrai approach spacing")
+            travel(g, g.maps, adjacent=(x, y))
+            g.gba.step(30)
+        elif approach:
             check_shaymin(frame, 20)
             travel(g, g.maps, goal=(15, 15))
             g.gba.step(30)

@@ -620,7 +620,6 @@ HorizonM5_PalletHomePC::
 	lockall
 	playse SE_PC_ON
 	special PlayerPC
-	waitstate
 	playse SE_PC_OFF
 	releaseall
 	end

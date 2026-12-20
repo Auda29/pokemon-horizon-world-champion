@@ -33,6 +33,13 @@ class ContinueProbeTests(unittest.TestCase):
             literal, = re.findall(r"const continueMaps = (\[.*?\]);", src, re.DOTALL)
             off_map, = re.findall(r"const offMapWarpEvents = (\[.*?\]);", src)
             self.assertEqual(tuple(map(tuple, json.loads(off_map))), self.probe.OFF_MAP_EVENTS)
+            sizes, = re.findall(r"const alternateSizes = (\{.*?\});", src)
+            self.assertEqual(json.loads(sizes), {"827": [20, 20], "828": [20, 20]})
+            ranges, = re.findall(r"const betaLayouts = (\[.*?\]);", src, re.DOTALL)
+            layouts = {layout for start, end in json.loads(ranges) for layout in range(start, end+1)}
+            self.assertEqual(len(layouts), 1232)
+            self.assertNotIn(451, layouts)
+            self.assertIn(1435, layouts)
             return json.loads(literal)
 
         maps = table("docs/patcher-app.js")
@@ -106,6 +113,47 @@ class ContinueProbeTests(unittest.TestCase):
                 self.assertEqual(version, edit.get("version", 3))
                 self.assertEqual(size, edit.get("record_length", 1024))
                 self.assertEqual(crc == zlib.crc32(record[:8] + record[12:size]), not edit.get("bad_crc"))
+
+    def test_build_audit_rejects_new_compiler_lto_script_and_stub_diagnostics(self):
+        p = self.probe
+        measured = {"rom_used_bytes": 23080636}
+        done = "Audited 23,080,636 ROM bytes and wrote artifacts to an isolated build\n"
+        png = "libpng warning: bKGD: invalid index"
+        stub = "/build/newlib/libc/reent/closer.c:47:(.text+0xc): warning: _close is not implemented and will always fail"
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "build.log"
+            path.write_text(png + "tools/gbagfx/gbagfx input.png\n" + stub + "\n" + done)
+            with contextlib.redirect_stdout(io.StringIO()):
+                p.audit_build_log(path, measured)
+            for diagnostic in ("src/main.c:42: warning: implicit declaration", "lto1: warning: type mismatch",
+                               "asm/macros/event.inc:322: Warning: explicit waitstate follows implicit waitstate",
+                               "libpng warning: new profile", stub.replace("_close", "_other"), stub+"\n"+stub,
+                               (png+"\n") * 210, png + "src/main.c:3: warning: unexpected", "ld: error: link failed"):
+                with self.subTest(diagnostic=diagnostic[:40]), self.assertRaises(ValueError):
+                    path.write_text(diagnostic + "\n" + done)
+                    p.audit_build_log(path, measured)
+            path.write_text("compile started\n")
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                p.audit_build_log(path, measured)
+
+    def test_mixed_generations_and_signed_positions_are_rotated_and_authenticated(self):
+        p = self.probe
+        original = self.rotated_flash()
+        original[18*4096 + 0x34] = 15
+        result = p.candidate(original, pos=(-32768, 32767), music=0xBEEF)
+        data = result[4*4096:5*4096]
+        self.assertEqual(struct.unpack_from("<hh", data), (-32768, 32767))
+        self.assertEqual(struct.unpack_from("<H", data, 0x2C), (0xBEEF,))
+        self.assertEqual(data[0x34], 15)
+        total = sum(struct.unpack("<992I", data[:3968])) & 0xFFFFFFFF
+        self.assertEqual(struct.unpack_from("<H", data, 4086), ((total + (total >> 16)) & 65535,))
+        cases = list(p.mixed_cases(self.rotated_flash()))
+        self.assertEqual(len(cases), 7)
+        self.assertEqual({row[-1][2] for row in cases}, {"emerald", "unsupported", "horizon"})
+        if shutil.which("node"):
+            with contextlib.redirect_stdout(io.StringIO()):
+                p.check_inspectors([(label, image.hex(), verdict, reported)
+                                    for label, image, (_, _, verdict, reported) in cases])
 
     def test_sentinel_starts_after_allocated_iwram_only_and_rejects_stale_receipts(self):
         p = self.probe

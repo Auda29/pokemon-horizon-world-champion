@@ -256,12 +256,19 @@ index 19a6394..708d22b 100644
      if (gMapHeader.showMapName == TRUE && SecretBaseMapPopupEnabled() == TRUE)
          ShowMapNamePopup();
      FieldCB_WarpExitFadeFromBlack();
+@@ -2160,3 +2182,6 @@ void CB2_ContinueSavedGame(void)
++#ifdef HORIZON_M5_WORLD
++    bool8 relocatedPallet = HorizonM5_RepairPalletPosition();
++#endif
+ #ifdef HORIZON_M4_KANTO_MAPS
+     HorizonM4_MigratePalletSave();
+ #endif
 @@ -2199,6 +2221,14 @@ void CB2_ContinueSavedGame(void)
      UnlockPlayerFieldControls();
      gExitStairsMovementDisabled = TRUE;
      InitMatchCallCounters();
 +#ifdef HORIZON_M5_WORLD
-+    if (!UseContinueGameWarp() && HorizonM5_TryRelocateLegacyContinue())
++    if (!UseContinueGameWarp() && HorizonM5_TryRelocateLegacyContinue(relocatedPallet))
 +    {
 +        TryPutTodaysRivalTrainerOnAir();
 +        SetMainCallback2(CB2_LoadMap);
@@ -3299,7 +3306,7 @@ index 153e884..84b66d0 100644
 -bool8 HorizonM5_TryRelocateLegacyJohtoContinue(void);
 +#define HORIZON_M5_PALLET_BEDROOM_X 7
 +#define HORIZON_M5_PALLET_BEDROOM_Y 3
-+bool8 HorizonM5_TryRelocateLegacyContinue(void);
++bool8 HorizonM5_TryRelocateLegacyContinue(bool8 relocatedPallet);
  bool8 HorizonM5_TuckFollowerForRestoredObject(struct ObjectEvent *follower);
  void HorizonM5_SyncArenaObjects(void);
  bool8 HorizonM5_ReturnFromHallOfFame(void);
@@ -3373,7 +3380,7 @@ index 8cdacc4..d085988 100644
 +    return TRUE;
 +}
 +
-+bool8 HorizonM5_TryRelocateLegacyContinue(void)
++bool8 HorizonM5_TryRelocateLegacyContinue(bool8 relocatedPallet)
  {
      extern bool8 HorizonSinnoh_IsGymMap(u16 map);
      u8 mapGroup = gSaveBlock1Ptr->location.mapGroup;
@@ -3381,11 +3388,11 @@ index 8cdacc4..d085988 100644
      s16 y = gSaveBlock1Ptr->pos.y;
      const struct MapLayout *layout = gMapHeader.mapLayout;
  
-+    if (layout != NULL && (packed == MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_1F
++    if (!relocatedPallet && layout != NULL && (packed == MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_1F
 +                        || packed == MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_2F))
 +        return TryRelocatePalletHomeContinue(packed, layout, x, y);
 +
-+    if (packed == MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB || packed == MAP_JOHTO_NEW_BARK_TOWN_ELMS_LAB)
++    if (relocatedPallet || packed == MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB || packed == MAP_JOHTO_NEW_BARK_TOWN_ELMS_LAB)
 +    {
 +        // Cold Continue normally reuses saved object templates and skips
 +        // MAP_SCRIPT_ON_TRANSITION. Reload in place to rebuild both tables
@@ -6867,17 +6874,34 @@ diff --git a/src/overworld.c b/src/overworld.c
          return track;
      if (sNightMusicTable[track - START_MUS] >= START_MUS && sNightMusicTable[track - START_MUS] <= END_MUS)
          return sNightMusicTable[track - START_MUS];
-@@ -1236,6 +1241,9 @@
+@@ -1236,6 +1241,10 @@
++#ifdef HORIZON_M5_WORLD
++    return HorizonM5_FieldMusic(HorizonWorld_PackMapId(warp->mapGroup, warp->mapNum),
++                                mapHeader, GetTimeOfDay() == TIME_NIGHT);
++#else
      if (mapHeader->nightMusic != MUS_NONE && GetTimeOfDay() == TIME_NIGHT)
          return mapHeader->nightMusic;
 -    
-+#ifdef HORIZON_M5_WORLD
-+    return HorizonM5_RegionalMusic(mapHeader->music);
-+#else
      return mapHeader->music;
 +#endif
  }
  
+@@ -1295,3 +1305,6 @@ void Overworld_PlaySpecialMapMusic(void)
+     u16 music = GetCurrLocationDefaultMusic();
++#ifdef HORIZON_M5_WORLD
++    HorizonM5_ValidateSavedMusic();
++#endif
+ 
+     if (gDisableMapMusicChangeOnMapLoad == MUSIC_DISABLE_STOP)
+@@ -1315,3 +1328,8 @@ void Overworld_PlaySpecialMapMusic(void)
++#ifdef HORIZON_M5_WORLD
++    // A saved Route 118 selector is a map token, never a song-table index.
++    if (music == MUS_ROUTE118)
++        music = gSaveBlock1Ptr->pos.x < 24 ? MUS_ROUTE110 : MUS_ROUTE119;
++#endif
+     music = GetNightMusicFromTrack(music);
+ 
+     if (music != GetCurrentMapMusic())
 @@ -1341,6 +1350,10 @@
          {
              if (currentMusic == MUS_UNDERWATER || currentMusic == (IS_FRLG ? MUS_RG_SURF : MUS_SURF))
@@ -6899,22 +6923,24 @@ diff --git a/src/overworld.c b/src/overworld.c
      if (currentMusic != newMusic && currentMusic != MUS_ABNORMAL_WEATHER)
          FadeOutAndPlayNewMapMusic(newMusic, 8);
  }
-@@ -1865,6 +1881,21 @@
+@@ -1865,6 +1881,23 @@
          u32 *bld1 = (u32*)&gTimeBlend;
          gTimeUpdateCounter = (SECONDS_PER_MINUTE * 60 / FakeRtc_GetSecondsRatio());
          UpdateTimeOfDay(TRUE);
 +#ifdef HORIZON_M5_WORLD
 +        // Change arrangements even if the player stays in one area.
 +        // Leave scripted cues, bicycles, Surf and saved overrides alone.
-+        if (gMapHeader.nightMusic != MUS_NONE
-+         && gMapHeader.music >= MUS_HORIZON_NEW_BARK
++        if (gMapHeader.music >= MUS_HORIZON_NEW_BARK && gMapHeader.music < HORIZON_SONG_COUNT
 +         && gSaveBlock1Ptr->savedMusic == MUS_DUMMY
 +         && gDisableMapMusicChangeOnMapLoad == MUSIC_DISABLE_OFF
 +         && !ArePlayerFieldControlsLocked() && !FlagGet(FLAG_DONT_TRANSITION_MUSIC))
 +        {
++            u16 map = HorizonWorld_PackMapId(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
++            u16 day = HorizonM5_FieldMusic(map, &gMapHeader, FALSE);
++            u16 night = HorizonM5_FieldMusic(map, &gMapHeader, TRUE);
 +            u16 current = GetCurrentMapMusic();
-+            u16 next = gTimeOfDay == TIME_NIGHT ? gMapHeader.nightMusic : gMapHeader.music;
-+            if (current != next && (current == gMapHeader.music || current == gMapHeader.nightMusic))
++            u16 next = gTimeOfDay == TIME_NIGHT ? night : day;
++            if (current != next && (current == day || current == night))
 +                FadeOutAndFadeInNewMapMusic(next, 4, 4);
 +        }
 +#endif
@@ -6934,6 +6960,14 @@ diff --git a/src/sound.c b/src/sound.c
  #include "constants/songs.h"
  #include "task.h"
  #include "test_runner.h"
+@@ -264,3 +267,7 @@
+ void FadeInNewBGM(u16 songNum, u8 speed)
+ {
++#ifdef HORIZON_M5_WORLD
++    if (songNum >= HORIZON_SONG_COUNT)
++        songNum = MUS_DUMMY;
++#endif
+     if (gDisableMusic)
 @@ -552,6 +555,11 @@
  void PlayBGM(u16 songNum)
  {
@@ -6949,7 +6983,7 @@ diff --git a/src/sound.c b/src/sound.c
 diff --git a/src/m4a.c b/src/m4a.c
 --- a/src/m4a.c
 +++ b/src/m4a.c
-@@ -3,6 +3,15 @@
+@@ -3,6 +3,16 @@
  #include "global.h"
  
  extern const u8 gCgb3Vol[];
@@ -6958,6 +6992,7 @@ diff --git a/src/m4a.c b/src/m4a.c
 +#ifdef HORIZON_M5_WORLD
 +// SoundInfo already reserves twelve channels. Six lets every regional
 +// part sound and keeps the dense attacks within the VBlank mixer budget.
++#include "constants/songs.h"
 +#define HORIZON_MIX_CHANNELS 6
 +_Static_assert(HORIZON_MIX_CHANNELS <= MAX_DIRECTSOUND_CHANNELS, "m4a mixer capacity");
 +extern const struct ToneData voicegroup_horizon_gm[];
@@ -6974,24 +7009,55 @@ diff --git a/src/m4a.c b/src/m4a.c
  
      for (i = 0; i < NUM_MUSIC_PLAYERS; i++)
      {
-@@ -605,7 +614,20 @@
+@@ -104,4 +114,8 @@
+ void m4aSongNumStart(u16 n)
+ {
++#ifdef HORIZON_M5_WORLD
++    if (n >= HORIZON_SONG_COUNT)
++        n = MUS_DUMMY;
++#endif
+     const struct MusicPlayer *mplayTable = gMPlayTable;
+     const struct Song *songTable = gSongTable;
+@@ -605,7 +614,30 @@
              track++;
          }
  
 +#ifdef HORIZON_M5_WORLD
-+        if (mplayInfo == &gMPlayInfo_BGM)
++        // SoundMain checks this word in VBlank. Keep both stores visible
++        // through LTO and order the channel changes between them.
++        vu32 *ident = &gSoundInfo.ident;
++        if (mplayInfo == &gMPlayInfo_BGM && *ident == ID_NUMBER)
 +        {
-+            // TrackStop has released the previous song. Preserve active
-+            // effects in the shared channels and retire any upper voices
-+            // before a future regional song can bring them back.
++            *ident = ID_NUMBER + 1;
++            __asm__ volatile ("" ::: "memory");
 +            u8 previous = gSoundInfo.maxChans;
 +            u8 channels = songHeader->tone == voicegroup_horizon_gm ? HORIZON_MIX_CHANNELS : EMERALD_MIX_CHANNELS;
-+            gSoundInfo.maxChans = channels;
 +            while (previous > channels)
-+                gSoundInfo.chans[--previous].statusFlags = 0;
++            {
++                // TrackStop only stopped the old BGM. A cry or effect
++                // on a retired channel still owns a live track link.
++                struct SoundChannel *chan = &gSoundInfo.chans[--previous];
++                RealClearChain(chan);
++                chan->statusFlags = 0;
++            }
++            gSoundInfo.maxChans = channels;
++            __asm__ volatile ("" ::: "memory");
++            *ident = ID_NUMBER;
 +        }
 +#endif
          if (songHeader->reverb & SOUND_MODE_REVERB_SET)
              m4aSoundMode(songHeader->reverb);
  
          mplayInfo->ident = ID_NUMBER;
+diff --git a/tools/mgba-rom-test-hydra/main.c b/tools/mgba-rom-test-hydra/main.c
+--- a/tools/mgba-rom-test-hydra/main.c
++++ b/tools/mgba-rom-test-hydra/main.c
+@@ -660,5 +660,6 @@
+             {
++                _Static_assert(MAX_PROCESSES <= UINT8_MAX, "test runner indices use one byte");
+                 char n_arg[5], i_arg[5];
+-                snprintf(n_arg, sizeof(n_arg), "\\x%02x", nrunners);
+-                snprintf(i_arg, sizeof(i_arg), "\\x%02x", i);
++                snprintf(n_arg, sizeof(n_arg), "\\x%02x", (unsigned)(uint8_t)nrunners);
++                snprintf(i_arg, sizeof(i_arg), "\\x%02x", (unsigned)(uint8_t)i);
+                 if (execlp("tools/patchelf/patchelf", "tools/patchelf/patchelf", rom_path, "gTestRunnerN", n_arg, "gTestRunnerI", i_arg, NULL) == -1)

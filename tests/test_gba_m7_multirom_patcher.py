@@ -751,7 +751,7 @@ if (api === hosted) {
         def slot(counter, *, retail=False, change=None, bad_crc=False, version=3, length=1024):
             lengths = (0xf2c, 0x3d88, 0x83d0) if retail else (2544, 14144, 34144)
             blocks = [bytearray([i+1]) * size for i, size in enumerate(lengths)]
-            blocks[1][4:0x2c] = bytes(40)  # Fresh unused warp records, including padding.
+            blocks[1][:0x2c] = bytes(44)  # Valid position and unused warps, including padding.
             blocks[1][4:6] = bytes([83, 6])
             struct.pack_into("<H", blocks[1], 0x32, 1307)
             if not retail:
@@ -809,7 +809,7 @@ for (const [group, number, layout, count, region] of [
     const result = api.inspectSave(bytes);
     if (region) {
         assert.equal(result.current, region);
-        assert.match(api.saveReport(result), /Verified Continue location/);
+        assert.match(api.saveReport(result), /Checked map, layout, position bounds/);
     } else {
         assert.equal(result.status, "invalid");
         assert.match(api.saveReport(result), /integrity passed.*Continue unverified/);
@@ -864,6 +864,42 @@ assert.match(api.saveReport(save, true), /Weltmeister · Titel 3/);
 assert.equal(api.inspectSave(flash(fixtures.newer, fixtures.next)).counter, 9);
 assert.equal(api.inspectSave(flash(fixtures.zero, fixtures.last)).counter, 0);
 assert.equal(api.inspectSave(flash(fixtures.retail)).status, "emerald");
+for (const [first, second, status, counter] of [
+    [fixtures.retail2, fixtures.one, "horizon", 1],
+    [fixtures.zero, fixtures.retail1, "horizon", 0],
+    [fixtures.retail0, fixtures.last, "horizon", 0xffffffff],
+    [fixtures.zero, fixtures.retailLast, "horizon", 0],
+    [fixtures.retail2, fixtures.unsupported1, "unsupported", 1],
+    [fixtures.unknown[0], fixtures.retail9, "unsupported", 8],
+    [fixtures.retail2, fixtures.retail1, "emerald", 2],
+]) {
+    const mixed = api.inspectSave(flash(first, second));
+    assert.equal(mixed.status, status);
+    assert.equal(mixed.counter, counter);
+    assert.equal(mixed.conflict, undefined);
+}
+for (const [group, number, layout, x, y, valid] of [
+    [0,9,10,0,0,true], [0,9,10,19,19,true], [0,9,10,-1,0,false], [0,9,10,0,-1,false],
+    [0,9,10,20,19,false], [0,9,10,19,20,false], [0,9,10,-32768,32767,false],
+    [77,11,827,19,19,true], [77,12,828,19,19,true], [77,11,827,20,19,false], [77,12,828,19,20,false],
+    [77,11,958,13,8,true], [77,11,958,13,9,false], [77,12,959,13,9,true], [77,12,959,14,9,false],
+    [76,0,814,6,10,true], [76,1,815,12,10,true], [76,0,814,7,9,false], [76,1,815,15,12,false],
+    [37,0,481,10,20,true], [37,0,481,11,24,true], [37,0,481,10,25,false], [37,0,481,9,20,false],
+]) {
+    const bytes = editContinue(fixtures.newer, sector => {
+        sector.set([group,number], 4);
+        sector.writeUInt16LE(layout, 0x32);
+        sector.writeInt16LE(x, 0);
+        sector.writeInt16LE(y, 2);
+        assert.ok(sector.subarray(0x34, 0x234).some(Boolean));
+    });
+    const single = api.inspectSave(bytes);
+    assert.equal(single.status, valid ? "horizon" : "invalid", [group,number,layout,x,y].join("/"));
+    bytes.set(Buffer.from(fixtures.older, "hex"), 14*4096);
+    const both = api.inspectSave(bytes);
+    assert.equal(both.counter, valid ? 8 : 7);
+    assert.equal(Boolean(both.conflict), !valid);
+}
 for (const offset of [0, 4084, 4086, 4088, 4092]) {
     const damaged = Buffer.from(original);
     damaged[offset] ^= 1;
@@ -965,6 +1001,50 @@ const report = {dataset: {}};
 const link = {hidden: true, removeAttribute: key => delete link[key]};
 const elements = {"#save-file": input, "#save-report": report, "#save-download": link};
 api.bindInspector({querySelector: id => elements[id]}, hosted.OUTPUT_FILENAME, () => false);
+for (const edit of [
+    sector => sector.writeUInt16LE(411, 0x32),  // live, wrong map
+    sector => sector.writeInt16LE(-1, 0),
+    sector => { sector.set([0,0,255], 0x14); sector.writeInt16LE(30, 0x18); },
+]) {
+    const bytes = editContinue(fixtures.newer, edit);
+    for (const fallback of [false, true]) {
+        if (fallback) bytes.set(Buffer.from(fixtures.older, "hex"), 14*4096);
+        const save = api.inspectSave(bytes);
+        assert.deepEqual(save.conflict, {beta:8, development:fallback ? 7 : null});
+        for (const de of [true, false]) {
+            const text = api.saveReport(save, de);
+            assert.doesNotMatch(text, /Compatible with beta|Kompatibel mit beta/);
+            assert.match(text, de ? /beta-3\.0\.0 wählt Speicherzähler 8/ : /beta-3\.0\.0 selects save counter 8/);
+            assert.match(text, de ? /Umbenennen kann.*nicht erzwingen/ : /Renaming cannot force recovery/);
+            if (fallback) assert.match(text, de ? /Entwicklungsversion wählt Speicherzähler 7/ :
+                /development build selects save counter 7/);
+            else assert.match(text, de ? /keinen gültigen Speicherstand/ : /no eligible save/);
+        }
+        input.files = [new Blob([bytes])];
+        await change();
+        assert.equal(report.dataset.state, "error");
+        assert.equal(link.hidden, false);
+        assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
+    }
+}
+for (const music of [0, 1, 367, 403, 420, 558, 559, 609, 610, 640, 641, 777, 778, 0x7fff, 0xbeef, 0xffff]) {
+    const bytes = editContinue(fixtures.newer, sector => sector.writeUInt16LE(music, 0x2c));
+    const safe = [0, 403, 420, 558, 610, 640, 0xffff].includes(music);
+    const save = api.inspectSave(bytes);
+    assert.equal(save.status, "horizon");
+    assert.equal(save.counter, 8);
+    assert.equal(save.musicWarning, safe ? undefined : music);
+    for (const de of [true, false]) {
+        const text = api.saveReport(save, de);
+        assert.equal(/Compatible with beta|Kompatibel mit beta/.test(text), safe);
+        if (!safe) assert.ok(text.includes((de ? "Musik-ID " : "Saved music ID ") + music));
+    }
+    input.files = [new Blob([bytes])];
+    await change();
+    assert.equal(report.dataset.state, safe ? "ok" : "error");
+    assert.equal(link.hidden, false);
+    assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
+}
 for (const bytes of [original, Buffer.concat([original, Buffer.alloc(16, 0xa5)])]) {
     for (const ext of ["sav", "srm"]) {
         const file = Object.assign(new Blob([bytes]), {name: "battery." + ext});
@@ -992,7 +1072,9 @@ for (const bytes of [original, Buffer.concat([original, Buffer.alloc(16, 0xa5)])
     assert.match(report.textContent, /Non-Horizon Emerald/);
 }
 """, dict(newer=slot(8), older=slot(7), next=slot(9), zero=slot(0), last=slot(0xffffffff),
-          retail=slot(6, retail=True),
+          retail=slot(6, retail=True), one=slot(1), unsupported1=slot(1, version=4),
+          retail0=slot(0, retail=True), retail1=slot(1, retail=True), retail2=slot(2, retail=True),
+          retail9=slot(9, retail=True), retailLast=slot(0xffffffff, retail=True),
           unknown=[slot(8, version=v, length=512 if v == 2 else 1024) for v in (0, 1, 2, 4, 0x103, 65535)],
           bad=[slot(8, bad_crc=True), slot(8, version=0x103, bad_crc=True)] + [slot(8, change=pair) for pair in (
               (0, 0), (7, 3), (12, 4), (13, 8), (14, 2), (17, 1), (52, 1), (84, 23),
@@ -1028,6 +1110,7 @@ for (const [index, raw] of fixtures.entries()) {
 
     def test_browser_rejects_oversized_files_before_array_buffer(self):
         html = HTML.read_text(encoding="utf-8")
+        self.assertRegex(html, r'<p id="result"[^>]*tabindex="-1"')
         codecs = re.search(r'<script id="horizon-codecs">(.*?)</script>', html, re.S)[1]
         ui = re.search(r'<script>(.*?)</script>', html, re.S)[1]
         dom = r"""
@@ -1043,6 +1126,7 @@ class Element {
         return this.children.get(selector);
     }
     addEventListener(event, handler) { this.handlers[event] = handler; }
+    focus() { document.activeElement = this; }
     append() {}
     removeAttribute() {}
     setAttribute() {}
@@ -1051,7 +1135,7 @@ const page = new Element();
 const radios = ["hzmp", "bps"].map(value => Object.assign(new Element(), {value}));
 const document = {
     querySelector: selector => page.querySelector(selector),
-    querySelectorAll: selector => selector === "input" ? [] : radios,
+    querySelectorAll: selector => selector === 'input[name="mode"]' ? radios : [],
     createElement: () => new Element()
 };
 document.querySelector("#horizon-pins").textContent = PINS_JSON;
@@ -1072,14 +1156,31 @@ function choose(input, file) {
     assert.equal(document.querySelector("#horizon-bundle").textContent, "");
     assert.equal(patchStatus.textContent, "Included");
     assert.equal(patchStatus.dataset.state, "ok");
-    for (const entry of roms.values()) entry.verified = true;
+    for (const entry of roms.values()) {
+        entry.verified = true;
+        entry.file = new File(["fixture"], "fixture.gba");
+    }
     choose(patchInput, new File(["HZMP1"], "renamed.hzmp"));
     await assemble.handlers.click();
     assert.match(result.textContent, /Official bundle SHA-256 mismatch/);
+    assert.equal(document.activeElement, result);
+    assert.equal(assemble.disabled, false);
     language.value = "de";
-    await assemble.handlers.click();
+    language.handlers.change();
     assert.match(result.textContent, /Prüfsumme/);
+    assert.equal(result.dataset.state, "error");
     language.value = "en";
+    language.handlers.change();
+    assert.match(result.textContent, /Official bundle SHA-256 mismatch/);
+    const official = HorizonCodecs.applyOfficial;
+    HorizonCodecs.applyOfficial = async () => Uint8Array.of(1,2,3);
+    assemble.focus();
+    await assemble.handlers.click();
+    assert.equal(document.activeElement, download);
+    assert.equal(result.dataset.state, "ok");
+    language.handlers.change();
+    assert.equal(result.dataset.state, "ok");
+    HorizonCodecs.applyOfficial = official;
     customPatch.checked = true;
     await assemble.handlers.click();
     assert.doesNotMatch(result.textContent, /Official bundle/);

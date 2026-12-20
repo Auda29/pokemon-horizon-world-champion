@@ -154,6 +154,20 @@ def topology(maps):
     return sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
 
 
+# Independent donor expectations. A rule change in track_for must not silently
+# change both the linked header and the verifier's expected result.
+LANDMARK_CUES = {
+    "MAP_JOHTO_GOLDENROD_CITY_DEPARTMENT_STORE_B1F": (614, None),
+    "MAP_JOHTO_MT_SILVER_OUTSIDE": (661, None),
+    "MAP_JOHTO_MT_SILVER_SUMMIT": (0xFFFF, None),
+    "MAP_SINNOH_VEILSTONE_CITY_GALACTIC_WAREHOUSE": (689, 758),
+    "MAP_SINNOH_MANIAC_TUNNEL": (693, None),
+    "MAP_SINNOH_SURVIVAL_AREA_BATTLEGROUND": (737, 738),
+    "MAP_SINNOH_FOREIGN_BUILDING": (0xFFFF, None),
+    "MAP_SINNOH_FLOWER_PARADISE": (686, 742),
+}
+
+
 def audit_bgm(maps, ids, music, checks):
     lock = json.loads((ROOT / "config/gba-engine.lock.json").read_text())
     upstream, _ = private_paths(ROOT, lock["base_engine"])
@@ -170,7 +184,9 @@ def audit_bgm(maps, ids, music, checks):
         nights = Counter()
         for name, row in rows.items():
             track = bgm.track_for(region, name.split("_", 1)[1])
-            require(row["song"] == track and track in bgm.SONGS, f"{name}: default or incorrect theme")
+            silent = LANDMARK_CUES.get(row["map"]) == (0xFFFF, None)
+            require(row["song"] == track and (track == "MUS_NONE" if silent else track in bgm.SONGS),
+                    f"{name}: default or incorrect theme")
             frequencies[track] += 1
             night = track + "_NIGHT"
             if night in bgm.SONGS:
@@ -181,11 +197,14 @@ def audit_bgm(maps, ids, music, checks):
                 require("night_song" not in row and "night_song_id" not in row, f"{name}: unexpected night override")
             require(row["map"] not in pinned, f'{name}: duplicate map symbol')
             pinned[row["map"]] = (name, row)
-        expected = (33, 0, 0) if region == "Johto" else (48, 25, 238)
+        expected = (33, 0, 0) if region == "Johto" else (48, 25, 239)
         require(frequencies == music[region]["tracks"] and
-                (len(frequencies), len(nights), sum(nights.values())) == expected, f"{region} BGM diversity")
-        add(checks, f"{region} has {len(frequencies)} day and {len(nights)} night tracks across {count} maps",
+                (len(frequencies.keys() - {"MUS_NONE"}), len(nights), sum(nights.values())) == expected, f"{region} BGM diversity")
+        add(checks, f"{region} has {expected[0]} day and {len(nights)} night tracks across {count} maps",
             tracks=dict(frequencies), night_tracks=dict(nights))
+    for symbol, expected in LANDMARK_CUES.items():
+        row = pinned[symbol][1]
+        require((row["song_id"], row.get("night_song_id")) == expected, f"{symbol}: donor cue changed")
     route = music["route28"]
     pinned[route["map"]] = (bgm.ROUTE28[0], route)
     require(route["song"] == bgm.ROUTE28[1], "Route 28 has the wrong theme")
@@ -202,7 +221,7 @@ def audit_bgm(maps, ids, music, checks):
             parts, bank = read(maps.rom, "<B3xI", song)
             require(player == reserved == 0 and song == ids[track.lower()] and 1 <= parts <= 10
                     and bank == ids["voicegroup_horizon_gm"], f"{name}: {track} BGM slot or voicegroup")
-    add(checks, f"All {len(pinned)-1} regional headers and Route 28 reference the native regional bank")
+    add(checks, f"All {len(pinned)-1} regional headers and Route 28 use the regional bank or intentional silence")
     # Water routes use their genuine land themes until the avatar mounts Surf.
     surf_table = ids["sTileBitAttributes"] - ROM_START
     surf_counts = {}
@@ -322,7 +341,7 @@ def hear(game, maps, music, name):
     _, row = music[name]
     prefix = "night_" if game.read("gTimeOfDay", 8) == 3 and "night_song" in row else ""
     track, number = row[prefix+"song"], row[prefix+"song_id"]
-    song_address, = read(maps.rom, "<I", game.symbols["gSongTable"]+number*8)
+    song_address, = read(maps.rom, "<I", game.symbols["gSongTable"]+(0 if number == 0xFFFF else number)*8)
     game.wait(lambda: game.map_is(name) and game.field_control() and no_fade(game)
               and game.read("sCurrentMapMusic", 16) == number
               and game.read("gMPlayInfo_BGM") == song_address,

@@ -135,45 +135,90 @@ jobs:
           }
 
           verify_tag
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Release or draft already exists for $RELEASE_TAG. Refusing to replace assets." >&2
-            exit 1
-          fi
-          title="Pokémon Horizon: World Champion $RELEASE_TAG"
-          flags=()
-          if [[ "$RELEASE_TAG" == alpha-* || "$RELEASE_TAG" == beta-* ]]; then
-            flags+=(--prerelease)
-          fi
-          gh release create "$RELEASE_TAG" --verify-tag --draft "${flags[@]}" --title "$title" --notes-file RELEASE_NOTES.md "${assets[@]}"
+          # The authenticated list includes drafts. A failed request, empty
+          # response, malformed page or existing tag must stop before creation.
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" | python3 -I -S -c '
+          import json, os, sys
+          pages = sys.stdin.read().strip()
+          decoder = json.JSONDecoder()
+          if not pages:
+              sys.exit("Empty release lookup")
+          while pages:
+              page, end = decoder.raw_decode(pages)
+              if not isinstance(page, list):
+                  sys.exit("Unexpected release lookup")
+              for item in page:
+                  if not isinstance(item["tag_name"], str) or not item["tag_name"]:
+                      sys.exit("Invalid release lookup")
+                  if item["tag_name"] == os.environ["RELEASE_TAG"]:
+                      sys.exit("Release or draft already exists for the requested tag")
+              pages = pages[end:].lstrip()
+          '
 
-          # Fetch the draft by its release ID. The REST tag endpoint only finds published releases.
-          draft_api=$(gh release view "$RELEASE_TAG" --json apiUrl --jq .apiUrl)
-          verify_draft() {
-            gh api "$draft_api" | python3 -I -S -c '
+          title="Pokémon Horizon: World Champion $RELEASE_TAG"
+          PRERELEASE=false
+          if [[ "$RELEASE_TAG" == alpha-* || "$RELEASE_TAG" == beta-* ]]; then
+            PRERELEASE=true
+          fi
+          export PRERELEASE
+          verify_release() {
+            python3 -I -S -c '
           import json, os, sys
           from pathlib import Path
 
-          draft = json.load(sys.stdin)
-          if draft["draft"] is not True or draft["tag_name"] != os.environ["RELEASE_TAG"]:
-              sys.exit("Expected the requested draft release")
+          phase = sys.argv[1]
+          release = json.load(sys.stdin)
+          rid = release["id"]
+          repo = os.environ["GH_REPO"]
+          if (type(rid) is not int or rid <= 0
+                  or (phase != "created" and str(rid) != os.environ["RELEASE_ID"])
+                  or release["url"] != f"https://api.github.com/repos/{repo}/releases/{rid}"
+                  or release["tag_name"] != os.environ["RELEASE_TAG"]
+                  or release["draft"] is not (phase != "published")
+                  or release["prerelease"] is not (os.environ["PRERELEASE"] == "true")):
+              sys.exit("Unexpected release identity or publication state")
+          if phase == "created":
+              if release["assets"] != []:
+                  sys.exit("Expected an empty new draft")
+              print(rid)
+              sys.exit(0)
+
           expected = [(name, "sha256:" + digest, "uploaded")
                       for digest, name in (line.split("  ", 1) for line in Path("SHA256SUMS.txt").read_text().splitlines())]
           expected.append(("SHA256SUMS.txt", "sha256:" + os.environ["SUMS_SHA"], "uploaded"))
-          actual = [(asset["name"], asset.get("digest"), asset["state"]) for asset in draft["assets"]]
+          actual = [(a["name"], a.get("digest"), a["state"]) for a in release["assets"]]
           if sorted(actual) != sorted(expected):
-              sys.exit("Draft asset names, SHA-256 digests or upload states differ from the package")
-          '
+              sys.exit("Release asset names, SHA-256 digests or upload states differ from the package")
+          ids = [a["id"] for a in release["assets"]]
+          if any(type(i) is not int or i <= 0 for i in ids) or len(set(ids)) != len(ids):
+              sys.exit("Invalid release asset IDs")
+          for asset in sorted(release["assets"], key=lambda a: a["id"]):
+              print(asset["id"], asset["name"])
+          ' "$1"
           }
-          verify_draft
-          # Independently rehash the downloaded bytes, including the checksum file itself.
+
+          # Pin the creation response. Never select a draft by tag again.
+          RELEASE_ID=$(gh api --method POST "repos/$GH_REPO/releases" \
+            -f tag_name="$RELEASE_TAG" -f name="$title" -F body=@RELEASE_NOTES.md \
+            -F draft=true -F prerelease="$PRERELEASE" | verify_release created)
+          export RELEASE_ID
+          for file in "${assets[@]}"; do
+            gh api --method POST "https://uploads.github.com/repos/$GH_REPO/releases/$RELEASE_ID/assets?name=$file" \
+              -H 'Content-Type: application/octet-stream' --input "$file" --silent
+          done
+
+          # Rehash the verified asset IDs, including the checksum file itself.
           downloaded=$(mktemp -d)
-          gh release download "$RELEASE_TAG" --dir "$downloaded"
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID" | verify_release draft > "$downloaded/ids"
+          while read -r asset_id file; do
+            gh api "repos/$GH_REPO/releases/assets/$asset_id" -H 'Accept: application/octet-stream' > "$downloaded/$file"
+          done < "$downloaded/ids"
           (
             cd "$downloaded"
             echo "$SUMS_SHA  SHA256SUMS.txt" | sha256sum -c -
             sha256sum -c --strict SHA256SUMS.txt
           )
           verify_tag
-          # Fail closed if assets or draft state changed during the download.
-          verify_draft
-          gh release edit "$RELEASE_TAG" --draft=false
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID" | verify_release draft | diff -u "$downloaded/ids" -
+          gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false \
+            | verify_release published | diff -u "$downloaded/ids" -

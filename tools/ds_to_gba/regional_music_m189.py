@@ -23,7 +23,7 @@ hg_victory_gym_leader hg_victory_trainer hg_victory_wild
 hg_encounter_rival hg_encounter_rocket hg_encounter_sage
 hg_encounter_boy_1 hg_encounter_boy_2 hg_encounter_girl_1 hg_encounter_girl_2
 hg_encounter_suspicious_1 hg_encounter_suspicious_2
-dpp_sandgem dpp_lab dpp_floaroma dpp_oreburgh dpp_pastoria dpp_veilstone dpp_sunyshore
+pl_sandgem dpp_lab dpp_floaroma dpp_oreburgh pl_pastoria dpp_veilstone dpp_sunyshore
 dpp_canalave dpp_pokecenter dpp_eterna_forest dpp_old_chateau dpp_galactic_hq dpp_victory_road
 dpp_league_inside dpp_league_outside dpp_battle_hall dpp_route201 dpp_route203 dpp_route205
 dpp_route206 dpp_route210 dpp_route213 dpp_route225 dpp_route228 dpp_vs_wild dpp_cycling
@@ -34,6 +34,8 @@ dp_stark_mountain dp_lake_caverns dp_snowpoint_night dp_route216_night
 # Original nitrosfx streams fill gaps in the two GBA collections. In
 # particular Platinum has separate night arrangements, not tempo shifts.
 PLATINUM = {
+    "pl_sandgem": "SEQ_TOWN02_D",
+    "pl_pastoria": "SEQ_CITY06_D",
     "pl_vs_sinnoh_gym": "BATTLE_GYM_LEADER",
     "pl_vs_giratina": "BATTLE_GIRATINA",
     "pl_distortion_world": "SEQ_PL_D_GIRATINA",
@@ -89,7 +91,8 @@ PLATINUM = {
     "pl_encounter_elite": "SEQ_EYE_ELITE",
     "pl_encounter_champion": "SEQ_EYE_CHAMP",
 }
-STEMS.extend(PLATINUM)
+# The two daytime upgrades retain their original song-table positions.
+STEMS.extend(stem for stem in PLATINUM if stem not in STEMS)
 STEMS.extend(("hg_clair", "hg_eusine", "hg_kimono_girl", "hg_rival_exit", "dp_legend_appears", "dpp_tv",
               "hg_caught"))
 ALIASES = {
@@ -429,6 +432,29 @@ def schedule_voices(notes, division, loop):
                 yield after if voice == later else start, voice, pitch, velocity, stop
 
 
+def loop_controls(controls, channel, loop):
+    """Restore the state that m4a would otherwise carry across GOTO.
+
+    mid2agb sorts same-tick controls after the loop marker, before notes.
+    Keep the source's boundary events in order. Expression has already
+    been multiplied into CC7. The defaults match MPlayMain and mid2agb.
+    """
+    initial = {cc: bytes((176 + channel, cc, value)) for cc, value in
+               ((7, 127), (10, 64), (1, 0), (20, 2), (21, 22), (22, 0), (26, 0))}
+    initial["bend"] = bytes((224 + channel, 0, 64))
+    changed = {7}  # mid2agb's implicit VOL is outside B1, even at tick zero.
+    boundary = set()
+    for tick, msg in controls:
+        control = "bend" if msg[0] >> 4 == 14 else msg[1]
+        if tick < loop:
+            initial[control] = msg
+        elif tick == loop:
+            boundary.add(control)
+        else:
+            changed.add(control)
+    return [(loop, msg) for control, msg in initial.items() if control in changed - boundary]
+
+
 def render_part(family, group, loop, end, channel, division=24):
     """Translate before merging. A note-off belongs to its original key,
     even across a patch change. Collapse doubled unisons and retrigger
@@ -495,7 +521,7 @@ def render_part(family, group, loop, end, channel, division=24):
         current, in_loop = voice, tick >= loop
         output.append((tick, bytes([144 + channel, pitch, velocity])))
         output.append((stop, bytes([128 + channel, pitch, 0])))
-    return sorted(controls + output, key=lambda event: event[0])
+    return sorted(controls + loop_controls(controls, channel, loop) + output, key=lambda event: event[0])
 
 
 def chunk(rows):
@@ -514,6 +540,10 @@ def arrange(stem, raw):
     if [m for _, m in markers] != [b"[", b"]"]:
         raise ValueError(f"{stem}: missing loop")
     loop, end = [t for t, _ in markers]
+    tempos = [(t, m) for t, m in conductor if m[:2] == b"\xff\x51"]
+    if any(loop < t < end for t, _ in tempos) and not any(t == loop for t, _ in tempos):
+        tempo = next((m for t, m in reversed(tempos) if t < loop), b"\xff\x51\x03\x06\x1a\x80")
+        conductor = sorted([*conductor, (loop, tempo)], key=lambda row: row[0])
     groups = list(FOLDS.get(stem, ()))
     merged = [i for group in groups for i in group]
     groups.extend((i,) for i in range(len(parts)) if i not in merged)
@@ -567,7 +597,13 @@ def install(tree):
     with (midi / "midi.cfg").open("a") as out:
         out.write("\n" + "".join(f"{name.lower()}.mid: {FLAGS}\n" for name in SONGS))
     header = tree / "include/constants/songs.h"
+    table = tree / "sound/song_table.inc"
+    base = table.read_text().count("\tsong ")
+    count = base + len(SONGS)
+    if list(SONGS.values()) != list(range(base, count)):
+        raise ValueError("Unexpected base song table length")
     definitions = "".join(f"#define {name} {number}\n" for name, number in SONGS.items())
+    definitions += f"#define HORIZON_SONG_COUNT {count}\n"
     replace(header, "#define MUS_ROUTE118 ", "#ifdef HORIZON_M5_WORLD\n" + definitions +
             "#endif\n\n#define MUS_ROUTE118 ")
     top = tree / "data/sound_data.s"
@@ -575,10 +611,8 @@ def install(tree):
             '#ifdef HORIZON_M5_WORLD\n\t.set HorizonM5Enabled, 1\n#endif\n\t.include "sound/voice_groups.inc"')
     with (tree / "sound/voice_groups.inc").open("a") as out:
         out.write("\n\t.ifdef HorizonM5Enabled\n" + drumset(tree) + voicegroup() + "\t.endif\n")
-    table = tree / "sound/song_table.inc"
     anchor = "\t.align 2\ndummy_song_header:"
-    if table.read_text().count("\tsong ") != 610:
-        raise ValueError("Unexpected base song table length")
     entries = "".join(f"\tsong {name.lower()}, MUSIC_PLAYER_BGM, 0\n" for name in SONGS)
-    replace(table, anchor, "\t.ifdef HorizonM5Enabled\n" + entries + "\t.endif\n" + anchor)
+    replace(table, anchor, "\t.ifdef HorizonM5Enabled\n" + entries + "gHorizonSongTableEnd::\n"
+            f"\t.if (. - gSongTable) != {count} * 8\n\t.error \"Horizon song table size\"\n\t.endif\n\t.endif\n" + anchor)
     return report
