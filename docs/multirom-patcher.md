@@ -1,42 +1,57 @@
 # Multi-ROM patcher · Public Beta
 
+Build the English **beta-3.0.0** game in a desktop browser. Your ROMs and saves
+stay on your device. Both patchers check your files and the finished game locally.
+
+## Web Patcher and offline browser patcher
+
+Unzip four legally obtained **US Rev 0** dumps of your own cartridges.
+Use **Emerald** and **FireRed** (`.gba`) plus full, untrimmed **HeartGold** and
+**Platinum** (`.nds`). Each slot checks size, game code, revision and SHA-1.
+
+### Hosted Web Patcher
+
+1. Open the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
+   or [Web-Patcher auf Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html).
+2. Choose or drop one file in each matching slot. Wait for all four checks.
+3. Select **Build my GBA game** (**GBA-Spiel erstellen** in German). The page
+   downloads the official bundle and checks its size and SHA-256 automatically.
+
+### Standalone offline HTML5 patcher
+
+1. Download [horizon-patcher.html](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html)
+   and open it directly in an up-to-date desktop browser. The single file includes
+   the patch. It uses local Web Crypto and the built-in deflate decoder and works offline.
+2. Leave **Multi-ROM (.hzmp)** selected. Look for **Included** under Patch file.
+   Drop each unzipped dump onto its slot or use **Choose ROM**.
+3. Select **Build my GBA game**. The patcher verifies all four dumps, the patch
+   and the finished ROM before it offers the download.
+
+### Open your game
+
+In either patcher, select **Download verified .gba**. Open the 32 MiB file in
+**mGBA** (tested), Delta on iOS or RetroArch with the mGBA core.
+Choose **New Game** and save in-game. [Emulator setup](player-guide.md#emulator-settings)
+
+Upgrading from v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0?
+Save in-game, close the emulator and back up your battery save. Use the
+`.sav`/`.srm` inspector in either patcher without selecting a ROM. Check both
+regions, badges, qualifications and World titles. Download the unchanged copy,
+pair it with the game or import it and choose **Continue**.
+[Save compatibility](save-compatibility.md)
+
+The [player guide](player-guide.md#completing-the-pokédex) covers the single-save
+493/493 National and 211/211 Hoenn goals and all nine solo Mythicals.
+
+### File verification
+
 The patcher assembles beta-3.0.0 from your own cartridge dumps. The output is `pokemon-horizon-world-champion-beta-3.0.0.gba`, 33,554,432 bytes, with SHA-256 `ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a`. [Release manifest](../config/release-beta-3.0.0.json)
 
 The official `pokemon-horizon-world-champion-beta-3.0.0.hzmp` bundle is
 **9,438,252 bytes**. Its SHA-256 is `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9`.
 [Download the official bundle](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp)
 
-## Web Patcher and offline browser patcher
-
-Use the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0) for offline play.
-Check for **beta-3.0.0** before selecting a patch. We recommend a desktop
-browser. Mobile browsers read one ROM at a time during assembly, but the
-available tab memory can still limit them. Try the standalone HTML on a
-computer or the [Python CLI](#command-line-patcher) if assembly fails.
-
-### Hosted Web Patcher
-
-1. Open the hosted [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html) (or [German version](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)).
-2. Extract ZIP files first. Drop your four legally obtained **US Rev 0** cartridge dumps (**Emerald, FireRed, HeartGold and Platinum**) onto their slots. Each slot verifies size, header game code, revision, and exact SHA-1 locally in your browser.
-3. Click **Build my GBA game**. The page fetches the official bundle from the same
-   origin and verifies its size and SHA-256. It assembles the ROM locally and
-   offers the download after verifying the output SHA-256.
-
-### Standalone offline HTML5 patcher
-
-1. Download [horizon-patcher.html](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html) from the beta release and open it directly in an up-to-date desktop browser. The single HTML file uses local Web Crypto and, for compressed HZMP1 bundles, the browser's built-in deflate decoder. No connection or server is required.
-2. Select **Multi-ROM (.hzmp)**. The official patch is embedded in the download.
-3. Drop each unzipped dump onto its slot or use **Choose ROM**.
-4. Select **Assemble ROM**. The download becomes available after the patch, cartridge dumps and beta-3.0.0 output all pass verification.
-
-Open the downloaded `.gba` in mGBA (tested), Delta on iOS or RetroArch with the mGBA core. For v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0 games, back up your
-battery save. Use the .sav/.srm inspector in either patcher without selecting a ROM.
-Check the two regions, badges, qualifications and World titles, then download
-the unchanged copy and choose **Continue**. [Save compatibility](save-compatibility.md)
-
 The standalone browser and HZMP1 CLI cap stored patch files at 64 MiB (67,108,864 bytes), including metadata and checksums. The browser applies the same limit to both `.hzmp` and `.bps` files. Files above the limit are rejected before their contents are read. The reconstructed GBA target is limited to 32 MiB.
-
-The game is in English. The [player guide](player-guide.md#completing-the-pokédex) covers the single-save 493/493 National and 211/211 Hoenn goals and all nine solo Mythicals.
 
 ## Retail input pins
 
@@ -53,9 +68,10 @@ GBA stores the four ASCII game-code bytes at `0xAC–0xAF` and the revision at `
 
 ## Troubleshooting
 
+- On phones, the patcher reads one ROM at a time during assembly. If the tab runs out of memory, use a computer or the [Python CLI](#command-line-patcher).
 - Compare the detected code and revision with the slot. For instance, BPED is the German edition. Use BPEE Rev 0 for Emerald. A file with extra bytes may be an overdump. Extract compressed files first and redump any trimmed file.
 - The reported SHA-1 and CRC32 describe the actual bytes before any DSi normalization. A correct header alone cannot confirm a dump. If no approved SHA-1 matches, make a clean dump without patches or cheats. The diagnostic reads overdumps in 1 MiB slices. Oversized files never enter the patch decoder.
-- A local file cannot load a hosted module in some browsers. Open the self-contained HTML in the kit offline. If the hosted patch fails verification, check for a stale version and reload. Never bypass a checksum.
+- A local file cannot load a hosted module in some browsers. Use the [standalone download](#standalone-offline-html5-patcher) offline. If the hosted patch fails verification, check for a stale version and reload. Never bypass a checksum.
 - For a missing Continue option or a damaged save, see [save troubleshooting](save-compatibility.md#save-inspector-and-troubleshooting). The [walkthrough](player-guide.md) includes field actions and Legendary locations.
 
 ## Command-line patcher

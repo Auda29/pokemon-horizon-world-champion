@@ -406,7 +406,7 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
 +                    || i == HORIZON_M5_CAREER_EARNED;
 +        u8 x = detail ? 27 : 19;
 +        if (i == HORIZON_M5_CAREER_EXP_SHARE)
-+            x = 134;
++            x = 122;
 +        AddTextPrinterParameterized3(WIN_CARD_TEXT, detail ? FONT_SMALL : FONT_NORMAL, x, y[i],
 +                                     sTrainerCardTextColors, TEXT_SKIP_DRAW, lines[i]);
 +    }
@@ -3066,6 +3066,14 @@ diff --git a/include/constants/trainers.h b/include/constants/trainers.h
 diff --git a/src/battle_main.c b/src/battle_main.c
 --- a/src/battle_main.c
 +++ b/src/battle_main.c
+@@ -1,4 +1,7 @@
+ #include "global.h"
++#ifdef HORIZON_M5_WORLD
++#include "horizon_gba_m5.h"
++#endif
+ #include "battle.h"
+ #include "battle_anim.h"
+ #include "battle_ai_main.h"
 @@ -297,6 +297,12 @@
  // [TRAINER_CLASS_XYZ] = { _("name"), <money=5>, <ball=BALL_POKE> }
  const struct TrainerClass gTrainerClasses[TRAINER_CLASS_COUNT] =
@@ -3079,6 +3087,19 @@ diff --git a/src/battle_main.c b/src/battle_main.c
      [TRAINER_CLASS_PKMN_TRAINER_1] = { _("{PKMN} TRAINER") },
      [TRAINER_CLASS_PKMN_TRAINER_2] = { _("{PKMN} TRAINER") },
      [TRAINER_CLASS_HIKER] = { _("HIKER"), 10, B_TRAINER_CLASS_POKE_BALLS >= GEN_8 ? BALL_ULTRA : BALL_POKE },
+@@ -5085,6 +5094,12 @@
+         BattleStopLowHpSound();
+         gBattlescriptCurrInstr = BattleScript_LocalTrainerBattleWon;
+ 
++#ifdef HORIZON_M5_WORLD
++        u16 victory = HorizonM5_TrainerVictoryMusic(GetBattleBGM());
++        if (victory != MUS_NONE)
++            PlayBGM(victory);
++        else
++#endif
+         switch (GetTrainerClassFromId(TRAINER_BATTLE_PARAM.opponentA))
+         {
+         case TRAINER_CLASS_ELITE_FOUR:
 @@ -5097,6 +5103,13 @@
          case TRAINER_CLASS_AQUA_LEADER:
          case TRAINER_CLASS_MAGMA_ADMIN:
@@ -3908,6 +3929,17 @@ diff --git a/src/battle_script_commands.c b/src/battle_script_commands.c
  #include "horizon_gba_rules.h"
  #include "battle.h"
  #include "battle_hold_effects.h"
+@@ -2277,6 +2280,10 @@
+                 {
+                     BattleStopLowHpSound();
++#ifdef HORIZON_M5_WORLD
++                    PlayBGM(HorizonM5_RegionalMusic(MUS_VICTORY_WILD));
++#else
+                     PlayBGM(MUS_VICTORY_WILD);
++#endif
+                     gBattleStruct->wildVictorySong++;
+                 }
+ 
 @@ -3900,7 +3903,12 @@
          const struct TrainerMon *party = GetTrainerPartyFromId(trainerId);
          if (party == NULL)
@@ -5702,7 +5734,7 @@ diff --git a/src/pokemon.c b/src/pokemon.c
  #include "apprentice.h"
  #include "battle.h"
 +#ifdef HORIZON_M5_WORLD
-+#include "horizon_gba_trainer_ids.h"
++#include "horizon_gba_m5.h"
 +#include "horizon_gba_save.h"
 +#include "horizon_gba_field_actions.h"
 +#include "constants/opponents.h"
@@ -5731,7 +5763,7 @@ diff --git a/src/pokemon.c b/src/pokemon.c
                  currentCondition = TRUE;
              break;
          case IF_KNOWS_MOVE:
-@@ -5093,6 +5093,27 @@
+@@ -5093,6 +5093,50 @@
      {
          switch (GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES))
          {
@@ -5743,9 +5775,32 @@ diff --git a/src/pokemon.c b/src/pokemon.c
 +        case SPECIES_DEOXYS_DEFENSE:
 +        case SPECIES_DEOXYS_SPEED:
 +        case SPECIES_MEWTWO:
++            return MUS_RG_VS_DEOXYS;
 +        case SPECIES_GIRATINA:
 +        case SPECIES_GIRATINA_ORIGIN:
-+            return MUS_RG_VS_DEOXYS;
++            return MUS_HORIZON_VS_GIRATINA;
++        case SPECIES_RAIKOU:
++            return MUS_HORIZON_VS_RAIKOU;
++        case SPECIES_ENTEI:
++            return MUS_HORIZON_VS_ENTEI;
++        case SPECIES_SUICUNE:
++            return MUS_HORIZON_VS_SUICUNE;
++        case SPECIES_CELEBI:
++        case SPECIES_LAPRAS:
++            return MUS_HORIZON_VS_JOHTO_WILD;
++        case SPECIES_UXIE:
++        case SPECIES_MESPRIT:
++        case SPECIES_AZELF:
++            return MUS_HORIZON_VS_LAKE_GUARDIAN;
++        case SPECIES_REGIGIGAS:
++            return MUS_HORIZON_VS_REGIGIGAS;
++        case SPECIES_HEATRAN:
++        case SPECIES_CRESSELIA:
++        case SPECIES_DARKRAI:
++        case SPECIES_SHAYMIN:
++        case SPECIES_SHAYMIN_SKY:
++        case SPECIES_ROTOM:
++            return MUS_HORIZON_VS_SINNOH_LEGENDARY;
 +        case SPECIES_HO_OH:
 +            return MUS_HORIZON_VS_HO_OH;
 +        case SPECIES_LUGIA:
@@ -5759,13 +5814,32 @@ diff --git a/src/pokemon.c b/src/pokemon.c
          case SPECIES_RAYQUAZA:
              return MUS_VS_RAYQUAZA;
          case SPECIES_KYOGRE:
-@@ -5123,9 +5159,53 @@
+@@ -5101,7 +5148,9 @@
+         case SPECIES_REGIROCK:
+         case SPECIES_REGICE:
+         case SPECIES_REGISTEEL:
++#ifndef HORIZON_M5_WORLD
+         case SPECIES_REGIGIGAS:
++#endif
+         case SPECIES_REGIELEKI:
+         case SPECIES_REGIDRAGO:
+             return MUS_VS_REGI;
+@@ -5123,9 +5159,63 @@
              trainerClass = TRAINER_CLASS_EXPERT;
          else
 +        {
 +#ifdef HORIZON_M5_WORLD
 +            u16 id = TRAINER_BATTLE_PARAM.opponentA;
-+            if (id == TRAINER_FALKNER || (id >= TRAINER_BUGSY && id <= TRAINER_CLAIR)
++            if (HorizonRules_IsSilver(id))
++                return MUS_HORIZON_VS_JOHTO_RIVAL;
++            if (HorizonM5_IsBarry(id))
++                return MUS_HORIZON_VS_SINNOH_RIVAL;
++            if (id >= TRAINER_HORIZON_SINNOH_ROARK && id <= TRAINER_HORIZON_SINNOH_VOLKNER)
++                return MUS_HORIZON_VS_SINNOH_GYM;
++            if (id >= TRAINER_HORIZON_SINNOH_AARON && id <= TRAINER_HORIZON_SINNOH_LUCIAN)
++                return MUS_HORIZON_VS_SINNOH_ELITE;
++            if ((id >= TRAINER_WILL && id <= TRAINER_KAREN)
++                || id == TRAINER_FALKNER || (id >= TRAINER_BUGSY && id <= TRAINER_CLAIR)
 +                || (id >= TRAINER_HORIZON_JOHTO_FALKNER_REMATCH && id <= TRAINER_HORIZON_JOHTO_CLAIR_REMATCH))
 +                return MUS_HORIZON_VS_JOHTO_GYM;
 +            if ((id >= TRAINER_HORIZON_KANTO_BROCK && id <= TRAINER_HORIZON_KANTO_BLUE)
@@ -5805,14 +5879,46 @@ diff --git a/src/pokemon.c b/src/pokemon.c
 +        case TRAINER_CLASS_TEAM_ROCKET_FRLG:
 +            return MUS_HORIZON_VS_ROCKET;
 +        case TRAINER_CLASS_GALACTIC:
-+        case TRAINER_CLASS_COMMANDER:
 +            return MUS_HORIZON_VS_GALACTIC;
++        case TRAINER_CLASS_COMMANDER:
++            return MUS_HORIZON_VS_COMMANDER;
 +        case TRAINER_CLASS_BOSS:
 +            return MUS_VS_AQUA_MAGMA_LEADER;
 +#endif
          case TRAINER_CLASS_AQUA_LEADER:
          case TRAINER_CLASS_MAGMA_LEADER:
              return MUS_VS_AQUA_MAGMA_LEADER;
+@@ -5162,6 +5249,18 @@
+         case TRAINER_CLASS_PYRAMID_KING:
+             return MUS_VS_FRONTIER_BRAIN;
+         default:
++#ifdef HORIZON_M5_WORLD
++            if (!(gBattleTypeFlags & (BATTLE_TYPE_FRONTIER | BATTLE_TYPE_TRAINER_HILL | BATTLE_TYPE_EREADER_TRAINER)))
++            {
++                switch (HorizonM5_TrainerRegion(TRAINER_BATTLE_PARAM.opponentA))
++                {
++                case HORIZON_REGION_JOHTO:
++                    return MUS_HORIZON_VS_JOHTO_TRAINER;
++                case HORIZON_REGION_SINNOH:
++                    return MUS_HORIZON_VS_SINNOH_TRAINER;
++                }
++            }
++#endif
+             if (GetCurrentRegion() == REGION_KANTO)
+                 return MUS_RG_VS_TRAINER;
+             else
+@@ -5170,6 +5269,11 @@
+     else
+     {
++#ifdef HORIZON_M5_WORLD
++        u16 regional = HorizonM5_RegionalMusic(MUS_VS_WILD);
++        if (regional != MUS_VS_WILD)
++            return regional;
++#endif
+         if (GetCurrentRegion() == REGION_KANTO)
+             return MUS_RG_VS_WILD;
+         else
+             return MUS_VS_WILD;
 @@ -5299,6 +5335,18 @@
  bool32 CannotForgetMove(enum Move move)
  {
@@ -5847,6 +5953,16 @@ diff --git a/src/battle_setup.c b/src/battle_setup.c
          break;
      case SPECIES_MEW:
          CreateBattleStartTask(B_TRANSITION_GRID_SQUARES, MUS_VS_MEW);
+@@ -1736,6 +1740,9 @@
+ 
+     enum TrainerApproachMusic musicStyle = GetTrainerEncounterMusicId(trainerId);
+     music = gTrainerApproachMusicStyles[musicStyle];
++#ifdef HORIZON_M5_WORLD
++    music = HorizonM5_EncounterMusic(trainerId, music);
++#endif
+     PlayNewMapMusic(music);
+ 
+ }
 diff --git a/src/battle_partner.c b/src/battle_partner.c
 --- a/src/battle_partner.c
 +++ b/src/battle_partner.c
@@ -6284,7 +6400,7 @@ diff --git a/src/option_menu.c b/src/option_menu.c
  #include "bg.h"
  #include "gpu_regs.h"
  #include "international_string_util.h"
-@@ -277,8 +283,125 @@
+@@ -277,8 +283,127 @@
          gTasks[taskId].func = Task_OptionMenuProcessInput;
  }
  
@@ -6330,7 +6446,9 @@ diff --git a/src/option_menu.c b/src/option_menu.c
 +    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_NORMAL, 104, 33, red, TEXT_SKIP_DRAW,
 +                                 HorizonSave_GetFollowerHidden() ? off : on);
 +    AddTextPrinterParameterized(WIN_OPTIONS, FONT_SMALL,
-+        row == CAREER_SHARE && !unlocked ? COMPOUND_STRING("Find the Exp. Share to unlock this.") : hints[row],
++        row == CAREER_DIFFICULTY && HorizonSave_GetDifficulty() == HORIZON_DIFFICULTY_EXPERT
++            ? COMPOUND_STRING("T +8 and smarter battle AI.")
++            : row == CAREER_SHARE && !unlocked ? COMPOUND_STRING("Find the Exp. Share to unlock this.") : hints[row],
 +        8, 78, TEXT_SKIP_DRAW, NULL);
 +    AddTextPrinterParameterized(WIN_OPTIONS, FONT_SMALL, COMPOUND_STRING("LEFT/RIGHT: Change     B: Exit"),
 +                                8, 94, TEXT_SKIP_DRAW, NULL);
@@ -6466,7 +6584,7 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
 +    {
 +        static const u8 *const help[] = {
 +            COMPOUND_STRING("CAREER GUIDE     SELECT: BACK"),
-+            COMPOUND_STRING("T sets trainer levels and Exp. gains."),
++            COMPOUND_STRING("T sets levels, Exp. and shop stock."),
 +            COMPOUND_STRING("Earn three seals to enter the Stadium."),
 +            COMPOUND_STRING("Beat Red, Wallace and Cynthia."),
 +            COMPOUND_STRING("Harbor OK means you visited the port."),
@@ -6555,6 +6673,150 @@ diff --git a/data/maps/Route111/scripts.inc b/data/maps/Route111/scripts.inc
  	.string "TRAINERS!”$"
 +	.endif
  
+diff --git a/src/new_game.c b/src/new_game.c
+--- a/src/new_game.c
++++ b/src/new_game.c
+@@ -67,7 +67,11 @@
+ extern const u8 EventScript_ResetAllMapFlagsFrlg[];
+ 
+ static void ClearFrontierRecord(void);
++#ifdef HORIZON_M5_WORLD
++// Regional starts replaced the truck and its implementation in M2b.
++#else
+ static void WarpToTruck(void);
++#endif
+ static void ResetMiniGamesRecords(void);
+ static void ResetItemFlags(void);
+ static void ResetDexNav(void);
+diff --git a/include/faraway_island.h b/include/faraway_island.h
+--- a/include/faraway_island.h
++++ b/include/faraway_island.h
+@@ -1,7 +1,11 @@
+ #ifndef GUARD_FARAWAY_ISLAND_H
+ #define GUARD_FARAWAY_ISLAND_H
+ 
++#ifdef HORIZON_M5_WORLD
++enum Direction GetMewMoveDirection(void);
++#else
+ u32 GetMewMoveDirection(void);
++#endif
+ bool8 ShouldMewShakeGrass(struct ObjectEvent *objectEvent);
+ void UpdateFarawayIslandStepCounter(void);
+ bool8 ObjectEventIsFarawayIslandMew(struct ObjectEvent *objectEvent);
+diff --git a/src/intro_frlg.c b/src/intro_frlg.c
+--- a/src/intro_frlg.c
++++ b/src/intro_frlg.c
+@@ -246,8 +246,12 @@
+ static void SpriteCB_NidorinoHop(struct Sprite *sprite);
+ static void SpriteCB_NidorinoAttack(struct Sprite *sprite);
+ 
++#ifdef HORIZON_M5_WORLD
++#include "multiboot_pokemon_colosseum.h"
++#else
+ extern const u32 gMultiBootProgram_PokemonColosseum_Start[];
+ extern const u32 gMultiBootProgram_PokemonColosseum_End[];
++#endif
+ 
+ static const u16 sCopyright_Pal[] = INCGFX_U16("graphics/intro_frlg/copyright.pal", ".gbapal");
+ static const u32 sCopyright_Gfx[]  = INCGFX_U32("graphics/intro_frlg/copyright.png", ".4bpp.smol");
+diff --git a/src/event_data.c b/src/event_data.c
+--- a/src/event_data.c
++++ b/src/event_data.c
+@@ -106,6 +106,11 @@
+ 
+ bool32 IsMysteryGiftEnabled(void)
+ {
++#ifdef HORIZON_M5_WORLD
++    // A legacy flag must not expose the wireless client without save storage.
++    if (FREE_MYSTERY_GIFT)
++        return FALSE;
++#endif
+     return FlagGet(FLAG_SYS_MYSTERY_GIFT_ENABLE);
+ }
+ 
+diff --git a/src/mystery_gift_scripts.c b/src/mystery_gift_scripts.c
+--- a/src/mystery_gift_scripts.c
++++ b/src/mystery_gift_scripts.c
+@@ -14,6 +14,10 @@
+     {CLI_RECV, MG_LINKID_CLIENT_SCRIPT},
+     {CLI_COPY_RECV}
+ };
++#ifdef HORIZON_M5_WORLD
++_Static_assert(sizeof(gMysteryGiftClientScript_Init) <= MG_LINK_BUFFER_SIZE, "Initial script exceeds client buffer");
++const u32 gMysteryGiftClientScript_InitSize = sizeof(gMysteryGiftClientScript_Init);
++#endif
+ 
+ static const struct MysteryGiftClientCmd sClientScript_SendGameData[] = {
+     {CLI_LOAD_GAME_DATA},
+diff --git a/src/mystery_gift_client.c b/src/mystery_gift_client.c
+--- a/src/mystery_gift_client.c
++++ b/src/mystery_gift_client.c
+@@ -99,7 +99,13 @@
+ 
+ static u32 Client_Init(struct MysteryGiftClient *client)
+ {
++#ifdef HORIZON_M5_WORLD
++    // The destination is zeroed. Copy only the two initial commands from ROM.
++    extern const u32 gMysteryGiftClientScript_InitSize;
++    memcpy(client->script, gMysteryGiftClientScript_Init, gMysteryGiftClientScript_InitSize);
++#else
+     memcpy(client->script, gMysteryGiftClientScript_Init, MG_LINK_BUFFER_SIZE);
++#endif
+     client->cmdidx = 0;
+     client->funcId = FUNC_RUN;
+     client->funcState = 0;
+diff --git a/src/pokemon_storage_system.c b/src/pokemon_storage_system.c
+--- a/src/pokemon_storage_system.c
++++ b/src/pokemon_storage_system.c
+@@ -543,7 +543,11 @@
+     u8 displayMenuTilemapBuffer[0x800];
+ };
+ 
++#ifdef HORIZON_M5_WORLD
++#define ITEM_ICON_SHEET_BYTES (16 * TILE_SIZE_4BPP)
++#else
+ static u32 sItemIconGfxBuffer[98];
++#endif
+ 
+ EWRAM_DATA static u8 sPreviousBoxOption = 0;
+ EWRAM_DATA static struct ChooseBoxMenu *sChooseBoxMenu = NULL;
+@@ -8883,19 +8887,36 @@
+ {
+     s32 i;
+     u8 spriteId;
++#ifdef HORIZON_M5_WORLD
++    struct SpriteSheet spriteSheet;
++#else
+     struct CompressedSpriteSheet spriteSheet;
++#endif
+     struct SpriteTemplate spriteTemplate;
+ 
+     if (sStorage->boxOption == OPTION_MOVE_ITEMS)
+     {
++#ifdef HORIZON_M5_WORLD
++        // Reserve blank tiles from the existing aligned PC buffer. Zeroes
++        // are uncompressed pixels, not a stream with a decompressed size.
++        _Static_assert(ITEM_ICON_SHEET_BYTES <= sizeof(sStorage->itemIconBuffer), "Item icon buffer");
++        CpuFastFill(0, sStorage->itemIconBuffer, ITEM_ICON_SHEET_BYTES);
++        spriteSheet.data = sStorage->itemIconBuffer;
++        spriteSheet.size = ITEM_ICON_SHEET_BYTES;
++#else
+         spriteSheet.data = sItemIconGfxBuffer;
+         spriteSheet.size = 0x200;
++#endif
+         spriteTemplate = sSpriteTemplate_ItemIcon;
+ 
+         for (i = 0; i < MAX_ITEM_ICONS; i++)
+         {
+             spriteSheet.tag = GFXTAG_ITEM_ICON_0 + i;
++#ifdef HORIZON_M5_WORLD
++            LoadSpriteSheet(&spriteSheet);
++#else
+             LoadCompressedSpriteSheet(&spriteSheet);
++#endif
+             sStorage->itemIcons[i].tiles = GetSpriteTileStartByTag(spriteSheet.tag) * TILE_SIZE_4BPP + (void *)(OBJ_VRAM0);
+             sStorage->itemIcons[i].palIndex = AllocSpritePalette(PALTAG_ITEM_ICON_0 + i);
+             sStorage->itemIcons[i].palIndex = OBJ_PLTT_ID(sStorage->itemIcons[i].palIndex);
 diff --git a/src/battle_bg.c b/src/battle_bg.c
 --- a/src/battle_bg.c
 +++ b/src/battle_bg.c
@@ -6593,10 +6855,11 @@ diff --git a/src/battle_bg.c b/src/battle_bg.c
 diff --git a/src/overworld.c b/src/overworld.c
 --- a/src/overworld.c
 +++ b/src/overworld.c
-@@ -1215,6 +1215,10 @@
+@@ -1215,6 +1215,11 @@
  static u16 GetNightMusicFromTrack(u16 track)
  {
 +#ifdef HORIZON_M5_WORLD
++    track = HorizonM5_RegionalMusic(track);
 +    if (track < START_MUS || track >= END_MUS)
 +        return track;
 +#endif
@@ -6604,3 +6867,131 @@ diff --git a/src/overworld.c b/src/overworld.c
          return track;
      if (sNightMusicTable[track - START_MUS] >= START_MUS && sNightMusicTable[track - START_MUS] <= END_MUS)
          return sNightMusicTable[track - START_MUS];
+@@ -1236,6 +1241,9 @@
+     if (mapHeader->nightMusic != MUS_NONE && GetTimeOfDay() == TIME_NIGHT)
+         return mapHeader->nightMusic;
+-    
++#ifdef HORIZON_M5_WORLD
++    return HorizonM5_RegionalMusic(mapHeader->music);
++#else
+     return mapHeader->music;
++#endif
+ }
+ 
+@@ -1341,6 +1350,10 @@
+         {
+             if (currentMusic == MUS_UNDERWATER || currentMusic == (IS_FRLG ? MUS_RG_SURF : MUS_SURF))
+                 return;
++#ifdef HORIZON_M5_WORLD
++            if (currentMusic == MUS_HORIZON_JOHTO_SURF || currentMusic == MUS_HORIZON_SINNOH_SURF)
++                return;
++#endif
+             if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
+                 newMusic = (IS_FRLG ? MUS_RG_SURF : MUS_SURF);
+         }
+@@ -1366,6 +1379,9 @@
+ void Overworld_ChangeMusicTo(u16 newMusic)
+ {
+     u16 currentMusic = GetCurrentMapMusic();
++#ifdef HORIZON_M5_WORLD
++    newMusic = HorizonM5_RegionalMusic(newMusic);
++#endif
+     if (currentMusic != newMusic && currentMusic != MUS_ABNORMAL_WEATHER)
+         FadeOutAndPlayNewMapMusic(newMusic, 8);
+ }
+@@ -1865,6 +1881,21 @@
+         u32 *bld1 = (u32*)&gTimeBlend;
+         gTimeUpdateCounter = (SECONDS_PER_MINUTE * 60 / FakeRtc_GetSecondsRatio());
+         UpdateTimeOfDay(TRUE);
++#ifdef HORIZON_M5_WORLD
++        // Change arrangements even if the player stays in one area.
++        // Leave scripted cues, bicycles, Surf and saved overrides alone.
++        if (gMapHeader.nightMusic != MUS_NONE
++         && gMapHeader.music >= MUS_HORIZON_NEW_BARK
++         && gSaveBlock1Ptr->savedMusic == MUS_DUMMY
++         && gDisableMapMusicChangeOnMapLoad == MUSIC_DISABLE_OFF
++         && !ArePlayerFieldControlsLocked() && !FlagGet(FLAG_DONT_TRANSITION_MUSIC))
++        {
++            u16 current = GetCurrentMapMusic();
++            u16 next = gTimeOfDay == TIME_NIGHT ? gMapHeader.nightMusic : gMapHeader.music;
++            if (current != next && (current == gMapHeader.music || current == gMapHeader.nightMusic))
++                FadeOutAndFadeInNewMapMusic(next, 4, 4);
++        }
++#endif
+         FormChangeTimeUpdate();
+         if (MapHasNaturalLight(gMapHeader.mapType) &&
+            (bld0[0] != bld1[0]
+diff --git a/src/sound.c b/src/sound.c
+--- a/src/sound.c
++++ b/src/sound.c
+@@ -7,6 +7,9 @@
+ #include "overworld.h"
+ #include "pokemon.h"
+ #include "constants/cries.h"
++#ifdef HORIZON_M5_WORLD
++#include "horizon_gba_m5.h"
++#endif
+ #include "constants/songs.h"
+ #include "task.h"
+ #include "test_runner.h"
+@@ -552,6 +555,11 @@
+ void PlayBGM(u16 songNum)
+ {
++#ifdef HORIZON_M5_WORLD
++    // The catch message plays this cue directly through its PLAY_BGM code.
++    if (songNum == MUS_CAUGHT)
++        songNum = HorizonM5_RegionalMusic(songNum);
++#endif
+     if (gDisableMusic)
+         songNum = 0;
+     if (songNum == MUS_NONE)
+         songNum = 0;
+diff --git a/src/m4a.c b/src/m4a.c
+--- a/src/m4a.c
++++ b/src/m4a.c
+@@ -3,6 +3,15 @@
+ #include "global.h"
+ 
+ extern const u8 gCgb3Vol[];
++
++#define EMERALD_MIX_CHANNELS 5
++#ifdef HORIZON_M5_WORLD
++// SoundInfo already reserves twelve channels. Six lets every regional
++// part sound and keeps the dense attacks within the VBlank mixer budget.
++#define HORIZON_MIX_CHANNELS 6
++_Static_assert(HORIZON_MIX_CHANNELS <= MAX_DIRECTSOUND_CHANNELS, "m4a mixer capacity");
++extern const struct ToneData voicegroup_horizon_gm[];
++#endif
+ 
+ #define BSS_CODE __attribute__((section(".bss.code")))
+ 
+@@ -75,7 +84,7 @@
+     m4aSoundMode(SOUND_MODE_DA_BIT_8
+                | SOUND_MODE_FREQ_13379
+                | (12 << SOUND_MODE_MASVOL_SHIFT)
+-               | (5 << SOUND_MODE_MAXCHN_SHIFT));
++               | (EMERALD_MIX_CHANNELS << SOUND_MODE_MAXCHN_SHIFT));
+ 
+     for (i = 0; i < NUM_MUSIC_PLAYERS; i++)
+     {
+@@ -605,7 +614,20 @@
+             track++;
+         }
+ 
++#ifdef HORIZON_M5_WORLD
++        if (mplayInfo == &gMPlayInfo_BGM)
++        {
++            // TrackStop has released the previous song. Preserve active
++            // effects in the shared channels and retire any upper voices
++            // before a future regional song can bring them back.
++            u8 previous = gSoundInfo.maxChans;
++            u8 channels = songHeader->tone == voicegroup_horizon_gm ? HORIZON_MIX_CHANNELS : EMERALD_MIX_CHANNELS;
++            gSoundInfo.maxChans = channels;
++            while (previous > channels)
++                gSoundInfo.chans[--previous].statusFlags = 0;
++        }
++#endif
+         if (songHeader->reverb & SOUND_MODE_REVERB_SET)
+             m4aSoundMode(songHeader->reverb);
+ 
+         mplayInfo->ident = ID_NUMBER;

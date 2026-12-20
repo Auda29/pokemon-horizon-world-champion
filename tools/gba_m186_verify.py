@@ -36,6 +36,19 @@ SUMMON = {"Celebi", "Jirachi"}
 
 def audit(ids, maps, data):
     require(data["maps"] == IDS and all(ids[k] == v for k, v in IDS.items()), "Kanto and Sinnoh suffixes")
+    # Check every stone on the actual approach, including the actor's tile.
+    # A normal upper layer covers both sprites even though the path is walkable.
+    row = data["actors"]["Shaymin"]
+    x, y = row["position"]
+    width, _, cells, _, _, limit = maps.grid(ids[row["map"]])
+    attrs, = read(maps.rom, "<I", ids["gTileset_HorizonParadise"] + 16)
+    require(all(cells[(y+2)*width+x+dx] == 0x3001 for dx in (-1, 0, 1)), "Shaymin approach spacing")
+    paving = [(x+dx, y+dy) for dx in range(-2, 3) for dy in (-1, 0, 1)] + [(x, y+i) for i in range(3, 7)]
+    for px, py in paving:
+        cell = cells[py*width+px]
+        index = (cell & 1023) - limit
+        require(18 <= index < 34 and not cell & 0xC00 and read(maps.rom, "<H", attrs + 2*index) == (0x1000,),
+                f"Flower Paradise paving at {(px, py)} would obstruct the approach")
     peaks = (0, 0, 0)
     for room in data["palettes"]:
         objects = maps.rows(room)[0]
@@ -149,7 +162,7 @@ def ferry(g, name, returning=False):
                     inactive_coords=[r[:2] for r in g.maps.rows(dock)[2]])
 
 
-def enter(g, name):
+def enter(g, name, *, approach=False):
     row = actor(g, name)
     if name in FERRIES:
         ferry(g, name)
@@ -161,7 +174,10 @@ def enter(g, name):
     else:
         interact(g, name+"Call")
         g.settle(name+" appearance", 3000)
-    if name not in SUMMON:
+    if approach:
+        travel(g, g.maps, goal=(15, 16))
+        g.face_for_step(UP)
+    elif name not in SUMMON:
         travel(g, g.maps, adjacent=tuple(row["position"]))
     g.gba.step(30)
 
@@ -177,6 +193,18 @@ def leave(g, name):
         require(g.tile() == back, name+" return")
     else:
         g.place("MAP_KANTO_VERMILION_CITY_HARBOR_GATE", 7, 8, UP)
+
+
+def check_shaymin(frame, top):
+    """Measure the crown, outline and bare stone at native GBA resolution."""
+    require(frame.size == (240, 160), "Unexpected native frame size")
+    pixels = [frame.getpixel((x, y)) for x in range(110, 130) for y in range(top, top+20)]
+    crown = sum(g > r+15 and g > b+36 for r, g, b in pixels)
+    outline = sum(max(rgb) < 80 for rgb in pixels)
+    stone = sum(r > 225 and g > 210 and 160 < b < 220 for r, g, b in pixels)
+    require(crown >= 32 and outline >= 16 and stone >= 100,
+            f"Obscured Shaymin at 1x: crown {crown}, outline {outline}, stone {stone}")
+    passed("Shaymin at 1x", crown, "crown,", outline, "outline,", stone, "stone pixels")
 
 
 def wild(g, shot, out, name):
@@ -209,10 +237,18 @@ def wild(g, shot, out, name):
     for outcome, mode, delta in ((WON, 0, 0), (RAN, 1, -3), (RAN, 2, 4), (CAUGHT, 3, 8)):
         g.write(g.blocks()[0]+HZSV_OFFSET+406, bytes([mode]))
         g.prepare_campaign_party()
-        enter(g, name)
+        approach = name == "Shaymin" and outcome == WON
+        enter(g, name, approach=approach)
         require(ledger(g) == unlocked and live_object(g, row["local_id"]), name+" missing on entry")
         if outcome == WON:
-            picture(shot, out, name)
+            frame = picture(shot, out, name)
+        if approach:
+            check_shaymin(frame, 20)
+            travel(g, g.maps, goal=(15, 15))
+            g.gba.step(30)
+            check_shaymin(picture(shot, out, name+"-near"), 36)
+            travel(g, g.maps, adjacent=tuple(row["position"]))
+            g.gba.step(30)
         g.gba.press(A)
         if outcome == WON and name == "Mew":
             g.wait(lambda: g.literal_message_is(PREFIX+"MewIntro"), "Mew in the grass", 1200)

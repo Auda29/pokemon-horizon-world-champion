@@ -22,11 +22,15 @@ class LateGame(unittest.TestCase):
             rules = ctypes.CDLL(str(lib))
             rules.HorizonSave_InitNewGame(1)
             level = rules.HorizonRules_OpponentLevel
-            for badges, seals, target, ace in ((23, 2, 63, 60), (24, 0, 56, 60), (24, 2, 64, 68),
+            for badges, seals, target, ace in ((23, 2, 63, 67), (24, 0, 56, 60), (24, 2, 64, 68),
                                                 (31, 0, 64, 68), (31, 2, 72, 72)):
                 self.assertEqual(rules.HorizonRules_Target(badges, seals), target)
                 self.assertEqual(level(badges, seals, 1, 1, 0), ace)
             self.assertEqual(level(32, 2, 1, 0, 0), 76)
+            for mode, bonus in ((0, 0), (2, 4), (3, 8)):
+                rules.HorizonSave_SetDifficulty(mode)
+                self.assertEqual([level(n, 2, 1, 1, 0) for n in range(19, 25)],
+                                 [n + bonus for n in (60, 63, 65, 66, 67, 68)])
             for mode, first, last in ((1, 65, 72), (2, 72, 76), (3, 76, 80)):
                 rules.HorizonSave_SetDifficulty(mode)
                 self.assertEqual(level(24, 2, 1, 1, 0), first)

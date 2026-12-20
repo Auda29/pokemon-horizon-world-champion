@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -355,7 +356,11 @@ class BuildRunnerTest(unittest.TestCase):
                 with self.assertRaisesRegex(gba_build.BuildError, "headroom"):
                     gba_build.audit(tree, {**budgets, "save_block1_min_headroom_after_hzsv_bytes": 1729})
 
+    @patch.dict(os.environ)
     def test_failure_discards_overlay_and_keeps_checkout_pristine(self):
+        # A simulated failed --reuse build removes its cache. Never let it
+        # acquire the real build lock or discard the developer's work tree.
+        os.environ.pop("HORIZON_GBA_WORK_ROOT", None)
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
             upstream, commit = self.make_fixture(root)

@@ -2515,7 +2515,6 @@ def convert(tree, platinum, heartgold=None):
     report["fixtures"] = props.finish()
     from . import regional_music_m189
     report["regional_music"] = regional_music_m189.install(tree)
-    report["regional_bgm"] = install_regional_bgm(tree)
     report["hoenn_legendaries"] = install_hoenn_legendaries(tree)
     from . import career_m5
     report["m161"] = career_m5.install(tree, overworld_palette_budget)
@@ -2529,6 +2528,8 @@ def convert(tree, platinum, heartgold=None):
     report["m166"] = interiors_m166.install(tree, overworld_palette_budget)
     from . import mythicals_m186
     report["m186"] = mythicals_m186.install(tree, overworld_palette_budget)
+    # Assign music once, including all appended stores, cabins and mythical maps.
+    report["regional_bgm"] = install_regional_bgm(tree)
     report["regional_maps"], report["native_charts"] = region_charts_m5.install(tree)
     from . import field_animations_m5, doors_m5
     field_animations_m5.install(tree)

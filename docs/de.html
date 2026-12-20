@@ -10,6 +10,7 @@
   <link rel="alternate" hreflang="en" href="https://auda29.github.io/pokemon-horizon-world-champion/">
   <link rel="alternate" hreflang="de" href="https://auda29.github.io/pokemon-horizon-world-champion/de.html">
   <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/pokemon-horizon-world-champion/">
+  <meta property="og:site_name" content="Pokémon Horizon: World Champion">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://auda29.github.io/pokemon-horizon-world-champion/de.html">
   <meta property="og:title" content="Pokémon Horizon: World Champion · Public Beta · beta-3.0.0">
@@ -27,7 +28,7 @@
   <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
   <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="site.css">
   <script defer src="language.js"></script>
   <script defer src="site.js"></script>
@@ -36,58 +37,58 @@
 <a class="skip" href="#main">Zum Inhalt</a>
 <header class="site-header">
   <nav class="wrap masthead" aria-label="Hauptnavigation">
-    <a class="brand" href="de.html">Pokémon Horizon</a>
+    <a class="brand" href="de.html"><img src="favicon.svg" alt="" width="32" height="32">Pokémon Horizon</a>
     <div class="nav-links">
-      <a href="#regions">Regionen</a>
-      <a href="#journey">Reise</a>
-      <a href="#championship">Weltmeisterschaft</a>
+      <a href="#play">Spielstart</a>
+      <a href="#showcase">Bilder</a>
       <a href="guide-de.html">Guide</a>
       <a class="patch-link" href="patcher-de.html">Web-Patcher</a>
-      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0">Public Beta</a>
     </div>
     <div class="language" role="group" aria-label="Sprache">
-      <a href="index.html" lang="en" hreflang="en" title="English" data-language-link>EN</a>
-      <a href="de.html" lang="de" hreflang="de" title="Deutsch" data-language-link aria-current="page">DE</a>
+      <a href="index.html" lang="en" hreflang="en" aria-label="EN · English" data-language-link>EN</a>
+      <a href="de.html" lang="de" hreflang="de" aria-label="DE · Deutsch" data-language-link aria-current="page">DE</a>
     </div>
   </nav>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="title">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <strong class="release-badge">beta-3.0.0 · Public Beta</strong>
-        <h1 id="title">Pokémon Horizon:<br>World Champion</h1>
-        <p><strong>Vier Regionen. Ein Team. 32 Orden.</strong><br>
-          Starte in Kanto oder Johto. Reise mit deinem ersten Partner durch Hoenn und Sinnoh und kämpfe um den Weltmeistertitel.</p>
-        <div class="actions">
-          <a class="button" href="patcher-de.html">GBA-Spiel erstellen</a>
-          <a href="guide-de.html">Spieler-Guide</a>
-        </div>
-        <p class="requirements">Du brauchst 4 Originalabbilder (US Rev 0) von Emerald, FireRed, HeartGold und Platinum. Deutsche Module funktionieren nicht. Deine Dateien bleiben auf deinem Gerät. Die Spieltexte sind englisch.</p>
-        <a href="patcher-de.html#saves">Du spielst schon Horizon? Spielstand übernehmen</a>
+    <div class="wrap hero-grid home-intro">
+      <div class="hero-heading">
+        <a class="release-badge" href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0">Public Beta · beta-3.0.0</a>
+        <h1 id="title">Vier Regionen.<br>Ein Team. 32 Orden.</h1>
       </div>
       <figure class="hero-photo">
-        <a class="gallery-photo" data-gallery-open href="images/screenshots/29-battle-distortion-world.png" aria-label="Bild vergrößern · Zerrwelt">
-          <img class="pixel" src="images/screenshots/29-battle-distortion-world.png" width="720" height="480" fetchpriority="high" alt="Zerrwelt · Stell dich Giratina vor dem indigoblauen Riss.">
+        <a class="gallery-photo" data-gallery href="images/screenshots/00-horizon-title.png" aria-label="Bild vergrößern · Titelbild von Pokémon Horizon: World Champion" data-caption="Titelbild von Pokémon Horizon: World Champion">
+          <img class="pixel" src="images/screenshots/00-horizon-title.png" width="720" height="480" fetchpriority="high" alt="Logo von Pokémon Horizon: World Champion über einer Küste in der Dämmerung">
         </a>
-        <figcaption><strong>Zerrwelt (Distortion World)</strong> · <a href="#showcase">38 Spielszenen</a></figcaption>
+        <figcaption><a href="#showcase">38 Spielszenen</a> · <a href="#legends">21 mit Spoilerwarnung</a></figcaption>
       </figure>
+      <div class="hero-copy">
+        <p>Starte in Kanto oder Johto. Reise mit deinem ersten Partner durch Hoenn und Sinnoh und kämpfe um den Weltmeistertitel.</p>
+        <div class="actions">
+          <a class="button" href="patcher-de.html">GBA-Spiel erstellen</a>
+          <a href="guide-de.html">Guide</a>
+        </div>
+        <p class="requirements">Du brauchst 4 Abbilder (US Rev 0) von Emerald, FireRed, HeartGold und Platinum. Deutsche Module funktionieren nicht. Dateien bleiben lokal. Das Spiel ist auf Englisch.</p>
+        <a href="patcher-de.html#saves">Horizon-Spielstand übernehmen</a>
+      </div>
     </div>
   </section>
   <div class="specs">
     <ul class="wrap" aria-label="Spielumfang">
-      <li><strong>beta-3.0.0</strong></li>
-      <li>4 Regionen</li>
+      <li><a href="#journey">Ein Spielstand</a></li>
+      <li><a href="#regions">4 Regionen</a></li>
       <li>493/493 Gen. I–IV</li>
       <li>32 Orden</li>
       <li>1.358 Karten</li>
+      <li><a href="#championship">Weltmeisterschaft</a></li>
     </ul>
   </div>
 
   <section id="play" class="section paper" aria-labelledby="play-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="play-title">So kannst du spielen</h2>
+        <h2 id="play-title">In 3 Schritten zum Spiel</h2>
         <p>Verwende rechtmäßig erstellte Abbilder deiner eigenen Module. Alle Dateien werden lokal verarbeitet.</p>
       </div>
       <ol class="steps">
@@ -97,20 +98,21 @@
         </li>
         <li>
           <h3>2. Im Browser erstellen</h3>
-          <p>Wähle die vier Dateien im <a href="patcher-de.html">Web-Patcher</a> am Computer aus. Erstelle das Spiel lokal und lade die 32 MiB große .gba-Datei herunter.</p>
+          <p>Wähle die vier Dateien im <a href="patcher-de.html">Web-Patcher</a> aus. Klicke auf <strong>GBA-Spiel erstellen</strong> und lade die geprüfte .gba-Datei (32 MiB) herunter.</p>
         </li>
         <li>
           <h3>3. Reise starten</h3>
-          <p>Öffne die .gba in mGBA, Delta (iOS) oder RetroArch (mGBA-Kern). Wähle <strong lang="en">New Game</strong>. <a href="guide-de.html#emulator">Emulator einrichten</a></p>
+          <p>Öffne die .gba in mGBA (getestet), Delta auf iOS oder RetroArch mit dem mGBA-Kern. Wähle <strong lang="en">New Game</strong>. <a href="guide-de.html#emulator">Emulator einrichten</a></p>
         </li>
       </ol>
-      <p>Lieber offline? Eine Datei genügt. <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html">Offline-Patcher · beta-3.0.0</a></p>
+      <p>Lieber offline? Öffne <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html">horizon-patcher.html</a> am Computer. Die Datei enthält den Patch.</p>
+      <p>Du spielst schon? Sichere deinen Spielstand, <a href="patcher-de.html#saves">kopiere deine .sav oder .srm</a> und wähle <strong lang="en">Continue</strong>.</p>
       <details class="encounter">
         <summary>Spielstände, CLI, Quellcode und Prüfsummen</summary>
         <p>Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 oder alpha-2.2.0. <a href="patcher-de.html#saves">Prüfe und kopiere deine .sav/.srm</a>, dann wähle Continue.</p>
         <p><a href="patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp" download>beta-3.0.0 HZMP1</a></p>
         <h3>Multi-ROM-CLI</h3>
-        <p>Die Python-CLI prüft deine Abbilder von Smaragd, Feuerrot, HeartGold und Platin und kann HZMP1-Pakete erstellen, prüfen oder anwenden. M17.4 nutzt mehr <code>SourceCopy</code>-Verweise. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p>
+        <p>Die Python-CLI prüft deine Abbilder von Emerald, FireRed, HeartGold und Platinum und kann HZMP1-Pakete erstellen, prüfen oder anwenden. M17.4 nutzt mehr <code>SourceCopy</code>-Verweise. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p>
         <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md">CLI-Anleitung auf Englisch</a></p>
         <h3>Aus dem Quellcode bauen</h3>
         <p>Nachdem du die festgelegten Abhängigkeiten eingerichtet hast, baut <code>make release-repro</code> zweimal und vergleicht ROM und ELF bytegenau. Der Build läuft auch in Docker.</p>
@@ -122,19 +124,13 @@
 
   <section id="showcase" class="wrap section" aria-labelledby="showcase-title">
     <div class="section-head">
-      <h2 id="showcase-title">Von der ersten Beere zum Weltmeistertitel</h2>
-      <p>Erreiche 493/493 Einträge der Generationen I–IV und 211/211 im Hoenn-Dex mit einem Spielstand, egal welche Starter du wählst. Alle neun Mysteriösen Pokémon findest du in Solo-Quests. Hör dir 31 bekannte Originalmelodien aus Johto und Sinnoh im GBA-Sound an, von Neuborkia bis zum Kampf gegen Cynthia. <a href="guide-de.html#pokedex">Zum Pokédex-Guide</a></p>
+      <h2 id="showcase-title">Mit deinem Team unterwegs</h2>
+      <p>Erreiche 493/493 Einträge der Generationen I–IV und 211/211 im Hoenn-Dex mit einem Spielstand, egal welche Starter du wählst. Alle neun Mysteriösen Pokémon findest du in Solo-Quests. Die öffentliche Beta enthält 31 regionale Musikstücke. Die Entwicklungsversion bietet auf allen 634 Karten 168 Originalmelodien (63 für Johto und 105 für Sinnoh). Bei 20–24 Orden steigen die Level bei der ersten Herausforderung einer Arena gleichmäßiger. <a href="guide-de.html#pokedex">Zum Pokédex-Guide</a></p>
     </div>
     <div class="gallery">
       <figure class="gallery-lead">
-        <a class="gallery-photo" data-gallery href="images/screenshots/00-horizon-title.png" aria-label="Bild vergrößern · Horizon-Titelbildschirm">
-          <img class="pixel" src="images/screenshots/00-horizon-title.png" width="720" height="480" loading="lazy" decoding="async" alt="Logo von Pokémon Horizon: World Champion über einer Küste in der Dämmerung">
-        </a>
-        <figcaption><strong>Horizon-Titelbildschirm</strong> · Die Küste in der Abenddämmerung.</figcaption>
-      </figure>
-      <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/01-world-map.png" aria-label="Bild vergrößern · Weltkarte">
-          <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="Weltkartenmenü mit Japan und der Route zum Stadion">
+          <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="Weltkarte mit vier Regionen, offener Stadionroute und Hilfe über START">
         </a>
         <figcaption><strong>Weltkarte</strong> · Alle vier Regionen, die Indigo-Liga und das Stadion auf dem japanischen Archipel.</figcaption>
       </figure>
@@ -145,40 +141,34 @@
         <figcaption><strong>Career Options</strong> · Drücke SELECT unter START → OPTION für Story, Normal, Hard oder Expert, Exp. Share All und Follower ON/OFF.</figcaption>
       </figure>
       <figure class="gallery-lead">
-        <a class="gallery-photo" data-gallery href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Bild vergrößern · Trainerpass mit 32 Orden">
-          <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Horizon-Karriereübersicht mit 32 von 32 Orden und allen drei Qualifikationen">
-        </a>
-        <figcaption><strong>Trainerpass mit 32 Orden</strong> · Die Karriereübersicht zeigt Orden, Qualifikationen und Weltmeistertitel.</figcaption>
-      </figure>
-      <figure class="gallery-lead">
-        <a class="gallery-photo" data-gallery href="images/screenshots/29-battle-distortion-world.png" aria-label="Bild vergrößern · Zerrwelt">
-          <img class="pixel" src="images/screenshots/29-battle-distortion-world.png" width="720" height="480" loading="lazy" decoding="async" alt="Zerrwelt · Stell dich Giratina vor dem indigoblauen Riss.">
-        </a>
-        <figcaption><strong>Zerrwelt</strong> · Stell dich Giratina vor dem indigoblauen Riss.</figcaption>
-      </figure>
-      <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/30-battle-route217-snow.png" aria-label="Bild vergrößern · Route 217">
           <img class="pixel" src="images/screenshots/30-battle-route217-snow.png" width="720" height="480" loading="lazy" decoding="async" alt="Route 217 · Eine Begegnung im Schnee auf dem Weg nach Blizzach.">
         </a>
         <figcaption><strong>Route 217</strong> · Eine Begegnung im Schnee auf dem Weg nach Blizzach.</figcaption>
       </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/07-kanto-magnet-train.png" aria-label="Bild vergrößern · Magnetzug in Dukatia City">
-          <img class="pixel" src="images/screenshots/07-kanto-magnet-train.png" width="720" height="480" loading="lazy" decoding="async" alt="Der Magnetzug auf den Gleisen oberhalb des Stationsschalters">
-        </a>
-        <figcaption><strong>Magnetzug in Dukatia City</strong> · Der Bahnsteig in Johto für die Fahrt nach Saffronia City in Kanto.</figcaption>
-      </figure>
-      <figure>
+      <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/31-steelix-cave-follower.png" aria-label="Bild vergrößern · Maniac-Tunnel">
           <img class="pixel" src="images/screenshots/31-steelix-cave-follower.png" width="720" height="480" loading="lazy" decoding="async" alt="Maniac-Tunnel · Selbst Stahlos begleitet dich unter die Erde.">
         </a>
         <figcaption><strong>Maniac-Tunnel</strong> · Selbst Stahlos begleitet dich unter die Erde.</figcaption>
       </figure>
       <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/32-floaroma-berry-plot.png" aria-label="Bild vergrößern · Flori">
-          <img class="pixel" src="images/screenshots/32-floaroma-berry-plot.png" width="720" height="480" loading="lazy" decoding="async" alt="Flori · Die ersten Sinelbeeren sind reif für die Ernte.">
+        <a class="gallery-photo" data-gallery href="images/screenshots/15-oak-pikachu.png" aria-label="Bild vergrößern · Eich und Pikachu">
+          <img class="pixel" src="images/screenshots/15-oak-pikachu.png" width="720" height="480" loading="lazy" decoding="async" alt="Professor Eich stellt Pikachu zu Beginn des neuen Spiels vor">
         </a>
-        <figcaption><strong>Flori</strong> · Die ersten Sinelbeeren sind reif für die Ernte.</figcaption>
+        <figcaption><strong>Eich und Pikachu</strong> · Eich stellt die Reise durch vier Regionen vor.</figcaption>
+      </figure>
+      <figure>
+        <a class="gallery-photo" data-gallery href="images/screenshots/17-johto-elm.png" aria-label="Bild vergrößern · Linds Auftrag">
+          <img class="pixel" src="images/screenshots/17-johto-elm.png" width="720" height="480" loading="lazy" decoding="async" alt="Professor Lind erklärt den Auftrag neben dem Tisch mit den Starter-Pokémon">
+        </a>
+        <figcaption><strong>Linds Auftrag</strong> · Nach der Partnerwahl beginnt in Johto der Auftrag um das Rätsel-Ei.</figcaption>
+      </figure>
+      <figure>
+        <a class="gallery-photo" data-gallery href="images/screenshots/18-sinnoh-lake-verity.png" aria-label="Bild vergrößern · See der Wahrheit">
+          <img class="pixel" src="images/screenshots/18-sinnoh-lake-verity.png" width="720" height="480" loading="lazy" decoding="async" alt="Menü zur Starterwahl neben Barry und dem Koffer am Seeufer">
+        </a>
+        <figcaption><strong>See der Wahrheit</strong> · Die Szene mit dem Koffer leitet Sinnohs Startergeschichte ein.</figcaption>
       </figure>
     </div>
   </section>
@@ -186,7 +176,7 @@
   <section id="regions" class="wrap section" aria-labelledby="regions-title">
     <div class="section-head">
       <h2 id="regions-title">Vier Regionen im Spiel</h2>
-      <p>Reise an der Küste entlang nach Graphitport (Slateport City), fahre mit dem Magnetzug oder erklimme den Silberberg (Mt. Silver). Die Stärke der Legendären Pokémon richtet sich nach deinem Fortschritt. Nach K. o., Flucht oder Teleport kannst du zurückkehren. <a href="guide-de.html#legendaries">Fundorte und Voraussetzungen</a></p>
+      <p>Folge der Küste nach Graphitport, nimm in Dukatia City den Magnetzug oder sieh in Blizzach dem Schneefall zu. <a href="guide-de.html#travel">Plane deine nächste Überfahrt</a></p>
     </div>
     <div class="gallery">
       <figure>
@@ -200,6 +190,12 @@
           <img class="pixel" src="images/screenshots/05-johto-ecruteak.png" width="720" height="480" loading="lazy" decoding="async" alt="Platz in Teak City zwischen orangefarbenen Bäumen und Ziegeldächern">
         </a>
         <figcaption><strong>Teak City, Johto</strong> · Holzdächer und Herbstlaub rund um den Platz in Teak City.</figcaption>
+      </figure>
+      <figure>
+        <a class="gallery-photo" data-gallery href="images/screenshots/07-kanto-magnet-train.png" aria-label="Bild vergrößern · Magnetzug in Dukatia City">
+          <img class="pixel" src="images/screenshots/07-kanto-magnet-train.png" width="720" height="480" loading="lazy" decoding="async" alt="Der Magnetzug auf den Gleisen oberhalb des Stationsschalters">
+        </a>
+        <figcaption><strong>Magnetzug in Dukatia City</strong> · Der Bahnsteig in Johto für die Fahrt nach Saffronia City in Kanto.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/06-kanto-saffron.png" aria-label="Bild vergrößern · Saffronia City, Kanto">
@@ -226,10 +222,10 @@
         <figcaption><strong>Windkraftwerk, Sinnoh</strong> · Ein Einzelbild der laufenden Windturbine am Fluss.</figcaption>
       </figure>
       <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/12-sinnoh-distortion-world.png" aria-label="Bild vergrößern · Zerrwelt, Sinnoh">
-          <img class="pixel" src="images/screenshots/12-sinnoh-distortion-world.png" width="720" height="480" loading="lazy" decoding="async" alt="Ein Trainer an einem blauen Knoten auf einer Felsplattform über einem Sternenmeer">
+        <a class="gallery-photo" data-gallery href="images/screenshots/32-floaroma-berry-plot.png" aria-label="Bild vergrößern · Flori">
+          <img class="pixel" src="images/screenshots/32-floaroma-berry-plot.png" width="720" height="480" loading="lazy" decoding="async" alt="Flori · Die ersten Sinelbeeren sind reif für die Ernte.">
         </a>
-        <figcaption><strong>Zerrwelt, Sinnoh</strong> · Steinplattformen und leuchtende Wege über einem Sternenmeer.</figcaption>
+        <figcaption><strong>Flori</strong> · Die ersten Sinelbeeren sind reif für die Ernte.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/14-night-snowpoint.png" aria-label="Bild vergrößern · Blizzach bei Nacht">
@@ -237,90 +233,112 @@
         </a>
         <figcaption><strong>Blizzach bei Nacht</strong> · In Blizzach fällt um 21:00 UTC Schnee. Die Uhrzeit stammt aus dem Emulator.</figcaption>
       </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/15-oak-pikachu.png" aria-label="Bild vergrößern · Eich und Pikachu">
-          <img class="pixel" src="images/screenshots/15-oak-pikachu.png" width="720" height="480" loading="lazy" decoding="async" alt="Professor Eich stellt Pikachu zu Beginn des neuen Spiels vor">
-        </a>
-        <figcaption><strong>Eich und Pikachu</strong> · Eich stellt die Reise durch vier Regionen vor.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/16-kanto-silver.png" aria-label="Bild vergrößern · Silber in Alabastia">
-          <img class="pixel" src="images/screenshots/16-kanto-silver.png" width="720" height="480" loading="lazy" decoding="async" alt="Silber unterbricht die Starterwahl in Eichs Labor">
-        </a>
-        <figcaption><strong>Silber in Alabastia</strong> · In Kantos Auftakt tritt Silber auf und stiehlt ein Starter-Pokémon.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/17-johto-elm.png" aria-label="Bild vergrößern · Linds Auftrag">
-          <img class="pixel" src="images/screenshots/17-johto-elm.png" width="720" height="480" loading="lazy" decoding="async" alt="Professor Lind erklärt den Auftrag neben dem Tisch mit den Starter-Pokémon">
-        </a>
-        <figcaption><strong>Linds Auftrag</strong> · Nach der Partnerwahl beginnt in Johto der Auftrag um das Rätsel-Ei.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/18-sinnoh-lake-verity.png" aria-label="Bild vergrößern · See der Wahrheit">
-          <img class="pixel" src="images/screenshots/18-sinnoh-lake-verity.png" width="720" height="480" loading="lazy" decoding="async" alt="Menü zur Starterwahl neben Barry und dem Koffer am Seeufer">
-        </a>
-        <figcaption><strong>See der Wahrheit</strong> · Die Szene mit dem Koffer leitet Sinnohs Startergeschichte ein.</figcaption>
-      </figure>
-    </div>
-    <h2 id="legends">Legendäre Begegnungen</h2>
-    <div class="gallery">
-      <figure class="gallery-lead">
-        <a class="gallery-photo" data-gallery href="images/screenshots/19-kanto-mewtwo.png" aria-label="Bild vergrößern · Azuria-Höhle U1">
-          <img class="pixel" src="images/screenshots/19-kanto-mewtwo.png" width="720" height="480" loading="lazy" decoding="async" alt="Mewtu auf einer Insel zwischen Stromschnellen">
-        </a>
-        <figcaption><strong>Azuria-Höhle U1</strong> · Mewtu auf einer Insel zwischen Stromschnellen.</figcaption>
-      </figure>
-      <figure class="gallery-lead">
-        <a class="gallery-photo" data-gallery href="images/screenshots/20-kanto-articuno.png" aria-label="Bild vergrößern · Seeschauminseln U4">
-          <img class="pixel" src="images/screenshots/20-kanto-articuno.png" width="720" height="480" loading="lazy" decoding="async" alt="Arktos auf dem Eis am Kanal">
-        </a>
-        <figcaption><strong>Seeschauminseln U4</strong> · Arktos auf dem Eis am Kanal.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/22-hoenn-rayquaza.png" aria-label="Bild vergrößern · Himmelturm">
-          <img class="pixel" src="images/screenshots/22-hoenn-rayquaza.png" width="720" height="480" loading="lazy" decoding="async" alt="Rayquaza über den Wolken">
-        </a>
-        <figcaption><strong>Himmelturm</strong> · Rayquaza über den Wolken.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/23-johto-ho-oh.png" aria-label="Bild vergrößern · Zinnturm">
-          <img class="pixel" src="images/screenshots/23-johto-ho-oh.png" width="720" height="480" loading="lazy" decoding="async" alt="Ho-Oh auf dem goldenen Dach">
-        </a>
-        <figcaption><strong>Zinnturm</strong> · Nach dem Radioturm in Dukatia wartet Ho-Oh ab Lv. 45.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/24-johto-lugia.png" aria-label="Bild vergrößern · Strudelinseln">
-          <img class="pixel" src="images/screenshots/24-johto-lugia.png" width="720" height="480" loading="lazy" decoding="async" alt="Lugia in der überfluteten Kammer">
-        </a>
-        <figcaption><strong>Strudelinseln</strong> · Nach dem Sieg in der Indigo-Liga triffst du Lugia ab Lv. 70.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/25-sinnoh-regigigas.png" aria-label="Bild vergrößern · Blizzach-Tempel U5">
-          <img class="pixel" src="images/screenshots/25-sinnoh-regigigas.png" width="720" height="480" loading="lazy" decoding="async" alt="Regigigas am Ende des Eis-Labyrinths">
-        </a>
-        <figcaption><strong>Blizzach-Tempel U5</strong> · Regigigas am Ende des Eis-Labyrinths.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/26-sinnoh-heatran.png" aria-label="Bild vergrößern · Kahlberg">
-          <img class="pixel" src="images/screenshots/26-sinnoh-heatran.png" width="720" height="480" loading="lazy" decoding="async" alt="Heatran in der Kammer des Magmasteins">
-        </a>
-        <figcaption><strong>Kahlberg</strong> · Heatran in der Kammer des Magmasteins.</figcaption>
-      </figure>
-      <figure>
-        <a class="gallery-photo" data-gallery href="images/screenshots/11-sinnoh-spear-pillar.png" aria-label="Bild vergrößern · Speersäule, Sinnoh">
-          <img class="pixel" src="images/screenshots/11-sinnoh-spear-pillar.png" width="720" height="480" loading="lazy" decoding="async" alt="Giratina und Cynthia auf dem felsigen Gipfel der Speersäule">
-        </a>
-        <figcaption><strong>Speersäule, Sinnoh</strong> · Giratina und Cynthia an der Speersäule. Der Dialog beschreibt den Riss zur Zerrwelt.</figcaption>
-      </figure>
     </div>
     <details class="spoilers">
-      <summary>Mysteriöse Pokémon und Finale anzeigen (Spoiler)</summary>
+      <summary id="legends">Spoiler · 21 weitere Bilder mit Storyszenen, legendären Fundorten und dem Finale anzeigen</summary>
+      <h3>Storyszenen und Begegnungen</h3>
       <div class="gallery">
-        <figure class="gallery-lead">
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/16-kanto-silver.png" aria-label="Bild vergrößern · Silber in Alabastia">
+            <img class="pixel" src="images/screenshots/16-kanto-silver.png" width="720" height="480" loading="lazy" decoding="async" alt="Silber unterbricht die Starterwahl in Eichs Labor">
+          </a>
+          <figcaption><strong>Silber in Alabastia</strong> · In Kantos Auftakt tritt Silber auf und stiehlt ein Starter-Pokémon.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/11-sinnoh-spear-pillar.png" aria-label="Bild vergrößern · Speersäule, Sinnoh">
+            <img class="pixel" src="images/screenshots/11-sinnoh-spear-pillar.png" width="720" height="480" loading="lazy" decoding="async" alt="Giratina und Cynthia auf dem felsigen Gipfel der Speersäule">
+          </a>
+          <figcaption><strong>Speersäule, Sinnoh</strong> · Giratina und Cynthia an der Speersäule. Der Dialog beschreibt den Riss zur Zerrwelt.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/12-sinnoh-distortion-world.png" aria-label="Bild vergrößern · Zerrwelt, Sinnoh">
+            <img class="pixel" src="images/screenshots/12-sinnoh-distortion-world.png" width="720" height="480" loading="lazy" decoding="async" alt="Ein Trainer an einem blauen Knoten auf einer Felsplattform über einem Sternenmeer">
+          </a>
+          <figcaption><strong>Zerrwelt, Sinnoh</strong> · Steinplattformen und leuchtende Wege über einem Sternenmeer.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/29-battle-distortion-world.png" aria-label="Bild vergrößern · Zerrwelt">
+            <img class="pixel" src="images/screenshots/29-battle-distortion-world.png" width="720" height="480" loading="lazy" decoding="async" alt="Zerrwelt · Stell dich Giratina vor dem indigoblauen Riss.">
+          </a>
+          <figcaption><strong>Zerrwelt</strong> · Stell dich Giratina vor dem indigoblauen Riss.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/19-kanto-mewtwo.png" aria-label="Bild vergrößern · Azuria-Höhle U1">
+            <img class="pixel" src="images/screenshots/19-kanto-mewtwo.png" width="720" height="480" loading="lazy" decoding="async" alt="Mewtu auf einer Insel zwischen Stromschnellen">
+          </a>
+          <figcaption><strong>Azuria-Höhle U1</strong> · Mewtu auf einer Insel zwischen Stromschnellen.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/20-kanto-articuno.png" aria-label="Bild vergrößern · Seeschauminseln U4">
+            <img class="pixel" src="images/screenshots/20-kanto-articuno.png" width="720" height="480" loading="lazy" decoding="async" alt="Arktos auf dem Eis am Kanal">
+          </a>
+          <figcaption><strong>Seeschauminseln U4</strong> · Arktos auf dem Eis am Kanal.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/22-hoenn-rayquaza.png" aria-label="Bild vergrößern · Himmelturm">
+            <img class="pixel" src="images/screenshots/22-hoenn-rayquaza.png" width="720" height="480" loading="lazy" decoding="async" alt="Rayquaza über den Wolken">
+          </a>
+          <figcaption><strong>Himmelturm</strong> · Rayquaza über den Wolken.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/23-johto-ho-oh.png" aria-label="Bild vergrößern · Zinnturm">
+            <img class="pixel" src="images/screenshots/23-johto-ho-oh.png" width="720" height="480" loading="lazy" decoding="async" alt="Ho-Oh auf dem goldenen Dach">
+          </a>
+          <figcaption><strong>Zinnturm</strong> · Nach dem Radioturm in Dukatia wartet Ho-Oh ab Lv. 45.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/24-johto-lugia.png" aria-label="Bild vergrößern · Strudelinseln">
+            <img class="pixel" src="images/screenshots/24-johto-lugia.png" width="720" height="480" loading="lazy" decoding="async" alt="Lugia in der überfluteten Kammer">
+          </a>
+          <figcaption><strong>Strudelinseln</strong> · Nach dem Sieg in der Indigo-Liga triffst du Lugia ab Lv. 70.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/25-sinnoh-regigigas.png" aria-label="Bild vergrößern · Blizzach-Tempel U5">
+            <img class="pixel" src="images/screenshots/25-sinnoh-regigigas.png" width="720" height="480" loading="lazy" decoding="async" alt="Regigigas am Ende des Eis-Labyrinths">
+          </a>
+          <figcaption><strong>Blizzach-Tempel U5</strong> · Regigigas am Ende des Eis-Labyrinths.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/26-sinnoh-heatran.png" aria-label="Bild vergrößern · Kahlberg">
+            <img class="pixel" src="images/screenshots/26-sinnoh-heatran.png" width="720" height="480" loading="lazy" decoding="async" alt="Heatran in der Kammer des Magmasteins">
+          </a>
+          <figcaption><strong>Kahlberg</strong> · Heatran in der Kammer des Magmasteins.</figcaption>
+        </figure>
+        <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/21-johto-silver.png" aria-label="Bild vergrößern · Silberberg">
             <img class="pixel" src="images/screenshots/21-johto-silver.png" width="720" height="480" loading="lazy" decoding="async" alt="Rot wartet auf dem verschneiten Gipfel">
           </a>
           <figcaption><strong>Silberberg</strong> · Rot wartet auf dem verschneiten Gipfel.</figcaption>
+        </figure>
+      </div>
+      <h3>Mysteriöse Pokémon</h3>
+      <div class="gallery">
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/36-flower-paradise-shaymin.png" aria-label="Bild vergrößern · Blumenparadies">
+            <img class="pixel" src="images/screenshots/36-flower-paradise-shaymin.png" width="720" height="480" loading="lazy" decoding="async" alt="Blumenparadies · Shaymin steht auf einer runden Steinfläche jenseits von Route 224.">
+          </a>
+          <figcaption><strong>Blumenparadies</strong> · Shaymin steht auf einer runden Steinfläche jenseits von Route 224.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/37-newmoon-island-darkrai.png" aria-label="Bild vergrößern · Neumondinsel">
+            <img class="pixel" src="images/screenshots/37-newmoon-island-darkrai.png" width="720" height="480" loading="lazy" decoding="async" alt="Neumondinsel · Darkrai am Ufer des Waldsees.">
+          </a>
+          <figcaption><strong>Neumondinsel</strong> · Darkrai am Ufer des Waldsees.</figcaption>
+        </figure>
+        <figure>
+          <a class="gallery-photo" data-gallery href="images/screenshots/35-hall-of-origin-arceus.png" aria-label="Bild vergrößern · Halle des Beginns">
+            <img class="pixel" src="images/screenshots/35-hall-of-origin-arceus.png" width="720" height="480" loading="lazy" decoding="async" alt="Halle des Beginns · Arceus wartet am Altar über den Wolken.">
+          </a>
+          <figcaption><strong>Halle des Beginns</strong> · Arceus wartet am Altar über den Wolken.</figcaption>
+        </figure>
+      </div>
+      <h3>Der Weg ins Finale</h3>
+      <div class="gallery">
+        <figure class="gallery-lead">
+          <a class="gallery-photo" data-gallery href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Bild vergrößern · Trainerpass mit 32 Orden">
+            <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Trainerpass auf Expert mit 32 Orden, drei Qualifikationen und Ziellevel 86">
+          </a>
+          <figcaption><strong>Trainerpass mit 32 Orden</strong> · Auf Expert liegt das Ziellevel mit allen drei Siegeln bei 86. Der EP-Teiler ist aktiv.</figcaption>
         </figure>
         <figure class="gallery-lead">
           <a class="gallery-photo" data-gallery href="images/screenshots/02-world-stadium-plaza.png" aria-label="Bild vergrößern · Stadionplatz">
@@ -352,24 +370,6 @@
           </a>
           <figcaption><strong>Ruhmeshalle</strong> · Eich, Lind, Birk und Eibe feiern deinen Titel.</figcaption>
         </figure>
-        <figure>
-          <a class="gallery-photo" data-gallery href="images/screenshots/36-flower-paradise-shaymin.png" aria-label="Bild vergrößern · Blumenparadies">
-            <img class="pixel" src="images/screenshots/36-flower-paradise-shaymin.png" width="720" height="480" loading="lazy" decoding="async" alt="Blumenparadies · Shaymin im Blütenmeer jenseits von Route 224.">
-          </a>
-          <figcaption><strong>Blumenparadies</strong> · Shaymin im Blütenmeer jenseits von Route 224.</figcaption>
-        </figure>
-        <figure>
-          <a class="gallery-photo" data-gallery href="images/screenshots/37-newmoon-island-darkrai.png" aria-label="Bild vergrößern · Neumondinsel">
-            <img class="pixel" src="images/screenshots/37-newmoon-island-darkrai.png" width="720" height="480" loading="lazy" decoding="async" alt="Neumondinsel · Darkrai am Ufer des Waldsees.">
-          </a>
-          <figcaption><strong>Neumondinsel</strong> · Darkrai am Ufer des Waldsees.</figcaption>
-        </figure>
-        <figure>
-          <a class="gallery-photo" data-gallery href="images/screenshots/35-hall-of-origin-arceus.png" aria-label="Bild vergrößern · Halle des Beginns">
-            <img class="pixel" src="images/screenshots/35-hall-of-origin-arceus.png" width="720" height="480" loading="lazy" decoding="async" alt="Halle des Beginns · Arceus wartet am Altar über den Wolken.">
-          </a>
-          <figcaption><strong>Halle des Beginns</strong> · Arceus wartet am Altar über den Wolken.</figcaption>
-        </figure>
       </div>
     </details>
   </section>
@@ -388,7 +388,7 @@
         <li><strong>Start in Johto oder Kanto</strong><p>Wähle deine Heimat und deinen ersten Partner bei Professor Lind oder Professor Eich.</p></li>
         <li><strong>Vier Orden, vier Häfen</strong><p>Hol dir den Reisepass bei deinem Heimatprofessor. Fähren verbinden Oliviana, Orania, Graphitport und Fleetburg.</p></li>
         <li><strong>Eine gemeinsame Levelkurve</strong><p>Die Stärke der Gegner steigt in allen vier Regionen gleichmäßiger an. Trainiere auf Normal fürs Stadion mit Arena-Rückkämpfen bis Lv. 76 und regionalen Champs bis Lv. 85.</p></li>
-        <li><strong>Drei Siege fürs Stadion</strong><p>Siege am Silberberg und besiege Wassili in Hoenn und Cynthia in Sinnoh. Danach bringt dich das Charterschiff zur Stadioninsel.</p></li>
+        <li><strong>Drei Siege fürs Stadion</strong><p>Sammle die drei Siegel in beliebiger Reihenfolge. Prüfe deinen Trainerpass, bevor du mit dem Charterschiff zum Stadion fährst.</p></li>
       </ol>
     </div>
   </section>
@@ -398,31 +398,32 @@
       <div class="section-copy">
         <h2 id="championship-title">Die Weltmeisterschaft</h2>
         <p>Nach deiner dritten Qualifikation liegt dein Ziellevel auf Normal bei 78. Bereite dein Team in der Stadionlobby vor und melde es für das Turnier an.</p>
-        <p><a href="guide-de.html#championship">Qualifikation und Anreise</a></p>
+        <p><a href="guide-de.html#championship">Qualifikation und Anreise (Spoiler)</a></p>
       </div>
       <figure class="feature-photo">
-        <a class="gallery-photo" data-gallery-open href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Bild vergrößern · Trainerpass mit 32 Orden">
-          <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Horizon-Karriereübersicht mit 32 von 32 Orden und allen drei Qualifikationen">
+        <a class="gallery-photo" data-gallery-open href="images/screenshots/01-world-map.png" aria-label="Bild vergrößern · Weltkarte">
+          <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="Weltkarte mit vier Regionen, offener Stadionroute und Hilfe über START">
         </a>
-        <figcaption><strong>Trainerpass mit 32 Orden</strong> · Die Karriereübersicht zeigt Orden, Qualifikationen und Weltmeistertitel.</figcaption>
+        <figcaption><strong>Weltkarte</strong> · Alle vier Regionen, die Indigo-Liga und das Stadion auf dem japanischen Archipel.</figcaption>
       </figure>
     </div>
   </section>
 
 </main>
-<dialog class="lightbox" data-lightbox aria-labelledby="lightbox-caption">
+<dialog class="lightbox" data-lightbox aria-label="Bildansicht" aria-describedby="lightbox-caption lightbox-keys">
   <div class="lightbox-controls">
     <div>
-      <button type="button" data-previous aria-label="Vorheriges Bild">←</button>
-      <button type="button" data-next aria-label="Nächstes Bild">→</button>
+      <button type="button" data-previous aria-keyshortcuts="ArrowLeft" aria-label="Vorheriges Bild">←</button>
+      <button type="button" data-next aria-keyshortcuts="ArrowRight" aria-label="Nächstes Bild">→</button>
     </div>
     <span class="lightbox-count" data-count aria-hidden="true"></span>
-    <button type="button" data-close>Schließen</button>
+    <button type="button" data-close autofocus>Schließen</button>
   </div>
   <figure>
     <img class="pixel" width="720" height="480" alt="">
-    <figcaption id="lightbox-caption" aria-live="polite"></figcaption>
+    <figcaption id="lightbox-caption" aria-live="polite" aria-atomic="true"><span class="sr-only" data-position></span><span data-caption></span></figcaption>
   </figure>
+  <p id="lightbox-keys">Blättern mit ← und →, zum ersten oder letzten Bild mit Pos1 und Ende, schließen mit Esc.</p>
 </dialog>
 <footer class="site-footer">
   <div class="wrap footer-grid">
@@ -431,6 +432,7 @@
       <p>Inoffizielles, nicht kommerzielles Fanprojekt. Wir stellen einen Patch ohne vollständige ROMs bereit. Er kopiert Daten aus deinen geprüften Modulabbildern und enthält kompilierte Horizon-Änderungen, angepasste Karten und Grafiksets. Kurze Bytefolgen können weiterhin mit den Moduldaten übereinstimmen. ROMs und Spielstände bleiben bei dir.</p>
     </div>
     <div class="footer-links">
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0">Public Beta</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml">Fehler melden</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/CREDITS.md">Mitwirkende</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/LICENSE">Lizenz</a>

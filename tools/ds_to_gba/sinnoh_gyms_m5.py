@@ -487,7 +487,8 @@ def rival(scripts):
         scripts.blocks[actor] = (LOCK + special("BarryReady", index) + branch("FALSE", actor + "Locked")
                                  + defeated(trainer, actor + "Done") + move("BarryNotice")
                                  + f"\tcall {label(actor)}Battle\n" + jump(actor + "Done"))
-        scripts.blocks[actor + "Battle"] = (scripts.say(actor + "Intro", entry.intro)
+        scripts.blocks[actor + "Battle"] = ("\tplaybgm MUS_HORIZON_ENCOUNTER_BARRY, FALSE\n"
+                                             + scripts.say(actor + "Intro", entry.intro)
                                              + battle(trainer, actor + "Defeat") + "\treturn\n")
         scripts.terminal(actor + "Done", entry.done)
         scripts.blocks[actor + "Locked"] = (scripts.missing_badges(badge_count, rival=True)

@@ -14,6 +14,7 @@
 #include "constants/event_objects.h"
 #include "constants/heal_locations.h"
 #include "constants/hold_effects.h"
+#include "constants/layouts.h"
 #include "constants/maps.h"
 #include "constants/opponents.h"
 #include "data.h"
@@ -1017,6 +1018,74 @@ TEST("Horizon M9.7: SELECT clears only when the registered quest key retires")
         EXPECT(!CheckBagHasItem(item, 1));
         EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_NONE);
     }
+}
+
+TEST("Horizon M18.2: Continue only accepts matching layouts, safe warps and bounded parties")
+{
+    NewGameInitData();
+    struct SaveBlock1 *save = gSaveBlock1Ptr;
+    const u8 *chunk = (const u8 *)save;
+    const struct WarpData unused = {0};
+    const struct WarpData erased = {-1, -1, WARP_ID_NONE, -1, -1};
+    struct WarpData *targets[] = {&save->continueGameWarp, &save->dynamicWarp,
+                                  &save->lastHealLocation, &save->escapeWarp};
+    for (u32 i = 0; i < ARRAY_COUNT(targets); i++)
+        *targets[i] = unused;
+    save->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM),
+                                       .mapNum = MAP_NUM(MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM)};
+    save->mapLayoutId = LAYOUT_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM;
+    save->playerPartyCount = 0;
+    EXPECT(HorizonM5_ValidContinue(chunk));
+    save->mapLayoutId = LAYOUT_SHOAL_CAVE_HIGH_TIDE_ENTRANCE_ROOM;
+    save->playerPartyCount = PARTY_SIZE;
+    EXPECT(HorizonM5_ValidContinue(chunk));
+    save->mapLayoutId = LAYOUT_SHOAL_CAVE_HIGH_TIDE_INNER_ROOM;
+    EXPECT(!HorizonM5_ValidContinue(chunk));
+    save->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_1F),
+                                       .mapNum = MAP_NUM(MAP_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_1F)};
+    save->mapLayoutId = LAYOUT_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_2F;
+    EXPECT(!HorizonM5_ValidContinue(chunk));
+    save->mapLayoutId = LAYOUT_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_1F;
+    EXPECT(HorizonM5_ValidContinue(chunk));
+    save->playerPartyCount = 7;
+    EXPECT(!HorizonM5_ValidContinue(chunk));
+    save->playerPartyCount = 255;
+    EXPECT(!HorizonM5_ValidContinue(chunk));
+    save->playerPartyCount = 1;
+    for (u32 i = 0; i < ARRAY_COUNT(targets); i++)
+    {
+        struct WarpData *warp = targets[i];
+        *warp = (struct WarpData){0, 0, WARP_ID_NONE, 29, 29}; // Petalburg is 30x30.
+        EXPECT(HorizonM5_ValidContinue(chunk));
+        warp->y = 30;
+        EXPECT(!HorizonM5_ValidContinue(chunk));
+        *warp = (struct WarpData){0, 0, 5, -1, -1}; // Six warp events.
+        EXPECT_EQ(HorizonM5_ValidContinue(chunk), i < 2);
+        warp->warpId = 6;
+        EXPECT(!HorizonM5_ValidContinue(chunk));
+        warp->warpId = -2;
+        EXPECT(!HorizonM5_ValidContinue(chunk));
+        // Slateport event 9 is off the east edge. Event 10 is still live.
+        *warp = (struct WarpData){MAP_GROUP(MAP_SLATEPORT_CITY), MAP_NUM(MAP_SLATEPORT_CITY), 9, 1, 1};
+        EXPECT(!HorizonM5_ValidContinue(chunk));
+        warp->warpId = 10;
+        EXPECT_EQ(HorizonM5_ValidContinue(chunk), i < 2);
+        *warp = (struct WarpData){MAP_GROUP(MAP_INDIGO_PLATEAU_EXTERIOR),
+                                  MAP_NUM(MAP_INDIGO_PLATEAU_EXTERIOR), WARP_ID_NONE, 1, 1};
+        EXPECT(!HorizonM5_ValidContinue(chunk));
+        *warp = erased;
+        EXPECT_EQ(HorizonM5_ValidContinue(chunk), i >= 2);
+        *warp = unused;
+    }
+    NewGameInitData();
+}
+
+TEST("Horizon M5: a stale wireless gift flag cannot expose a client without save storage")
+{
+    FlagSet(FLAG_SYS_MYSTERY_GIFT_ENABLE);
+    EXPECT(FlagGet(FLAG_SYS_MYSTERY_GIFT_ENABLE));
+    EXPECT(!IsMysteryGiftEnabled());
+    FlagClear(FLAG_SYS_MYSTERY_GIFT_ENABLE);
 }
 
 TEST("Horizon M9.7: Route 23 keeps s16 coordinates and repairs the signed south-arrow exit")
@@ -2279,7 +2348,7 @@ TEST("Horizon M5: Trainer Card career lines track badges, qualifications, titles
     EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_QUALIFICATIONS], COMPOUND_STRING("QUALIFICATIONS  0/3")), 0);
     EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EARNED], COMPOUND_STRING("RED --   HOENN --   SINNOH --")), 0);
     EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_WORLD_TITLES], COMPOUND_STRING("WORLD TITLES  0")), 0);
-    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EXP_SHARE], COMPOUND_STRING("EXP. SHARE  OFF")), 0);
+    EXPECT_EQ(StringCompare(lines[HORIZON_M5_CAREER_EXP_SHARE], COMPOUND_STRING("EXP. SHARE  LOCKED")), 0);
     EXPECT_EQ(HorizonM5_CareerTitleTier(), 0);
 
     for (u8 region = 0; region < HORIZON_REGION_COUNT; region++)

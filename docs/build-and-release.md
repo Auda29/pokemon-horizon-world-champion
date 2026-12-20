@@ -1,9 +1,9 @@
 # Build and release beta-3.0.0
 
-The **beta-3.0.0 Public Beta** candidate includes the [M18.9 regional music](player-guide.md#regional-music) and M18.10 patch refresh. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Publication awaits owner approval.
+The **beta-3.0.0 Public Beta** includes the [M18.9 regional music](player-guide.md#regional-music) and M18.10 patch refresh. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Use the `beta-3.0.0` tag to reproduce the published files. Later development builds have different hashes.
 
-Only pushes of `v[0-9]*` tags trigger automatic release runs. For this beta,
-use the manual workflow with `beta-3.0.0`. It defaults to a dry run.
+Only pushes of `v[0-9]*` tags trigger automatic release runs. The manual
+workflow for alpha and beta releases defaults to a dry run.
 Publishing requires an existing tag and an explicit publish selection.
 The workflow marks alpha and beta releases as prereleases. The packager requires
 an exact match to the active manifest in both local and CI runs.
@@ -101,11 +101,11 @@ The BPS file can also be applied with a compatible local patcher such as Floatin
 
 The web patcher automatically loads and verifies the official beta-3.0.0 HZMP1
 bundle. Supply your US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
-The standalone release download embeds the verified patch for offline use.
-In the source tree or extracted archives, select the separate patch alongside
-your dumps. The CLI guide lists the exact cartridge pins and patch
+For offline use, download [horizon-patcher.html](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html)
+with the official patch embedded. In the source tree or extracted archives,
+open the [checkout HTML](../patcher/horizon-patcher.html) and select the separate patch.
+Choose **Build my GBA game** in either patcher. The CLI guide lists the exact cartridge pins and patch
 size and checksum. [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
-· [Offline beta patcher](../patcher/horizon-patcher.html)
 · [Official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp)
 · [Patcher guide](multirom-patcher.md)
 
@@ -126,7 +126,41 @@ The ZIP and TAR.GZ archives contain the offline patcher, official HZMP1 bundle,
 Python tools, guides, release manifests, `LICENSE` and `CREDITS.md`. The patch bundle and standalone
 patcher are also available as separate files in the kit. The other four assets
 are `multirom-inputs.json`, `release-beta-3.0.0.json`, `RELEASE_NOTES.md` and
-`SHA256SUMS.txt`. Verify all seven listed hashes before distribution. The publish job attaches all eight assets during draft creation, then rechecks the tag before making the draft public.
+`SHA256SUMS.txt`. Verify all seven listed hashes before distribution.
+
+The current publish job attaches all eight assets to a new draft. It compares
+GitHub's asset names, upload states and SHA-256 digests with the package, then
+downloads and hashes every file again. The package job supplies the separate
+digest for `SHA256SUMS.txt`. The publish job rechecks the tag and draft inventory
+immediately before publication. A failed check leaves the draft unpublished.
+
+## Development checks after beta-3.0.0
+
+Run `python3 tools/gba_m182_verify.py --bundle PATH` against an audited M5
+build directory containing its receipt, ROM and ELF. The verifier needs a host
+C compiler, Node.js, Pillow and Linux x86-64 libmGBA 0.10.2. It checks both
+save inspectors against linked map data and tests slot selection with
+checksummed battery fixtures. If map geometry, warp events or scripted layouts change,
+review the output of `--write-tables` and rerun without that flag.
+
+Each measured path must leave at least 1,024 bytes between static IWRAM and
+the system stack. The verifier samples the stack pointer after each instruction
+and checks a byte pattern installed at boot. It measures selected controller
+sequences, including staged late-game battles and saves. Each phase also
+checks the lowest observed IRQ and supervisor stack pointers against their
+separate reserved ranges in mGBA. Hardware interrupt timing can differ.
+
+The M5 overlay reuses the aligned PC item buffer to reserve three blank sprite
+sheets. This removes a 392-byte IWRAM array that the old loader treated as
+compressed data. The Move Items probe checks the sheet ranges, blank tiles
+and removal of a held item.
+
+For M5 release builds, check the LTO log for declaration mismatches and
+out-of-bounds copies. The Mew movement declaration now matches its enum return
+type. The intro uses the shared 16-bit Colosseum multiboot declaration.
+With `FREE_MYSTERY_GIFT`, even an old enable flag must leave the wireless
+client hidden. Its initial copy now uses the size of the two commands
+(16 bytes) and checks that they fit the 1,024-byte buffer at compile time.
 
 ## Asset policy
 

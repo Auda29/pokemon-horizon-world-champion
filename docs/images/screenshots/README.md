@@ -3,6 +3,18 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## Development build
+
+These three frames from 20 December 2026 replace the v1.0.0 map and card
+and the beta-3.0.0 Flower Paradise scene. The M18.3 and M18.6 checks capture
+the full game screen with no overlays.
+
+| Screenshot | Scene |
+| --- | --- |
+| [01 · World Map](01-world-map.png) | All four regions, the open Stadium route, three seals and the START help prompt. |
+| [13 · Trainer Card](13-trainer-card-32-badges.png) | Expert with 32 badges, three seals, target level 86 and Exp. Share on. |
+| [36 · Flower Paradise](36-flower-paradise-shaymin.png) | Shaymin on the round stone clearing with an open path through the flowers beyond Route 224. |
+
 ## beta-3.0.0 showcase
 
 Captured on 18 December 2026 from the [Public Beta candidate](../../../config/release-beta-3.0.0.json) reconstructed by the four-ROM CLI. These are full game frames without overlays. Emulator fixtures set up the party, quest progress and location. The game renders the menus, battle backgrounds and encounters.
@@ -13,7 +25,6 @@ Captured on 18 December 2026 from the [Public Beta candidate](../../../config/re
 | [33 · Career Options](33-career-options-difficulty.png) | START → OPTION → SELECT. The screen shows one difficulty at a time. Cycle through Story, Normal, Hard and Expert with Left and Right. |
 | [34 · Grand Final](34-grand-final-sunset-battle.png) | Typhlosion faces Red’s Snorlax in the gold and navy World Stadium. |
 | [35 · Hall of Origin](35-hall-of-origin-arceus.png) | Arceus on the sky altar above Spear Pillar. |
-| [36 · Flower Paradise](36-flower-paradise-shaymin.png) | Shaymin among the flowers beyond Route 224. |
 | [37 · Newmoon Island](37-newmoon-island-darkrai.png) | Darkrai beside the forest lake. |
 
 ## alpha-2.0.0 showcase
@@ -70,7 +81,6 @@ weather active. [Historical release manifest](../../../config/release-v1.0.0.jso
 
 | Screenshot | Scene and capture details |
 | --- | --- |
-| [01 · World Map](01-world-map.png) | Full Japan-archipelago overview in the START menu. It shows all four regions, Indigo and the qualified Stadium route. |
 | [02 · World Stadium Plaza](02-world-stadium-plaza.png) | Island plaza entry banner, Champion Monument and the charter ship at the south pier. |
 | [03 · World Stadium Grand Final](03-world-stadium-battle.png) | Opening battle text and portrait for Champion Red, with both party rows on screen. |
 | [04 · Goldenrod City](04-johto-goldenrod.png) | Heart & Soul native GBA streets with the marble Goldenrod City banner. |
@@ -82,7 +92,6 @@ weather active. [Historical release manifest](../../../config/release-v1.0.0.jso
 | [10 · Valley Windworks](10-sinnoh-windworks.png) | A single phase of the live eight-phase turbine rotor animation. |
 | [11 · Spear Pillar](11-sinnoh-spear-pillar.png) | Giratina and Cynthia at Spear Pillar, with the in-game dialogue about the rift into the Distortion World. |
 | [12 · Distortion World](12-sinnoh-distortion-world.png) | B7F, with a gravity node and a floating platform above the star field. |
-| [13 · Trainer Card](13-trainer-card-32-badges.png) | Reverse of the Trainer Card with 32/32 badges and all three qualifications. |
 | [14 · Snowpoint City at Night](14-night-snowpoint.png) | Night-time palette, falling snow and the Snowpoint City banner at 21:00 UTC. |
 
 See the [full gallery in English](https://auda29.github.io/pokemon-horizon-world-champion/#regions)

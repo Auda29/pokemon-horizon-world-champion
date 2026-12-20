@@ -17,9 +17,12 @@
 #include <stddef.h>
 #include "constants/flags.h"
 #include "constants/heal_locations.h"
+#include "constants/layouts.h"
 #include "constants/maps.h"
 #include "constants/opponents.h"
 #include "constants/trainer_types.h"
+#include "constants/trainers.h"
+#include "data.h"
 #include "clock.h"
 #include "credits.h"
 #include "dma3.h"
@@ -532,6 +535,136 @@ bool8 HorizonM5_RepeatDungeonSection(void)
         && source->regionMapSectionId == gMapHeader.regionMapSectionId;
 }
 
+// Look up generic field cues at playback time. A saved cycling override
+// stays portable across maps and older saves keep their original song IDs.
+u16 HorizonM5_RegionalMusic(u16 music)
+{
+    if (music == MUS_HORIZON_ROCKET_TAKEOVER)
+        return HorizonSave_GetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_ROCKET_CLIMAX)
+            ? MUS_HORIZON_GOLDENROD : music;
+    if (music != MUS_SURF && music != MUS_RG_SURF && music != MUS_CYCLING && music != MUS_RG_CYCLING
+     && music != MUS_VS_WILD && music != MUS_VICTORY_WILD && music != MUS_CAUGHT)
+        return music;
+
+    u16 map = CurrentMap();
+    u8 region = HorizonWorld_GetRegionForMap(MAP_GROUP(map), MAP_NUM(map));
+    if (region != HORIZON_REGION_JOHTO && region != HORIZON_REGION_SINNOH)
+        return music;
+    bool8 johto = region == HORIZON_REGION_JOHTO;
+    switch (music)
+    {
+    case MUS_SURF:
+    case MUS_RG_SURF:
+        return johto ? MUS_HORIZON_JOHTO_SURF : MUS_HORIZON_SINNOH_SURF;
+    case MUS_CYCLING:
+    case MUS_RG_CYCLING:
+        return johto ? MUS_HORIZON_JOHTO_CYCLING : MUS_HORIZON_SINNOH_CYCLING;
+    case MUS_VS_WILD:
+        return johto ? MUS_HORIZON_VS_JOHTO_WILD : MUS_HORIZON_VS_SINNOH_WILD;
+    case MUS_CAUGHT:
+        // Heart & Soul skips the wild victory introduction on a catch.
+        // Platinum plays the full wild victory cue for both outcomes.
+        return johto ? MUS_HORIZON_JOHTO_CAUGHT : MUS_HORIZON_SINNOH_VICTORY_WILD;
+    default:
+        return johto ? MUS_HORIZON_JOHTO_VICTORY_WILD : MUS_HORIZON_SINNOH_VICTORY_WILD;
+    }
+}
+
+// Use opponent identity, even on a rematch outside the trainer's region.
+bool8 HorizonM5_IsBarry(u16 id)
+{
+    return id == TRAINER_HORIZON_BARRY
+        || (id >= TRAINER_HORIZON_SINNOH_BARRY_203 && id <= TRAINER_HORIZON_SINNOH_BARRY_LEAGUE);
+}
+
+u8 HorizonM5_TrainerRegion(u16 id)
+{
+    if (id == TRAINER_HORIZON_BARRY || (id >= TRAINER_HORIZON_SINNOH_FIRST && id <= TRAINER_HORIZON_SINNOH_LAST))
+        return HORIZON_REGION_SINNOH;
+    if ((id >= TRAINER_SILVER && id <= TRAINER_LANCE)
+     || (id >= TRAINER_HORIZON_JOHTO_M5_FIRST && id <= TRAINER_HORIZON_M14_JOHTO_LAST))
+        return HORIZON_REGION_JOHTO;
+    return HORIZON_REGION_INVALID;
+}
+
+u16 HorizonM5_EncounterMusic(u16 id, u16 fallback)
+{
+    if (HorizonRules_IsSilver(id))
+        return MUS_HORIZON_ENCOUNTER_RIVAL;
+    if (HorizonM5_IsBarry(id))
+        return MUS_HORIZON_ENCOUNTER_BARRY;
+    u8 region = HorizonM5_TrainerRegion(id);
+    if (region == HORIZON_REGION_INVALID)
+        return fallback;
+
+    const struct Trainer *trainer = GetTrainerStructFromId(id);
+    bool8 female = trainer->gender == TRAINER_GENDER_FEMALE;
+    if (region == HORIZON_REGION_SINNOH)
+    {
+        if (id == TRAINER_HORIZON_SINNOH_CYNTHIA)
+            return MUS_HORIZON_ENCOUNTER_CHAMPION;
+        if (id >= TRAINER_HORIZON_SINNOH_AARON && id <= TRAINER_HORIZON_SINNOH_LUCIAN)
+            return MUS_HORIZON_ENCOUNTER_ELITE;
+        if (trainer->trainerClass == TRAINER_CLASS_GALACTIC || trainer->trainerClass == TRAINER_CLASS_COMMANDER
+         || trainer->trainerClass == TRAINER_CLASS_BOSS)
+            return MUS_HORIZON_ENCOUNTER_GALACTIC;
+        return female ? MUS_HORIZON_ENCOUNTER_SINNOH_GIRL : MUS_HORIZON_ENCOUNTER_SINNOH_BOY;
+    }
+    if (id >= TRAINER_HORIZON_ELDER_LI && id <= TRAINER_HORIZON_SAGE_JIN)
+        return MUS_HORIZON_ENCOUNTER_SAGE;
+    switch (trainer->trainerClass)
+    {
+    case TRAINER_CLASS_EXECUTIVE:
+    case TRAINER_CLASS_TEAM_ROCKET_FRLG:
+        return MUS_HORIZON_ENCOUNTER_ROCKET;
+    case TRAINER_CLASS_PSYCHIC:
+    case TRAINER_CLASS_HEX_MANIAC:
+    case TRAINER_CLASS_POKEMANIAC:
+        return MUS_HORIZON_ENCOUNTER_SUSPICIOUS_1;
+    case TRAINER_CLASS_GUITARIST:
+    case TRAINER_CLASS_DRAGON_TAMER:
+    case TRAINER_CLASS_BIKER_FRLG:
+        return MUS_HORIZON_ENCOUNTER_SUSPICIOUS_2;
+    case TRAINER_CLASS_YOUNGSTER:
+    case TRAINER_CLASS_LASS:
+    case TRAINER_CLASS_SCHOOL_KID:
+    case TRAINER_CLASS_BUG_CATCHER:
+        return female ? MUS_HORIZON_ENCOUNTER_GIRL_1 : MUS_HORIZON_ENCOUNTER_BOY_1;
+    default:
+        return female ? MUS_HORIZON_ENCOUNTER_GIRL_2 : MUS_HORIZON_ENCOUNTER_BOY_2;
+    }
+}
+
+u16 HorizonM5_TrainerVictoryMusic(u16 battleMusic)
+{
+    switch (battleMusic)
+    {
+    case MUS_HORIZON_VS_JOHTO_GYM:
+    case MUS_HORIZON_VS_LANCE_RED:
+        return MUS_HORIZON_JOHTO_VICTORY_GYM_LEADER;
+    case MUS_HORIZON_VS_ROCKET:
+    case MUS_HORIZON_VS_JOHTO_RIVAL:
+    case MUS_HORIZON_VS_JOHTO_TRAINER:
+        return MUS_HORIZON_JOHTO_VICTORY_TRAINER;
+    case MUS_HORIZON_VS_SINNOH_RIVAL:
+    case MUS_HORIZON_VS_SINNOH_TRAINER:
+        return MUS_HORIZON_SINNOH_VICTORY_TRAINER;
+    case MUS_HORIZON_VS_SINNOH_GYM:
+        return MUS_HORIZON_SINNOH_VICTORY_GYM_LEADER;
+    case MUS_HORIZON_VS_SINNOH_ELITE:
+        return MUS_HORIZON_VICTORY_ELITE;
+    case MUS_HORIZON_VS_CYNTHIA:
+        return MUS_HORIZON_VICTORY_CHAMPION;
+    case MUS_HORIZON_VS_CYRUS:
+        return MUS_HORIZON_VICTORY_CYRUS;
+    case MUS_HORIZON_VS_COMMANDER:
+    case MUS_HORIZON_VS_GALACTIC:
+        return MUS_HORIZON_VICTORY_GALACTIC;
+    default:
+        return MUS_NONE;
+    }
+}
+
 // The sentinel delegates to Emerald's normal terrain and trainer handling.
 u8 HorizonM5_BattleEnvironment(u16 behavior)
 {
@@ -787,11 +920,87 @@ void HorizonM5_MigrateHoennEncounters(void)
     }
 }
 
-bool8 HorizonM5_MapExists(u8 group, u8 number)
+static const struct MapHeader *CheckedMapHeader(u8 group, u8 number)
 {
     // mapjson leaves NULL slots for the retired FRLG maps.
-    return group < MAP_GROUPS_COUNT && number < MAP_GROUP_COUNT[group]
-        && Overworld_GetMapHeaderByGroupAndId(group, number) != NULL;
+    if (group >= MAP_GROUPS_COUNT || number >= MAP_GROUP_COUNT[group])
+        return NULL;
+    return Overworld_GetMapHeaderByGroupAndId(group, number);
+}
+
+bool8 HorizonM5_MapExists(u8 group, u8 number)
+{
+    return CheckedMapHeader(group, number) != NULL;
+}
+
+// Only these live maps can save a non-default layout. The two old Sandgem
+// floors are remapped on Continue. All other entries come from setmaplayoutindex.
+// The linked table also supplies the browser inspectors via gba_m182_verify.py.
+static const struct { u16 map, layout; } sContinueLayoutOverrides[] =
+{
+    {MAP_SOOTOPOLIS_CITY, LAYOUT_SOOTOPOLIS_CITY_LEGENDS_BATTLE},
+    {MAP_ROUTE111, LAYOUT_ROUTE111_NO_MIRAGE_TOWER},
+    {MAP_ROUTE130, LAYOUT_ROUTE130_MIRAGE_ISLAND},
+    {MAP_ROUTE131, LAYOUT_ROUTE131_SKY_PILLAR},
+    {MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, LAYOUT_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB_WITH_TABLE},
+    {MAP_SOOTOPOLIS_CITY_MYSTERY_EVENTS_HOUSE_1F, LAYOUT_SOOTOPOLIS_CITY_MYSTERY_EVENTS_HOUSE_1F_STAIRS_UNBLOCKED},
+    {MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM, LAYOUT_SHOAL_CAVE_HIGH_TIDE_ENTRANCE_ROOM},
+    {MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM, LAYOUT_SHOAL_CAVE_HIGH_TIDE_INNER_ROOM},
+    {MAP_SKY_PILLAR_1F, LAYOUT_SKY_PILLAR_1F_CLEAN},
+    {MAP_SKY_PILLAR_2F, LAYOUT_SKY_PILLAR_2F_CLEAN},
+    {MAP_SKY_PILLAR_3F, LAYOUT_SKY_PILLAR_3F_CLEAN},
+    {MAP_SKY_PILLAR_4F, LAYOUT_SKY_PILLAR_4F_CLEAN},
+    {MAP_SKY_PILLAR_5F, LAYOUT_SKY_PILLAR_5F_CLEAN},
+    {MAP_SKY_PILLAR_TOP, LAYOUT_SKY_PILLAR_TOP_CLEAN},
+    {MAP_SEAFOAM_ISLANDS_B3F, LAYOUT_SEAFOAM_ISLANDS_B3F_CURRENT_STOPPED},
+    {MAP_SEAFOAM_ISLANDS_B4F, LAYOUT_SEAFOAM_ISLANDS_B4F_CURRENT_STOPPED},
+    {MAP_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_1F, LAYOUT_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_1F},
+    {MAP_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_2F, LAYOUT_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_2F},
+};
+
+static bool8 ValidSecondaryWarp(const u8 *chunk, size_t offset)
+{
+    struct WarpData warp;
+    bool8 escape = offset == offsetof(struct SaveBlock1, escapeWarp);
+    bool8 recovery = escape || offset == offsetof(struct SaveBlock1, lastHealLocation);
+    memcpy(&warp, chunk + offset, sizeof(warp));
+    // New games leave unused fields zeroed. Erased heal and escape targets
+    // have an existing repair path. Continue and dynamic warps do not.
+    if (!warp.mapGroup && !warp.mapNum && !warp.warpId && !warp.x && !warp.y)
+        return TRUE;
+    if (recovery && warp.mapGroup == -1 && warp.mapNum == -1 && warp.warpId == WARP_ID_NONE
+     && warp.x == -1 && warp.y == -1)
+        return TRUE;
+    // Preserve the exact old heal points migrated by SyncSinnohMapObjects
+    // and RepairEscapeWarp. Neither is safe as a direct warp destination.
+    if (offset == offsetof(struct SaveBlock1, lastHealLocation) && warp.warpId == WARP_ID_NONE)
+    {
+        u16 map = HorizonWorld_PackMapId(warp.mapGroup, warp.mapNum);
+        if ((map == MAP_SINNOH_SANDGEM_TOWN_POKEMON_CENTER_1F && warp.x == 8 && warp.y == 9)
+         || (map == MAP_INDIGO_PLATEAU_EXTERIOR && warp.x == 11 && warp.y == 7))
+            return TRUE;
+    }
+    const struct MapHeader *header = CheckedMapHeader(warp.mapGroup, warp.mapNum);
+    if (!header || !header->mapLayout)
+        return FALSE;
+    if (warp.warpId != WARP_ID_NONE)
+    {
+        if (recovery || warp.warpId < 0 || !header->events || !header->events->warps
+         || warp.warpId >= header->events->warpCount)
+            return FALSE;
+        // SetPlayerCoordsFromWarp uses the indexed event directly. Some
+        // dormant Hoenn events have real indices but lie outside the layout.
+        const struct WarpEvent *event = &header->events->warps[warp.warpId];
+        warp.x = event->x;
+        warp.y = event->y;
+    }
+    // Older releases stored sign-extended byte coordinates in escapeWarp.
+    if (escape && warp.x >= -128 && warp.x < 0)
+        warp.x = (u8)warp.x;
+    if (escape && warp.y >= -128 && warp.y < 0)
+        warp.y = (u8)warp.y;
+    return warp.x >= 0 && warp.y >= 0
+        && warp.x < header->mapLayout->width && warp.y < header->mapLayout->height;
 }
 
 // Check only offsets in the first authenticated SaveBlock1 sector. Never
@@ -803,18 +1012,34 @@ bool8 HorizonM5_ValidContinue(const u8 *chunk)
     u16 layout = bytes[0] | (bytes[1] << 8);
     u8 group = location[offsetof(struct WarpData, mapGroup)];
     u8 number = location[offsetof(struct WarpData, mapNum)];
-    const struct MapHeader *header;
+    const struct MapHeader *header = CheckedMapHeader(group, number);
 
     _Static_assert(offsetof(struct SaveBlock1, location) == 4
+                && offsetof(struct SaveBlock1, continueGameWarp) == 0x0C
+                && offsetof(struct SaveBlock1, dynamicWarp) == 0x14
+                && offsetof(struct SaveBlock1, lastHealLocation) == 0x1C
+                && offsetof(struct SaveBlock1, escapeWarp) == 0x24
+                && sizeof(struct WarpData) == 8 && offsetof(struct WarpData, warpId) == 2
+                && offsetof(struct WarpData, x) == 4 && offsetof(struct WarpData, y) == 6
+                && sizeof(struct WarpEvent) == 8 && offsetof(struct WarpEvent, x) == 0
+                && offsetof(struct WarpEvent, y) == 2
                 && offsetof(struct SaveBlock1, mapLayoutId) == 0x32
                 && offsetof(struct SaveBlock1, playerPartyCount) == 0x234, "Continue inspector ABI");
-    // Scripts can replace the default layout (tides, Sky Pillar, etc.).
     if (chunk[offsetof(struct SaveBlock1, playerPartyCount)] > PARTY_SIZE
      || !layout || layout > HORIZON_M5_LAYOUT_COUNT || GetMapLayout(layout) == NULL
-     || group >= MAP_GROUPS_COUNT || number >= MAP_GROUP_COUNT[group])
+     || !header || !header->mapLayout
+     || !ValidSecondaryWarp(chunk, offsetof(struct SaveBlock1, continueGameWarp))
+     || !ValidSecondaryWarp(chunk, offsetof(struct SaveBlock1, dynamicWarp))
+     || !ValidSecondaryWarp(chunk, offsetof(struct SaveBlock1, lastHealLocation))
+     || !ValidSecondaryWarp(chunk, offsetof(struct SaveBlock1, escapeWarp)))
         return FALSE;
-    header = Overworld_GetMapHeaderByGroupAndId(group, number);
-    return header != NULL && header->mapLayout != NULL;
+    if (layout == header->mapLayoutId)
+        return TRUE;
+    u16 map = HorizonWorld_PackMapId(group, number);
+    for (u32 i = 0; i < ARRAY_COUNT(sContinueLayoutOverrides); i++)
+        if (map == sContinueLayoutOverrides[i].map && layout == sContinueLayoutOverrides[i].layout)
+            return TRUE;
+    return FALSE;
 }
 
 static bool8 EscapeTile(const struct MapHeader *header, s16 x, s16 y, u8 elevation, bool8 live)
@@ -1597,7 +1822,8 @@ void HorizonM5_FormatCareerSummary(u8 lines[HORIZON_M5_CAREER_LINE_COUNT][HORIZO
     line = StringCopy(lines[HORIZON_M5_CAREER_WORLD_TITLES], COMPOUND_STRING("WORLD TITLES  "));
     ConvertIntToDecimalStringN(line, HorizonM5_GetTitleCount(), STR_CONV_MODE_LEFT_ALIGN, 3);
     line = StringCopy(lines[HORIZON_M5_CAREER_EXP_SHARE], COMPOUND_STRING("EXP. SHARE  "));
-    StringCopy(line, HorizonRules_IsExpShareActive() ? COMPOUND_STRING("ON") : COMPOUND_STRING("OFF"));
+    StringCopy(line, !HorizonRules_HasExpShare() ? COMPOUND_STRING("LOCKED")
+                     : HorizonSave_GetExpShareEnabled() ? COMPOUND_STRING("ON") : COMPOUND_STRING("OFF"));
 }
 
 u16 HorizonM5_ProfessorTitleTier(void)

@@ -10,6 +10,7 @@
   <link rel="alternate" hreflang="en" href="https://auda29.github.io/pokemon-horizon-world-champion/guide.html">
   <link rel="alternate" hreflang="de" href="https://auda29.github.io/pokemon-horizon-world-champion/guide-de.html">
   <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/pokemon-horizon-world-champion/guide.html">
+  <meta property="og:site_name" content="Pokémon Horizon: World Champion">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://auda29.github.io/pokemon-horizon-world-champion/guide.html">
   <meta property="og:title" content="Player Guide · Pokémon Horizon: World Champion · Public Beta · beta-3.0.0">
@@ -27,7 +28,7 @@
   <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
   <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion — 4 regions, 32 badges, 1 save. A golden sun over the sea.">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="site.css">
   <script defer src="language.js"></script>
   <script defer src="site.js"></script>
@@ -36,32 +37,30 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <nav class="wrap masthead" aria-label="Main navigation">
-    <a class="brand" href="index.html">Pokémon Horizon</a>
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32">Pokémon Horizon</a>
     <div class="nav-links">
-      <a href="index.html#regions">Regions</a>
-      <a href="index.html#journey">Journey</a>
-      <a href="index.html#championship">World Championship</a>
+      <a href="index.html#play">Get started</a>
+      <a href="index.html#showcase">Gallery</a>
       <a href="guide.html" aria-current="page">Guide</a>
       <a class="patch-link" href="patcher.html">Web Patcher</a>
-      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0">Public Beta</a>
     </div>
     <div class="language" role="group" aria-label="Language">
-      <a href="guide.html" lang="en" hreflang="en" title="English" data-language-link aria-current="page">EN</a>
-      <a href="guide-de.html" lang="de" hreflang="de" title="Deutsch" data-language-link>DE</a>
+      <a href="guide.html" lang="en" hreflang="en" aria-label="EN · English" data-language-link aria-current="page">EN</a>
+      <a href="guide-de.html" lang="de" hreflang="de" aria-label="DE · Deutsch" data-language-link>DE</a>
     </div>
   </nav>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="hero guide-hero" aria-labelledby="guide-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <h1 id="guide-title">Player Guide</h1>
-        <p>Start in Johto or Kanto. Take one team across 1,358 maps, fill your Pokédex and compete at Horizon World Stadium. This guide covers the English game in the Public Beta (beta-3.0.0).</p>
-        <p><a href="#emulator">Emulator and saves</a> · <a href="#start">Choose your start</a></p>
+        <p>Take one team across 1,358 maps in the English Public Beta (beta-3.0.0). Open the marked spoilers only when you want a clue.</p>
+        <p><a href="#quick-reference">Quick reference</a> · <a href="#emulator">Emulator and saves</a></p>
       </div>
       <figure class="hero-photo">
         <a class="gallery-photo" data-gallery href="images/screenshots/01-world-map.png" aria-label="Enlarge image · World Map">
-          <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" fetchpriority="high" alt="World Map menu showing Japan and the route to the Stadium">
+          <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" fetchpriority="high" alt="World Map showing four regions, the open Stadium route and START for help">
         </a>
         <figcaption><strong>World Map</strong> · All four regions, the Indigo League and the Stadium on the Japanese archipelago.</figcaption>
       </figure>
@@ -72,27 +71,71 @@
       <nav class="guide-nav" aria-label="Guide sections">
         <h2 class="guide-nav-title">Contents</h2>
         <ul>
-        <li><a href="#emulator">Emulator and saves</a></li>
-        <li><a href="#start">Choose your start</a></li>
-        <li><a href="#travel">Travel and maps</a></li>
-        <li><a href="#walkthrough">Four-region walkthrough</a></li>
-        <li><a href="#actions">Field actions and badges</a></li>
-        <li><a href="#training">Training and moves</a></li>
-        <li><a href="#pokedex">Complete your Pokédex</a></li>
-        <li><a href="#itemfinder">Itemfinder and ground items</a></li>
-        <li><a href="#legendaries">Legendary and special encounters</a></li>
-        <li><a href="#championship">The World Championship</a></li>
-        <li><a href="#faq">Troubleshooting FAQ</a></li>
+          <li><a href="#quick-reference">Quick reference</a></li>
+          <li><a href="#emulator">Emulator and saves</a></li>
+          <li><a href="#start">Choose your start</a></li>
+          <li><a href="#travel">Travel and maps</a></li>
+          <li><a href="#walkthrough">Four-region walkthrough</a></li>
+          <li><a href="#actions">Field actions and badges</a></li>
+          <li><a href="#training">Training and moves</a></li>
+          <li><a href="#pokedex">Complete your Pokédex</a></li>
+          <li><a href="#mythicals">Mythical tracker (spoilers)</a></li>
+          <li><a href="#itemfinder">Itemfinder and ground items</a></li>
+          <li><a href="#legendaries">Legendary and special encounters</a></li>
+          <li><a href="#championship">The World Championship</a></li>
+          <li><a href="#faq">Troubleshooting FAQ</a></li>
         </ul>
       </nav>
       <div class="guide-content">
+        <section id="quick-reference" aria-labelledby="quick-title">
+          <h2 id="quick-title">Quick reference</h2>
+          <p>Choose your difficulty in <strong>START → OPTION → SELECT</strong>. The change applies to your target level (T). The third qualification seal sets the base to 78.</p>
+          <table class="career-table">
+            <caption>Career Options · Target and Stadium levels</caption>
+            <thead>
+              <tr><th scope="col">Mode</th><th scope="col">Change</th><th scope="col">3 seals</th><th scope="col">Stadium</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Story</th><td>−3</td><td>75</td><td>77–87</td></tr>
+              <tr><th scope="row">Normal</th><td>+0</td><td>78</td><td>80–90</td></tr>
+              <tr><th scope="row">Hard</th><td>+4</td><td>82</td><td>84–94</td></tr>
+              <tr><th scope="row">Expert</th><td>+8</td><td>86</td><td>88–98</td></tr>
+            </tbody>
+          </table>
+          <p>Story keeps T at 5 or higher. Expert also makes opponents choose moves more carefully. <a href="#training">Training and moves</a></p>
+          <h3>Four badges, four ferry ports</h3>
+          <p>Collect the Travel Pass from your home professor after four badges in total.</p>
+          <dl class="ports">
+            <div><dt>Johto</dt><dd>Olivine</dd></div>
+            <div><dt>Kanto</dt><dd>Vermilion</dd></div>
+            <div><dt>Hoenn</dt><dd>Slateport</dd></div>
+            <div><dt>Sinnoh</dt><dd>Canalave</dd></div>
+          </dl>
+          <p><a href="#travel">Ferries, Fly and the Magnet Train</a> · <a href="#actions">Field action badges</a></p>
+          <h3>PC protection for 27 families</h3>
+          <p>For 26 families, the PC lets you release the last member once every species is registered as caught. A spare member or Egg in your party, a box or Day Care also counts. The 27th family has a special rule in the tracker.</p>
+          <ul class="quick-links">
+            <li><a href="#pokedex">Protected families and evolution items</a></li>
+            <li><a href="#mythicals">Mythical tracker and PC exception (spoilers)</a></li>
+            <li><a href="#save-upgrade">Save upgrade checklist</a></li>
+          </ul>
+        </section>
+
         <section id="emulator" aria-labelledby="emulator-title">
           <h2 id="emulator-title">Emulator and saves</h2>
+          <p>In the <a href="patcher.html">Web Patcher</a> or the <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html">offline HTML download</a>, select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum. Choose <strong>Build my GBA game</strong> and download the verified 32 MiB .gba.</p>
           <p>Open the .gba file in standalone mGBA (tested) and choose <strong>New Game</strong> for a fresh start. You can also import the file into Delta on iOS or use the mGBA core in RetroArch.</p>
           <p>In mGBA, let the emulator detect the save hardware and enable the real-time clock (RTC) for day and night. If your emulator or flashcart needs an override, choose <strong>FLASH1M (128 KiB)</strong>. VBA-M also offers RTC and flash-size overrides.</p>
-          <p>Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0. Close the emulator and back up your .sav or .srm. Check it in the local inspector, then download the unchanged copy as <code>pokemon-horizon-world-champion-beta-3.0.0.sav</code>. Place it beside the matching .gba or import it and choose Continue. Confirm your party and badges before saving again. Both 128 KiB and 128 KiB plus 16 RTC bytes are supported.</p>
-          <p><a href="patcher.html#saves">Inspect and rename your save</a></p>
-          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/save-compatibility.md">Save compatibility and migration</a> · <a href="patcher.html">Web Patcher</a></p>
+          <h3 id="save-upgrade">Save upgrade checklist</h3>
+          <p>Moving from v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0? Use a battery save with 128 KiB of data, with or without a 16-byte RTC footer.</p>
+          <ol class="checklist">
+            <li><strong>Save in-game</strong> with START → SAVE. Close the emulator.</li>
+            <li><strong>Back up the original</strong> .sav or .srm outside the save folder. Emulator save states cannot transfer a career.</li>
+            <li><a href="patcher.html#saves">Inspect and copy the save</a>. Download the unchanged copy as <code>pokemon-horizon-world-champion-beta-3.0.0.sav</code>.</li>
+            <li><strong>Import the copy</strong> or place it in the emulator’s save folder with the same basename as the .gba.</li>
+            <li>Choose <strong>Continue</strong>. Check your party and badges before saving again. Keep the backup for the older version.</li>
+          </ol>
+          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/save-compatibility.md">Save compatibility and migration</a></p>
         </section>
 
         <section id="start" aria-labelledby="start-title">
@@ -106,7 +149,7 @@
 
         <section id="travel" aria-labelledby="travel-title">
           <h2 id="travel-title">Travel and maps</h2>
-          <p><strong>Regional music.</strong> Listen for 31 authentic Johto and Sinnoh signature tracks arranged for the native GBA soundfont. Visit New Bark, Ecruteak and Goldenrod in Johto. In Sinnoh, listen as you travel through Twinleaf, Jubilife, Hearthome and Snowpoint, then climb Mt. Coronet to Spear Pillar.</p>
+          <p><strong>Regional music.</strong> The public beta includes 31 regional tracks. The development build covers all 634 maps with 168 authentic tracks (63 for Johto and 105 for Sinnoh). Listen for the night arrangement in Jubilife and the Sinnoh Gym Leader battle theme. Visit New Bark, Ecruteak and Goldenrod in Johto. In Sinnoh, listen as you travel through Twinleaf, Jubilife, Hearthome and Snowpoint, then climb Mt. Coronet.</p>
           <p>Visit five new outdoor Fly stops. Look for Mt. Silver, the Fight, Survival and Resort Areas and the north side of the Sinnoh League. The southern entrance alone leaves the northern stop locked.</p>
           <ul>
           <li><strong>Ferries.</strong> After four total badges, get the Travel Pass from your home professor. Ferries run from Olivine, Vermilion, Slateport and Canalave. Your first crossing leads into the destination’s opening story. Speak to the harbor attendant once you reach the harbor so later ferries can drop you there. A guest-house host can help you return to a region you have already reached while a local route is closed.</li>
@@ -124,13 +167,15 @@
 
         <section id="walkthrough" aria-labelledby="walkthrough-title">
           <h2 id="walkthrough-title">Four-region walkthrough</h2>
-          <p>M9 added 102 dungeon and postgame maps. M10 overhauled five maps and delivered 42 rounds of regional improvements. M12 fixed progression gates, guard encounters, field obstacles and Sinnoh Rock Climb routes. M13 refined dialogue, clerk facing and animations for stairs, PCs, lifts, escalators and doors.</p>
-          <ul>
-            <li><strong>Johto.</strong> Take the egg back to Elm. Follow Violet, Azalea and Goldenrod to Ecruteak. Wake the Beasts in Burned Tower, cross to Cianwood for Amphy’s medicine, then finish the Lake of Rage, Mahogany HQ and Goldenrod Radio Tower. Pass Clair’s trial in Dragon’s Den. Head east via Tohjo Falls to Victory Road and the shared Indigo League.</li>
-            <li><strong>Kanto.</strong> Go north through Viridian Forest to Brock. Cross Mt. Moon to Cerulean and visit the Cape. Follow the Gym circuit through Vermilion, Celadon, Fuchsia and Saffron. Recover the Machine Part, restore power and check the Lavender radio service. Finish Cinnabar and Viridian. With both sets of eight badges and an Indigo win, take Route 28 and climb Mt. Silver.</li>
-            <li><strong>Hoenn.</strong> Meet Birch as a visiting trainer. From Rustboro, cross to Dewford and Slateport. Continue through Mauville and Lavaridge, return to Norman in Petalburg, then head through Fortree to the coast. Follow Magma and Aqua, use Dive to reach the Seafloor Cavern, resolve the Sootopolis crisis and challenge Wallace at Ever Grande.</li>
-            <li><strong>Sinnoh.</strong> Start at Twinleaf and Lake Verity. Visit Rowan, then head through Jubilife to Oreburgh. Free the Valley Windworks, reach Eterna and follow Galactic through the lakes and Veilstone HQ. Climb Mt. Coronet to Spear Pillar. Follow Cynthia through the Distortion World, report to Rowan in Sandgem and finish Sunyshore and the League. After Cynthia, explore Route 224 and sail from Snowpoint to the Battle Zone and Routes 225–230.</li>
-          </ul>
+          <details class="spoilers">
+            <summary>Spoilers · Show the story route and bosses for all four regions</summary>
+            <ul>
+              <li><strong>Johto.</strong> Take the egg back to Elm. Follow Violet, Azalea and Goldenrod to Ecruteak. Wake the Beasts in Burned Tower, cross to Cianwood for Amphy’s medicine, then finish the Lake of Rage, Mahogany HQ and Goldenrod Radio Tower. Pass Clair’s trial in Dragon’s Den. Head east via Tohjo Falls to Victory Road and the shared Indigo League.</li>
+              <li><strong>Kanto.</strong> Go north through Viridian Forest to Brock. Cross Mt. Moon to Cerulean and visit the Cape. Follow the Gym circuit through Vermilion, Celadon, Fuchsia and Saffron. Recover the Machine Part, restore power and check the Lavender radio service. Finish Cinnabar and Viridian. With both sets of eight badges and an Indigo win, take Route 28 and climb Mt. Silver.</li>
+              <li><strong>Hoenn.</strong> Meet Birch as a visiting trainer. From Rustboro, cross to Dewford and Slateport. Continue through Mauville and Lavaridge, return to Norman in Petalburg, then head through Fortree to the coast. Follow Magma and Aqua, use Dive to reach the Seafloor Cavern, resolve the Sootopolis crisis and challenge Wallace at Ever Grande.</li>
+              <li><strong>Sinnoh.</strong> Start at Twinleaf and Lake Verity. Visit Rowan, then head through Jubilife to Oreburgh. Free the Valley Windworks, reach Eterna and follow Galactic through the lakes and Veilstone HQ. Climb Mt. Coronet to Spear Pillar. Follow Cynthia through the Distortion World, report to Rowan in Sandgem and finish Sunyshore and the League. After Cynthia, explore Route 224 and sail from Snowpoint to the Battle Zone and Routes 225–230.</li>
+            </ul>
+          </details>
         </section>
 
         <section id="actions" aria-labelledby="actions-title">
@@ -139,7 +184,7 @@
           <p>Find each of the eleven field-action items once to use it throughout the career. Each region also requires its own badge. Use the obstacle, Bag entry or menu action to keep your team’s move slots free.</p>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Field action badge table">
             <table class="badge-table">
-              <caption>Required badges by region</caption>
+              <caption>Required badges by region<span class="table-tip"> · Scroll sideways</span></caption>
               <thead>
                 <tr><th scope="col">Action</th><th scope="col">Johto</th><th scope="col">Kanto</th><th scope="col">Hoenn</th><th scope="col">Sinnoh</th></tr>
               </thead>
@@ -175,42 +220,44 @@
           <p>Ride the Goldenrod Department Store elevator to 2F–6F and B1F. Across the regions, Move Tutors offer 42 distinct moves and Move Deleters free up move slots. Bring Apricorns to Kurt in Azalea Town for seven kinds of Poké Balls. Plant and water Berries on 38 Sinnoh plots, starting outside the Floaroma flower shop.</p>
           <ul>
           <li><strong>M17 · Target Level T.</strong> The base target rises gradually across all four regions. At 8, 16, 24 and 32 badges it reaches 37, 47, 56 and 66. Your first two qualifications each add four levels. On Normal, the third sets T to 78. Your party keeps its levels when traveling.</li>
-          <li><strong>Stadium training.</strong> After badge 24, first-clear Gym aces scale up to Lv. 72 on Normal. On Normal, rematches with all 32 Leaders reach Lv. 76 and regional Champions reach Lv. 85. Trainer Hill on Route 111 is closed.</li>
+          <li><strong>Stadium training.</strong> In the public beta, first-clear Gym aces can reach Lv. 72 on Normal after badge 24. In the development build, with two seals on Normal and 20–24 badges, the next Gym ace reaches Lv. 63, 65, 66, 67 and 68 in turn. On Normal, rematches with all 32 Leaders reach Lv. 76 and regional Champions reach Lv. 85. Trainer Hill on Route 111 is closed.</li>
           <li><strong>Day Care.</strong> Walking earns experience for deposited Pokémon. After a League win or later badge milestones, Pokémon below T can gain a whole level per walking interval up to T. At or above T, they earn one experience point per step. If a level-up move was held back to protect your moveset, visit the Move Reminder after withdrawing the Pokémon.</li>
           <li><strong>Exp. Share.</strong> Visiting a new region? The professor tells you where to find it if you still need one. Once you have it, select Exp. Share in the Bag to toggle party sharing. The Trainer Card shows its current setting.</li>
           <li><strong>Move Reminder and Tutors.</strong> The Move Reminder restores eligible level-up or egg moves for free. Tutors teach from their own move lists. The World Stadium lobby offers a free Move Reminder and tutors that charge ₽4,000 per move.</li>
           </ul>
-          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/progression-rules.md">Detailed progression rules</a></p>
-          <figure class="guide-photo">
-            <a class="gallery-photo" data-gallery href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Enlarge image · 32-Badge Trainer Card">
-              <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Horizon Career Summary with 32 of 32 badges and all three qualifications">
-            </a>
-            <figcaption><strong>32-Badge Trainer Card</strong> · The career summary tracks badges, qualifications and World titles.</figcaption>
-          </figure>
+          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/progression-rules.md">Detailed progression rules (spoilers)</a></p>
         </section>
 
         <section id="pokedex" aria-labelledby="pokedex-title">
           <h2 id="pokedex-title">Complete your Pokédex</h2>
           <p><strong>493/493 Gen I–IV species and 211/211 Hoenn entries are obtainable now.</strong> You can reach both goals in one save with any of the 81 starter combinations and either Fighting Dojo choice.</p>
           <ul>
-            <li>Revisit the labs later to adopt the other starters. Leave room for gifts and Eggs from Bill, Bebe, Riley and Cynthia. Look for six in-game trades, including Abra for Mr. Mime.</li>
+            <li>Revisit the labs later to adopt the other starters. Leave room for gifts and Eggs from other trainers. Look for six in-game trades, including Abra for Mr. Mime.</li>
             <li>Regional Poké Marts stock the Linking Cord for trade evolutions once your adjusted target reaches T ≥ 21. Without League seals, that takes 5 badges on Story, 4 on Normal, 3 on Hard or 2 on Expert. The Celadon, Goldenrod and Veilstone Department Stores sell it immediately alongside trade-evolution items and stones. League Marts also carry it. Look for a Prism Scale for Feebas at an evolution-item counter.</li>
             <li><strong>From M17.3</strong> you cannot sell or toss any of the seven fossils or the Odd Keystone. Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City and the other five to Pewter or Oreburgh Museum.</li>
             <li>Lost a Root or Claw Fossil on an older save? The Fossil Maniac in the tunnel behind his Route 114 house replaces one collected fossil per visit unless Devon is reviving it or you already registered its Pokémon. Check held items in PC boxes and Day Care before asking.</li>
             <li>A Linking Cord costs ₽6,000. Standard stones cost ₽3,000.</li>
-            <li>The PC protects the last member of the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines. Register every member as caught or keep a spare Pokémon or Egg from that family. Keep Manaphy until you hatch Phione. A Phione Egg alone won’t lift the restriction.</li>
+            <li>The <a href="#quick-reference">standard PC rule</a> covers the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines. Remember all three Tyrogue branches.</li>
             <li>If you lose the Odd Keystone or a gift fossil before completing its quest, return to the original giver. You can buy all nine Incenses and the Ice Stone again at Celadon Department Store, 4F.</li>
             <li>Level up Eevee in Eterna Forest for Leafeon or on Route 217 for Glaceon. The Moss Rock and Ice Rock take priority even at maximum friendship. Mt. Coronet helps Magneton and Nosepass evolve.</li>
           </ul>
-          <details class="encounter">
-            <summary>All nine solo Mythicals · quest clues and locations (spoilers)</summary>
-            <ul>
-              <li>After Indigo, bring eight Kanto badges to the Cinnabar ruins for Mew. For Celebi, earn eight Johto badges and win at Indigo, then ask Kurt.</li>
-              <li>After Wallace, visit Mossdeep Space Center for Jirachi and Lilycove Harbor for Deoxys.</li>
-              <li>After Cynthia, hatch the Manaphy Egg from Canalave Harbor. Pair Manaphy with Ditto at Day Care to hatch Phione.</li>
-              <li>Cure the sailor’s son, then sleep at Canalave Harbor Inn for Darkrai. After defeating Cynthia, check the white rock on Route 224 for Shaymin.</li>
-              <li>After your first World title, inspect the northern altar on Spear Pillar. Follow the Azure Flute to Arceus in the Hall of Origin.</li>
-            </ul>
+          <details class="spoilers" id="mythicals">
+            <summary>Spoilers · Mythical tracker, quest solutions and the PC exception</summary>
+            <p><strong>Special PC rule.</strong> The PC protects your only Manaphy until you register Phione as caught. Only another Manaphy counts as a spare. A Phione Egg alone does not count.</p>
+            <fieldset class="tracker" data-tracker>
+              <legend>Mythicals registered <output data-total></output></legend>
+              <p data-storage>Check each Pokémon when you register it. This list is separate from your game save.</p>
+              <label><input type="checkbox" value="mew"><span><strong>Mew</strong> · Earn eight Kanto badges and win at Indigo. Inspect the ash west of Cinnabar’s Pokémon Center, then talk to the researcher in the ruins.</span></label>
+              <label><input type="checkbox" value="celebi"><span><strong>Celebi</strong> · Earn eight Johto badges and win at Indigo. Ask Kurt in Azalea Town about the GS Ball, then visit the Ilex Forest shrine.</span></label>
+              <label><input type="checkbox" value="jirachi"><span><strong>Jirachi</strong> · Defeat Wallace, then ask the scientist at Mossdeep Space Center about the comet. Make a wish outside.</span></label>
+              <label><input type="checkbox" value="deoxys"><span><strong>Deoxys</strong> · Defeat Wallace and talk to the sailor on the left at Lilycove Harbor to reach Birth Island.</span></label>
+              <label><input type="checkbox" value="manaphy"><span><strong>Manaphy</strong> · Defeat Cynthia. Keep one party slot free for the courier at Canalave Harbor and hatch the blue Egg.</span></label>
+              <label><input type="checkbox" value="phione"><span><strong>Phione</strong> · Leave Manaphy with Ditto at Day Care and hatch their Egg.</span></label>
+              <label><input type="checkbox" value="darkrai"><span><strong>Darkrai</strong> · Defeat Cynthia and cure the sailor’s son with the Lunar Wing. Sleep at Canalave Harbor Inn.</span></label>
+              <label><input type="checkbox" value="shaymin"><span><strong>Shaymin</strong> · Defeat Cynthia and inspect the white rock at the north end of Route 224.</span></label>
+              <label><input type="checkbox" value="arceus"><span><strong>Arceus</strong> · Win your first World title. Inspect the northern altar on Spear Pillar and follow the Azure Flute.</span></label>
+            </fieldset>
+            <p>Missed a wild encounter? Leave the map and return. Repeat the shrine or rock interaction if needed.</p>
             <figure class="guide-photo">
               <a class="gallery-photo" data-gallery href="images/screenshots/35-hall-of-origin-arceus.png" aria-label="Enlarge image · Hall of Origin">
                 <img class="pixel" src="images/screenshots/35-hall-of-origin-arceus.png" width="720" height="480" loading="lazy" decoding="async" alt="Hall of Origin · Arceus waits at the altar above the clouds.">
@@ -222,8 +269,8 @@
 
         <section id="itemfinder" aria-labelledby="itemfinder-title">
           <h2 id="itemfinder-title">Itemfinder and ground items</h2>
-          <p>M14 restores 767 trainers whose teams scale with Target Level T. Bring two battle-ready Pokémon for the 21 double-battle pairs. Talk to the 581 residents and visit the six clerks at Veilstone Department Store.</p>
-          <p>M15 restores 492 visible item balls and 386 hidden items. Hoenn keeps its 112 hidden items for a total of 498. One Itemfinder works in all four regions.</p>
+          <p>The 767 trainers restored in M14 scale with your target level (T). Bring two battle-ready Pokémon for the 21 double-battle pairs. Talk to the 581 residents and visit the six clerks at Veilstone Department Store.</p>
+          <p>The M15 update restores 492 visible item balls and 386 hidden items. Hoenn keeps its 112 hidden items for a total of 498. One Itemfinder works in all four regions.</p>
           <ul>
             <li><strong>Kanto</strong> · Route 11, upstairs at the east entrance. Look for 77 visible and 99 hidden items.</li>
             <li><strong>Johto</strong> · Ecruteak Pokémon Center, 2F. Look for 150 visible and 66 hidden items.</li>
@@ -235,55 +282,64 @@
 
         <section id="legendaries" aria-labelledby="legendaries-title">
           <h2 id="legendaries-title">Legendary and special encounters</h2>
-          <p>On Normal, Model B uses your career Target Level T, based on badges and qualifications. Add the tier bonus, raise to the encounter minimum if needed, then apply the cap. Special encounters use T up to 65, with floors such as 20 for Rotom and 25 for Lapras. Birds, Beasts, lake guardians, the Regis, Latias, Latios and Cresselia use T + 3 up to 82. The Regis and roaming Lati start at 40, the others at 50.</p>
-          <p>Ho-Oh uses T + 6 from Lv. 45 to 80. Giratina starts at 47. Lugia, the Hoenn weather trio, Dialga, Palkia, Regigigas and Heatran start at 70. Giratina and the Lv. 70 group use T + 6. On Normal, T reaches 78, so the highest encounter level is 84. On Hard and Expert the Lv. 85 cap applies. Mewtwo uses T + 10, minimum 70 and maximum 88.</p>
           <p>Only a catch retires a Legendary. After a KO, escape or Teleport, leave the encounter map and re-enter it. Story events may still advance and clear a road. Some older saves already recorded cleared story encounters.</p>
-          <details class="encounter"><summary>Kanto</summary>
-          <ul>
-            <li><strong>Mewtwo.</strong> With 16 career badges, enter Cerulean Cave. Use Rock Smash on 2F and descend to B1F.</li>
-            <li><strong>Articuno.</strong> Drop Strength boulders to tame the Seafoam Islands currents. Surf to the B4F ice shelf.</li>
-            <li><strong>Zapdos · Electrode.</strong> Surf from Route 10 to the Power Plant. Search the generator room and check the two moving item balls.</li>
-            <li><strong>Moltres.</strong> Search the shared Victory Road 2F on the Indigo approach.</li>
-            <li><strong>Snorlax.</strong> Restore power, pick up the Lavender radio upgrade and tune to the Poké Flute by Diglett’s Cave on Route 11.</li>
-          </ul>
+          <details class="spoilers">
+            <summary>Spoilers · Encounter levels and limits</summary>
+            <p>On Normal, Model B uses your career Target Level T, based on badges and qualifications. Add the tier bonus, raise to the encounter minimum if needed, then apply the cap. Special encounters use T up to 65, with floors such as 20 for Rotom and 25 for Lapras. Birds, Beasts, lake guardians, the Regis, Latias, Latios and Cresselia use T + 3 up to 82. The Regis and roaming Lati start at 40, the others at 50.</p>
+            <p>Ho-Oh uses T + 6 from Lv. 45 to 80. Giratina starts at 47. Lugia, the Hoenn weather trio, Dialga, Palkia, Regigigas and Heatran start at 70. Giratina and the Lv. 70 group use T + 6. On Normal, T reaches 78, so the highest encounter level is 84. On Hard and Expert the Lv. 85 cap applies. Mewtwo uses T + 10, minimum 70 and maximum 88.</p>
           </details>
-          <details class="encounter"><summary>Johto</summary>
-          <ul>
-            <li><strong>Raikou · Entei · Suicune.</strong> After the Burned Tower B1F awakening, ask Eusine. Raikou waits south of the middle cave on Route 42, Entei west of the Route 37 path and Suicune on Cianwood’s north shore. All three stay in fixed spots.</li>
-            <li><strong>Ho-Oh · Lv. 45–80.</strong> As in HeartGold, you can challenge Ho-Oh first. Save Goldenrod Radio Tower, collect the Rainbow Wing from the sage north of Ecruteak and follow Bellchime Trail to the Tin Tower roof.</li>
-            <li><strong>Lugia · Lv. 70–84.</strong> Once you have also won the Indigo League, return to the sage for the Silver Wing. Surf on Route 41 and use Whirlpool to reach Lugia’s chamber in the Whirl Islands.</li>
-            <li><strong>Lapras · Tyrogue · Unown.</strong> Surf to Union Cave B2F any day. Beat Kiyo in Mt. Mortar B1F for his gift. Visit the Ruins of Alph lab and Unown chamber. Explore Dark Cave between Routes 31, 45 and 46, and use Surf and Strength in Slowpoke Well for the King’s Rock.</li>
-            <li><strong>Sudowoodo · Gyarados · Electrode.</strong> Water the tree on Route 36. Surf to the red Gyarados at the Lake of Rage, then help Lance with the six Rocket HQ generators. Check beside a cleared path when returning.</li>
-          </ul>
+          <details class="spoilers"><summary>Spoilers · Kanto encounters</summary>
+            <ul>
+              <li><strong>Mewtwo.</strong> With 16 career badges, enter Cerulean Cave. Use Rock Smash on 2F and descend to B1F.</li>
+              <li><strong>Articuno.</strong> Drop Strength boulders to tame the Seafoam Islands currents. Surf to the B4F ice shelf.</li>
+              <li><strong>Zapdos · Electrode.</strong> Surf from Route 10 to the Power Plant. Search the generator room and check the two moving item balls.</li>
+              <li><strong>Moltres.</strong> Search the shared Victory Road 2F on the Indigo approach.</li>
+              <li><strong>Snorlax.</strong> Restore power, pick up the Lavender radio upgrade and tune to the Poké Flute by Diglett’s Cave on Route 11.</li>
+            </ul>
           </details>
-          <details class="encounter"><summary>Hoenn</summary>
-          <ul>
-            <li><strong>Rayquaza · Groudon · Kyogre.</strong> Return to the Sky Pillar summit after the crisis. After Wallace, ask the Route 119 Weather Institute about drought or rain to locate Terra Cave or Marine Cave. Follow the current report and Dive for the marine entrance.</li>
-            <li><strong>Regirock · Regice · Registeel.</strong> Solve the Sealed Chamber on Route 134 with Relicanth and Wailord. Visit Desert Ruins (111), Island Cave (105) and Ancient Tomb (120). Read each inscription for the local puzzle.</li>
-            <li><strong>Latias · Latios.</strong> After Wallace, visit Lilycove Harbor for the roaming choice and Eon Ticket. Track one across Hoenn and take the ferry to Southern Island for the other. The roamer relocates after escape and recovers after a KO.</li>
-            <li><strong>Voltorb · Electrode · Kecleon · Sudowoodo.</strong> Inspect item balls in New Mauville and Aqua Hideout. After Steven’s Route 120 demonstration use the Devon Scope on invisible obstacles. Water the odd tree at the Battle Frontier.</li>
-          </ul>
+          <details class="spoilers"><summary>Spoilers · Johto encounters</summary>
+            <ul>
+              <li><strong>Raikou · Entei · Suicune.</strong> After the Burned Tower B1F awakening, ask Eusine. Raikou waits south of the middle cave on Route 42, Entei west of the Route 37 path and Suicune on Cianwood’s north shore. All three stay in fixed spots.</li>
+              <li><strong>Ho-Oh · Lv. 45–80.</strong> As in HeartGold, you can challenge Ho-Oh first. Save Goldenrod Radio Tower, collect the Rainbow Wing from the sage north of Ecruteak and follow Bellchime Trail to the Tin Tower roof.</li>
+              <li><strong>Lugia · Lv. 70–84.</strong> Once you have also won the Indigo League, return to the sage for the Silver Wing. Surf on Route 41 and use Whirlpool to reach Lugia’s chamber in the Whirl Islands.</li>
+              <li><strong>Lapras · Tyrogue · Unown.</strong> Surf to Union Cave B2F any day. Beat Kiyo in Mt. Mortar B1F for his gift. Visit the Ruins of Alph lab and Unown chamber. Explore Dark Cave between Routes 31, 45 and 46, and use Surf and Strength in Slowpoke Well for the King’s Rock.</li>
+              <li><strong>Sudowoodo · Gyarados · Electrode.</strong> Water the tree on Route 36. Surf to the red Gyarados at the Lake of Rage, then help Lance with the six Rocket HQ generators. Check beside a cleared path when returning.</li>
+            </ul>
           </details>
-          <details class="encounter"><summary>Sinnoh</summary>
-          <ul>
-            <li><strong>Rotom.</strong> Inspect the Old Chateau TV upstairs in Eterna Forest.</li>
-            <li><strong>Giratina.</strong> Follow the gravity nodes through the Distortion World. If you leave without a catch, return via Sendoff Spring and Turnback Cave. Go north or east past the pillars and check the rift. Both forms share one catch.</li>
-            <li><strong>Uxie · Mesprit · Azelf.</strong> After Mt. Coronet’s crisis, enter the caverns at Lake Acuity, Lake Verity and Lake Valor respectively. Mesprit stays in its cavern.</li>
-            <li><strong>Dialga · Palkia.</strong> Report back to Rowan for the Adamant and Lustrous Orbs. Return to Spear Pillar for the west and east rifts respectively.</li>
-            <li><strong>Regigigas.</strong> After Cynthia, enter Snowpoint Temple B5F. Keep all three Regis in your party or PC, or ask the keeper outside for Candice’s Ancient Key.</li>
-            <li><strong>Cresselia.</strong> After Cynthia and Rowan’s debrief, talk to Eldritch at Canalave’s dock. Sail to Fullmoon Island and bring the Lunar Wing to his family just west of the pier.</li>
-            <li><strong>Heatran.</strong> Take the Snowpoint ferry after Cynthia. Meet Buck at Stark Mountain’s Magma Stone, find him again at the Survival Area Battleground and return to the deepest chamber once he replaces it.</li>
-          </ul>
+          <details class="spoilers"><summary>Spoilers · Hoenn encounters</summary>
+            <ul>
+              <li><strong>Rayquaza · Groudon · Kyogre.</strong> Return to the Sky Pillar summit after the crisis. After Wallace, ask the Route 119 Weather Institute about drought or rain to locate Terra Cave or Marine Cave. Follow the current report and Dive for the marine entrance.</li>
+              <li><strong>Regirock · Regice · Registeel.</strong> Solve the Sealed Chamber on Route 134 with Relicanth and Wailord. Visit Desert Ruins (111), Island Cave (105) and Ancient Tomb (120). Read each inscription for the local puzzle.</li>
+              <li><strong>Latias · Latios.</strong> After Wallace, visit Lilycove Harbor for the roaming choice and Eon Ticket. Track one across Hoenn and take the ferry to Southern Island for the other. The roamer relocates after escape and recovers after a KO.</li>
+              <li><strong>Voltorb · Electrode · Kecleon · Sudowoodo.</strong> Inspect item balls in New Mauville and Aqua Hideout. After Steven’s Route 120 demonstration use the Devon Scope on invisible obstacles. Water the odd tree at the Battle Frontier.</li>
+            </ul>
+          </details>
+          <details class="spoilers"><summary>Spoilers · Sinnoh encounters</summary>
+            <ul>
+              <li><strong>Rotom.</strong> Inspect the Old Chateau TV upstairs in Eterna Forest.</li>
+              <li><strong>Giratina.</strong> The development build gives the Distortion World and the battle separate themes. Follow the gravity nodes through the Distortion World. If you leave without a catch, return via Sendoff Spring and Turnback Cave. Go north or east past the pillars and check the rift. Both forms share one catch.</li>
+              <li><strong>Uxie · Mesprit · Azelf.</strong> After Mt. Coronet’s crisis, enter the caverns at Lake Acuity, Lake Verity and Lake Valor respectively. Mesprit stays in its cavern.</li>
+              <li><strong>Dialga · Palkia.</strong> Report back to Rowan for the Adamant and Lustrous Orbs. Return to Spear Pillar for the west and east rifts respectively.</li>
+              <li><strong>Regigigas.</strong> After Cynthia, enter Snowpoint Temple B5F. Keep all three Regis in your party or PC, or ask the keeper outside for Candice’s Ancient Key.</li>
+              <li><strong>Cresselia.</strong> After Cynthia and Rowan’s debrief, talk to Eldritch at Canalave’s dock. Sail to Fullmoon Island and bring the Lunar Wing to his family just west of the pier.</li>
+              <li><strong>Heatran.</strong> Take the Snowpoint ferry after Cynthia. Meet Buck at Stark Mountain’s Magma Stone, find him again at the Survival Area Battleground and return to the deepest chamber once he replaces it.</li>
+            </ul>
           </details>
         </section>
 
         <section id="championship" aria-labelledby="championship-title">
           <h2 id="championship-title">The World Championship</h2>
-          <details class="encounter">
+          <details class="spoilers">
             <summary>Show the qualifiers and finale (spoilers)</summary>
             <p>Defeat <strong>Red at Mt. Silver</strong>, <strong>Wallace in the Hoenn League</strong> and <strong>Cynthia in the Sinnoh League</strong> in any order. The shared Indigo League is part of the Johto and Kanto career. Defeating Red earns the Stadium qualification for those regions.</p>
             <p>On Normal, all three qualifications bring T to 78. Speak to an Envoy at any of the four harbors or Indigo Plateau to charter to the island. Heal and prepare your team in the lobby, then register for the bracket.</p>
             <p>Win the Grand Final and Red steps aside. Enter the Hall of Champions to celebrate with Oak, Elm, Birch and Rowan. Return later to defend your title.</p>
+            <figure class="guide-photo">
+              <a class="gallery-photo" data-gallery href="images/screenshots/13-trainer-card-32-badges.png" aria-label="Enlarge image · 32-Badge Trainer Card">
+                <img class="pixel" src="images/screenshots/13-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="Expert Trainer Card with 32 badges, three qualifications and target level 86">
+              </a>
+              <figcaption><strong>32-Badge Trainer Card</strong> · On Expert, the target level is 86 with all three seals. Exp. Share is on.</figcaption>
+            </figure>
             <figure class="guide-photo">
               <a class="gallery-photo" data-gallery href="images/screenshots/02-world-stadium-plaza.png" aria-label="Enlarge image · World Stadium Plaza">
                 <img class="pixel" src="images/screenshots/02-world-stadium-plaza.png" width="720" height="480" loading="lazy" decoding="async" alt="White stone plaza with a monument and a charter ship">
@@ -307,26 +363,27 @@
           <details class="encounter"><summary>Why does the patch fail?</summary><p>Check that the patcher and HZMP1 both say beta-3.0.0. Use the paired files from the release kit if the public site shows a different version. Use a current desktop browser with Web Crypto and deflate support.</p></details>
           <details class="encounter"><summary>Why is Continue missing?</summary><p>Close the old emulator, check the save directory and remove any double extension such as .sav.sav. Import the battery save if necessary. Keep backups. Save states and retail Emerald saves cannot transfer a Horizon career.</p></details>
           <details class="encounter"><summary>Why is a field action locked?</summary><p>Check the destination badge in the <a href="#actions">badge table</a> and confirm you collected the action. Fly stays within a region. Use the Travel Pass for ferries and the separate Train Pass for the Magnet Train.</p></details>
-          <details class="encounter"><summary>Why is the Stadium locked?</summary><p>Check the Trainer Card for Red, Wallace and Cynthia. Indigo alone does not count for Red. Visit an Envoy at a harbor or Indigo Plateau with all three wins.</p></details>
+          <details class="encounter"><summary>Why is the Stadium locked?</summary><p>Check the back of your Trainer Card for all three seals. The Indigo League alone earns no seal. Visit an Envoy at a harbor or Indigo Plateau with all three wins. <a href="#championship">Qualification details (spoilers)</a></p></details>
         </section>
 
       </div>
     </div>
   </div>
 </main>
-<dialog class="lightbox" data-lightbox aria-labelledby="lightbox-caption">
+<dialog class="lightbox" data-lightbox aria-label="Screenshot viewer" aria-describedby="lightbox-caption lightbox-keys">
   <div class="lightbox-controls">
     <div>
-      <button type="button" data-previous aria-label="Previous image">←</button>
-      <button type="button" data-next aria-label="Next image">→</button>
+      <button type="button" data-previous aria-keyshortcuts="ArrowLeft" aria-label="Previous image">←</button>
+      <button type="button" data-next aria-keyshortcuts="ArrowRight" aria-label="Next image">→</button>
     </div>
     <span class="lightbox-count" data-count aria-hidden="true"></span>
-    <button type="button" data-close>Close</button>
+    <button type="button" data-close autofocus>Close</button>
   </div>
   <figure>
     <img class="pixel" width="720" height="480" alt="">
-    <figcaption id="lightbox-caption" aria-live="polite"></figcaption>
+    <figcaption id="lightbox-caption" aria-live="polite" aria-atomic="true"><span class="sr-only" data-position></span><span data-caption></span></figcaption>
   </figure>
+  <p id="lightbox-keys">Use ← and → to browse, Home and End to jump, Esc to close.</p>
 </dialog>
 <footer class="site-footer">
   <div class="wrap footer-grid">
@@ -335,6 +392,7 @@
       <p>An unofficial, non-commercial fan project. We distribute a patch without complete ROMs. It copies data from your verified dumps and includes compiled Horizon changes, adapted maps and tilesets. Short sequences can still match cartridge data. ROMs and saves stay with you.</p>
     </div>
     <div class="footer-links">
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0">Public Beta</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml">Report a bug</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/CREDITS.md">Credits</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/LICENSE">License</a>

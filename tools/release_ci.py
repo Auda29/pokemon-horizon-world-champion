@@ -279,25 +279,25 @@ def release_notes(metadata: dict) -> str:
     source = f"{REPOSITORY}/blob/{tag}"
     archive = f"pokemon-horizon-world-champion-{tag}-tools"
     return f"""**Four regions. One team. 32 badges.**<br>
-Start in Kanto or Johto and carry your team across Hoenn and Sinnoh to challenge Red in this English-language Public Beta.
+Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and compete for the world title in this English-language Public Beta.
 
 ## How to play
 
-1. **Build in your browser (recommended)** · Open the [web patcher]({WEB_PATCHER_URL}) or [Web-Patcher auf Deutsch]({site}/patcher-de.html). No GitHub downloads needed. Select all four of your own **US Rev 0** dumps of Emerald, FireRed, HeartGold and Platinum. Unzip them first and use untrimmed files. All four stay on your device. A desktop browser works best.
-2. **Prefer offline patching?** Download only [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) and open it on a computer. The patch is embedded. Choose the same four dumps and build.
-3. **Start playing** · Open `{metadata['rom_filename']}` in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
+1. **Prepare four US Rev 0 ROMs.** Unzip your own Emerald and FireRed (`.gba`) dumps plus full, untrimmed HeartGold and Platinum (`.nds`) dumps. All four stay on your device.
+2. **Build in your browser.** Open the [Web Patcher]({WEB_PATCHER_URL}) ([Deutsch]({site}/patcher-de.html)) or download [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) with the patch included and open it offline. Select all four files, choose **Build my GBA game** and download the verified 32 MiB `.gba`. A desktop browser works best.
+3. **Play in your emulator.** Open `{metadata['rom_filename']}` in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
 
-**Already playing Horizon?** [Back up and migrate your save]({WEB_PATCHER_URL}#saves), then choose **Continue**.
+**Already playing Horizon?** Save in-game, close the emulator and back up your `.sav` or `.srm`. [Inspect and copy the save]({WEB_PATCHER_URL}#saves), then choose **Continue** and check your party and badges.
 
 [Report a bug]({REPOSITORY}/issues/new?template=bug_report.yml) · [Player guide]({site}/guide.html)
 
 ## What’s new
 
-- **Complete the Pokédex solo (M18.6)** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find seven wild Mythicals, hatch Manaphy and breed Phione with Ditto.
-- **Regional music (M18.9)** · Hear 31 authentic Johto and Sinnoh signature tracks arranged for the native GBA soundfont. Listen for New Bark Town, the climb up Mt. Coronet and the battles with Lance, Red and Cynthia.
+- **Complete the Pokédex solo (M18.6)** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find all nine Mythicals at your own pace. The [quest tracker]({site}/guide.html#mythicals) keeps clues hidden until you open it.
+- **Regional music (M18.9)** · Hear 31 authentic Johto and Sinnoh signature tracks arranged for the native GBA soundfont. Listen as you step outside in New Bark Town, explore Jubilife and climb Mt. Coronet.
 - **Career Options (M18.3)** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Older saves through alpha-2.2.0 start on Normal with the follower on. Keep a backup before saving in the beta.
-- **Shopping and storage (M18.4)** · Evolution items and TMs have new prices. The PC protects the last member of incomplete starter, fossil and other rare families.
-- **The final stretch (M18.5)** · First-clear Gym aces scale to Lv. 72 on Normal after 24 badges. Watch for new battle art in the Distortion World and Grand Final. If your Bag fills up, the Lobby registrar keeps both coronation gifts until you have room.
+- **Shopping and storage (M18.4)** · Evolution items and TMs have new prices. The PC protects 27 families from accidental release, including a special safeguard for one Mythical quest.
+- **The final stretch (M18.5)** · After 24 badges, first-clear Gym aces can reach Lv. 72 on Normal. Look for new battle backgrounds on the road to the title. A full Bag no longer holds up your victory.
 - **Save and patch checks (M18.1–M18.2)** · Continue validates maps and party sizes. Browser patchers read cartridge files one at a time.
 
 ## Verification and audit
@@ -317,7 +317,7 @@ possible. A full human playthrough across all four regions is still pending.
 
 ## Which files do I need?
 
-Browser players can skip all eight assets.
+The Web Patcher fetches the patch for you. For offline use, download just the first file.
 
 | File | Who needs it |
 | --- | --- |

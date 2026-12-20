@@ -44,6 +44,7 @@
     ],
     "qualification_step": 4,
     "gym_cap": 60,
+    "gym_cap_badges_20_to_23": [63, 66, 69, 72],
     "gym_cap_from_24_badges": 72,
     "gym_preview_step_from_24_badges": 1,
     "gym_rematch_cap": 76,

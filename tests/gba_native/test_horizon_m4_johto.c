@@ -552,7 +552,14 @@ TEST("Horizon M4 Johto: all eight production Gym rewards persist and repeat safe
     }
     for (u8 r = 0; r < 4; r++) for (u8 i = 0; i < 8; i++) HorizonSave_GrantBadge(r, i);
     HorizonSave_ClearBadge(HORIZON_REGION_JOHTO, badge);
+    EXPECT_EQ(HorizonSave_GetTotalBadges(), 31);
+    EXPECT_EQ(HorizonSave_GetQualificationCount(), 0);
+#ifdef HORIZON_M5_WORLD
+    // At 31 badges with no seals the Normal first-clear ace is 64 + 1 preview + 3.
+    EXPECT_EQ(HorizonRules_ScaleTrainerLevel(trainers[badge], 2, 3), 68);
+#else
     EXPECT_EQ(HorizonRules_ScaleTrainerLevel(trainers[badge], 2, 3), 60);
+#endif
     Close();
 }
 extern const u8 HorizonM4_Cut[];

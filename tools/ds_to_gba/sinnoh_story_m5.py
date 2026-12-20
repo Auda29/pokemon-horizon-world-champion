@@ -210,6 +210,8 @@ class Story:
             script += self.stage(room, "VeilstoneGruntB", "HORIZON_GALACTIC_GRUNT_F", 1, ((10, 47), (10, 49)))
         if name in ("SummitGrunts", "SpearTag", "Cheryl", "MeadowGrunt", "WorksKey", "HQCyrus", "HQSaturn"):
             script += f"{PREFIX}{name}Approach:\n"
+        if a:
+            script += "\tplaybgm MUS_HORIZON_ENCOUNTER_GALACTIC, FALSE\n"
         script += self.say(name + "Intro", intro) + self.intro_scene(name)
         # EventSnippet_RevealTrainer needs the live actor through battle entry.
         if name not in ("MeadowGrunt", "WorksKey"):
@@ -227,7 +229,11 @@ class Story:
             else:
                 script += (f"\tgoto_if_defeated {a}, {PREFIX}{name}Complete\n"
                            f"\ttrainerbattle_no_intro {a}, {defeat_label}\n")
-        script += f"{PREFIX}{name}Complete:\n" + story_call("StoryComplete", bit)
+        script += f"{PREFIX}{name}Complete:\n"
+        if a:
+            # A resumed reward can skip the battle and its usual map music reset.
+            script += "\tfadedefaultbgm\n"
+        script += story_call("StoryComplete", bit)
         script += branch(0, name + "Locked") + branch(3, "StoryFull")
         if name in ("SummitGrunts", "SpearTag"):
             script += "".join(f"\tremoveobject {actor}\n" for actor in self.actors(room, name))
@@ -292,6 +298,8 @@ class Story:
             script += branch("TRUE", label + "Challenge")
             script += branch(hex(0x101 + i) if i < 4 else "0x8105", label + "Done", "VAR_HORIZON_SINNOH_LEAGUE")
             script += f"\tgoto {PREFIX}{label}Locked\n{PREFIX}{label}Challenge:\n"
+            cue = "CHAMPION" if name == "Cynthia" else "ELITE"
+            script += f"\tplaybgm MUS_HORIZON_ENCOUNTER_{cue}, FALSE\n"
             if name == "Cynthia":
                 script += "\tspecialvar VAR_RESULT, HorizonM5_CareerTitleTier\n"
                 script += branch(1, label + "RegionalIntro") + branch(2, label + "WorldIntro")

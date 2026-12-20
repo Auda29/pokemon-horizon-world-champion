@@ -1,6 +1,12 @@
 # Player guide
 
-Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.0.0 Public Beta** spans 1,358 maps and 32 Gyms. The game is in English. Use the [four-ROM patcher](multirom-patcher.md) and bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
+Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.0.0 Public Beta** spans 1,358 maps and 32 Gyms. The game is in English. Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
+
+In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
+or the [offline HTML download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html),
+select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
+Choose **Build my GBA game** and download the verified 32 MiB `.gba`.
+[File requirements and troubleshooting](multirom-patcher.md)
 
 ## Emulator settings
 
@@ -21,10 +27,22 @@ Both starts lead to the same four-region career.
 
 ## Regional music
 
-The beta brings **31 authentic Johto and Sinnoh signature tracks** to the native GBA soundfont. They play automatically and use no extra RAM or save space.
+The published beta-3.0.0 brings **31 authentic Johto and Sinnoh signature tracks** to the native GBA soundfont. They play automatically and use no extra RAM or save space.
 
-- **Johto** · Step outside in New Bark Town, visit Goldenrod and Ecruteak, then challenge a Gym Leader. Listen for Team Rocket, Lance and Red, Ho-Oh and Lugia.
-- **Sinnoh** · Hear Twinleaf, Jubilife, Hearthome and Snowpoint, then climb Mt. Coronet to Spear Pillar. Listen for Team Galactic, Cyrus, Cynthia and Dialga or Palkia. In the Hall of Origin, the music changes when you face Arceus.
+The development build covers all **634 maps** with **168 authentic regional tracks**. Johto has 63 tracks across 217 maps and Sinnoh has 105 across 417. Stay in Jubilife City past dusk to hear the night arrangement. Sinnoh Gym Leaders have their own battle theme. Surfing, cycling, trainer encounters and successful catches also follow the region.
+
+- **Johto** · Step outside in New Bark Town, visit Goldenrod and Ecruteak, then challenge a Gym Leader. Listen for Team Rocket’s battle theme.
+- **Sinnoh** · Hear Twinleaf, Jubilife, Hearthome and Snowpoint, then climb Mt. Coronet. Listen for Team Galactic’s battle theme.
+
+<details>
+<summary>Late-game music cues (spoilers)</summary>
+
+Listen for Lance, Red, Ho-Oh and Lugia in Johto. In Sinnoh, climb to Spear Pillar
+and listen for Cyrus, Cynthia and Dialga or Palkia. In the Hall of Origin, the music
+changes when you face Arceus. In the development build, Giratina and the
+Distortion World each have a separate theme.
+
+</details>
 
 ## Career options
 
@@ -33,7 +51,7 @@ After starting or continuing a game, open **START → OPTION** and press
 change it. Press SELECT again for system settings or B to leave. Changes
 take effect immediately. Save in-game to keep them.
 
-- **Difficulty** changes the target level (T) used for trainer battles and experience. Story lowers T by 3 with a minimum of 5. Normal uses the base target. Hard adds 4 and Expert adds 8. Expert opponents also choose moves more carefully. Stadium teams range from 77–87, 80–90, 84–94 and 88–98 respectively.
+- **Difficulty** changes the target level (T) used for trainer battles, experience and regional Poké Mart stock. Changing modes can change what you can buy immediately. Story lowers T by 3 with a minimum of 5. Normal uses the base target. Hard adds 4 and Expert adds 8. Expert opponents also choose moves more carefully. Stadium teams range from 77–87, 80–90, 84–94 and 88–98 respectively.
 - **Exp. Share All** shows LOCKED until you obtain the item. Switching it here or using it in the Bag changes the same setting.
 - **Follower** hides or shows your lead Pokémon. When you switch it back on, take a step in an open area to see it follow you.
 
@@ -52,12 +70,17 @@ Open **START → WORLD MAP** at any point in the career. Press **SELECT** on the
 
 ## Four-region walkthrough
 
+<details>
+<summary>Show story events and bosses by region (spoilers)</summary>
+
 - **Johto.** Take the egg back to Elm. Follow Violet, Azalea and Goldenrod to Ecruteak. Wake the Beasts in Burned Tower, cross to Cianwood for Amphy’s medicine, then finish the Lake of Rage, Mahogany HQ and Goldenrod Radio Tower. Pass Clair’s trial in Dragon’s Den. Head east via Tohjo Falls to Victory Road and the shared Indigo League.
 - **Kanto.** Go north through Viridian Forest to Brock. Cross Mt. Moon to Cerulean and visit the Cape. Follow the Gym circuit through Vermilion, Celadon, Fuchsia and Saffron. Recover the Machine Part, restore power and check the Lavender radio service. Finish Cinnabar and Viridian. With both sets of eight badges and an Indigo win, take Route 28 and climb Mt. Silver to face Red.
 - **Hoenn.** Meet Birch as a visiting trainer. From Rustboro, cross to Dewford and Slateport. Continue through Mauville and Lavaridge, return to Norman in Petalburg, then head through Fortree to the coast. Follow Magma and Aqua, use Dive to reach the Seafloor Cavern, resolve the Sootopolis crisis and challenge Wallace at Ever Grande.
 - **Sinnoh.** Start at Twinleaf and Lake Verity. Visit Rowan, then head through Jubilife to Oreburgh. Free the Valley Windworks, reach Eterna and follow Galactic through the lakes and Veilstone HQ. Climb Mt. Coronet to Spear Pillar. Follow Cynthia through the Distortion World, report to Rowan in Sandgem and finish Sunyshore and the League. After Cynthia, explore Route 224 and sail from Snowpoint to the Battle Zone and Routes 225–230.
 
 Five outdoor Fly stops reward exploration. Visit Mt. Silver in Johto and the Fight, Survival and Resort Areas in Sinnoh. The fifth stop is the north side of the Sinnoh Pokémon League. Reaching the southern entrance alone leaves it locked.
+
+</details>
 
 ## Field actions
 
@@ -85,9 +108,9 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Training and services
 
-- **Target Level (`T`).** At 8, 16, 24 and 32 badges, the base target is 37, 47, 56 and 66. Your first two qualifications each add four levels. On Normal with 32 badges, the last qualification takes you from 74 to 78. Your team keeps its levels when traveling. [Full target table](progression-rules.md#target-and-story-state)
+- **Target Level (`T`).** At 8, 16, 24 and 32 badges, the base target is 37, 47, 56 and 66. Your first two qualifications each add four levels. On Normal with 32 badges, the last qualification takes you from 74 to 78. Your team keeps its levels when traveling. [Full target table](progression-rules.md#target-and-story-state) (contains late-game spoilers)
 - **Trainer Hill.** The challenge on Hoenn Route 111 is closed. If you load an older save upstairs, you return to the lobby and can exit to the route.
-- **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. On Normal, the first-clear ceiling rises to Lv. 72 once you own 24 badges. In this mode, all 32 Leaders offer rematches at T + 3 up to Lv. 76, regional Champions top out at Lv. 85 and Stadium teams range from Lv. 80 to 90.
+- **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. On Normal, the public beta raises the first-clear ceiling to Lv. 72 at 24 badges. In the development build, the ceiling rises in steps to Lv. 63, 66, 69 and 72 at 20, 21, 22 and 23 badges. The actual level still depends on T. With two seals and 20–24 badges, the next Normal ace is Lv. 63, 65, 66, 67 or 68 respectively. On Normal, all 32 Leaders offer rematches at T + 3 up to Lv. 76, regional Champions top out at Lv. 85 and Stadium teams range from Lv. 80 to 90.
 - **Day Care.** Walking accrues Day Care experience. After a League win or later badge milestones, Pokémon below `T` can earn a full level on a walking interval, up to the target. At or above `T`, they earn one experience point per step. If a level-up move was held back to protect the current moveset, check the Move Reminder after withdrawing the Pokémon.
 - **Exp. Share.** When you visit another region, the professor points you to the local source if you still need it. Turn it on in your Bag and check the setting on your Trainer Card. Keep new recruits healthy in the party while stronger teammates battle trainers. A Pokémon at least 15 levels below `T` gets triple catch-up experience on its share.
   - **Kanto** · Go upstairs in Route 15's west gate.
@@ -102,11 +125,11 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 **The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [linked Pokédex audit](gba-beta-3-0-0-release-evidence.md#single-save-completion) checks all 81 starter combinations with both Dojo choices.
 
-- Talk to Bill and Bebe about Eevee, and leave room for Riley’s Riolu Egg and Cynthia’s Togepi Egg. Revisit the labs later to adopt the other starters.
+- Talk to Bill and Bebe about Eevee, and leave room for the Riolu and Togepi Eggs. Revisit the labs later to adopt the other starters.
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
 - Regional Poké Marts stock the Linking Cord for trade evolutions once your adjusted target reaches T ≥ 21. Without League seals, that takes 5 badges on Story, 4 on Normal, 3 on Hard or 2 on Expert. The Celadon, Goldenrod and Veilstone Department Stores sell it immediately alongside trade-evolution items and stones. League Marts also carry it. Look for the Prism Scale at an evolution-item counter for Feebas.
 - **M17.3** protects all seven fossils and the Odd Keystone from sale and disposal. If you lost a Root or Claw Fossil on an older save, ask the Fossil Maniac in the tunnel behind his Route 114 house. He replaces one previously collected fossil per visit, unless Devon is reviving it or you already registered its Pokémon. Check items held by Pokémon in PC boxes and Day Care first.
-- **PC release protection.** The PC protects the last member of the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines. Register every species in the family as caught or keep a second member in your party, a PC box or Day Care. An Egg of the same family counts. For Tyrogue, remember all three Hitmon evolutions. The PC also protects Manaphy until you register Phione. Hatch the Phione Egg first.
+- **PC release protection.** The PC protects 27 families. The standard rule covers 26 of them, including the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines. Aerodactyl is a family of one, complete as soon as you catch it. For the other families, register every species as caught or keep a second member in your party, a PC box or Day Care. An Egg of the same family counts. For Tyrogue, remember all three Hitmon evolutions. The [Mythical quest clues](#mythical-quests) explain the special rule for the 27th family.
 - If you lose a gift fossil before getting its Pokémon, ask the giver again at Mt. Moon (Helix or Dome), Pewter Museum (Old Amber) or Oreburgh Mining Museum (Skull or Armor). Return to Route 208 for a lost Odd Keystone while you still need Spiritomb. Celadon Department Store 4F sells all nine Incenses and the Ice Stone.
 - Level up Eevee in Eterna Forest for Leafeon or on Route 217 for Glaceon. The Moss Rock and Ice Rock take priority over friendship, even if Eevee would otherwise evolve into Espeon or Umbreon. Try Magneton and Nosepass at Mt. Coronet for Magnezone and Probopass.
 - Mindy’s Haunter in Snowpoint’s west house holds an Everstone. Remove it and use a Linking Cord to get Gengar.
@@ -128,6 +151,9 @@ You can teach a purchased TM as often as you like across all four regions. If yo
 
 ### Mythical quests
 
+<details>
+<summary>Show all nine Mythicals, quest solutions and the PC exception (spoilers)</summary>
+
 All nine Mythicals are available solo. You can start most of them after winning a regional League. Only the last one requires a World title.
 
 | Pokémon | When to look | First clue and destination |
@@ -136,12 +162,14 @@ All nine Mythicals are available solo. You can start most of them after winning 
 | Celebi | Eight Johto badges and an Indigo victory | Visit Kurt in Azalea Town. Bring the GS Ball to the Ilex Forest shrine. |
 | Jirachi | Defeat Wallace | Ask the scientist in the northwest corner of Mossdeep Space Center 1F about the comet. Make a wish at the white rock outside. |
 | Deoxys | Defeat Wallace | Find the sailor on the left side of Lilycove Harbor and sail to Birth Island. |
-| Manaphy and Phione | Defeat Cynthia | Leave one party slot free for the courier at Canalave Harbor. Hatch the blue Egg, then leave Manaphy with Ditto at Day Care. Hatch their Egg to register Phione. The PC protects your sole Manaphy until you register Phione. |
+| Manaphy and Phione | Defeat Cynthia | Leave one party slot free for the courier at Canalave Harbor. Hatch the blue Egg, then leave Manaphy with Ditto at Day Care. Hatch their Egg to register Phione. The PC protects your sole Manaphy until you register Phione as caught. Only another Manaphy counts as a spare. A Phione Egg alone does not count. |
 | Darkrai | Defeat Cynthia and cure Eldritch’s son with the Lunar Wing | Rest in the bed at Canalave Harbor Inn. Follow the dream to Newmoon Island. |
 | Shaymin | Defeat Cynthia | Examine the white rock at the north end of Route 224. Give thanks and follow the flowers to Flower Paradise. |
 | Arceus | Win a World Championship | Inspect the northern altar between the rifts on Spear Pillar. Follow the Azure Flute to the Hall of Origin. |
 
 Talk to Celebi or Jirachi after it appears. If a wild Mythical escapes, teleports or faints, leave the encounter map and come back. Repeat the shrine or rock interaction if needed. Speak to the sailor to leave either ferry island. Walk south past your arrival point to leave the dream, meadow or sky stairs.
+
+</details>
 
 ## Itemfinder and ground items
 
@@ -159,6 +187,9 @@ M15 restores 878 pickups. Look for visible item balls and use the **Itemfinder**
 The three imports account for 492 visible and 386 hidden items. With Hoenn, there are 498 hidden items. If your Bag is full, make room and try again. If you already received the Itemfinder, check your Bag and PC.
 
 ## Legendary and special encounter guide
+
+<details>
+<summary>Show encounter levels and locations by region (spoilers)</summary>
 
 Model B uses your career Target Level T, based on badges and qualifications. Add the tier bonus, raise to the encounter minimum if needed, then apply the cap. Special encounters use T up to 65, with floors such as 20 for Rotom and 25 for Lapras. Birds, Beasts, lake guardians, the Regis, Latias, Latios and Cresselia use T + 3 up to 82. The Regis and roaming Lati start at 40, the others at 50.
 
@@ -178,7 +209,7 @@ Only a catch retires a Legendary. After a KO, escape or Teleport, leave the enco
 
 - **Raikou · Entei · Suicune.** After the Burned Tower B1F awakening, ask Eusine. Raikou waits south of the middle cave on Route 42, Entei west of the Route 37 path and Suicune on Cianwood’s north shore. All three stay in fixed spots.
 - **Ho-Oh (Lv. 45–80).** Save Goldenrod Radio Tower and ask the sage north of Ecruteak for the Rainbow Wing. Follow Bellchime Trail and climb to the Tin Tower roof.
-- **Lugia (Lv. 70–84).** After saving the Radio Tower and winning the Indigo League, visit the same sage for the Silver Wing. Surf on Route 41, use Whirlpool and descend through the Whirl Islands to Lugia’s chamber. If you already earned the Silver Wing on an earlier save, you can go straight there.
+- **Lugia (Lv. 70–84 on Normal, up to 85 on Hard or Expert).** After saving the Radio Tower and winning the Indigo League, visit the same sage for the Silver Wing. Surf on Route 41, use Whirlpool and descend through the Whirl Islands to Lugia’s chamber. If you already earned the Silver Wing on an earlier save, you can go straight there.
 - **Lapras · Tyrogue · Unown.** Surf to Union Cave B2F any day. Beat Kiyo in Mt. Mortar B1F for his gift. Visit the Ruins of Alph lab and Unown chamber. Explore Dark Cave between Routes 31, 45 and 46, and use Surf and Strength in Slowpoke Well for the King’s Rock.
 - **Sudowoodo · Gyarados · Electrode.** Water the tree on Route 36. Surf to the red Gyarados at the Lake of Rage, then help Lance with the six Rocket HQ generators. Check beside a cleared path when returning.
 
@@ -199,9 +230,14 @@ Only a catch retires a Legendary. After a KO, escape or Teleport, leave the enco
 - **Cresselia.** After Cynthia and Rowan’s debrief, talk to Eldritch at Canalave’s dock. Sail to Fullmoon Island and bring the Lunar Wing to his family just west of the pier.
 - **Heatran.** Take the Snowpoint ferry after Cynthia. Meet Buck at Stark Mountain’s Magma Stone, find him again at the Survival Area Battleground and return to the deepest chamber once he replaces it.
 
+</details>
+
 ## Horizon World Stadium
 
-Earn all three qualifications in any order by defeating **Red** on Mt. Silver, **Wallace** in the Hoenn League, and **Cynthia** in the Sinnoh League. The shared Indigo League is part of the Johto and Kanto career. The Stadium qualification for that part of the world comes from Red. With all three qualifications, `T` becomes 78. Speak to a World Championship Envoy at one of the four harbors or Indigo Plateau to charter to the island. Use the lobby to heal and prepare, then register for the bracket.
+<details>
+<summary>Show the qualifiers, opponents and finale (spoilers)</summary>
+
+Earn all three qualifications in any order by defeating **Red** on Mt. Silver, **Wallace** in the Hoenn League, and **Cynthia** in the Sinnoh League. The shared Indigo League is part of the Johto and Kanto career. The Stadium qualification for that part of the world comes from Red. On Normal with all three qualifications, `T` becomes 78. Speak to a World Championship Envoy at one of the four harbors or Indigo Plateau to charter to the island. Use the lobby to heal and prepare, then register for the bracket.
 
 Win the Grand Final and Red steps aside. Walk through the open door to meet Oak, Elm, Birch and Rowan. Come back to defend your title.
 
@@ -210,6 +246,8 @@ Win the Grand Final and Red steps aside. Walk through the open door to meet Oak,
 The Envoys recognize your first seal. Before you face Steven, Lance, Cynthia and Red, check your held items and bring a way to cure status. Entry hazards can punish repeated switches. Trainer Hill is closed, so try Gym rematches for practice.
 
 A full Bag no longer delays the four professors’ salutes, your home professor’s tribute or the Hall of Fame save. If either prize won't fit, the **Lobby registrar** at the north counter holds the Master Ball and Sacred Ash together. Make room in both the Poké Balls and Items pockets and speak to him. You can cancel the defense menu and keep the gifts.
+
+</details>
 
 ## Troubleshooting FAQ
 
@@ -231,6 +269,6 @@ Check the destination badge in the D022 table and confirm you collected the acti
 
 ### Why is the Stadium locked?
 
-Check the Trainer Card for Red, Wallace and Cynthia. Indigo alone does not count for Red. Visit an Envoy at a harbor or Indigo Plateau with all three wins.
+Check the back of your Trainer Card for all three seals. The Indigo League alone does not earn one. Visit an Envoy at a harbor or Indigo Plateau with all three wins. [Show qualification details](#horizon-world-stadium) (spoilers).
 
 [mGBA downloads](https://mgba.io/downloads.html) · [VBA-M releases](https://github.com/visualboyadvance-m/visualboyadvance-m/releases) · [Save compatibility and migration](save-compatibility.md) · [Build and patch guide](build-and-release.md)

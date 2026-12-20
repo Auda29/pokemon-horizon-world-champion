@@ -1,11 +1,13 @@
 'use strict';
 
+const german = document.documentElement.lang === 'de';
 const lightbox = document.querySelector('[data-lightbox]');
 const allImages = Array.from(document.querySelectorAll('[data-gallery]'));
 
 if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
   const fullImage = lightbox.querySelector('img');
-  const caption = lightbox.querySelector('figcaption');
+  const caption = lightbox.querySelector('[data-caption]');
+  const position = lightbox.querySelector('[data-position]');
   const count = lightbox.querySelector('[data-count]');
   const closeButton = lightbox.querySelector('[data-close]');
   let gallery;
@@ -17,14 +19,19 @@ if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
     const link = gallery[current];
     fullImage.src = link.href;
     fullImage.alt = link.querySelector('img').alt;
-    caption.textContent = link.closest('figure').querySelector('figcaption').textContent.trim();
     count.textContent = `${current + 1} / ${gallery.length}`;
+    position.textContent = german
+      ? `Bild ${current + 1} von ${gallery.length}. `
+      : `Image ${current + 1} of ${gallery.length}. `;
+    caption.textContent = link.dataset.caption || link.closest('figure').querySelector('figcaption').textContent.trim();
   }
 
   for (const link of document.querySelectorAll('[data-gallery], [data-gallery-open]')) {
+    link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      gallery = allImages.filter(item => !item.closest("details:not([open])"));
+      // Rebuild on every open. A disclosure may have been closed since the last visit.
+      gallery = allImages.filter(item => !item.closest('details:not([open])'));
       const index = gallery.findIndex(item => item.href === link.href);
       if (index < 0) return;
       event.preventDefault();
@@ -38,12 +45,21 @@ if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
   lightbox.querySelector('[data-previous]').addEventListener('click', () => show(current - 1));
   lightbox.querySelector('[data-next]').addEventListener('click', () => show(current + 1));
   closeButton.addEventListener('click', () => lightbox.close());
-  lightbox.addEventListener('close', () => opener?.focus());
+  lightbox.addEventListener('close', () => {
+    fullImage.removeAttribute('src');
+    fullImage.alt = caption.textContent = position.textContent = count.textContent = '';
+    opener.focus();
+  });
   lightbox.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    switch (event.key) {
+      case 'ArrowLeft': show(current - 1); break;
+      case 'ArrowRight': show(current + 1); break;
+      case 'Home': show(0); break;
+      case 'End': show(gallery.length - 1); break;
+      default: return; // Native dialog handles Escape and Tab.
     }
+    event.preventDefault();
   });
   lightbox.addEventListener('click', event => {
     if (event.target !== lightbox) return;
@@ -53,15 +69,43 @@ if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
   });
 }
 
-if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('arrive');
-      observer.unobserve(entry.target);
-    }
-  }, { threshold: .12 });
+const tracker = document.querySelector('[data-tracker]');
+if (tracker) {
+  // Both translations share the same nine checkbox values. No game files are read.
+  const key = 'horizon.mythicals';
+  const boxes = Array.from(tracker.querySelectorAll('input[type="checkbox"]'));
+  const total = tracker.querySelector('[data-total]');
+  const note = tracker.querySelector('[data-storage]');
 
-  document.querySelectorAll('.section-head > *, .route li, .section-copy > *, .feature-photo, .steps li, .guide-content h2, .guide-photo')
-    .forEach(element => observer.observe(element));
+  function updateTotal() {
+    const checked = boxes.filter(box => box.checked).map(box => box.value);
+    total.textContent = german ? `${checked.length} von ${boxes.length}` : `${checked.length} of ${boxes.length}`;
+    return checked;
+  }
+
+  function temporary() {
+    note.textContent = german
+      ? 'Speichern im Browser ist gesperrt. Deine Häkchen gelten nur für diese Seite.'
+      : 'Browser storage is unavailable. Your checks last only on this page.';
+  }
+
+  try {
+    const saved = (localStorage.getItem(key) || '').split(',');
+    for (const box of boxes) box.checked = saved.includes(box.value);
+    note.textContent = german
+      ? 'Deine Häkchen bleiben in diesem Browser erhalten. Dein Spielstand bleibt unverändert.'
+      : 'Your checks stay in this browser. Your game save stays unchanged.';
+  } catch {
+    temporary();
+  }
+  updateTotal();
+  tracker.addEventListener('change', () => {
+    const checked = updateTotal();
+    try {
+      if (checked.length) localStorage.setItem(key, checked.join(','));
+      else localStorage.removeItem(key);
+    } catch {
+      temporary();
+    }
+  });
 }

@@ -270,9 +270,12 @@ def battle_script(enc, dialogue):
     visibility = ""
     on_catch = ""
     after = ""
+    restore = ""
     if enc.header.removeprefix("Sinnoh_") in LAKES:
         check = story(197) + "\tgoto_if_eq VAR_RESULT, FALSE, HorizonM94_LakeLocked\n"
     if enc.header == header(SUMMIT):
+        check = "\tplaybgm MUS_HORIZON_LEGEND_APPEARS, FALSE\n"
+        restore = "\tfadedefaultbgm\n"
         visibility = (story(199) + f"\tgoto_if_eq VAR_RESULT, FALSE, {label}_Hide\n"
                       + "".join(f"\tgoto_if_unset FLAG_HORIZON_M94_{orb}, {label}_Hide\n" for orb in ("ADAMANT", "LUSTROUS")))
     if enc.name == "Regigigas":
@@ -307,7 +310,7 @@ def battle_script(enc, dialogue):
 \tgoto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, {label}_Withdraw
 \tgoto_if_eq VAR_RESULT, B_OUTCOME_MON_TELEPORTED, {label}_Withdraw
 {label}_End:
-\trelease
+{restore}\trelease
 \tend
 {label}_Caught:
 \tsetflag {enc.permanent_flag}

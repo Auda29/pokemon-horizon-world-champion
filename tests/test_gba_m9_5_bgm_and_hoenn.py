@@ -13,43 +13,61 @@ from tools.gba_m9_verify import MON_TELEPORTED, PHASES, ROM_START, expect_level,
 class RegionalBgmTests(unittest.TestCase):
     def test_facilities_override_area_and_route_themes(self):
         for region, name, track in (
-            ("Johto", "VioletCity_Gym", "MUS_RG_GYM"),
-            ("Johto", "Route32_PokemonCenter_2F", "MUS_POKE_CENTER"),
-            ("Johto", "MtSilver_PokemonCenter", "MUS_POKE_CENTER"),
-            ("Johto", "IndigoPlateau_PokemonCenter_1F", "MUS_POKE_CENTER"),
-            ("Sinnoh", "HEARTHOME_CITY_GYM_LEADER_ROOM", "MUS_GYM"),
-            ("Sinnoh", "POKEMON_LEAGUE_NORTH_POKECENTER_2F", "MUS_RG_POKE_CENTER"),
-            ("Sinnoh", "FightArea_Mart", "MUS_POKE_MART"),
-            ("Sinnoh", "VEILSTONE_STORE_ELEVATOR", "MUS_POKE_MART"),
-            ("Sinnoh", "ROUTE_209_LOST_TOWER_5F", "MUS_RG_POKE_TOWER"),
-            ("Sinnoh", "ROUTE_218_GATE_TO_JUBILIFE_CITY", "MUS_ROUTE110"),
-            ("Sinnoh", "ROUTE_218_GATE_TO_CANALAVE_CITY", "MUS_SLATEPORT"),
-            ("Sinnoh", "ROUTE_221_HOUSE", "MUS_DEWFORD"),
-            ("Sinnoh", "VEILSTONE_CITY_GALACTIC_WAREHOUSE", "MUS_RG_ROCKET_HIDEOUT"),
+            ("Johto", "VioletCity_Gym", "JOHTO_GYM"),
+            ("Johto", "Route32_PokemonCenter_2F", "POKE_CENTER"),
+            ("Johto", "MtSilver_PokemonCenter", "POKE_CENTER"),
+            ("Johto", "IndigoPlateau_PokemonCenter_1F", "POKEMON_LEAGUE"),
+            ("Johto", "CianwoodCity_Mart", "CIANWOOD"),
+            ("Johto", "MahoganyTown_Mart", "CHERRYGROVE"),
+            ("Johto", "NationalPark_East_Gatehouse", "ROUTE34"),
+            ("Johto", "VioletCity_West_Gatehouse", "ROUTE34"),
+            ("Johto", "VictoryRoad_Gatehouse", "ROUTE26"),
+            ("Johto", "RuinsOfAlph_Outside", "UNION_CAVE"),
+            ("Johto", "RuinsOfAlph_B1F", "RUINS_OF_ALPH"),
+            ("Johto", "OlivineHarbor", "VIOLET"),
+            ("Johto", "GoldenrodCity_DepartmentStore_B1F", "POKE_MART"),
+            ("Johto", "SSAqua_RoomNE", "SS_AQUA"),
+            ("Sinnoh", "HEARTHOME_CITY_GYM_LEADER_ROOM", "SINNOH_GYM"),
+            ("Sinnoh", "POKEMON_LEAGUE_NORTH_POKECENTER_2F", "POKECENTER"),
+            ("Sinnoh", "FightArea_Mart", "SINNOH_MART"),
+            ("Sinnoh", "VEILSTONE_STORE_ELEVATOR", "SINNOH_MART"),
+            ("Sinnoh", "ROUTE_209_LOST_TOWER_5F", "ETERNA_FOREST"),
+            ("Sinnoh", "ROUTE_218_GATE_TO_JUBILIFE_CITY", "ROUTE203"),
+            ("Sinnoh", "ROUTE_218_GATE_TO_CANALAVE_CITY", "ROUTE203"),
+            ("Sinnoh", "ROUTE_221_HOUSE", "ROUTE206"),
+            ("Sinnoh", "VEILSTONE_CITY_GALACTIC_WAREHOUSE", "GALACTIC_HQ"),
+            ("Sinnoh", "FlowerParadise", "FLOAROMA"),
+            ("Sinnoh", "HallOfOrigin", "HALL_OF_ORIGIN"),
+            ("Sinnoh", "NewmoonIsland_Forest", "OLD_CHATEAU"),
+            ("Sinnoh", "ManiacTunnel", "OREBURGH_MINE"),
+            ("Sinnoh", "CanalaveCity_HarborInn", "OLD_CHATEAU"),
         ):
             with self.subTest(name=name):
-                self.assertEqual(bgm.track_for(region, name), track)
+                self.assertEqual(bgm.track_for(region, name), "MUS_HORIZON_" + track)
 
-    def test_area_families_use_varied_non_default_songs(self):
-        johto = ("NewBarkTown", "GoldenrodCity", "OlivineHarbor", "BlackthornCity", "Route29", "Route40",
-                 "Route26", "IlexForest", "DarkCave_NorthSide", "RuinsOfAlph_B1F", "SproutTower_2F",
-                 "TinTower_RoofDay", "WhirlIslands_LugiaChamber", "RocketHQ_B1F", "IndigoPlateau_LanceRoom",
-                 "MtSilver_2F")
-        sinnoh = ("TwinleafTown", "FLOAROMA_TOWN", "JUBILIFE_CITY", "CANALAVE_CITY", "SNOWPOINT_CITY",
-                  "ROUTE_202", "ROUTE_216", "ROUTE_220", "Route224", "ETERNA_FOREST", "OREBURGH_MINE_B1F",
-                  "SNOWPOINT_TEMPLE_B4F", "OLD_CHATEAU_BACK_EAST_ROOM", "GALACTIC_HQ_HALL",
-                  "VICTORY_ROAD_1F", "POKEMON_LEAGUE", "SPEAR_PILLAR", "DISTORTION_WORLD_1F")
-        for region, names in (("Johto", johto), ("Sinnoh", sinnoh)):
-            tracks = {bgm.track_for(region, name) for name in names}
-            self.assertEqual(len(tracks), len(names))
-            self.assertFalse(tracks & bgm.DEFAULTS)
-            self.assertTrue(any(track.startswith("MUS_RG_") for track in tracks))
+    def test_area_families_use_only_regional_music(self):
+        for region in ("Johto", "Sinnoh"):
+            for theme, areas in (bgm.JOHTO if region == "Johto" else bgm.SINNOH).items():
+                for area in areas.split():
+                    with self.subTest(region=region, area=area):
+                        song = bgm.track_for(region, area + "_Annex")
+                        self.assertEqual(song, "MUS_HORIZON_" + theme.upper())
+                        self.assertIn(song, bgm.SONGS)
+        for region, routes in (("Johto", range(26, 47)), ("Sinnoh", range(201, 231))):
+            for route in routes:
+                song = bgm.track_for(region, f"Route{route}")
+                self.assertIn(song, bgm.SONGS)
+                self.assertEqual(song+"_NIGHT" in bgm.SONGS, region == "Sinnoh")
+        for area, theme in (("POKEMON_LEAGUE", "LEAGUE_OUTSIDE"), ("ROUTE_211_WEST", "ROUTE205"),
+                            ("ROUTE_211_EAST", "ROUTE210"), ("MT_CORONET_2F", "CAVE"),
+                            ("MT_CORONET_5F", "MT_CORONET"), ("IRON_ISLAND", "ROUTE203")):
+            self.assertEqual(bgm.track_for("Sinnoh", area), "MUS_HORIZON_" + theme)
 
     def test_staging_changes_music_only(self):
         rows = {
             "Johto_Route29": ("MAP_JOHTO_ROUTE29", "MUS_HORIZON_ROUTE29", 616),
-            "Sinnoh_Route224": ("MAP_SINNOH_ROUTE224", "MUS_RG_SEVII_ROUTE", 545),
-            "Kanto_Route28_Link": ("MAP_KANTO_ROUTE28_LINK", "MUS_RG_ROUTE3", 505),
+            "Sinnoh_Route224": ("MAP_SINNOH_ROUTE224", "MUS_HORIZON_ROUTE210", 704),
+            "Kanto_Route28_Link": ("MAP_KANTO_ROUTE28_LINK", "MUS_HORIZON_ROUTE26", 644),
             "Kanto_SaffronCity_MagnetTrainStation_1F": (
                 "MAP_KANTO_SAFFRON_CITY_MAGNET_TRAIN_STATION_1F", "MUS_RG_SILPH", 519),
             "Kanto_VermilionCity_HarborGate": ("MAP_KANTO_VERMILION_CITY_HARBOR_GATE", "MUS_RG_VERMILLION", 525),
@@ -60,7 +78,8 @@ class RegionalBgmTests(unittest.TestCase):
             maps = tree / "data/maps"
             constants = tree / "include/constants"
             constants.mkdir(parents=True)
-            (constants/"songs.h").write_text("".join(f"#define {track} {number}\n" for _, track, number in rows.values()))
+            definitions = "".join(f"#define {track} {number}\n" for _, track, number in rows.values())
+            (constants/"songs.h").write_text(definitions + "#define MUS_HORIZON_ROUTE210_NIGHT 750\n")
             originals = {}
             for name, (map_id, _, _) in rows.items():
                 target = maps / name / "map.json"
@@ -73,8 +92,15 @@ class RegionalBgmTests(unittest.TestCase):
                 report = bgm.install(tree)
             for name, (_, track, _) in rows.items():
                 value = json.loads((maps/name/"map.json").read_text())
-                self.assertEqual(value, originals[name] | {"music": track})
-            self.assertEqual(report["Sinnoh"]["tracks"], {"MUS_RG_SEVII_ROUTE": 1})
+                expected = originals[name] | {"music": track}
+                if name.startswith("Sinnoh"):
+                    expected["night_music"] = track + "_NIGHT"
+                self.assertEqual(value, expected)
+            self.assertEqual(report["Sinnoh"]["tracks"], {"MUS_HORIZON_ROUTE210": 1})
+            self.assertEqual(report["Sinnoh"]["maps"]["Sinnoh_Route224"]["night_song_id"], 750)
+            (constants/"songs.h").write_text(definitions + "#define MUS_HORIZON_ROUTE210_NIGHT 704\n")
+            with patch.dict(bgm.REGIONAL_TOTALS, {"Johto": 1, "Sinnoh": 1}):
+                self.assertRaisesRegex(ValueError, "ROUTE210_NIGHT", bgm.install, tree)
             for invalid in (558, 559, 609, 617, 641, 0x7FFF, 0xFFFF):
                 (constants/"songs.h").write_text(f"#define MUS_HORIZON_ROUTE29 {invalid}\n")
                 with patch.dict(bgm.REGIONAL_TOTALS, {"Johto": 1, "Sinnoh": 1}):

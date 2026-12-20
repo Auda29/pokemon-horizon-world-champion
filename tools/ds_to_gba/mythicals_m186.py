@@ -3,8 +3,8 @@
 import re
 from struct import pack
 
-from . import origin_m186, sinnoh_m94_expansion as morti
-from .department_stores_m5 import edit_cells, sign
+from . import origin_m186, paradise_m186, sinnoh_m94_expansion as morti
+from .department_stores_m5 import sign
 from .donor_parity_m5 import archive
 from .donor_placement_m5 import viewport
 from .johto_m93_legendaries import add_transition
@@ -56,12 +56,11 @@ def stage(tree, rooms):
         room.update(warp_events=[], region_map_section=rooms[outside]["region_map_section"],
                     show_map_name=False, map_type="MAP_TYPE_INDOOR")
         if n == FOREST:
-            room.update(weather="WEATHER_SHADE", music="MUS_MT_PYRE")
+            room.update(weather="WEATHER_SHADE", music="MUS_HORIZON_OLD_CHATEAU")
             (tree / layout["border_filepath"]).write_bytes(pack("<4H", 0x5DE, 0x5DF, 0x5D6, 0x5D7))
         elif n == FLOWERS:
-            room["music"] = "MUS_VERDANTURF"
-            edit_cells(tree, layout, {(x, y): 0x3001 for x in range(13, 18) for y in range(11, 16)
-                                      if abs(x - 15) + abs(y - 13) <= 2})
+            room["music"] = "MUS_HORIZON_FLOAROMA"
+            paradise_m186.install(tree, layout)
         else:
             room["music"] = "MUS_HORIZON_HALL_OF_ORIGIN"
             origin_m186.hall(tree, layout)
@@ -192,7 +191,7 @@ def install(tree, budget):
     start("Meteor")
     eligible("Deoxys")
     set_bit("Deoxys_Unlocked")
-    sail("Meteor", "A meteor fell beyond the shipping lanes. Sail to Birth Island?", "BirthIsland_Harbor", (8, 4))
+    sail("Meteor", "A meteor fell near Birth Island.\nDEOXYS awaits at Lv. 70+!\nShall we sail to Birth Island?", "BirthIsland_Harbor", (8, 4))
     for key, n, dest, xy, port in (("Mainland", "FarawayIsland_Entrance", harbor, (7, 8), "Vermilion"),
                                    ("Home", "BirthIsland_Harbor", lily, (4, 13), "Lilycove")):
         bind(n, key, local=1)

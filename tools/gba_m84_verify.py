@@ -81,8 +81,13 @@ def linked_pickup_counts(rom, elf, ids):
     expected, _ = linked_roster_totals(all_maps, elf)
     appended = {packed for packed in linked if 0x4E18 <= packed < 0x4F00}
     sinnoh = {packed for packed in linked if packed >> 8 == 0x54}
-    require(sinnoh == set(range(0x5400, 0x5400 + max(0, expected - 1275))), "Sinnoh suffix moved")
-    require(appended == set(range(0x4E18, 0x4E18 + expected - 1229 - len(sinnoh))),
+    # linked_roster_totals checks each named suffix. Later releases append
+    # rooms in Johto, Sinnoh and Kanto, so the total no longer predicts a region.
+    slots = set(all_maps.values())
+    require(sinnoh == {n for n in slots if n >> 8 == 0x54}
+            == set(range(0x5400, 0x5400 + len(sinnoh))), "Sinnoh suffix moved")
+    require(appended == {n for n in slots if 0x4E18 <= n < 0x4F00}
+            == set(range(0x4E18, 0x4E18 + len(appended))),
             "Johto expansion must be a complete append-only map suffix")
     require(len(linked) == expected, f"Expected {expected} linked map headers, found {len(linked)}")
     flags = Counter()
@@ -154,6 +159,14 @@ def audit_text(rom, ids, living):
         maximum = max(maximum, *(sum(widths[c] for c in row) for row in rows))
     require(maximum == living["max_line_px"] <= 208, f"Linked Johto text width {maximum}px")
     return maximum
+
+
+def palette_updates(world):
+    """Last writer per room, in the same order as world_championship_m5."""
+    budgets = {}
+    for phase in ("m161", "m163", "m164", "m165", "m166", "m186"):
+        budgets.update(world.get(phase, {}).get("palettes", {}))
+    return budgets
 
 
 def audit_palettes(rom, ids, palettes, events):

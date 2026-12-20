@@ -247,7 +247,8 @@ def opening(c):
     c.block("CherryWaitingGuest", c.say("CherryWaitingGuest",
             "SILVER: Still running errands for professors? I've still got the partner I took from Oak. "
             "Bring that Egg back safely. Then we'll battle.") + END)
-    c.block("CherryReady", defeated("TRAINER_SILVER", "CherryRevisit") + GUEST + result("TRUE", "CherryGuest")
+    c.block("CherryReady", defeated("TRAINER_SILVER", "CherryRevisit")
+            + "\tplaybgm MUS_HORIZON_ENCOUNTER_RIVAL, FALSE\n" + GUEST + result("TRUE", "CherryGuest")
             + story_flag("HORIZON_M8_JOHTO_SILVER_THEFT", "CherryRetry")
             + "\tjohto_set_flag HORIZON_M8_JOHTO_SILVER_THEFT\n"
             + message(ALPHA + "Text_SilverChallenge") + goto("CherryBattle"))
@@ -400,7 +401,7 @@ def gyms(c):
     c.block("DenClairEnter", f"\tclosemessage\n\tclearflag FLAG_TEMP_1\n\taddobject {clair_id}\n"
             + move_actor(clair_id, "DenEnterMovement") + "\treturn\n")
     c.block("DenClairExit", "\tclosemessage\n" + move_actor(clair_id, "DenExitMovement")
-            + f"\tsetflag FLAG_TEMP_1\n\tremoveobject {clair_id}\n\treturn\n")
+            + f"\tsetflag FLAG_TEMP_1\n\tremoveobject {clair_id}\n\tfadedefaultbgm\n\treturn\n")
     c.block("DenEnterMovement", "\twalk_left\n\tface_player\n\tstep_end\n")
     c.block("DenExitMovement", "\twalk_right\n\tstep_end\n")
     c.dispatch(story, STORY + "Elder", "DenTrial")
@@ -419,6 +420,7 @@ def gyms(c):
                     "Would you trust its warning even if it meant turning back?", "MSGBOX_YESNO")
             + result("NO", "DenTryAgain")
             + f"\tcall {PREFIX}DenClairEnter\n"
+            + "\tplaybgm MUS_HORIZON_CLAIR, FALSE\n"
             + c.say("DenRecognition", "ELDER: A dragon grows strong beside someone who listens. "
                     "Clair, I think you've heard enough.\n"
                     "CLAIR: I heard it all. I made you come here because I couldn't admit I'd lost. "
@@ -581,9 +583,12 @@ def rivals(c):
                 prerequisite = ""
         c.text(name + "Defeat", defeat)
         c.block(name, LOCK + defeated(trainer, name + "Revisit") + prerequisite
-                + f"{PREFIX}{name}Battle:\n" + message(intro_label) + battle(trainer, name + "Defeat")
+                + f"{PREFIX}{name}Battle:\n\tplaybgm MUS_HORIZON_ENCOUNTER_RIVAL, FALSE\n"
+                + message(intro_label) + battle(trainer, name + "Defeat")
                 + (set_story("BURNED_RIVAL") if name == "BurnedSilver" else "")
+                + "\tplaybgm MUS_HORIZON_RIVAL_EXIT, FALSE\n"
                 + c.say(name + "After", after)
+                + "\tfadedefaultbgm\n"
                 + ("\tclosemessage\n\tfadescreen FADE_TO_BLACK\n\tspecial HorizonSinnoh_ClearStagedActors\n"
                    "\tfadescreen FADE_FROM_BLACK\n" if name == "RoadSilver" else "") + END)
         c.block(name + "Revisit", message(revisit_label) + END)
@@ -655,6 +660,7 @@ def rockets(c):
         intro_script = (f"\tcall {STORY}ArcherIntro\n" if name == "Archer" else message(STORY + "Text_" + name))
         c.block(name, LOCK + story_flag(bit, name + "Gone") + prerequisite
                 + defeated("TRAINER_" + name.upper(), name + "Retreat")
+                + "\tplaybgm MUS_HORIZON_ENCOUNTER_ROCKET, FALSE\n"
                 + move_actor("VAR_LAST_TALKED", "Notice") + f"{PREFIX}{name}Battle:\n" + intro_script
                 + battle("TRAINER_" + name.upper(), defeat_label) + goto(name + "Retreat"))
         c.block(name + "Retreat", set_story(bit)
@@ -822,9 +828,10 @@ def set_pieces(c):
                     "For a moment all you hear is the wind. Then it leaps.")
             + "\tplayse SE_FLEE\n\tremoveobject LOCALID_HORIZON_SUICUNE\n" + set_story("BEASTS")
             + move_actor(eusine["local_id"], "Notice")
+            + "\tplaybgm MUS_HORIZON_EUSINE, FALSE\n"
             + c.say("EusineAwakening", "EUSINE: I'm Eusine. I've been tracking Suicune for years.\n"
                     "Its tracks always end at the water. Today I saw it stop and look right at you!\n"
-                    "Tell Morty what happened. He'll be back at the Gym.") + END)
+                    "Tell Morty what happened. He'll be back at the Gym.") + "\tfadedefaultbgm\n" + END)
     c.text(STORY + "Text_Beasts", "Three shapes stir beneath the charred beams. "
            "Raikou rises first. One bound takes it through the gap in the wall.", replace=True)
     c.block("EusineAfter", message(STORY + "Text_BeastsDone") + END)
@@ -865,6 +872,10 @@ def residents(c, living):
                     and row["graphics_id"] == "OBJ_EVENT_GFX_" + sprite)
         c.text(entry["script"] + "_Text", value, replace=True)
         c.actors[name] = entry
+        if name == "KimonoLore":
+            c.dispatch(c.paths[3], entry["script"], name)
+            c.block(name, LOCK + "\tplaybgm MUS_HORIZON_KIMONO_GIRL, FALSE\n"
+                    + message(entry["script"] + "_Text") + "\tfadedefaultbgm\n" + END)
     _, data = c.room("AzaleaTown_KurtsHouse")
     (kurt,) = (row for row in living["actors"] if row["map"] == data["id"]
                and row["graphics_id"] == "OBJ_EVENT_GFX_OLD_MAN")

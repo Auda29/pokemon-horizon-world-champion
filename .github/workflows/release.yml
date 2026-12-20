@@ -32,7 +32,7 @@ jobs:
     env:
       RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/heads/{0}', github.event.repository.default_branch) || github.sha }}
           fetch-depth: ${{ github.event_name == 'workflow_dispatch' && '0' || '1' }}
@@ -55,10 +55,10 @@ jobs:
           else
             echo "Tag $RELEASE_TAG does not exist. Using the default branch for this dry run."
           fi
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - name: Install Pillow for graphics tests
@@ -87,7 +87,7 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS.txt
           echo "sums=$(sha256sum SHA256SUMS.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: horizon-release-tools
           path: ${{ runner.temp }}/horizon-release-kit/
@@ -101,7 +101,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: horizon-release-tools
           path: release-kit
@@ -145,5 +145,35 @@ jobs:
             flags+=(--prerelease)
           fi
           gh release create "$RELEASE_TAG" --verify-tag --draft "${flags[@]}" --title "$title" --notes-file RELEASE_NOTES.md "${assets[@]}"
+
+          # Fetch the draft by its release ID. The REST tag endpoint only finds published releases.
+          draft_api=$(gh release view "$RELEASE_TAG" --json apiUrl --jq .apiUrl)
+          verify_draft() {
+            gh api "$draft_api" | python3 -I -S -c '
+          import json, os, sys
+          from pathlib import Path
+
+          draft = json.load(sys.stdin)
+          if draft["draft"] is not True or draft["tag_name"] != os.environ["RELEASE_TAG"]:
+              sys.exit("Expected the requested draft release")
+          expected = [(name, "sha256:" + digest, "uploaded")
+                      for digest, name in (line.split("  ", 1) for line in Path("SHA256SUMS.txt").read_text().splitlines())]
+          expected.append(("SHA256SUMS.txt", "sha256:" + os.environ["SUMS_SHA"], "uploaded"))
+          actual = [(asset["name"], asset.get("digest"), asset["state"]) for asset in draft["assets"]]
+          if sorted(actual) != sorted(expected):
+              sys.exit("Draft asset names, SHA-256 digests or upload states differ from the package")
+          '
+          }
+          verify_draft
+          # Independently rehash the downloaded bytes, including the checksum file itself.
+          downloaded=$(mktemp -d)
+          gh release download "$RELEASE_TAG" --dir "$downloaded"
+          (
+            cd "$downloaded"
+            echo "$SUMS_SHA  SHA256SUMS.txt" | sha256sum -c -
+            sha256sum -c --strict SHA256SUMS.txt
+          )
           verify_tag
+          # Fail closed if assets or draft state changed during the download.
+          verify_draft
           gh release edit "$RELEASE_TAG" --draft=false

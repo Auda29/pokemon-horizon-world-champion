@@ -266,6 +266,9 @@ HorizonM3_HideGuestBarry::
 
 HorizonM3_Report::
 	lockall
+	.ifdef HorizonM5Enabled
+	playbgm MUS_HORIZON_TV, FALSE
+	.endif
 	msgbox HorizonM3_Text_Report, MSGBOX_DEFAULT
 	specialvar VAR_RESULT, HorizonM3_WatchReport
 	goto_if_eq VAR_RESULT, FALSE, HorizonM3_EndReport
@@ -274,6 +277,7 @@ HorizonM3_Report::
 	closemessage
 	.ifdef HorizonM5Enabled
 	hidefollower
+	playbgm MUS_HORIZON_ENCOUNTER_BARRY, FALSE
 	.endif
 	clearflag FLAG_HIDE_HORIZON_GUEST_BARRY
 	addobject LOCALID_HORIZON_GUEST_BARRY
@@ -311,6 +315,9 @@ HorizonM3_BarryLeaveRoom:
 	removeobject LOCALID_HORIZON_GUEST_BARRY
 	setflag FLAG_HIDE_HORIZON_GUEST_BARRY
 HorizonM3_EndReport:
+	.ifdef HorizonM5Enabled
+	fadedefaultbgm
+	.endif
 	releaseall
 	end
 
@@ -384,6 +391,7 @@ HorizonM3_LakeBarry::
 	goto_if_eq VAR_RESULT, 2, HorizonM3_BarryAfterBattle
 	.ifdef HorizonM5Enabled
 HorizonM3_LakeChallenge:
+	playbgm MUS_HORIZON_ENCOUNTER_BARRY, FALSE
 	.endif
 	msgbox HorizonM3_Text_BarryChallenge, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_HORIZON_BARRY, HorizonM3_Text_BarryDefeat

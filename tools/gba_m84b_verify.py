@@ -22,7 +22,7 @@ from gba_m83_verify import GLYPHS, ROM_START, map_events, native_flag, position_
 from gba_m83b_verify import StoryGame
 from gba_m8_verify import LEGACY_SHA, SYMBOLS, OpeningGame, capture_pages, cross_into, descend, grid_for
 from gba_m8_verify import leave_house, object_gfx, opening, picture, starter_and_city, verify_bedroom
-from gba_m84_verify import audit_palettes, clear_ordinary, linked_pickup_counts
+from gba_m84_verify import audit_palettes, clear_ordinary, linked_pickup_counts, palette_updates
 from gba_save_restart_test import Game, elf_symbols
 
 OUT = Path(__file__).resolve().parents[1] / ".local/artifacts/m8_4b"
@@ -69,7 +69,8 @@ def audit(rom, elf, ids, receipt, checks):
     add(checks, "Linked Johto story and living-world text passes the font and retired-stub audits",
         labels=len(labels), max_line_px=maxima[widest], widest_label=widest, remaining_stubs=0)
 
-    palettes = story["obj_palettes"]
+    latest = palette_updates(world)
+    palettes = {k: latest.get(k, v) for k, v in story["obj_palettes"].items()}
     require(len(palettes) == 151, "Missing linked Johto palette entries")
     events = {name: map_events(rom, ids, name) for name in palettes}
     audit_palettes(rom, ids, palettes, events)
@@ -228,6 +229,7 @@ def play_opening(game, rom, shot, out, home, actors, checks):
                 "Silver did not approach and face the eastbound player")
         game.start_trainer(shot, out, slug + "-cherrygrove-silver", 855, portrait=True)
         add(checks, "Eastbound Cherrygrove movement triggers Silver's fully visible approach before the duel")
+    battle_score(game, checks, "Cherrygrove Silver", "JOHTO_RIVAL")
     require(unpack_mon(game.party(0, enemy=True))[5] == (7 if guest else 158)
             and game.party(0, enemy=True)[84] == 7, "Cherrygrove used the wrong stolen ace or level")
     game.after(shot, out, slug + "-cherrygrove-silver-after", text("SilverAfter", ALPHA))
@@ -242,6 +244,16 @@ def play_opening(game, rom, shot, out, home, actors, checks):
     add(checks, f"{slug} Mystery Egg, Oak, Silver and Elm retain a single home theft")
 
 
+def battle_score(game, checks, scene, theme):
+    """Check the BGM reached by the real story script, including guest careers."""
+    from gba_m162_verify import playing
+    if "MUS_HORIZON_VS_SINNOH_GYM" not in game.symbols:
+        return  # Historical bundles predate the full regional score.
+    number = game.symbols["MUS_HORIZON_VS_" + theme]
+    require(playing(game, number), f"{scene}: expected {theme} during the action menu")
+    add(checks, f"{scene} battle music {theme}", song=number)
+
+
 def gym(game, shot, out, story, checks, index):
     name, _, tm, _, _ = GYMS[index]
     slug = name.lower()
@@ -249,6 +261,7 @@ def gym(game, shot, out, story, checks, index):
     intro = text("FalknerChallenge", ALPHA) if index == 0 else text(name, STORY)
     before = game.badges()[JOHTO]
     game.start_fight(shot, out, slug, entry, intro, GYM_IDS[index])
+    battle_score(game, checks, name, "JOHTO_GYM")
     if name == "Whitney":
         game.after(shot, out, "whitney-holds-back-tears", text("WhitneyTears"))
         game.page(shot, out, "whitney-composes-herself", text("WhitneyReady"), key=A)
@@ -353,6 +366,7 @@ def rival(game, shot, out, story, name, checks):
     label = text(name, STORY if name == "BurnedSilver" else PREFIX)
     file = {"AzaleaSilver": "azalea-silver", "BurnedSilver": "burned-tower-silver", "RoadSilver": "victory-road-silver"}[name]
     game.start_fight(shot, out, file, entry, label, trainer["id"], portrait=True)
+    battle_score(game, checks, name, "JOHTO_RIVAL")
     require(object_gfx(live_object(game, entry["local_id"])) == game.symbols["OBJ_EVENT_GFX_HORIZON_SILVER"],
             f"{name}: wrong overworld sprite")
     party = [mon for slot in range(6) if (mon := game.party(slot, enemy=True))[19] & 2]
@@ -378,6 +392,7 @@ def executive(game, shot, out, story, name, checks, *, silph_first=False):
     label = text(name, STORY) if not silph_first else text("ArcherSilphFirst")
     slug = "archer-post-silph" if silph_first else "archer-radio-first" if name == "Archer" else name.lower()
     game.start_fight(shot, out, slug, entry, label, EXECUTIVE_IDS[name])
+    battle_score(game, checks, name, "ROCKET")
     game.after(shot, out, slug + "-retreat", text(name + "After", STORY))
     game.battle_win(slug)
     require(game.flag(JOHTO, EXECUTIVE_BITS[name]),
@@ -436,6 +451,7 @@ def indigo(game, shot, out, story, checks):
     for trainer, name in enumerate(ELITE, 876):
         entry = story["actors"][name]
         game.start_fight(shot, out, "indigo-" + name.lower(), entry, text(name, STORY), trainer)
+        battle_score(game, checks, name, "LANCE_RED" if name == "Lance" else "JOHTO_GYM")
         game.after(shot, out, "indigo-" + name.lower() + "-after", text(name + "Done", STORY))
         game.battle_win(name)
         require(game.is_defeated(trainer), f"{name} did not record the Indigo win")
@@ -713,6 +729,7 @@ def main():
         "ITEM_TM_" + row[2] for row in GYMS
     }
     ids = symbols(rom) | elf_symbols(elf, needed) | world["maps"]
+    ids.update({cue.upper(): row["id"] for cue, row in world.get("regional_music", {}).items()})
     checks = []
     audit(rom.read_bytes(), elf, ids, receipt, checks)
     if not args.audit_only:

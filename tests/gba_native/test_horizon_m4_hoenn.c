@@ -219,7 +219,14 @@ TEST("Horizon M4 Hoenn: each production Gym reward grants its badge and TM with 
             if (region != HORIZON_REGION_HOENN || i != badge)
                 HorizonSave_GrantBadge(region, i);
     HorizonSave_ClearBadge(HORIZON_REGION_HOENN, badge);
+    EXPECT_EQ(HorizonSave_GetTotalBadges(), 31);
+    EXPECT_EQ(HorizonSave_GetQualificationCount(), 0);
+#ifdef HORIZON_M5_WORLD
+    // At 31 badges with no seals the Normal first-clear ace is 64 + 1 preview + 3.
+    EXPECT_EQ(HorizonRules_ScaleTrainerLevel(trainer, 2, 3), 68);
+#else
     EXPECT_EQ(HorizonRules_ScaleTrainerLevel(trainer, 2, 3), 60);
+#endif
     Close();
 }
 

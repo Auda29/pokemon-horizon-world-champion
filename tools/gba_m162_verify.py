@@ -6,6 +6,7 @@ import ctypes
 from pathlib import Path
 import struct
 
+from ds_to_gba.regional_music_m189 import SONGS
 from ds_to_gba.sinnoh_campaign import EVENTS
 from ds_to_gba.sinnoh_gyms import GYMS
 from ds_to_gba.sinnoh_story import GIFTS
@@ -24,21 +25,21 @@ from gba_save_restart_test import HZSV_OFFSET
 # Existing song table indices. The player pointer is checked against the
 # cartridge's song header, including victory music started outside map BGM.
 HEAL, ITEM, TMHM = 368, 370, 372
-VICTORY, GYM, REGI, KANTO_GYM, DEOXYS, LEGEND = 424, 477, 479, 508, 551, 553
+GYM, KANTO_GYM, DEOXYS, LEGEND = 477, 508, 551, 553
 JOHTO_GYM, ROCKET, LANCE_RED, HO_OH, LUGIA = 620, 621, 622, 623, 624
 GALACTIC, CYRUS, CYNTHIA, DIALGA_PALKIA = 634, 635, 636, 637
 
 
-def checkpoint(game):
+def checkpoint(game, slot=1):
     """Reuse an isolated post-starter checkpoint in the temporary cartridge directory."""
     save, load = game.gba.lib.mCoreSaveState, game.gba.lib.mCoreLoadState
     for func in (save, load):
         func.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
         func.restype = ctypes.c_bool
-    require(save(game.gba.core, 1, 0), "Cannot checkpoint the field")
+    require(save(game.gba.core, slot, 0), "Cannot checkpoint the field")
 
     def restore():
-        require(load(game.gba.core, 1, 0) and game.field_control(), "Cannot restore the field")
+        require(load(game.gba.core, slot, 0) and game.field_control(), "Cannot restore the field")
 
     return restore
 
@@ -129,7 +130,7 @@ def battles(game, maps, restore):
     ids = game.symbols
     fight = trainer_fixture(game, maps, restore)
     for name, tid, badges, target, level, ace, moves, song in (
-        ("Will", 876, 8, 178, 41, None, (), None),
+        ("Will", 876, 8, 178, 41, None, (), JOHTO_GYM),
         ("Tate & Liza", 271, 10, 178, 41, 338, ("PSYCHIC",), GYM),
         ("Roxanne", 265, 8, 345, 39, 299, ("ROCK_TOMB",), GYM),
         ("Phoebe", 262, 24, 354, 82, 477, (), None),
@@ -146,7 +147,7 @@ def battles(game, maps, restore):
         ("Wattson", 267, 6, 310, 36, 310, ("THUNDERBOLT",), GYM),
         ("Falkner", 856, 4, 17, None, 17, ("ROOST",), JOHTO_GYM),
         ("Cynthia", 1916, 8, 445, None, 445, ("EARTHQUAKE", "DRAGON_CLAW"), CYNTHIA),
-        ("Roark", 1904, 0, 408, None, 408, ("ROCK_SLIDE",), GYM),
+        ("Roark", 1904, 0, 408, None, 408, ("ROCK_SLIDE",), SONGS["MUS_HORIZON_VS_SINNOH_GYM"]),
     ):
         team = fight(tid, badges, song, qualifications=3 if tid == 262 else 0)
         # Check the formerly passive party members directly, including those
@@ -169,27 +170,37 @@ def battles(game, maps, restore):
         team = fight(tid, 8, KANTO_GYM)
         print("PASS Kanto rematch", tid, KANTO_GYM, team[-1])
     for tid in (*range(872, 876), *range(890, 893), *range(1922, 1932), 1936):
-        song = ROCKET if tid < 1904 else CYRUS if 1927 <= tid <= 1929 else GALACTIC
+        if tid < 1904:
+            song, victory = ROCKET, SONGS["MUS_HORIZON_JOHTO_VICTORY_TRAINER"]
+        elif 1927 <= tid <= 1929:
+            song, victory = CYRUS, SONGS["MUS_HORIZON_VICTORY_CYRUS"]
+        else:
+            song = GALACTIC if tid == 1936 else SONGS["MUS_HORIZON_VS_COMMANDER"]
+            victory = SONGS["MUS_HORIZON_VICTORY_GALACTIC"]
         team = fight(tid, 6, song)
         if tid == 875:
             require(team[-1][0] == 229, f"Archer: {team}")
         if tid == 1929:
             require([m[0] for m in team] == [229, 430, 130, 169, 461], f"Cyrus: {team}")
-        game.wait(lambda: playing(game, VICTORY), f"villain victory {tid}", 18000, A)
+        game.wait(lambda: playing(game, victory), f"villain victory {tid}", 18000, A)
         require(game.read("gBattleOutcome", 8) == 1, f"Expected victory against {tid}")
-        print("PASS villain", tid, "songs", song, VICTORY, team)
+        print("PASS villain", tid, "songs", song, victory, team)
 
 
 def legends(game, maps, restore):
     ids = game.symbols
+    giratina = SONGS["MUS_HORIZON_VS_GIRATINA"]
+    guardian = SONGS["MUS_HORIZON_VS_LAKE_GUARDIAN"]
+    legendary = SONGS["MUS_HORIZON_VS_SINNOH_LEGENDARY"]
     for label, species, song in (
-        ("M94_Regigigas", 486, REGI), ("M94_Dialga", 483, DIALGA_PALKIA), ("M94_Palkia", 484, DIALGA_PALKIA),
-        ("M94_Giratina", 487, DEOXYS), ("Sinnoh_Giratina", 1071, DEOXYS), ("M91_Mewtwo", 150, DEOXYS),
+        ("M94_Regigigas", 486, SONGS["MUS_HORIZON_VS_REGIGIGAS"]), ("M94_Dialga", 483, DIALGA_PALKIA), ("M94_Palkia", 484, DIALGA_PALKIA),
+        ("M94_Giratina", 487, giratina), ("Sinnoh_Giratina", 1071, giratina), ("M91_Mewtwo", 150, DEOXYS),
         ("M93_Lugia", 249, LUGIA), ("M93_HoOh", 250, HO_OH), ("M91_Articuno", 144, LEGEND),
-        ("M91_Zapdos", 145, LEGEND), ("M91_Moltres", 146, LEGEND), ("M92_Lapras", 131, LEGEND),
-        ("M93_Raikou", 243, LEGEND), ("M93_Entei", 244, LEGEND), ("M93_Suicune", 245, LEGEND),
-        ("M94_Uxie", 480, LEGEND), ("M94_Mesprit", 481, LEGEND), ("M94_Azelf", 482, LEGEND),
-        ("M94_Heatran", 485, LEGEND), ("M94_Cresselia", 488, LEGEND), ("M94_Rotom", 479, LEGEND),
+        ("M91_Zapdos", 145, LEGEND), ("M91_Moltres", 146, LEGEND), ("M92_Lapras", 131, SONGS["MUS_HORIZON_VS_JOHTO_WILD"]),
+        ("M93_Raikou", 243, SONGS["MUS_HORIZON_VS_RAIKOU"]), ("M93_Entei", 244, SONGS["MUS_HORIZON_VS_ENTEI"]),
+        ("M93_Suicune", 245, SONGS["MUS_HORIZON_VS_SUICUNE"]),
+        ("M94_Uxie", 480, guardian), ("M94_Mesprit", 481, guardian), ("M94_Azelf", 482, guardian),
+        ("M94_Heatran", 485, legendary), ("M94_Cresselia", 488, legendary), ("M94_Rotom", 479, legendary),
     ):
         restore()
         # Enter the actual encounter macro after its map-specific story gate.

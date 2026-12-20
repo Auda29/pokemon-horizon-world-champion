@@ -18,6 +18,7 @@ import tempfile
 import unittest
 from unittest import mock
 from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree
 import zipfile
 import zlib
 
@@ -32,6 +33,11 @@ DOCS = ROOT / "docs"
 NODE = shutil.which("node")
 PATCHER_APP = DOCS / "patcher-app.js"
 PATCHER_PAGES = ("patcher.html", "patcher-de.html")
+PAGE_PAIRS = (("index.html", "de.html"), ("guide.html", "guide-de.html"), PATCHER_PAGES)
+PUBLIC_PAGES = tuple(name for pair in PAGE_PAIRS for name in pair)
+SITE = "https://auda29.github.io/pokemon-horizon-world-champion/"
+BUILD_LABELS = ("Build my GBA game", "GBA-Spiel erstellen")
+DOWNLOAD_LABELS = ("Download verified .gba", "Geprüfte .gba herunterladen")
 HOSTED_PATCH = "docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp"
 SCREENSHOTS = (
     "00-horizon-title.png",
@@ -73,6 +79,17 @@ SCREENSHOTS = (
     "36-flower-paradise-shaymin.png",
     "37-newmoon-island-darkrai.png",
 )
+# 13 names a qualifier in the pixels. 16 gives away the rival's entrance.
+SPOILER_FRAMES = {2, 3, 11, 12, 13, 16, *range(19, 30), *range(34, 38)}
+SPOILER_TERMS = re.compile(
+    r"\b(?:Red|Rot|Cynthia|Wallace|Wassili|Lance|coronation|Krönung|Spear Pillar|Speersäule|"
+    r"Distortion World|Zerrwelt|Giratina|Mewtwo|Mewtu|Articuno|Arktos|Rayquaza|Ho-Oh|Lugia|"
+    r"Regigigas|Heatran|Dialga|Palkia|Zapdos|Moltres|Lavados|Raikou|Entei|Suicune|Siegfried|"
+    r"Kyogre|Groudon|Latias|Latios|Mew|Celebi|Jirachi|Deoxys|Manaphy|Phione|Ditto|"
+    r"Darkrai|Shaymin|Arceus|Hall of Origin|Halle des Beginns|Flower Paradise|Newmoon Island|"
+    r"Neumondinsel|Blumenparadies)\b",
+    re.IGNORECASE,
+)
 REQUIRED_ARCHIVE_FILES = {
     "CHANGELOG.md", "CREDITS.md", "LICENSE", "config/gba-engine.lock.json", "config/multirom-inputs.json",
     "config/release-v1.0.0.json", "config/release-v1.1.0.json", "docs/gba-m11-release-evidence.md",
@@ -105,17 +122,43 @@ OFFLINE_PATCHER_URL = (
 class Page(HTMLParser):
     def __init__(self, path: Path):
         super().__init__()
+        self.markdown = path.suffix == ".md"
         self.ids = []
         self.refs = []
         self.gallery = []
+        self.spoiler_gallery = []
+        self.ungated = []
+        self.disclosures = []
+        self._details = []
+        self._summary = False
         self.tags = []
         self.lang = None
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
+        if self._details:
+            raise ValueError(f"{path.name}: unclosed details")
+
+    def handle_data(self, data):
+        if self._summary:
+            self._details[-1]["summary"] += data
+        # A summary is always visible. Only a closed, explicitly marked
+        # spoiler disclosure may conceal sensitive copy, even in a FAQ.
+        if not any(item["gated"] for item in self._details):
+            self.ungated.append(data)
 
     def handle_starttag(self, tag, raw_attrs):
         attrs = dict(raw_attrs)
         self.tags.append((tag, attrs))
+        if tag == "details":
+            detail = {"attrs": attrs, "summary": "", "gated": False}
+            self._details.append(detail)
+            self.disclosures.append(detail)
+        if tag == "summary":
+            self._summary = True
+        if not any(item["gated"] for item in self._details):
+            for key in ("src", "href", "alt", "aria-label", "title", "content", "data-de"):
+                if key in attrs:
+                    self.ungated.append(attrs[key])
         if "id" in attrs:
             self.ids.append(attrs["id"])
         for attr in ("href", "src"):
@@ -123,12 +166,44 @@ class Page(HTMLParser):
                 self.refs.append((tag, attrs.get("rel"), attr, attrs[attr]))
         if "data-gallery" in attrs:
             self.gallery.append(attrs["href"])
+            if any(item["gated"] for item in self._details):
+                self.spoiler_gallery.append(attrs["href"])
         if tag == "html":
             self.lang = attrs.get("lang")
+
+    def handle_endtag(self, tag):
+        if tag == "summary":
+            self._summary = False
+            item = self._details[-1]
+            attrs = item["attrs"]
+            marked = self.markdown or "spoilers" in attrs.get("class", "").split()
+            item["gated"] = marked and "open" not in attrs and "spoiler" in item["summary"].lower()
+        if tag == "details":
+            self._details.pop()
 
 
 def internal_version(version):
     return version.removeprefix("v")
+
+
+def check_project_links(test, text):
+    """Resolve absolute Pages and project file URLs against the checkout, including fragments."""
+    for url in set(re.findall(r'(?:\]\(|href=")(https://[^)"\s]+)', text)):
+        if url.startswith(SITE):
+            root = DOCS
+            relative = url[len(SITE):]
+        elif url.startswith(release_ci.REPOSITORY + "/blob/"):
+            root = ROOT
+            ref, _, relative = url.removeprefix(release_ci.REPOSITORY + "/blob/").partition("/")
+            test.assertIn(ref, {"main", TAG}, url)
+        else:
+            continue
+        parts = urlsplit(relative)
+        target = (root / unquote(parts.path or "index.html")).resolve()
+        test.assertTrue(target.is_relative_to(root) and target.is_file(), url)
+        if parts.fragment:
+            anchors = Page(target).ids if target.suffix == ".html" else gba_check.collect_anchors(target)
+            test.assertIn(unquote(parts.fragment), anchors, url)
 
 
 class SiteTests(unittest.TestCase):
@@ -147,8 +222,8 @@ class SiteTests(unittest.TestCase):
                     self.assertEqual(tag, TAG)
 
     def test_required_site_files(self):
-        for name in (".nojekyll", "index.html", "de.html", "guide.html", "guide-de.html",
-                     *PATCHER_PAGES, "patcher-app.js", "site.css", "site.js", "language.js"):
+        self.assertCountEqual([path.name for path in DOCS.glob("*.html")], PUBLIC_PAGES)
+        for name in (".nojekyll", *PUBLIC_PAGES, "patcher-app.js", "site.css", "site.js", "language.js"):
             with self.subTest(name=name):
                 self.assertTrue((DOCS / name).is_file())
         self.assertEqual((DOCS / ".nojekyll").read_bytes(), b"")
@@ -163,7 +238,9 @@ class SiteTests(unittest.TestCase):
         for path, page in pages.items():
             with self.subTest(page=path.name):
                 self.assertEqual(len(page.ids), len(set(page.ids)))
-                self.assertNotRegex(path.read_text(encoding="utf-8"), blocked)
+                source = path.read_text(encoding="utf-8")
+                self.assertNotRegex(source, blocked)
+                check_project_links(self, source)
             for tag, rel, attr, value in page.refs:
                 with self.subTest(page=path.name, reference=value):
                     parts = urlsplit(value)
@@ -183,89 +260,274 @@ class SiteTests(unittest.TestCase):
                     target = (path.parent / unquote(parts.path)).resolve() if parts.path else path
                     self.assertTrue(target.is_relative_to(DOCS))
                     self.assertTrue(target.is_file())
-                    if parts.fragment and target in pages:
+                    if parts.fragment:
+                        self.assertIn(target, pages)
                         self.assertIn(unquote(parts.fragment), pages[target].ids)
 
-        for en, de in (("index.html", "de.html"), ("guide.html", "guide-de.html"), PATCHER_PAGES):
-            english, german = pages[DOCS / en], pages[DOCS / de]
-            self.assertEqual((english.lang, german.lang), ("en", "de"))
-            self.assertEqual(set(english.ids), set(german.ids))
-        for name in ("index.html", "de.html"):
-            gallery = pages[DOCS / name].gallery
-            self.assertCountEqual(gallery, [f"images/screenshots/{file}" for file in SCREENSHOTS])
-            self.assertEqual(gallery[:6], [f"images/screenshots/{SCREENSHOTS[i]}" for i in (0, 1, 33, 13, 29, 30)])
-            html = (DOCS / name).read_text(encoding="utf-8")
-            self.assertLess(html.index('id="play"'), html.index('id="showcase"'))
-            before, spoilers = html.split('<details class="spoilers">')
-            inside, after = spoilers.split("</details>", 1)
-            for i in (2, 3, 21, 27, 28, 34, 35, 36, 37):
-                self.assertIn(SCREENSHOTS[i], inside)
-                self.assertNotIn(SCREENSHOTS[i], before + after)
+    def test_bilingual_structure_and_navigation(self):
+        def outline(page):
+            # Inline emphasis and language annotations can differ in translation.
+            structural = {"main", "nav", "section", "h1", "h2", "h3", "figure", "table", "tr", "th", "td",
+                          "ol", "li", "details", "summary", "dialog", "button", "input", "fieldset", "output"}
+            return [(tag, attrs.get("class"), attrs.get("type"), attrs.get("value"))
+                    for tag, attrs in page.tags if tag in structural]
+
+        def links(page):
+            routes = {de: en for en, de in PAGE_PAIRS}
+            for tag, attrs in page.tags:
+                if tag == "a" and "href" in attrs and "data-language-link" not in attrs:
+                    path, _, fragment = attrs["href"].partition("#")
+                    yield routes.get(path, path), fragment
+
+        for en, de in PAGE_PAIRS:
+            with self.subTest(pair=en):
+                english, german = Page(DOCS / en), Page(DOCS / de)
+                self.assertEqual((english.lang, german.lang), ("en", "de"))
+                self.assertEqual(english.ids, german.ids)
+                self.assertEqual(outline(english), outline(german))
+                self.assertEqual(list(links(english)), list(links(german)))
+                self.assertEqual(english.gallery, german.gallery)
+                self.assertEqual(english.spoiler_gallery, german.spoiler_gallery)
+                for page in (english, german):
+                    switches = [(attrs["hreflang"], attrs["href"], attrs.get("aria-current"))
+                                for tag, attrs in page.tags if tag == "a" and "data-language-link" in attrs]
+                    self.assertEqual(switches, [(lang, path, "page" if lang == page.lang else None)
+                                                for lang, path in (("en", en), ("de", de))])
+
+    def test_accessible_navigation_and_gallery_controls(self):
+        for path in DOCS.glob("*.html"):
+            with self.subTest(page=path.name):
+                page = Page(path)
+                self.assertEqual(sum(tag == "h1" for tag, _ in page.tags), 1)
+                first = next(attrs for tag, attrs in page.tags if tag == "a")
+                self.assertEqual((first["class"], first["href"]), ("skip", "#main"))
+                self.assertIn(("main", {"id": "main", "tabindex": "-1"}), page.tags)
+                for tag, attrs in page.tags:
+                    for key in ("aria-labelledby", "aria-describedby", "aria-controls", "for"):
+                        for target in attrs.get(key, "").split():
+                            self.assertIn(target, page.ids)
+                    self.assertLessEqual(int(attrs.get("tabindex", 0)), 0)
+                    if tag == "img" and "src" in attrs:
+                        self.assertIn("alt", attrs)
+                        if "screenshots/" in attrs["src"]:
+                            self.assertTrue(attrs["alt"].strip())
+                            self.assertEqual((attrs["width"], attrs["height"]), ("720", "480"))
+                    if "data-gallery" in attrs or "data-gallery-open" in attrs:
+                        self.assertTrue(attrs["aria-label"].strip())
+                        self.assertIn(attrs["href"], page.gallery)
+                if page.gallery:
+                    [dialog] = [attrs for tag, attrs in page.tags if tag == "dialog"]
+                    self.assertTrue(dialog["aria-label"])
+                    self.assertIn("lightbox-caption", dialog["aria-describedby"].split())
+                    controls = [a for t, a in page.tags if t == "button"]
+                    self.assertEqual([a["aria-keyshortcuts"] for a in controls if a.get("aria-label")],
+                                     ["ArrowLeft", "ArrowRight"])
+                    self.assertTrue(any("autofocus" in a and "data-close" in a for a in controls))
+                    [caption] = [a for _, a in page.tags if a.get("id") == "lightbox-caption"]
+                    self.assertEqual((caption["aria-live"], caption["aria-atomic"]), ("polite", "true"))
+
+    def test_primary_text_colors_meet_aaa_contrast(self):
+        css = (DOCS / "site.css").read_text(encoding="utf-8")
+        colors = dict(re.findall(r"--([\w-]+): #([0-9a-f]{6});", css))
+
+        def luminance(name):
+            channels = (value / 255 for value in bytes.fromhex(colors[name]))
+            linear = (c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in channels)
+            return sum(c * weight for c, weight in zip(linear, (.2126, .7152, .0722)))
+
+        for foregrounds, backgrounds in ((("ink", "forest"), ("paper", "paper-shade")),
+                                          (("light", "muted", "gold"), ("night", "emerald", "deep-emerald"))):
+            for foreground in foregrounds:
+                for background in backgrounds:
+                    with self.subTest(foreground=foreground, background=background):
+                        dark, light = sorted(map(luminance, (foreground, background)))
+                        self.assertGreaterEqual((light + .05) / (dark + .05), 7)
 
     def test_endgame_content_requires_opt_in(self):
-        for name in ("index.html", "de.html", "guide.html", "guide-de.html"):
+        for path in (*DOCS.glob("*.html"), ROOT / release_ci.PATCHER, ROOT / "README.md",
+                     DOCS / "player-guide.md", DOCS / "save-compatibility.md", DOCS / "multirom-patcher.md"):
+            with self.subTest(page=path.name):
+                page = Page(path)
+                public = " ".join(page.ungated)
+                self.assertNotRegex(public, SPOILER_TERMS)
+                for i in SPOILER_FRAMES:
+                    self.assertNotIn(SCREENSHOTS[i], public)
+                for item in page.disclosures:
+                    if "spoilers" in item["attrs"].get("class", "").split():
+                        self.assertTrue(item["gated"], item["summary"])
+                if not page.gallery:
+                    continue
+                self.assertIn(SCREENSHOTS[33], public)
+                if path.name in PAGE_PAIRS[0]:
+                    self.assertEqual(sum(item["gated"] for item in page.disclosures), 1)
+                    self.assertCountEqual(page.gallery, [f"images/screenshots/{file}" for file in SCREENSHOTS])
+                    self.assertEqual(page.gallery[0], "images/screenshots/" + SCREENSHOTS[0])
+                    self.assertLess(page.ids.index("play"), page.ids.index("showcase"))
+                    expected = SPOILER_FRAMES
+                else:
+                    expected = {2, 13, 34, 35}
+                self.assertCountEqual(page.spoiler_gallery, [f"images/screenshots/{SCREENSHOTS[i]}" for i in expected])
+                [hero] = [a for t, a in page.tags if t == "img" and a.get("fetchpriority") == "high"]
+                self.assertIn(hero["src"], page.gallery)
+                self.assertNotIn(hero["src"], page.spoiler_gallery)
+
+    def test_development_music_and_gym_levels_are_distinct_from_beta(self):
+        for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
             with self.subTest(page=name):
+                page = Page(DOCS / name)
+                public = " ".join(page.ungated)
+                self.assertRegex(public, r"[Bb]eta [^.]*\b31 (?:regional tracks|regionale Musikstücke)")
+                preview = "Entwicklungsversion" if page.lang == "de" else "development build"
+                music = next(line for line in page.ungated if preview in line and "168" in line)
+                self.assertRegex(music, r"634 (?:maps|Karten).*168 .*63 (?:for|für) Johto .*105 (?:for|für) Sinnoh")
+                self.assertIn("20–24", public)
+                if name in PAGE_PAIRS[1]:
+                    self.assertRegex(public, r"20–24 [^.]*Lv\. 63, 65, 66, 67 (?:and|und) 68")
+        for path in (ROOT / "README.md", DOCS / "player-guide.md"):
+            with self.subTest(page=path.name):
+                public = " ".join(Page(path).ungated)
+                for term in ("beta-3.0.0", "168 authentic", "634 maps", "63 tracks", "105", "20–24 badges"):
+                    self.assertIn(term, public)
+
+    def test_refreshed_gallery_frames_have_development_provenance(self):
+        notes = (DOCS / "images/screenshots/README.md").read_text(encoding="utf-8")
+        development, history = notes.split("## beta-3.0.0 showcase")
+        self.assertIn("## Development build", development)
+        for i in (1, 13, 36):
+            self.assertIn(SCREENSHOTS[i], development)
+            self.assertNotIn(SCREENSHOTS[i], history)
+        for name in PAGE_PAIRS[0]:
+            page = Page(DOCS / name)
+            descriptions = {Path(a["src"]).name: a["alt"] for tag, a in page.tags if tag == "img" and "src" in a}
+            self.assertIn("START", descriptions[SCREENSHOTS[1]])
+            self.assertIn("86", descriptions[SCREENSHOTS[13]])
+            self.assertIn("Steinfläche" if page.lang == "de" else "stone clearing", descriptions[SCREENSHOTS[36]])
+
+    def test_player_onboarding_precedes_optional_tools(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        pitch, rest = readme.split("## Play in 3 Steps")
+        self.assertEqual(len([line for line in pitch.splitlines() if line and not line.startswith("#")]), 2)
+        steps, features = rest.split("## Highlights")
+        self.assertEqual(re.findall(r"^([0-9]+)\.", steps, re.M), ["1", "2", "3"])
+        for term in ("US Rev 0", "Emerald", "FireRed", "HeartGold", "Platinum", "Web Patcher",
+                     OFFLINE_PATCHER_URL, BUILD_LABELS[0], "mGBA", "Delta", "RetroArch", "New Game", "Continue"):
+            self.assertIn(term, steps)
+        self.assertNotRegex(steps, r"CLI|Docker|make release")
+        self.assertIn("docs/images/screenshots/README.md) (contains late-game spoilers)", features)
+        showcase, dev = features.split("## For Developers & Reproducible Builds")
+        self.assertIn("## In-game screenshots", showcase)
+        for term in ("<details>", "CLI", "Docker", "make release-repro"):
+            self.assertIn(term, dev)
+
+    def test_guide_quick_reference_and_quest_tracker(self):
+        quests = "mew celebi jirachi deoxys manaphy phione darkrai shaymin arceus".split()
+        for name in PAGE_PAIRS[1]:
+            with self.subTest(page=name):
+                page = Page(DOCS / name)
                 html = (DOCS / name).read_text(encoding="utf-8")
-                visible = re.sub(r"<details(?![^>]*\bopen\b)[^>]*>.*?</details>", "", html, flags=re.S)
-                self.assertIn(SCREENSHOTS[33], visible)
-                self.assertNotRegex(visible, r"\b(Red|Rot|Arceus|coronation|Krönung)\b")
-                for index in (34, 35):
-                    self.assertIn(SCREENSHOTS[index], html)
-                    self.assertNotIn(SCREENSHOTS[index], visible)
+                for target in ("quick-reference", "save-upgrade", "mythicals", "travel", "pokedex"):
+                    self.assertIn(("a", None, "href", "#" + target), page.refs)
+                quick = html.split('<section id="quick-reference"', 1)[1].split("</section>", 1)[0]
+                for term in ("START → OPTION → SELECT", "Olivine", "Vermilion", "Slateport", "Canalave",
+                             "Travel Pass", "26", "27"):
+                    self.assertIn(term, quick)
+                rows = re.findall(r'<tr><th scope="row">([^<]+)</th><td>([^<]+)</td><td>(\d+)</td><td>([^<]+)</td></tr>', quick)
+                self.assertEqual(rows, [("Story", "−3", "75", "77–87"), ("Normal", "+0", "78", "80–90"),
+                                        ("Hard", "+4", "82", "84–94"), ("Expert", "+8", "86", "88–98")])
+                self.assertIn('<ol class="checklist">', html)
+                self.assertIn("T ≥ 21", html)
+                self.assertIn('id="mythicals"', html)
+                tracker = html.split('id="mythicals"', 1)[1].split("</details>", 1)[0]
+                self.assertEqual(re.findall(r'<input type="checkbox" value="(\w+)"', tracker), quests)
+                self.assertIn("data-total", tracker)
+                self.assertIn("Manaphy", tracker)
+                self.assertIn("Phione-Ei allein" if page.lang == "de" else "Phione Egg alone", tracker)
+                self.assertRegex(tracker, r'value="celebi".*Indigo')
+                self.assertRegex(tracker, r'value="shaymin".*Cynthia.*224')
 
     def test_public_markdown_links_and_fragments(self):
         files = [*ROOT.glob("*.md"), *DOCS.rglob("*.md")]
         self.assertIn(ROOT / "CONTRIBUTING.md", files)
         self.assertGreater(gba_check.check_markdown_files(ROOT, files)[1], 0)
+        for path in files:
+            with self.subTest(page=path.name):
+                check_project_links(self, path.read_text(encoding="utf-8"))
 
     def test_share_metadata_icons_and_issue_links(self):
-        site = "https://auda29.github.io/pokemon-horizon-world-champion/"
         image = (DOCS / "images/social-preview.png").read_bytes()
         self.assertEqual(image[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
         self.assertEqual(struct.unpack_from(">II", image, 16), (1200, 630))
-        for name in ("index.html", "de.html", "guide.html", "guide-de.html", *PATCHER_PAGES):
+        svg = ElementTree.parse(DOCS / "favicon.svg").getroot()
+        self.assertEqual((svg.tag, svg.get("viewBox")), ("{http://www.w3.org/2000/svg}svg", "0 0 32 32"))
+        ico = (DOCS / "favicon.ico").read_bytes()
+        self.assertEqual(struct.unpack_from("<HHH", ico), (0, 1, 3))
+        for i, size in enumerate((16, 32, 48)):
+            width, height, length, offset = struct.unpack_from("<BB6xII", ico, 6 + 16 * i)
+            self.assertEqual((width, height), (size, size))
+            self.assertGreater(length, 0)
+            self.assertLessEqual(offset + length, len(ico))
+        for name in PUBLIC_PAGES:
             with self.subTest(page=name):
                 page = Page(DOCS / name)
-                meta = {attrs.get("property", attrs.get("name")): attrs["content"]
-                        for tag, attrs in page.tags if tag == "meta" and "content" in attrs}
+                fields = [(attrs.get("property", attrs.get("name")), attrs["content"])
+                          for tag, attrs in page.tags if tag == "meta" and "content" in attrs]
+                meta = dict(fields)
+                self.assertEqual(len(meta), len(fields))
+                html = (DOCS / name).read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r"<title>(.*?)</title>", html), [meta["og:title"]])
+                self.assertEqual(meta["description"], meta["og:description"])
+                self.assertEqual(meta["og:site_name"], "Pokémon Horizon: World Champion")
                 for field in ("og:title", "og:description"):
                     self.assertIn(TAG, meta[field])
                 self.assertEqual(meta["og:type"], "website")
-                self.assertIn(("link", "canonical", "href", meta["og:url"]), page.refs)
-                self.assertEqual(meta["og:url"], site + ("" if name == "index.html" else name))
+                self.assertEqual([url for _, rel, _, url in page.refs if rel == "canonical"], [meta["og:url"]])
+                self.assertEqual(meta["og:url"], SITE + ("" if name == "index.html" else name))
+                en, de = next(pair for pair in PAGE_PAIRS if name in pair)
+                default = SITE + ("" if en == "index.html" else en)
+                alternates = [(a["hreflang"], a["href"]) for t, a in page.tags
+                              if t == "link" and a.get("rel") == "alternate"]
+                self.assertCountEqual(alternates, [("en", default), ("de", SITE + de), ("x-default", default)])
                 self.assertEqual((meta["og:locale"], meta["og:locale:alternate"]),
                                  ("de_DE", "en_US") if page.lang == "de" else ("en_US", "de_DE"))
                 self.assertEqual(meta["twitter:card"], "summary_large_image")
-                self.assertEqual(meta["og:image"], site + "images/social-preview.png")
+                self.assertEqual(meta["og:image"], SITE + "images/social-preview.png")
+                self.assertEqual(meta["og:image:type"], "image/png")
                 self.assertEqual((meta["og:image:width"], meta["og:image:height"]), ("1200", "630"))
                 for field in ("title", "description", "image", "image:alt"):
                     self.assertTrue(meta[f"og:{field}"])
                     self.assertEqual(meta[f"og:{field}"], meta[f"twitter:{field}"])
-                self.assertEqual({value for _, rel, _, value in page.refs if rel == "icon"},
-                                 {"favicon.ico", "favicon.svg"})
+                icons = [(a["href"], a["sizes"], a.get("type")) for t, a in page.tags
+                         if t == "link" and a.get("rel") == "icon"]
+                self.assertCountEqual(icons, [("favicon.ico", "16x16 32x32 48x48", None),
+                                              ("favicon.svg", "any", "image/svg+xml")])
                 self.assertIn(("a", None, "href", release_ci.REPOSITORY + "/issues/new?template=bug_report.yml"),
                               page.refs)
 
     def test_offline_patcher_downloads_follow_pinned_release(self):
-        for name in ("index.html", "de.html", *PATCHER_PAGES):
+        for name in PUBLIC_PAGES:
             with self.subTest(page=name):
                 links = [attrs["href"] for tag, attrs in Page(DOCS / name).tags
                          if tag == "a" and attrs.get("href", "").endswith("/horizon-patcher.html")]
                 self.assertEqual(links, [OFFLINE_PATCHER_URL])
-                self.assertIn(f'href="{Path(HOSTED_PATCH).relative_to("docs").as_posix()}" download',
-                              (DOCS / name).read_text(encoding="utf-8"))
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        links = re.findall(r"\]\((https://[^)]+/releases/[^)]+/horizon-patcher\.html)\)", readme)
-        self.assertEqual(links, [OFFLINE_PATCHER_URL])
+                if name not in PAGE_PAIRS[1]:
+                    self.assertIn(f'href="{Path(HOSTED_PATCH).relative_to("docs").as_posix()}" download',
+                                  (DOCS / name).read_text(encoding="utf-8"))
+        for path in (ROOT / "README.md", DOCS / "player-guide.md", DOCS / "save-compatibility.md",
+                     DOCS / "multirom-patcher.md", DOCS / "build-and-release.md"):
+            with self.subTest(page=path.name):
+                source = path.read_text(encoding="utf-8")
+                links = re.findall(r"\]\((https://[^)]+/horizon-patcher\.html)\)", source)
+                self.assertEqual(links, [OFFLINE_PATCHER_URL])
+                if path.name != "save-compatibility.md":
+                    self.assertIn(f"**{BUILD_LABELS[0]}**", source)
 
     def test_patcher_routes_and_local_only_processing(self):
-        project_site = "https://auda29.github.io/pokemon-horizon-world-champion/"
-        readme = (ROOT / "README.md").read_text(encoding="utf-8").split("## Getting started")[0]
+        readme = (ROOT / "README.md").read_text(encoding="utf-8").split("## Highlights")[0]
         for name, lang, routes in zip(PATCHER_PAGES, ("en", "de"),
                                       (("index.html", "guide.html"), ("de.html", "guide-de.html"))):
             with self.subTest(page=name):
                 page = Page(DOCS / name)
-                self.assertIn(f"]({project_site}{name})", readme)
+                self.assertIn(f"]({SITE}{name})", readme)
                 for route in routes:
                     links = [attrs["href"] for tag, attrs in Page(DOCS / route).tags
                              if tag == "a" and "patch-link" in attrs.get("class", "").split()]
@@ -294,6 +556,61 @@ class SiteTests(unittest.TestCase):
         self.assertNotRegex(app, r"https?://|\b(?:XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(")
         self.assertNotRegex((DOCS / "site.css").read_text(encoding="utf-8"),
                             r"https?://|@import\b|url\(\s*['\"]?//")
+
+    def test_build_and_download_labels_match_both_patchers(self):
+        app = PATCHER_APP.read_text(encoding="utf-8")
+        offline = (ROOT / release_ci.PATCHER).read_text(encoding="utf-8")
+        for i, lang in enumerate(("en", "de")):
+            with self.subTest(language=lang):
+                build, download = BUILD_LABELS[i], DOWNLOAD_LABELS[i]
+                for pair in PAGE_PAIRS:
+                    html = (DOCS / pair[i]).read_text(encoding="utf-8")
+                    self.assertIn(f"<strong>{build}</strong>", html)
+                home = (DOCS / PAGE_PAIRS[0][i]).read_text(encoding="utf-8")
+                self.assertIn(f'href="{PATCHER_PAGES[i]}">{build}</a>', home)
+                messages = app.split(f"  {lang}: {{", 1)[1].split("\n  },", 1)[0]
+                self.assertIn(f'action: "{build}"', messages)
+                self.assertIn(f'download: "{download}"', messages)
+                patcher = (DOCS / PATCHER_PAGES[i]).read_text(encoding="utf-8")
+                self.assertRegex(patcher, f'<button [^>]*id="assemble"[^>]*>{build}</button>')
+                self.assertRegex(patcher, f'<a [^>]*id="patch-download"[^>]*>{re.escape(download)}</a>')
+                self.assertIn(f"**{build}**", (DOCS / "multirom-patcher.md").read_text(encoding="utf-8"))
+        for target, labels in (("assemble", BUILD_LABELS), ("download", DOWNLOAD_LABELS)):
+            self.assertRegex(offline, f'id="{target}"[^>]+data-de="{re.escape(labels[1])}"[^>]*>{re.escape(labels[0])}<')
+
+    def test_offline_patcher_is_self_contained_and_guides_next_steps(self):
+        path = ROOT / release_ci.PATCHER
+        page = Page(path)
+        source = path.read_text(encoding="utf-8")
+        self.assertTrue(page.refs)
+        for tag, _, attr, value in page.refs:
+            self.assertEqual((tag, attr, value), ("a", "href", "#saves"))
+        self.assertEqual(len(page.ids), len(set(page.ids)))
+        self.assertNotRegex(source, r"\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(")
+        [csp] = [attrs["content"] for tag, attrs in page.tags if tag == "meta" and
+                 attrs.get("http-equiv") == "Content-Security-Policy"]
+        rules = dict(directive.strip().split(maxsplit=1) for directive in csp.split(";"))
+        for directive in ("default-src", "base-uri", "form-action"):
+            self.assertEqual(rules[directive], "'none'")
+        self.assertEqual(rules.get("connect-src", rules["default-src"]), "'none'")
+        self.assertEqual([a["value"] for t, a in page.tags if t == "option"], ["en", "de"])
+        self.assertIn('id="diagnostic-language"', source)
+        self.assertIn('id="patch-options"', source)
+        self.assertLess(source.index('id="download"'), source.index('class="next-step"'))
+        card = source.split('class="next-step"', 1)[1].split("</div>", 1)[0]
+        for term in ("Next Step: Play in Your Emulator", "Nächster Schritt: Im Emulator spielen",
+                     "mGBA (tested)", "mGBA (getestet)", "Delta", "iOS", "RetroArch", "mGBA core",
+                     "New Game", "back up", ".sav", ".srm", 'href="#saves"', "Continue"):
+            self.assertIn(term, card)
+        for patcher in (path, *(DOCS / name for name in PATCHER_PAGES)):
+            with self.subTest(path=patcher.name):
+                controls = {a["id"]: a for _, a in Page(patcher).tags if "id" in a}
+                self.assertIn("disabled", controls["assemble"])
+                status = controls["assemble"]["aria-describedby"]
+                self.assertEqual(controls[status]["role"], "status")
+                link = controls["download" if patcher == path else "patch-download"]
+                self.assertIn("hidden", link)
+                self.assertNotIn("href", link)
 
     def test_web_patcher_pins_match_both_manifests(self):
         app = PATCHER_APP.read_text(encoding="utf-8")
@@ -332,7 +649,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn(pins["target_rom_sha256"], page)
 
     def test_playtest_features_and_all_prior_saves_in_both_languages(self):
-        for name in ("index.html", "de.html", "guide.html", "guide-de.html", *PATCHER_PAGES):
+        for name in PUBLIC_PAGES:
             with self.subTest(page=name):
                 page = (DOCS / name).read_text(encoding="utf-8")
                 for term in (TAG, "Public Beta", "493/493", "Career Options", "Story", "Normal", "Hard", "Expert",
@@ -393,6 +710,101 @@ class WebPatcherNodeTests(unittest.TestCase):
             input=json.dumps(fixture), cwd=ROOT, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_gallery_keys_cannot_reveal_closed_spoilers(self):
+        self.run_node(r"""
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+let open = false, focus;
+function element() {
+    return {
+        dataset: {}, listeners: {},
+        focus() { focus = this; },
+        addEventListener(type, fn) { this.listeners[type] = fn; },
+        removeAttribute(name) { delete this[name]; },
+        setAttribute(name, value) { this[name] = value; },
+    };
+}
+const dialog = element();
+const nodes = new Map();
+dialog.querySelector = selector => {
+    if (!nodes.has(selector)) nodes.set(selector, element());
+    return nodes.get(selector);
+};
+dialog.showModal = () => {};
+const links = ["title", "map", "spoiler"].map(href => ({
+    ...element(), href,
+    closest(selector) {
+        if (selector === "figure") return {querySelector: () => ({textContent: href})};
+        return selector === "details:not([open])" && href === "spoiler" && !open ? {} : null;
+    },
+    querySelector: () => ({alt: href}),
+}));
+const document = {
+    documentElement: {lang: "en"},
+    querySelector: selector => selector === "[data-lightbox]" ? dialog : null,
+    querySelectorAll: () => links,
+};
+runInNewContext(readFileSync("docs/site.js", "utf8"), {document});
+const image = nodes.get("img");
+const key = key => dialog.listeners.keydown({key, preventDefault() {}});
+for (open of [false, true, false]) {
+    links[0].listeners.click({button: 0, preventDefault() {}});
+    assert.equal(focus, nodes.get("[data-close]"));
+    assert.equal(nodes.get("[data-count]").textContent, open ? "1 / 3" : "1 / 2");
+    for (const k of ["End", "Home", "ArrowLeft", "ArrowRight"]) {
+        key(k);
+        const last = k === "End" || k === "ArrowLeft";
+        assert.equal(image.src, last ? (open ? "spoiler" : "map") : "title");
+        assert.equal(image.alt, image.src);
+        assert.equal(nodes.get("[data-caption]").textContent, image.src);
+    }
+    dialog.listeners.close();
+    assert.equal(image.src, undefined);
+    assert.equal(image.alt, "");
+    assert.equal(nodes.get("[data-caption]").textContent, "");
+    assert.equal(focus, links[0]);
+}
+""")
+
+    def test_tracker_shares_progress_between_languages_and_works_without_storage(self):
+        self.run_node(r"""
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+const script = readFileSync("docs/site.js", "utf8");
+function load(lang, localStorage) {
+    const boxes = ["mew", "celebi"].map(value => ({value, checked: false}));
+    const note = {}, total = {};
+    const tracker = {
+        querySelectorAll: () => boxes,
+        querySelector: key => key === "[data-total]" ? total : note,
+        addEventListener(type, update) { this[type] = update; },
+    };
+    const document = {
+        documentElement: {lang}, querySelectorAll: () => [],
+        querySelector: key => key === "[data-tracker]" ? tracker : null,
+    };
+    runInNewContext(script, {document, localStorage});
+    return {boxes, note, total, check() { boxes[1].checked = !boxes[1].checked; tracker.change(); }};
+}
+const store = new Map();
+const storage = {getItem: k => store.get(k), setItem: (k,v) => store.set(k,v), removeItem: k => store.delete(k)};
+const en = load("en", storage);
+assert.equal(en.total.textContent, "0 of 2");
+en.check();
+assert.deepEqual([...store.values()], ["celebi"]);
+const de = load("de", storage);
+assert.equal(de.total.textContent, "1 von 2");
+assert.equal(de.boxes[1].checked, true);
+de.check();
+assert.equal(store.size, 0);
+const ephemeral = load("en", undefined);
+ephemeral.check();
+assert.equal(ephemeral.total.textContent, "1 of 2");
+assert.match(ephemeral.note.textContent, /unavailable/);
+""")
 
     def test_hzmp_and_bps_parity_with_python_and_release_validation(self):
         source, target, signed = signed_bps_fixture()
@@ -471,6 +883,11 @@ for (const name of ["dumpSpec", "diagnoseRom", "inspectSave", "saveReport", "bin
 }
 globalThis.fetch = () => assert.fail("unexpected network request");
 for (const api of [hosted, offline]) {
+    for (const de of [true, false]) {
+        const summary = api.saveReport({badges: {}, crc: 0, qualifications: 7}, de);
+        assert.match(summary, /3\/3 Kanto\/Johto, Hoenn, Sinnoh/);
+        assert.doesNotMatch(summary, /\b(Red|Rot|Cynthia|Wallace)\b/i);
+    }
     const listeners = {};
     const input = {addEventListener: (event, fn) => { listeners[event] = fn; }};
     const link = {hidden: true, removeAttribute: key => delete link[key]};
@@ -743,10 +1160,13 @@ class ReleaseKitTests(unittest.TestCase):
             self.assertIn(metadata["patch_sha256"], notes)
             self.assertIn("Public Beta", notes)
             for term in ("New Game", "Continue", "M18.1", "M18.2", "M18.3", "M18.4", "M18.5", "M18.6",
-                         "M17.4", "SourceCopy", "493/493", "211/211", "Career Options", "Expert", "Phione"):
+                         "M17.4", "SourceCopy", "493/493", "211/211", "Career Options", "Expert", "nine Mythicals",
+                         "27 families", f"**{BUILD_LABELS[0]}**", "Play in your emulator", "guide.html#mythicals"):
                 self.assertIn(term, notes)
+            self.assertNotRegex(notes, SPOILER_TERMS)
+            check_project_links(self, notes)
             self.assertIn(OFFLINE_PATCHER_URL, notes)
-            self.assertIn("https://auda29.github.io/pokemon-horizon-world-champion/patcher.html", notes)
+            self.assertIn(SITE + "patcher.html", notes)
             for path in ("docs/multirom-patcher.md", "docs/build-and-release.md",
                          "docs/player-guide.md", "docs/save-compatibility.md", "CREDITS.md"):
                 self.assertIn(f"{release_ci.REPOSITORY}/blob/{TAG}/{path}", notes)

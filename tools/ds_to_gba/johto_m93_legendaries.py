@@ -381,7 +381,7 @@ def install_archived(tree, donor, palette_budget):
     dialogue.text("HorizonM93_WingsAward", "SAGE: The bells ring once more.\nTake this RAINBOW WING.")
     dialogue.text("HorizonM93_RainbowDirections", "Follow the BELLCHIME TRAIL.\nHO-OH awaits atop TIN TOWER.\nWin the Indigo League, then return for the SILVER WING of the WHIRL ISLANDS.")
     dialogue.text("HorizonM93_SilverAward", "SAGE: Indigo Champion, listen.\nCan you hear the sea?\nThe SILVER WING is yours.\nLUGIA awaits at Lv. 70+!")
-    dialogue.text("HorizonM93_WingsDirections", "RAINBOW WING: Climb TIN TOWER\nbeyond the BELLCHIME TRAIL.\nSILVER WING: Surf Route 41.\nUse Whirlpool to reach LUGIA in the WHIRL ISLANDS.")
+    dialogue.text("HorizonM93_WingsDirections", "RAINBOW WING: Climb TIN TOWER\nbeyond the BELLCHIME TRAIL.\nSILVER WING: Surf Route 41.\nUse Whirlpool in the WHIRL ISLANDS.\nLUGIA awaits at Lv. 70+!")
     for wing, task in (("Rainbow", "Restore Goldenrod's Radio Tower."),
                        ("Silver", "Restore the Radio Tower and win the Indigo League.")):
         dialogue.text(f"HorizonM93_{wing}LockedText", f"The {wing.upper()} WING is needed.\n{task}\nSpeak to the Sage north of Ecruteak.")

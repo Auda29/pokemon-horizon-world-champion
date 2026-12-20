@@ -99,7 +99,9 @@ TEST("Horizon rules: M5 regional tiers, badge previews and rematches")
             if (b >= 24)
                 next = min(next, t + 1);
             EXPECT_EQ(HorizonRules_Target(b, q), t);
-            EXPECT_EQ(HorizonRules_OpponentLevel(b, q, HORIZON_OPPONENT_GYM, TRUE, 0), min((b >= 24 ? 72 : 60), next + 3));
+            static const u8 caps[] = {60, 63, 66, 69, 72};
+            u32 cap = caps[b <= 19 ? 0 : min(b - 19, 4)];
+            EXPECT_EQ(HorizonRules_OpponentLevel(b, q, HORIZON_OPPONENT_GYM, TRUE, 0), min(cap, next + 3));
             EXPECT_EQ(HorizonRules_OpponentLevel(b, q, HORIZON_OPPONENT_GYM, FALSE, 0), min(76, t + 3));
             EXPECT_EQ(HorizonRules_OpponentLevel(b, q, HORIZON_OPPONENT_ELITE, FALSE, 0), t + 7);
             EXPECT_EQ(HorizonRules_OpponentLevel(b, q, HORIZON_OPPONENT_CHAMPION, FALSE, 0), min(85, t + 11));

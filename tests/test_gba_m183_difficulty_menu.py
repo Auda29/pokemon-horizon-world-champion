@@ -43,11 +43,12 @@ class Difficulty(unittest.TestCase):
                         if b >= 24:
                             preview = min(preview, t+1)
                         self.assertEqual(self.lib.HorizonRules_Target(b, q), t)
+                        cap = min(72, 60 + 3*max(0, b-19)) + bonus
                         aces = (t, min(76+bonus, t+3), t+7, min(85+bonus, t+11), min(80+bonus, t+15), t+2)
                         for distance in range(4):
                             for role, ace in enumerate(aces):
                                 self.assertEqual(level(b, q, role, 0, distance), ace-distance)
-                            self.assertEqual(level(b, q, 1, 1, distance), min((72 if b >= 24 else 60)+bonus, preview+3)-distance)
+                            self.assertEqual(level(b, q, 1, 1, distance), min(cap, preview+3)-distance)
                         for distance in range(11):
                             self.assertEqual(level(b, q, 6, 0, distance), 90+delta-distance)
                         legendary = self.lib.HorizonRules_LegendaryLevel
@@ -55,6 +56,16 @@ class Difficulty(unittest.TestCase):
                         self.assertEqual(legendary(b, q, 1, 0xffffffff, 0xffffffff), 100)
             self.assertEqual(self.lib.HorizonRules_Target(33, 0), -1)
             self.assertEqual(level(32, 3, 6, 0, 11), -1)
+
+    def test_first_clear_transition(self):
+        for mode, delta in enumerate(DELTAS):
+            self.lib.HorizonSave_SetDifficulty(mode)
+            for q in range(4):
+                levels = [self.lib.HorizonRules_OpponentLevel(b, q, 1, 1, 0) for b in range(19, 26)]
+                self.assertTrue(all(0 <= y-x <= 3 for x, y in zip(levels, levels[1:])), (mode, q, levels))
+                if q == 2:
+                    self.assertEqual(levels, [min(60+max(0, delta), 62+delta)]
+                                     + [base+delta for base in (63, 65, 66, 67, 68, 69)])
 
     def test_world_rosters(self):
         def bracket():

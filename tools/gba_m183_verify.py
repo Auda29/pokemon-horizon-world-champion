@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the M5 career options via controller input on the linked cartridge.
 
-Only the map, trainer command, gift script and badge/party fixtures are staged.
+Only map, trainer command, gift, badge, qualification and party fixtures are staged.
 All preferences are changed through native UI and persisted through FLASH1M.
 """
 
@@ -12,7 +12,7 @@ import struct
 from gba_m3_verify import A, B, DOWN, KANTO, LEFT, RIGHT, START, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
-from gba_m5_verify import EXP_SHARE, EXP_SHARE_OFFSET, FOLLOWER, KEY_ITEMS, MAP_SELECT, MENU_WORLD_MAP
+from gba_m5_verify import EXP_SHARE, EXP_SHARE_OFFSET, FOLLOWER, KEY_ITEMS, LOBBY, MAP_R, MAP_SELECT, MENU_WORLD_MAP
 from gba_m8_verify import picture
 from gba_m9_verify import load_bundle, require
 from gba_m86_verify import cartridge
@@ -63,7 +63,7 @@ def bag(g):
     close(g)
 
 
-def card_and_map(g, shot, out):
+def card_and_map(g, shot, out, *, locked=False):
     g.open_start_action(4)
     g.wait(lambda: g.callback("CB2_TrainerCard"), "Trainer Card", 900)
     g.gba.step(75)
@@ -72,11 +72,21 @@ def card_and_map(g, shot, out):
     g.wait(lambda: g.task(task) is not None, "flip", 120)
     g.wait(lambda: g.task(task) is None, "back", 300)
     g.gba.step(25)
+    if locked:
+        picture(shot, out, "trainer-card-locked")
+        close(g)
+        return
     for name in ("trainer-card", "world-map"):
         if name == "world-map":
             g.open_start_action(MENU_WORLD_MAP)
             g.wait(lambda: g.callback("CB2_WorldMap"), name, 900)
             g.gba.step(60)
+            # The Hall save resumes in the Stadium lobby. From Pallet, cycle
+            # Kanto -> Hoenn -> Sinnoh -> World Stadium for the gallery.
+            if not g.map_is(LOBBY):
+                for _ in range(3):
+                    g.gba.press(MAP_R, 12)
+            require(g.read("sWorldMapLandmark", 8) == 5, "World Stadium selection")
         key = MAP_SELECT if name == "trainer-card" else START
         normal = picture(shot, out, name)
         g.gba.press(key, 15)
@@ -98,6 +108,7 @@ def check_battles(g, shot, out):
         require(g.record()[OPTIONS] == mode, name)
         picture(shot, out, "options-"+name)
         close(g)
+        restore_mode = checkpoint(g, slot=2)
         party = trainer_fixture(g, g.maps, lambda: None)(CALVIN, 4)
         require(party[-1][1] == expected, (name, party))
         g.wait(lambda: g.read("gBattlerControllerFuncs") & ~1 in g.symbols["battle_action_handlers"],
@@ -106,6 +117,13 @@ def check_battles(g, shot, out):
         flags, = struct.unpack("<Q", g.gba.read(g.read("gAiThinkingStruct") + 20 + 8, 8))
         require(flags & 7 == (7 if mode == 3 else 1), (name, hex(flags)))
         print("PASS", name, "trainer level", expected, "AI", hex(flags), flush=True)
+        # Restore the native menu choice with the final Sinnoh badge unearned.
+        fight = trainer_fixture(g, g.maps, restore_mode)
+        levels = [fight(1911, b, qualifications=2)[-1][1] for b in range(19, 25)]
+        delta = expected-21
+        require(levels == [min(60+max(delta, 0), 62+delta)] + [t+delta for t in (63, 65, 66, 67, 68)],
+                (name, "Volkner first clears", levels))
+        print("PASS", name, "Volkner 19–24 badges, two seals", levels, flush=True)
     reset()
 
 
@@ -135,6 +153,7 @@ def main():
         g.gba.press(MAP_SELECT, 12)
         close(g)
         print("PASS difficulty cycle and locked Share", flush=True)
+        card_and_map(g, shot, out, locked=True)
         check_battles(g, shot, out)
         gifts = receipt["conversion"]["m5_world"]["m161"]["gifts"]
         run_label(g, next(row["script"] for row in gifts if row["item"] == "EXP_SHARE"))
@@ -174,6 +193,10 @@ def main():
         g.gba.step(60)
         require(g.record()[OPTIONS] == HIDDEN | 3 and g.record()[EXP_SHARE_OFFSET] == 1
                 and not g.follower(), "cold Continue options")
+        # Match the gallery's completed badge case, with the Stadium open.
+        for region in range(4):
+            g.grant_campaign_badges(region, 8)
+        g.set_qualifications(7)
         card_and_map(g, shot, out)
         options(g)
         for key in (DOWN, DOWN, RIGHT):

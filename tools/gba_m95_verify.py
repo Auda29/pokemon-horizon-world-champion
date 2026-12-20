@@ -160,71 +160,60 @@ def audit_bgm(maps, ids, music, checks):
     songs = bgm.song_ids((upstream / "include/constants/songs.h").read_text()) | bgm.SONGS
     names = linked_header_names(maps)
     pinned = {}
-    added = set()
-    if "HorizonM163_League" in ids:
-        from ds_to_gba import department_stores_m5 as stores
-        for offset, room in enumerate(stores.NEW):
-            header = names[0x4E46 + offset]
-            require(header == stores.header(room), "Unexpected Goldenrod floor")
-            added.add(header)
-            pinned[stores.map_id(room)] = (header, "MUS_POKE_MART", songs["MUS_POKE_MART"])
-    if "HorizonM166_Kurt" in ids:
-        from ds_to_gba import interiors_m166 as rooms
-        for outside, _, room, _ in rooms.DOORS:
-            johto = room in rooms.JOHTO
-            key = rooms.map_id(room) if johto else sinnoh_map(room)
-            header = names[rooms.IDS[key]]
-            require(header == ("Johto_" if johto else "Sinnoh_") + room, key+" header")
-            added.add(header)
-            if room in rooms.CABINS:
-                track = "MUS_RG_SS_ANNE"
-            elif room == rooms.TUNNEL:
-                track = "MUS_MT_PYRE"
-            else:
-                track = bgm.track_for(*outside.split("_", 1))
-            pinned[key] = (header, track, songs[track])
-    if "HorizonM186_Kurt" in ids:
-        from ds_to_gba import mythicals_m186 as myths
-        for room, track in ((myths.FOREST, "MUS_MT_PYRE"), (myths.FLOWERS, "MUS_VERDANTURF"),
-                            (myths.HALL, "MUS_HORIZON_HALL_OF_ORIGIN")):
-            key = sinnoh_map(room)
-            header = names[myths.IDS[key]]
-            require(header == "Sinnoh_" + room, key+" header")
-            added.add(header)
-            pinned[key] = (header, track, songs[track])
+    # The receipt is written after the department store, cabins, tunnels
+    # and mythical maps. Every linked regional header has exactly one row.
     for region, count in bgm.REGIONAL_TOTALS.items():
         rows = music[region]["maps"]
-        require(set(rows) == {n for n in names.values() if n.startswith(region + "_")} - added and len(rows) == count,
+        require(set(rows) == {n for n in names.values() if n.startswith(region + "_")} and len(rows) == count,
                 f"{region} BGM does not cover its linked map roster")
         frequencies = Counter()
+        nights = Counter()
         for name, row in rows.items():
             track = bgm.track_for(region, name.split("_", 1)[1])
-            require(row["song"] == track and track not in bgm.DEFAULTS, f"{name}: default or incorrect theme")
+            require(row["song"] == track and track in bgm.SONGS, f"{name}: default or incorrect theme")
             frequencies[track] += 1
-            pinned[row["map"]] = (name, track, row["song_id"])
-        require(frequencies == music[region]["tracks"] and len(frequencies) >= 40, f"{region} BGM diversity")
-        add(checks, f"{region} has {len(frequencies)} curated tracks across {count} maps", tracks=dict(frequencies))
+            night = track + "_NIGHT"
+            if night in bgm.SONGS:
+                require(row.get("night_song") == night and row.get("night_song_id") == songs[night],
+                        f"{name}: wrong night arrangement")
+                nights[night] += 1
+            else:
+                require("night_song" not in row and "night_song_id" not in row, f"{name}: unexpected night override")
+            require(row["map"] not in pinned, f'{name}: duplicate map symbol')
+            pinned[row["map"]] = (name, row)
+        expected = (33, 0, 0) if region == "Johto" else (48, 25, 238)
+        require(frequencies == music[region]["tracks"] and
+                (len(frequencies), len(nights), sum(nights.values())) == expected, f"{region} BGM diversity")
+        add(checks, f"{region} has {len(frequencies)} day and {len(nights)} night tracks across {count} maps",
+            tracks=dict(frequencies), night_tracks=dict(nights))
     route = music["route28"]
-    pinned[route["map"]] = (bgm.ROUTE28[0], route["song"], route["song_id"])
+    pinned[route["map"]] = (bgm.ROUTE28[0], route)
     require(route["song"] == bgm.ROUTE28[1], "Route 28 has the wrong theme")
+    for name, (header, row) in pinned.items():
+        require(names[maps.ids[name]] == header, f"{name}: wrong map ID")
+        for prefix, offset in (("", 16), ("night_", 22)):
+            track = row.get(prefix+"song", "MUS_NONE")
+            number = row.get(prefix+"song_id", 0xFFFF)
+            actual, = read(maps.rom, "<H", maps.header(name) + offset)
+            require(actual == number == songs[track], f"{name}: wrong {prefix}song in map header")
+            if track == "MUS_NONE":
+                continue
+            song, player, reserved = read(maps.rom, "<IHH", ids["gSongTable"] + number * 8)
+            parts, bank = read(maps.rom, "<B3xI", song)
+            require(player == reserved == 0 and song == ids[track.lower()] and 1 <= parts <= 10
+                    and bank == ids["voicegroup_horizon_gm"], f"{name}: {track} BGM slot or voicegroup")
+    add(checks, f"All {len(pinned)-1} regional headers and Route 28 reference the native regional bank")
+    # Water routes use their genuine land themes until the avatar mounts Surf.
     surf_table = ids["sTileBitAttributes"] - ROM_START
     surf_counts = {}
-    for name, (header, track, number) in pinned.items():
-        packed = maps.ids[name]
-        require(names[packed] == header and songs[track] == number, f"{name}: wrong song symbol or map ID")
-        actual, = read(maps.rom, "<H", maps.header(name) + 16)
-        song, player, _ = read(maps.rom, "<IHH", ids["gSongTable"] + number * 8)
-        require(actual == number and player == 0 and song == ids[track.lower()],
-                f"{name}: {track} did not link to its existing BGM slot")
-        if actual == songs["MUS_RG_SURF"]:
-            _, _, cells, primary, secondary, _ = maps.grid(packed)
-            behaviors = primary + secondary
-            surf_counts[name] = sum(not cell & 0xC00 and
-                                    bool(maps.rom[surf_table + behaviors[cell & 0x3FF]] & 2) for cell in cells)
-            require(surf_counts[name] > 0, f"{name}: MUS_RG_SURF on a map without surfable terrain")
-    add(checks, f"All {len(pinned)-1} regional headers and Route 28 reference existing song-table entries")
-    require(surf_counts, "No linked regional map uses MUS_RG_SURF")
-    add(checks, f"All {len(surf_counts)} regional Surf themes have surfable terrain", surf_tiles=surf_counts)
+    for name in ("MAP_JOHTO_ROUTE40", "MAP_JOHTO_ROUTE41", "MAP_SINNOH_ROUTE_218", "MAP_SINNOH_ROUTE219",
+                 "MAP_SINNOH_ROUTE_220", "MAP_SINNOH_ROUTE_221", "MAP_SINNOH_ROUTE_223"):
+        _, _, cells, primary, secondary, _ = maps.grid(maps.ids[name])
+        behaviors = primary + secondary
+        surf_counts[name] = sum(not cell & 0xC00 and
+                                bool(maps.rom[surf_table + behaviors[cell & 0x3FF]] & 2) for cell in cells)
+        require(surf_counts[name] > 0, f"{name}: no surfable terrain")
+    add(checks, f"All {len(surf_counts)} regional water routes have surfable terrain", surf_tiles=surf_counts)
     return pinned
 
 
@@ -330,7 +319,9 @@ def open_floor(maps, name, *, near=None):
 
 
 def hear(game, maps, music, name):
-    _, track, number = music[name]
+    _, row = music[name]
+    prefix = "night_" if game.read("gTimeOfDay", 8) == 3 and "night_song" in row else ""
+    track, number = row[prefix+"song"], row[prefix+"song_id"]
     song_address, = read(maps.rom, "<I", game.symbols["gSongTable"]+number*8)
     game.wait(lambda: game.map_is(name) and game.field_control() and no_fade(game)
               and game.read("sCurrentMapMusic", 16) == number
@@ -759,7 +750,8 @@ def verify(args, checks):
         add(checks, f"{version} linked map and HZSV map IDs preserved")
     audit_placeholders(maps.rom, maps.elf, ids, checks, world)
     checks.extend(verify_gold_master_warp_collision(rom, maps.elf, maps.groups, world))
-    add(checks, "All 1,338 map slots, 3,827 warp records and map flag owners match the pinned topology",
+    slots, warps = world_totals(ids)
+    add(checks, f"All {slots:,} map slots, {warps:,} warp records and map flag owners match the pinned topology",
         flag_collisions=0, topology_sha256=expected_topology(ids))
     music = audit_bgm(maps, ids, world["regional_bgm"], checks)
     audit_encounters(maps, ids, world, headers, checks)

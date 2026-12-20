@@ -28,6 +28,8 @@ def audit(ids, maps):
     warning = dialogue_bytes("Lv. ") + encoded("70") + b"\x2e"
     for label, fragments in {
         "HorizonM93_SilverAward": ("LUGIA", warning),
+        "HorizonM93_WingsDirections": ("SILVER WING", "LUGIA", warning),
+        "HorizonM186_MeteorText": ("Birth Island", "DEOXYS", warning),
         "HorizonKanto_Text_CaveGuard": ("MEWTWO", warning),
         "HorizonKanto_Text_CaveGuardOpen": ("MEWTWO", warning),
         "HorizonWorld_RulesText": ("held items", "status", "hazards", "switching"),

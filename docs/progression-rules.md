@@ -30,12 +30,21 @@ Use the normal in-game Save command to keep it. The base curve above and
 the examples below describe **Normal**, including saves from alpha-2.2.0
 and earlier.
 
-| Mode | Effective T | New Gym cap at 0–23 / 24+ badges | Rematch cap | Champion cap | Red cap | World Stadium |
+| Mode | Effective T | New Gym cap in beta-3.0.0 at 0–23 / 24+ badges | Rematch cap | Champion cap | Red cap | World Stadium |
 | --- | --- | --- | --- | --- | --- | --- |
 | Story | base − 3 | 60 / 72 | 76 | 85 | 80 | 77–87 |
 | Normal | base | 60 / 72 | 76 | 85 | 80 | 80–90 |
 | Hard | base + 4 | 64 / 76 | 80 | 89 | 84 | 84–94 |
 | Expert | base + 8 | 68 / 80 | 84 | 93 | 88 | 88–98 |
+
+In the **development build**, count badges already held before previewing the next Gym. At 20–24 badges, the first-clear cap rises by three levels per badge until it reaches the upper limit at 23. The next ace can be below that limit. With two seals on Normal, for example, the ace rises from Lv. 60 at 19 badges to Lv. 68 at 24.
+
+| Badges held | 19 | 20 | 21 | 22 | 23 | 24 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Story and Normal cap | 60 | 63 | 66 | 69 | 72 | 72 |
+| Hard cap | 64 | 67 | 70 | 73 | 76 | 76 |
+| Expert cap | 68 | 71 | 74 | 77 | 80 | 80 |
+| Normal ace with two seals | 60 | 63 | 65 | 66 | 67 | 68 |
 
 Apply the modifier after qualifications and clamp T to 5–100. A first Gym
 battle previews the next badge before applying that modifier. Support offsets
@@ -84,7 +93,7 @@ member can attack.
 | Role | Ace level before support offsets |
 | --- | --- |
 | Regular trainer | T |
-| Gym Leader, badge not yet owned | `min(60, T(b+1,q)+3)` below 24 badges, then `min(72, T(b,q)+4)` |
+| Gym Leader, badge not yet owned | `min(cap, T(b+1,q)+3)` below 24 badges, then `min(cap, T(b,q)+4)` using the [first-clear cap](#difficulty) |
 | Gym rematch, badge already owned | `min(76, T(b,q)+3)` |
 | Elite Four | T+7 |
 | Regional Champion | `min(85,T+11)` |

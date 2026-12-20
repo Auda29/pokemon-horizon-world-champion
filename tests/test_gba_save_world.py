@@ -109,6 +109,18 @@ class GbaSaveWorldTests(unittest.TestCase):
         seal_record(data)
         self.assertEqual(self.validate(data), -5)
 
+    def test_unknown_versions_use_both_bytes_and_require_a_valid_envelope(self) -> None:
+        for version in (0, 1, 2, 4, 0x103, 0xffff):
+            with self.subTest(version=version):
+                data = self.init_record()
+                struct.pack_into("<H", data, 4, version)
+                data[12] = 255  # Unknown payloads must not be interpreted as version 3.
+                self.assertEqual(self.validate(data), -4)
+                seal_record(data)
+                self.assertEqual(self.validate(data), -2)
+                data[-1] ^= 1
+                self.assertEqual(self.validate(data), -4)
+
     def test_sealed_v2_envelope_is_protected(self) -> None:
         legacy = self.init_record()[:512]
         struct.pack_into("<HH", legacy, 4, 2, len(legacy))

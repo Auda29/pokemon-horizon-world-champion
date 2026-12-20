@@ -240,8 +240,8 @@ class LinkedVisualCohesionTest(unittest.TestCase):
                 old = popup.load_rom_grid(rom, groups, packed)
                 new = popup.load_rom_grid(self.rom, self.groups, packed)
                 self.assertEqual(old[:2], new[:2])
-                # The M5.6 reference predates M8.4 residents and M9.7's
-                # relocation of the two guards blocking the gatehouse lanes.
+                # The M5.6 reference predates the M8.4 residents, M9.7
+                # gatehouse guard moves and M18.6 Canalave courier.
                 actors = old[6]
                 if "johto_living" in world_receipt:
                     if map_name in report["cable_clubs"]:
@@ -253,6 +253,12 @@ class LinkedVisualCohesionTest(unittest.TestCase):
                 if "consistency" in world_receipt and map_name == "MAP_JOHTO_VICTORY_ROAD_GATEHOUSE":
                     self.assertEqual(actors, {(9, 14), (7, 7), (14, 7)})
                     actors = {(9, 14), (9, 6), (12, 6)}
+                if "m186" in world_receipt and map_name == "MAP_SINNOH_CANALAVE_HARBOR":
+                    self.assertEqual(actors, {(10, 9), (9, 10)})
+                    self.assertEqual(world_receipt["m186"]["actors"]["Courier"], {
+                        "local_id": 3, "map": map_name, "position": [14, 6], "script": "HorizonM186_Courier",
+                    })
+                    actors = actors | {(14, 6)}
                 self.assertEqual((old[5], actors, *old[7:]), new[5:])
                 self.assertNotEqual(old[2], new[2])
                 self.assertEqual(warp_events(rom, groups, packed),

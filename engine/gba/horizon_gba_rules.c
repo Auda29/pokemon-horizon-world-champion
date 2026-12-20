@@ -129,6 +129,9 @@ u32 HorizonRules_OpponentLevel(u32 badges, u32 qualifications, u32 role, bool8 p
      || distanceFromAce > (role == HORIZON_OPPONENT_WORLD ? 10 : 3))
         return HORIZON_RULES_INVALID;
 #ifdef HORIZON_M5_WORLD
+    // Use badges already earned, before previewing the next target. Ease
+    // the first-clear ceiling up by three per badge from 20 through 23.
+    u32 gymCap = badges < 20 ? 60 : badges >= 23 ? 72 : 60 + (badges - 19) * 3;
     bool8 lateGym = badges >= 24;
     if (role == HORIZON_OPPONENT_GYM && prospective && !lateGym)
 #else
@@ -142,7 +145,7 @@ u32 HorizonRules_OpponentLevel(u32 badges, u32 qualifications, u32 role, bool8 p
     case HORIZON_OPPONENT_GYM:
 #ifdef HORIZON_M5_WORLD
         {
-            u32 cap = AdjustLevel(!prospective ? 76 : lateGym ? 72 : 60, 1);
+            u32 cap = AdjustLevel(prospective ? gymCap : 76, 1);
             // Preview only one level across late two-level badge jumps.
             if (prospective && lateGym && badges < 32)
                 level++;
@@ -425,7 +428,7 @@ const struct HorizonTrainerTeam *HorizonRules_GetTrainerTeam(u16 trainerId)
 }
 
 #ifdef HORIZON_M5_WORLD
-static bool8 IsSilver(u16 trainerId)
+bool8 HorizonRules_IsSilver(u16 trainerId)
 {
     return trainerId == TRAINER_SILVER
         || trainerId == TRAINER_HORIZON_KANTO_SILVER_CAPE
@@ -470,7 +473,7 @@ u8 HorizonRules_ScaleTrainerLevel(u16 trainerId, u8 partyIdx, u8 partySize)
     {
         role = HORIZON_OPPONENT_CHAMPION;
     }
-    else if (IsSilver(trainerId) || IsHoennRival(trainerId)
+    else if (HorizonRules_IsSilver(trainerId) || IsHoennRival(trainerId)
           || trainerId == TRAINER_HORIZON_BARRY || trainerId == TRAINER_HORIZON_KANTO_MENTOR)
     {
         role = HORIZON_OPPONENT_BOSS;
@@ -579,7 +582,7 @@ void HorizonRules_PrepareTrainerMon(struct TrainerMon *mon, u16 trainerId, u8 pa
         mon->gender = TRAINER_MON_RANDOM_GENDER;
         dex = 0; // Use the same scaled level evolution as Silver below.
     }
-    if (IsSilver(trainerId) && partyIdx + 1 == partySize)
+    if (HorizonRules_IsSilver(trainerId) && partyIdx + 1 == partySize)
     {
         u16 starter = HorizonSave_GetStartRegion() == HORIZON_REGION_JOHTO
             ? HorizonM2b_Counterstarter() : HorizonKanto_SilverCounterstarter();
@@ -757,7 +760,7 @@ static void AddBossMove(struct Pokemon *mon, enum Move move, u8 *protectedSlots)
 void HorizonRules_FinishBossMoves(struct Pokemon *mon, u16 trainerId, bool8 ace)
 {
     const struct HorizonTrainerRoster *roster = GetRosterForTrainer(trainerId);
-    if (!roster && !IsSilver(trainerId) && trainerId != TRAINER_HORIZON_BARRY
+    if (!roster && !HorizonRules_IsSilver(trainerId) && trainerId != TRAINER_HORIZON_BARRY
         && trainerId != TRAINER_HORIZON_KANTO_MENTOR && !IsHoennRival(trainerId))
     {
         switch (GetTrainerClassFromId(trainerId))

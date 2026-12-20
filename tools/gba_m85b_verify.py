@@ -8,6 +8,7 @@ import shutil
 import struct
 import tempfile
 
+from ds_to_gba.pokedex_m164 import LABS
 from ds_to_gba.sinnoh_campaign import DW, EVENTS, LEAGUE
 from ds_to_gba.sinnoh_gyms import BARRY, GYMS, PREFIX
 from ds_to_gba.sinnoh_story import GIFTS
@@ -20,14 +21,14 @@ from gba_m4_sinnoh_gyms_verify import set_slot, won
 from gba_m4_sinnoh_verify import d022_inventory
 from gba_m5_verify import (
     EXTRA, PROFESSORS, REGIONAL_CHAMPION_INTROS, SPEAR_PILLAR, add, assert_hall_caption,
-    approach_gym_trainer, live_object, morti_gym_interact, morti_gym_walk, morti_sinnoh_actor,
-    open_game, release, require, train, trainer_table_count,
+    approach_gym_trainer, enter_canalave_gym, live_object, morti_gym_interact, morti_gym_walk, morti_sinnoh_actor,
+    linked_world_totals, open_game, release, require, train, trainer_table_count,
 )
 from gba_m56_playtest import _elf_symbols, _read_flag, _set_hzsv_field_actions, parse_all_elf_map_symbols
 from gba_m83_verify import GLYPHS, ROM_START, position_for
 from gba_m83b_verify import StoryGame
-from gba_m84_verify import linked_pickup_counts, set_flags
-from gba_m84b_verify import career_tier
+from gba_m84_verify import linked_pickup_counts, palette_updates, set_flags
+from gba_m84b_verify import battle_score, career_tier
 from gba_m85_verify import LinkedMaps, audit_text, linked_text, palette_count
 from gba_m8_verify import SYMBOLS, capture_pages, object_gfx, picture
 from gba_save_restart_test import Game, HZSV_OFFSET, elf_symbols
@@ -115,6 +116,14 @@ def audit(rom, elf, ids, receipt, checks):
             and measured["hzsv_v3_bytes"] == 1024, "Linked ROM or SaveBlock1 budget changed")
     add(checks, "Linked ROM and SaveBlock1 hardware budgets", **measured)
 
+    if "m165" in world:
+        # The lit pads in M16.5 replaced doors after the living-world census.
+        from ds_to_gba.sinnoh_gyms_m5 import LAMP_TEXT
+        lamp = "HorizonSinnoh_Lamp0Text"
+        rows = linked_text(rom, ids, lamp)
+        require(" ".join("".join(GLYPHS[c] for c in row) for row in rows)
+                == LAMP_TEXT[0].replace("above one door.", "on one pad."), "Hearthome lamp directions")
+        living = living | {"legacy_widths": living["legacy_widths"] | {lamp: 178}}
     audit_text(rom, ids, living, checks)
     # Audit every Sinnoh script text symbol as well as the map and opening
     # dialogues identified by M8.5a, including local assembler labels.
@@ -144,9 +153,10 @@ def audit(rom, elf, ids, receipt, checks):
                    if 0x1000 <= r["flag_id"] < 0x14C0]
         require(len(virtual) == len(set(virtual)) == 794 and all(map_flags[f] == 1 for f in virtual)
                 and not map_flags[0x10FF] and SUMMIT_HIDE_FLAG not in virtual, "M15 item flag collision")
+    require(count == linked_world_totals(world)[0], "Sinnoh campaign map roster differs from the receipt")
     require(not map_flags[SUMMIT_HIDE_FLAG], "The summit hide flag aliases a linked map event")
     add(checks, "Spear Pillar's temporary hide flag is unused by every linked map template", maps=count)
-    latest = world.get("m163", {}).get("palettes", {}) | world.get("m164", {}).get("palettes", {})
+    latest = palette_updates(world)
     palettes = {k: latest.get(k, v) for k, v in living["obj_palettes"].items()}
     require(len(palettes) == 355, "Expected the complete Sinnoh map palette census")
     for name, staged in palettes.items():
@@ -156,11 +166,20 @@ def audit(rom, elf, ids, receipt, checks):
         if phase not in world:
             continue
         expanded = {k: latest.get(k, v) for k, v in world[phase]["obj_palettes"].items()}
-        require(len(expanded.keys() - palettes.keys()) == size and count == (1338 if "m163" in world else 1331 if "sinnoh_m94b" in world else 1291),
+        require(len(expanded.keys() - palettes.keys()) == size,
                 "Incomplete Sinnoh expansion palette census")
         for name, staged in expanded.items():
             require(palette_count(rom, ids, maps.rows(name)[0]) == staged <= 14, f"{name}: OBJ palette mismatch")
         palettes = palettes | expanded
+    for phase, size in (("m166", 3), ("m186", 3)):
+        if phase not in world:
+            continue
+        additions = {k: latest[k] for k in world[phase]["palettes"]
+                     if k.startswith("MAP_SINNOH_") and k not in palettes}
+        require(len(additions) == size, f"Incomplete {phase} palette census")
+        for name, staged in additions.items():
+            require(palette_count(rom, ids, maps.rows(name)[0]) == staged <= 14, f"{name}: OBJ palette mismatch")
+        palettes.update(additions)
     cuts = story["scene_obj_palettes"]
     require(cuts and cuts.keys() <= palettes.keys() and max(cuts.values()) <= 14,
             "Sinnoh scene palettes exceed 14")
@@ -307,7 +326,7 @@ def gym_introduction(game, shot, out, actors, checks, name, bit):
     add(checks, f"Native {name} meeting records its own Sinnoh story receipt", receipt=bit)
 
 
-def solve_gym(game, room, badge, gym_actors, shot, out):
+def solve_gym(game, room, badge, gym_actors, shot, out, conversion):
     if badge in (0, 1):
         game.warp(room, 6, 13 if badge == 0 else 17)
         prefix, count, first_id = ("TerraceTrainer", 2, 1970) if badge == 0 else ("ClockTrainer", 3, 1967)
@@ -342,7 +361,7 @@ def solve_gym(game, room, badge, gym_actors, shot, out):
             if game.tile() != (x, 9):
                 morti_gym_walk(game, (x, 9))
     elif badge == 5:
-        game.warp(room, 17, 21)
+        enter_canalave_gym(game, conversion)
     elif badge == 6:
         game.warp(room, 8, 24)
         for i, x in enumerate((6, 10)):
@@ -365,19 +384,20 @@ def solve_gym(game, room, badge, gym_actors, shot, out):
                 game.wait(lambda: game.map_is(rooms[i + 1]) and game.field_control(), "next gear room", 1800)
 
 
-def gym(game, shot, out, actors, checks, badge):
+def gym(game, shot, out, actors, checks, badge, conversion):
     name, _, _, tm, _, _ = GYMS[badge]
     suffix = "Leader" + name
     entry = actors[suffix]
     file = name.lower()
     before = game.badges()[SINNOH]
-    solve_gym(game, entry["map"], badge, actors, shot, out)
+    solve_gym(game, entry["map"], badge, actors, shot, out, conversion)
     morti_gym_walk(game, LEADER_APPROACH[badge])
     game.face_for_step(UP)
     game.prepare()
     game.page(shot, out, file + "-gym-intro", suffix + "Intro", key=A)
     game.speaker(entry)
     game.start_trainer(shot, out, file + "-gym", 1904 + badge)
+    battle_score(game, checks, name, "SINNOH_GYM")
     game.badge_fanfare(suffix + "Badge")
     game.page(shot, out, file + "-badge-fanfare", suffix + "Badge")
     game.page(shot, out, file + "-tm", suffix + "TM", key=A)
@@ -442,6 +462,7 @@ def barry(game, shot, out, entry, checks, stage):
     game.page(shot, out, file + "-intro", name + "Intro", key=A)
     game.speaker(entry)
     game.start_trainer(shot, out, file, trainer, portrait=True)
+    battle_score(game, checks, name, "SINNOH_RIVAL")
     game.page(shot, out, file + "-reflection", name + "Done", key=A, frames=24000)
     game.battle_win(name)
     require(won(game, trainer - 1903), f"{name}: career defeat bit missing")
@@ -606,6 +627,19 @@ def rowan_revisit(game, shot, out, actor, checks, title, greeting):
     game.campaign_actor(actor)
     game.gba.press(A)
     game.wait(lambda: game.task("Task_DrawFieldMessage") is not None, "Rowan's first lab dialogue", 1800)
+    if game.flag(SINNOH, 203) and "HorizonM164_TurtwigText" in game.symbols:
+        # After graduation the two remaining starters are offered first.
+        # Decline both with B to reach Rowan's title-specific dialogue.
+        choice = int(game.flag(SINNOH, 229)) + 2 * int(game.flag(SINNOH, 230))
+        require(1 <= choice <= 3, "Missing original Sinnoh starter")
+        for index, name in enumerate(LABS[SINNOH][2], 1):
+            if index == choice:
+                continue
+            prompt = "HorizonM164_" + name + "Text"
+            require(game.literal_message_is(prompt), f"Missing Rowan starter offer: {name}")
+            game.yes(name, accept=False, advance=True)
+            game.wait(lambda: game.task("Task_DrawFieldMessage") is not None, "Rowan follow-up", 1800)
+        add(checks, "Declining both of Rowan's graduate starters returns to the Champion greeting")
     require(game.literal_message_is(greeting), f"Rowan did not greet the {title} Champion before his debrief follow-up")
     capture_pages(game, shot, out, f"rowan-{title}-champion-post-debrief-greeting", greeting)
     game.speaker(actor)
@@ -751,6 +785,7 @@ def league(game, shot, out, campaign, checks):
         game.page(shot, out, "league-" + name.lower() + "-intro", suffix + "Intro", key=A)
         game.speaker(actor)
         game.start_trainer(shot, out, "league-" + name.lower(), 1912 + index)
+        battle_score(game, checks, name, "CYNTHIA" if name == "Cynthia" else "SINNOH_ELITE")
         game.page(shot, out, "league-" + name.lower() + "-reflection", suffix + "Won", key=A, frames=26000)
         game.battle_win(name)
         require(game.save_variable(0x40DC) == (0x8105 if name == "Cynthia" else 0x101 + index),
@@ -783,7 +818,7 @@ def play_campaign(private, ids, out, conversion, campaign, gyms, gifts):
         event(game, shot, out, campaign, world, checks, name, visible=visible)
 
     def leader(badge):
-        gym(game, shot, out, gyms, checks, badge)
+        gym(game, shot, out, gyms, checks, badge, conversion)
 
     def duel(stage):
         barry(game, shot, out, gyms["Barry" + BARRY[stage][0]], checks, stage)
@@ -977,9 +1012,12 @@ def main():
     for actor in world["sinnoh_parity"]["actors"]:
         if actor.get("id") in range(1967, 1972):
             needed.update((actor["script"], actor["script"]+"_Intro"))
+    if "m164" in world:
+        needed.update("HorizonM164_" + name + "Text" for name in LABS[SINNOH][2])
     if b"HorizonM97_RowanLeagueText\0" in elf:
         needed.update({"HorizonM97_RowanLeagueText", "HorizonM97_RowanBeaconText"})
     ids = symbols(rom) | elf_symbols(elf, needed) | parse_all_elf_map_symbols(elf) | world["maps"]
+    ids.update({cue.upper(): row["id"] for cue, row in world.get("regional_music", {}).items()})
     checks = []
     maps = audit(rom.read_bytes(), elf, ids, receipt, checks)
     if not args.audit_only:
