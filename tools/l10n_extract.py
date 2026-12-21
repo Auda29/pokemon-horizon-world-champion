@@ -172,6 +172,8 @@ class ExtractedSpan:
     token_spans: list[tuple[str, int, int, str]] = dataclass_field(default_factory=list)
     # Trailing ASM '@' comments captured on .string lines so l10n_apply preserves them.
     trailing_comments: list[str] = dataclass_field(default_factory=list)
+    # Ordered active ASM .string line spans: (start, end, indent, trailing_comment).
+    line_spans: list[tuple[int, int, str, str]] = dataclass_field(default_factory=list)
 
     def to_catalog_entry(self) -> dict:
         out: dict = {
@@ -426,6 +428,11 @@ def load_pp_defines(tree: Path, lang: str = "en") -> tuple[dict[str, int], set[s
         "HORIZON_M4_KANTO_MAPS": 1,
         "HORIZON_M4_SINNOH_FOUNDATION": 1,
         "HORIZON_M5_WORLD": 1,
+        "HorizonM3Enabled": 1,
+        "HorizonM4Enabled": 1,
+        "HorizonM5Enabled": 1,
+        "BUGFIX": 1,
+        "UBFIX": 1,
         "EMERALD": 1,
         "IS_FRLG": 0,
         "MODERN": 1,
@@ -556,6 +563,18 @@ def load_pp_defines(tree: Path, lang: str = "en") -> tuple[dict[str, int], set[s
             if not changed:
                 break
 
+    # Parse active GAS .set / .equ flags (e.g. HorizonM3Enabled/M4Enabled/M5Enabled) from data/event_scripts.s.
+    event_scripts = tree / "data/event_scripts.s"
+    if event_scripts.is_file():
+        set_re = re.compile(r"^\s*\.(?:set|equ)\s+([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([^@\r\n]+)")
+        for line in event_scripts.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = set_re.match(line)
+            if not m:
+                continue
+            val = _eval_pp_expr(m.group(2).strip(), defines, known_undefined)
+            if val is not None:
+                defines[m.group(1)] = val
+
     # Apply target language defines last so they always win.
     if lang == "de":
         defines["HORIZON_LANG_DE"] = 1
@@ -623,10 +642,179 @@ def _read_pp_directive(text: str, start: int) -> tuple[str, int]:
     return "".join(parts).strip(), pos
 
 
+def _scan_macro_def_fields(
+    text: str,
+    start: int,
+    end: int,
+    macro_name: str,
+    known_c_string_macros: dict[str, str],
+) -> list[dict]:
+    """Scan a #define struct-template body for designated field string macros with exact source offsets."""
+    results: list[dict] = []
+    pos = start
+    paren_depth = 0
+    current_field = ""
+
+    def _skip_ws_and_cont(p: int) -> int:
+        while p < end:
+            if text[p] in " \t\r\n":
+                p += 1
+            elif text[p] == "\\":
+                q = p + 1
+                while q < end and text[q] in " \t":
+                    q += 1
+                if q < end and text[q] == "\r":
+                    q += 1
+                if q < end and text[q] == "\n":
+                    p = q + 1
+                else:
+                    break
+            elif text[p] == "/" and p + 1 < end and text[p + 1] == "/":
+                nl = text.find("\n", p + 2, end)
+                p = end if nl == -1 else nl + 1
+            elif text[p] == "/" and p + 1 < end and text[p + 1] == "*":
+                close = text.find("*/", p + 2, end)
+                p = end if close == -1 else close + 2
+            else:
+                break
+        return p
+
+    while pos < end:
+        pos = _skip_ws_and_cont(pos)
+        if pos >= end:
+            break
+        ch = text[pos]
+
+        if ch == '"':
+            pos += 1
+            while pos < end:
+                if text[pos] == "\\":
+                    pos += 2
+                elif text[pos] == '"':
+                    pos += 1
+                    break
+                else:
+                    pos += 1
+            continue
+
+        if ch == "'":
+            pos += 1
+            while pos < end:
+                if text[pos] == "\\":
+                    pos += 2
+                elif text[pos] == "'":
+                    pos += 1
+                    break
+                else:
+                    pos += 1
+            continue
+
+        if ch == "(":
+            paren_depth += 1
+            pos += 1
+            continue
+
+        if ch == ")":
+            paren_depth = max(0, paren_depth - 1)
+            pos += 1
+            continue
+
+        if ch == "," or ch == ";":
+            if paren_depth == 0:
+                current_field = ""
+            pos += 1
+            continue
+
+        # Designated struct field: .field =
+        if ch == "." and pos + 1 < end and (text[pos + 1].isalpha() or text[pos + 1] == "_"):
+            j = pos + 1
+            while j < end and (text[j].isalnum() or text[j] == "_"):
+                j += 1
+            after = text[_skip_ws_and_cont(j):min(end, _skip_ws_and_cont(j) + 4)]
+            if after.startswith("="):
+                current_field = text[pos + 1:j]
+            pos = j
+            continue
+
+        if ch.isalpha() or ch == "_":
+            j = pos + 1
+            while j < end and (text[j].isalnum() or text[j] == "_"):
+                j += 1
+            ident = text[pos:j]
+            k = _skip_ws_and_cont(j)
+            if current_field and ident in STRING_MACROS and k < end and text[k] == "(":
+                p = k + 1
+                token_spans: list[tuple[str, int, int, str]] = []
+                valid_literal = True
+                closed = False
+                while p < end:
+                    p = _skip_ws_and_cont(p)
+                    if p >= end:
+                        valid_literal = False
+                        break
+                    if text[p] == '"':
+                        tok_start = p
+                        p += 1
+                        lit_start = p
+                        while p < end:
+                            if text[p] == "\\":
+                                p += 2
+                            elif text[p] == '"':
+                                lit_val = text[lit_start:p]
+                                p += 1
+                                token_spans.append(("literal", tok_start, p, lit_val))
+                                break
+                            else:
+                                p += 1
+                        continue
+                    if text[p] == ")" or (ident == "COMPOUND_STRING_SIZE_LIMIT" and text[p] == ","):
+                        if text[p] == ",":
+                            close_p = text.find(")", p + 1, end)
+                            p = end if close_p == -1 else close_p + 1
+                        else:
+                            p += 1
+                        closed = True
+                        break
+                    if text[p].isalpha() or text[p] == "_":
+                        m_end = p + 1
+                        while m_end < end and (text[m_end].isalnum() or text[m_end] == "_"):
+                            m_end += 1
+                        macro_tok = text[p:m_end]
+                        if macro_tok in known_c_string_macros:
+                            token_spans.append(("macro", p, m_end, known_c_string_macros[macro_tok]))
+                            p = m_end
+                            continue
+                    valid_literal = False
+                    break
+
+                if valid_literal and closed and token_spans:
+                    results.append({
+                        "macro": ident,
+                        "en": "".join(val for _, _, _, val in token_spans),
+                        "span_start": token_spans[0][1],
+                        "span_end": token_spans[-1][2],
+                        "token_spans": token_spans,
+                        "decl": macro_name,
+                        "direct_sym": "",
+                        "enum": macro_name,
+                        "field": current_field,
+                        "brace_depth": 1,
+                    })
+                pos = p
+                continue
+            pos = j
+            continue
+
+        pos += 1
+
+    return results
+
+
 def _scan_c_string_macros(
     text: str,
     *,
     skip_disabled_species: bool = False,
+    extract_macro_defs: bool = False,
     defines: dict[str, int] | None = None,
     known_undefined: set[str] | None = None,
 ) -> list[dict]:
@@ -711,6 +899,24 @@ def _scan_c_string_macros(
                     prev_state, _ = pp_stack.pop()
                     if prev_state == "inactive":
                         disabled_count -= 1
+            elif extract_macro_defs and disabled_count == 0:
+                m_def = re.match(r"^#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)", text[i:next_i])
+                if m_def:
+                    macro_name = m_def.group(1)
+                    body_start = i + m_def.end()
+                    # Function-like macro: '(' immediately follows macro name with no whitespace.
+                    if body_start < next_i and text[body_start] == "(":
+                        p_depth = 1
+                        body_start += 1
+                        while body_start < next_i and p_depth > 0:
+                            if text[body_start] == "(":
+                                p_depth += 1
+                            elif text[body_start] == ")":
+                                p_depth -= 1
+                            body_start += 1
+                    results.extend(
+                        _scan_macro_def_fields(text, body_start, next_i, macro_name, known_c_string_macros)
+                    )
             i = next_i
             continue
 
@@ -787,14 +993,25 @@ def _scan_c_string_macros(
             i += 1
             continue
 
-        if ch == ";" or ch == ",":
+        if ch == ";":
             current_field = ""
-            pending_ident = ""
+            if paren_depth == 0:
+                pending_ident = ""
             if current_enum and brace_depth < current_enum_depth:
                 current_enum = ""
                 current_enum_depth = -1
-            if ch == ";" and brace_depth == 0:
+            if brace_depth == 0:
                 current_decl = ""
+            i += 1
+            continue
+
+        if ch == ",":
+            if paren_depth == 0:
+                current_field = ""
+                pending_ident = ""
+                if current_enum and brace_depth < current_enum_depth:
+                    current_enum = ""
+                    current_enum_depth = -1
             i += 1
             continue
 
@@ -1035,14 +1252,34 @@ def _parse_enum_ids_before_sentinel(header_path: Path, sentinel: str, prefix: st
     return set(re.findall(rf"\b({prefix}[A-Z0-9_]+)\b", text))
 
 
-def _scan_inc_file(tree: Path, relpath: str, bucket: str, container: str = "dialogue") -> list[ExtractedSpan]:
-    """Extract all labeled .string blocks from a GBA assembly .inc file with exact offsets."""
+def _scan_inc_file(
+    tree: Path,
+    relpath: str,
+    bucket: str,
+    container: str = "dialogue",
+    *,
+    defines: dict[str, int] | None = None,
+    known_undefined: set[str] | None = None,
+) -> list[ExtractedSpan]:
+    """Extract all active labeled .string blocks from a GBA assembly .inc file with exact offsets.
+
+    Evaluates both GAS (.ifdef/.ifndef/.if/.elseif/.elif/.else/.endif) and C preprocessor
+    (#ifdef/#ifndef/#if/#elif/#else/#endif) conditionals against active M5 defines so
+    interleaved conditionals inside a .string sequence keep the logical '$'-terminated string
+    intact while excluding inactive branches and recording per-line spans for safe apply.
+    """
+    if defines is None:
+        defines, known_undefined = load_pp_defines(tree, "en")
+    if known_undefined is None:
+        known_undefined = set()
+
     path = tree / relpath
     text = path.read_text(encoding="utf-8", errors="replace")
     spans: list[ExtractedSpan] = []
 
     label_re = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)::?(?:\s*@.*)?$")
     str_re = re.compile(r'^([ \t]+)\.string\s+"((?:[^"\\]|\\.)*)"([ \t]*@.*)?$')
+    cond_re = re.compile(r"^[ \t]*([.#])[ \t]*(ifdef|ifndef|if|elseif|elif|else|endif)\b(.*)$")
 
     lines = text.splitlines(keepends=True)
     offsets: list[int] = []
@@ -1051,6 +1288,56 @@ def _scan_inc_file(tree: Path, relpath: str, bucket: str, container: str = "dial
         offsets.append(pos)
         pos += len(ln)
 
+    pp_stack: list[tuple[str, bool]] = []
+    disabled_count = 0
+
+    def _consume_cond(raw_line: str) -> bool:
+        nonlocal disabled_count
+        cm = cond_re.match(raw_line)
+        if not cm:
+            return False
+        kind = cm.group(2)
+        if kind == "elseif":
+            kind = "elif"
+        arg = re.sub(r"@.*$", "", cm.group(3)).strip()
+        if kind in ("ifdef", "ifndef", "if"):
+            state = _eval_pp_directive(f"#{kind} {arg}", defines, known_undefined)
+            pp_stack.append((state, state == "active"))
+            if state == "inactive":
+                disabled_count += 1
+        elif kind == "elif":
+            if pp_stack:
+                prev_state, any_taken = pp_stack[-1]
+                if prev_state == "inactive":
+                    disabled_count -= 1
+                if any_taken:
+                    new_state = "inactive"
+                else:
+                    new_state = _eval_pp_directive(f"#elif {arg}", defines, known_undefined)
+                pp_stack[-1] = (new_state, any_taken or new_state == "active")
+                if new_state == "inactive":
+                    disabled_count += 1
+        elif kind == "else":
+            if pp_stack:
+                prev_state, any_taken = pp_stack[-1]
+                if prev_state == "inactive":
+                    disabled_count -= 1
+                if any_taken:
+                    new_state = "inactive"
+                elif prev_state == "inactive":
+                    new_state = "active"
+                else:
+                    new_state = "neutral"
+                pp_stack[-1] = (new_state, True)
+                if new_state == "inactive":
+                    disabled_count += 1
+        elif kind == "endif":
+            if pp_stack:
+                prev_state, _ = pp_stack.pop()
+                if prev_state == "inactive":
+                    disabled_count -= 1
+        return True
+
     current_label = ""
     label_counts: dict[str, int] = {}
     idx = 0
@@ -1058,6 +1345,12 @@ def _scan_inc_file(tree: Path, relpath: str, bucket: str, container: str = "dial
 
     while idx < total:
         raw = lines[idx].rstrip("\r\n")
+        if _consume_cond(raw):
+            idx += 1
+            continue
+        if disabled_count > 0:
+            idx += 1
+            continue
         lm = label_re.match(raw)
         if lm:
             current_label = lm.group(1)
@@ -1069,16 +1362,31 @@ def _scan_inc_file(tree: Path, relpath: str, bucket: str, container: str = "dial
             block_start = offsets[idx]
             parts = [sm.group(2)]
             comments = [sm.group(3)] if sm.group(3) else []
+            line_spans: list[tuple[int, int, str, str]] = [
+                (offsets[idx], offsets[idx] + len(lines[idx]), indent, sm.group(3) or "")
+            ]
             block_end = offsets[idx] + len(lines[idx])
             idx += 1
             while not parts[-1].endswith("$") and idx < total:
                 next_raw = lines[idx].rstrip("\r\n")
+                if _consume_cond(next_raw):
+                    idx += 1
+                    continue
+                if disabled_count > 0:
+                    idx += 1
+                    continue
+                if next_raw.lstrip().startswith("@"):
+                    idx += 1
+                    continue
                 nsm = str_re.match(next_raw)
                 if not nsm:
                     break
                 parts.append(nsm.group(2))
                 if nsm.group(3):
                     comments.append(nsm.group(3))
+                line_spans.append(
+                    (offsets[idx], offsets[idx] + len(lines[idx]), nsm.group(1), nsm.group(3) or "")
+                )
                 block_end = offsets[idx] + len(lines[idx])
                 idx += 1
             en_val = "".join(parts)
@@ -1099,6 +1407,7 @@ def _scan_inc_file(tree: Path, relpath: str, bucket: str, container: str = "dial
                 indent=indent,
                 index=count,
                 trailing_comments=comments,
+                line_spans=line_spans,
             ))
             continue
         idx += 1
@@ -1186,6 +1495,7 @@ def _extract_c_file_generic(
     field_containers: dict[str, str] | None = None,
     key_prefix: str | None = None,
     skip_disabled_species: bool = False,
+    extract_macro_defs: bool = False,
     defines: dict[str, int] | None = None,
     known_undefined: set[str] | None = None,
 ) -> list[ExtractedSpan]:
@@ -1197,6 +1507,7 @@ def _extract_c_file_generic(
     hits = _scan_c_string_macros(
         text,
         skip_disabled_species=skip_disabled_species,
+        extract_macro_defs=extract_macro_defs,
         defines=defines,
         known_undefined=known_undefined,
     )
@@ -1353,6 +1664,7 @@ def extract_bucket1(
             },
             key_prefix="species",
             skip_disabled_species=True,
+            extract_macro_defs=True,
             defines=defines,
             known_undefined=known_undefined,
         ))
@@ -1401,7 +1713,7 @@ def extract_bucket1(
         "src/data/items.h",
         "items",
         only_fields={"name", "pluralName", "description"},
-        field_containers={"name": "item_name", "pluralName": "item_name", "description": "item_desc"},
+        field_containers={"name": "item_name", "pluralName": "item_plural_name", "description": "item_desc"},
         key_prefix="item",
         defines=defines,
         known_undefined=known_undefined,
@@ -1608,8 +1920,15 @@ def extract_bucket2(
     return spans
 
 
-def extract_buckets_3_and_4(tree: Path) -> list[ExtractedSpan]:
+def extract_buckets_3_and_4(
+    tree: Path,
+    *,
+    defines: dict[str, int] | None = None,
+    known_undefined: set[str] | None = None,
+) -> list[ExtractedSpan]:
     """Buckets 3 & 4: Horizon Campaign/M14 Parity + Vanilla Hoenn Maps/Text/Scripts (6 catalogs)."""
+    if defines is None:
+        defines, known_undefined = load_pp_defines(tree, lang="en")
     spans: list[ExtractedSpan] = []
 
     # data/scripts/*.inc -> m14_parity | campaign_inc | campaign_py | hoenn_scripts
@@ -1625,14 +1944,14 @@ def extract_buckets_3_and_4(tree: Path) -> list[ExtractedSpan]:
                 bucket = "campaign_py"
             else:
                 bucket = "hoenn_scripts"
-            spans.extend(_scan_inc_file(tree, rel, bucket))
+            spans.extend(_scan_inc_file(tree, rel, bucket, defines=defines, known_undefined=known_undefined))
 
     # data/text/*.inc -> hoenn_text
     text_dir = tree / "data/text"
     if text_dir.is_dir():
         for path in sorted(text_dir.glob("*.inc")):
             rel = path.relative_to(tree).as_posix()
-            spans.extend(_scan_inc_file(tree, rel, "hoenn_text"))
+            spans.extend(_scan_inc_file(tree, rel, "hoenn_text", defines=defines, known_undefined=known_undefined))
 
     # data/maps/*/*.inc -> campaign_py (Kanto/Johto/Sinnoh/Horizon custom) | hoenn_maps (vanilla)
     maps_dir = tree / "data/maps"
@@ -1646,7 +1965,7 @@ def extract_buckets_3_and_4(tree: Path) -> list[ExtractedSpan]:
             bucket = "campaign_py" if is_horizon_map else "hoenn_maps"
             for inc in sorted(map_dir.glob("*.inc")):
                 rel = inc.relative_to(tree).as_posix()
-                spans.extend(_scan_inc_file(tree, rel, bucket))
+                spans.extend(_scan_inc_file(tree, rel, bucket, defines=defines, known_undefined=known_undefined))
 
     return spans
 
@@ -1657,19 +1976,36 @@ def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]
     Matches HorizonM5_FormatWorldMapStatus (32-byte title/detail buffers),
     DrawWorldMapStatus (left+right <= 218 px), and HorizonM5_FormatCareerSummary
     (HORIZON_M5_CAREER_LINE_LENGTH = 32 bytes) with worst-case numeric expansions.
+    Raises ValueError if any required translation key cannot be resolved.
     """
     m5 = "src/horizon/horizon_gba_m5.c"
     assembled_buffers: list[dict] = []
     world_map_rows: list[dict] = []
+    missing_keys: list[str] = []
 
-    def _find_key(symbol: str, default_en: str) -> str | None:
+    def _find_key(symbol: str, default_en: str, *, occurrence: int = 0) -> str:
+        matches: list[tuple[int, str]] = []
+        prefix = f"c_inline:{m5}:{symbol}:"
         for k, entry in entries.items():
             if entry.get("file") == m5 and entry.get("symbol") == symbol and entry.get("en") == default_en:
-                return k
-        return None
+                if k.startswith(prefix):
+                    tail = k[len(prefix):].split("#", 1)[0]
+                    ord_num = int(tail) if tail.isdigit() else len(matches)
+                else:
+                    ord_num = len(matches)
+                matches.append((ord_num, k))
+        matches.sort(key=lambda item: item[0])
+        if occurrence >= len(matches):
+            missing_keys.append(f"{symbol}:{default_en!r}[occurrence={occurrence}]")
+            return ""
+        return matches[occurrence][1]
 
-    def _part(key: str | None, fallback_lit: str) -> dict:
-        return {"key": key} if key and key in entries else {"literal": fallback_lit}
+    def _require_key(key: str) -> dict:
+        if not key or key not in entries:
+            if key:
+                missing_keys.append(key)
+            return {"key": key}
+        return {"key": key}
 
     # --- World Map Status assembled buffers (u8 title[32], u8 detail[32] -> 31 B max + EOS) ---
     wm_landmarks = {
@@ -1687,7 +2023,8 @@ def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]
         "SINNOH": f"c_enum:{m5}:HORIZON_REGION_SINNOH",
     }
     has_wm = any(k in entries for k in wm_landmarks.values()) or any(
-        e.get("file") == m5 and e.get("symbol") == "HorizonM5_FormatWorldMapStatus" for e in entries.values()
+        e.get("file") == m5 and e.get("symbol") in ("HorizonM5_FormatWorldMapStatus", "DrawWorldMapStatus")
+        for e in entries.values()
     )
     if has_wm:
         k_ok = _find_key("HorizonM5_FormatWorldMapStatus", " OK")
@@ -1707,18 +2044,18 @@ def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]
         k_back = _find_key("DrawWorldMapStatus", "B: BACK")
         k_map_back = _find_key("DrawWorldMapStatus", "A: MAP   B: BACK")
 
-        ok_or_missing = {"any_of": [_part(k_ok, " OK"), _part(k_missing, " --")]}
-        open_or_locked = {"any_of": [_part(k_open, "  OPEN"), _part(k_locked, "  LOCKED")]}
+        ok_or_missing = {"any_of": [_require_key(k_ok), _require_key(k_missing)]}
+        open_or_locked = {"any_of": [_require_key(k_open), _require_key(k_locked)]}
 
         # Indigo title & detail
-        indigo_title = [_part(wm_landmarks["INDIGO"], "INDIGO LEAGUE"), _part(k_jk, "  J+K "), {"literal": "16"}, _part(k_16, "/16")]
-        indigo_detail = [_part(k_red, "RED"), ok_or_missing]
+        indigo_title = [_require_key(wm_landmarks["INDIGO"]), _require_key(k_jk), {"literal": "16"}, _require_key(k_16)]
+        indigo_detail = [_require_key(k_red), ok_or_missing]
         assembled_buffers.append({"name": "world_map.title.INDIGO", "max_bytes": 31, "parts": indigo_title})
         assembled_buffers.append({"name": "world_map.detail.INDIGO", "max_bytes": 31, "parts": indigo_detail})
         world_map_rows.append({
             "name": "world_map.row.INDIGO.title",
             "left_parts": indigo_title,
-            "right_parts": [_part(k_cycle, "L/R   START: HELP")],
+            "right_parts": [_require_key(k_cycle)],
             "left_font": "FONT_NORMAL",
             "right_font": "FONT_SMALL",
             "gap_px": 6,
@@ -1727,7 +2064,7 @@ def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]
         world_map_rows.append({
             "name": "world_map.row.INDIGO.detail",
             "left_parts": indigo_detail,
-            "right_parts": [_part(k_map_back, "A: MAP   B: BACK")],
+            "right_parts": [_require_key(k_map_back)],
             "left_font": "FONT_SMALL",
             "right_font": "FONT_SMALL",
             "gap_px": 6,
@@ -1735,14 +2072,14 @@ def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]
         })
 
         # Stadium title & detail
-        stadium_title = [_part(wm_landmarks["STADIUM"], "WORLD STADIUM"), open_or_locked]
-        stadium_detail = [_part(k_quals, "QUALS "), {"literal": "3"}, _part(k_titles, "/3  TITLES "), {"literal": "255"}]
+        stadium_title = [_require_key(wm_landmarks["STADIUM"]), open_or_locked]
+        stadium_detail = [_require_key(k_quals), {"literal": "3"}, _require_key(k_titles), {"literal": "255"}]
         assembled_buffers.append({"name": "world_map.title.STADIUM", "max_bytes": 31, "parts": stadium_title})
         assembled_buffers.append({"name": "world_map.detail.STADIUM", "max_bytes": 31, "parts": stadium_detail})
         world_map_rows.append({
             "name": "world_map.row.STADIUM.title",
             "left_parts": stadium_title,
-            "right_parts": [_part(k_cycle, "L/R   START: HELP")],
+            "right_parts": [_require_key(k_cycle)],
             "left_font": "FONT_NORMAL",
             "right_font": "FONT_SMALL",
             "gap_px": 6,
@@ -1751,7 +2088,7 @@ def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]
         world_map_rows.append({
             "name": "world_map.row.STADIUM.detail",
             "left_parts": stadium_detail,
-            "right_parts": [_part(k_back, "B: BACK")],
+            "right_parts": [_require_key(k_back)],
             "left_font": "FONT_SMALL",
             "right_font": "FONT_SMALL",
             "gap_px": 6,
@@ -1759,14 +2096,13 @@ def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]
         })
 
         # 4 regional landmarks (Johto, Kanto, Hoenn, Sinnoh)
-        harbor_defaults = {"JOHTO": "OLIVINE", "KANTO": "VERMILION", "HOENN": "SLATEPORT", "SINNOH": "CANALAVE"}
         for region in ("JOHTO", "KANTO", "HOENN", "SINNOH"):
-            r_title = [_part(wm_landmarks[region], region), _part(k_badges, "  BADGES "), {"literal": "8"}, _part(k_8, "/8")]
+            r_title = [_require_key(wm_landmarks[region]), _require_key(k_badges), {"literal": "8"}, _require_key(k_8)]
             assembled_buffers.append({"name": f"world_map.title.{region}", "max_bytes": 31, "parts": r_title})
             world_map_rows.append({
                 "name": f"world_map.row.{region}.title",
                 "left_parts": r_title,
-                "right_parts": [_part(k_cycle, "L/R   START: HELP")],
+                "right_parts": [_require_key(k_cycle)],
                 "left_font": "FONT_NORMAL",
                 "right_font": "FONT_SMALL",
                 "gap_px": 6,
@@ -1775,24 +2111,24 @@ def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]
 
             if region == "JOHTO":
                 r_detail = [
-                    {"any_of": [_part(k_harbor, "HARBOR"), _part(wm_harbors[region], harbor_defaults[region])]},
+                    {"any_of": [_require_key(k_harbor), _require_key(wm_harbors[region])]},
                     ok_or_missing,
                 ]
             elif region == "KANTO":
-                r_detail = [_part(wm_harbors[region], harbor_defaults[region]), ok_or_missing]
+                r_detail = [_require_key(wm_harbors[region]), ok_or_missing]
             else:
                 r_detail = [
-                    _part(wm_harbors[region], harbor_defaults[region]),
+                    _require_key(wm_harbors[region]),
                     ok_or_missing,
-                    _part(k_sep, "  "),
-                    _part(wm_landmarks[region], region),
+                    _require_key(k_sep),
+                    _require_key(wm_landmarks[region]),
                     ok_or_missing,
                 ]
             assembled_buffers.append({"name": f"world_map.detail.{region}", "max_bytes": 31, "parts": r_detail})
             world_map_rows.append({
                 "name": f"world_map.row.{region}.detail",
                 "left_parts": r_detail,
-                "right_parts": [_part(k_map_back, "A: MAP   B: BACK")],
+                "right_parts": [_require_key(k_map_back)],
                 "left_font": "FONT_SMALL",
                 "right_font": "FONT_SMALL",
                 "gap_px": 6,
@@ -1813,41 +2149,47 @@ def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]
         c_johto = _find_key("HorizonM5_FormatCareerSummary", "JOHTO ")
         c_kanto = _find_key("HorizonM5_FormatCareerSummary", "   KANTO ")
         c_hoenn = _find_key("HorizonM5_FormatCareerSummary", "HOENN ")
-        c_sinnoh = _find_key("HorizonM5_FormatCareerSummary", "   SINNOH ")
+        c_sinnoh_badges = _find_key("HorizonM5_FormatCareerSummary", "   SINNOH ", occurrence=0)
         c_target = _find_key("HorizonM5_FormatCareerSummary", "TARGET LEVEL   T = ")
         c_quals = _find_key("HorizonM5_FormatCareerSummary", "QUALIFICATIONS  ")
         c_3 = _find_key("HorizonM5_FormatCareerSummary", "/3")
         c_red = _find_key("HorizonM5_FormatCareerSummary", "RED ")
         c_hoenn2 = _find_key("HorizonM5_FormatCareerSummary", "   HOENN ")
+        c_sinnoh_earned = _find_key("HorizonM5_FormatCareerSummary", "   SINNOH ", occurrence=1)
         c_titles = _find_key("HorizonM5_FormatCareerSummary", "WORLD TITLES  ")
         c_exp = _find_key("HorizonM5_FormatCareerSummary", "EXP. SHARE  ")
         c_locked = _find_key("HorizonM5_FormatCareerSummary", "LOCKED")
         c_on = _find_key("HorizonM5_FormatCareerSummary", "ON")
         c_off = _find_key("HorizonM5_FormatCareerSummary", "OFF")
 
-        c_status = {"any_of": [_part(c_ok, "OK"), _part(c_missing, "--")]}
-        c_exp_val = {"any_of": [_part(c_locked, "LOCKED"), _part(c_on, "ON"), _part(c_off, "OFF")]}
+        c_status = {"any_of": [_require_key(c_ok), _require_key(c_missing)]}
+        c_exp_val = {"any_of": [_require_key(c_locked), _require_key(c_on), _require_key(c_off)]}
 
         assembled_buffers.extend([
-            {"name": "career.BADGES", "max_bytes": 31, "parts": [_part(c_badges, "BADGES  "), {"literal": "32"}, _part(c_32, "/32")]},
+            {"name": "career.BADGES", "max_bytes": 31, "parts": [_require_key(c_badges), {"literal": "32"}, _require_key(c_32)]},
             {"name": "career.JOHTO_KANTO", "max_bytes": 31, "parts": [
-                _part(c_johto, "JOHTO "), {"literal": "8"}, _part(c_8, "/8"),
-                _part(c_kanto, "   KANTO "), {"literal": "8"}, _part(c_8, "/8"),
+                _require_key(c_johto), {"literal": "8"}, _require_key(c_8),
+                _require_key(c_kanto), {"literal": "8"}, _require_key(c_8),
             ]},
             {"name": "career.HOENN_SINNOH", "max_bytes": 31, "parts": [
-                _part(c_hoenn, "HOENN "), {"literal": "8"}, _part(c_8, "/8"),
-                _part(c_sinnoh, "   SINNOH "), {"literal": "8"}, _part(c_8, "/8"),
+                _require_key(c_hoenn), {"literal": "8"}, _require_key(c_8),
+                _require_key(c_sinnoh_badges), {"literal": "8"}, _require_key(c_8),
             ]},
-            {"name": "career.TARGET", "max_bytes": 31, "parts": [_part(c_target, "TARGET LEVEL   T = "), {"literal": "99"}]},
-            {"name": "career.QUALIFICATIONS", "max_bytes": 31, "parts": [_part(c_quals, "QUALIFICATIONS  "), {"literal": "3"}, _part(c_3, "/3")]},
+            {"name": "career.TARGET", "max_bytes": 31, "parts": [_require_key(c_target), {"literal": "99"}]},
+            {"name": "career.QUALIFICATIONS", "max_bytes": 31, "parts": [_require_key(c_quals), {"literal": "3"}, _require_key(c_3)]},
             {"name": "career.EARNED", "max_bytes": 31, "parts": [
-                _part(c_red, "RED "), c_status,
-                _part(c_hoenn2, "   HOENN "), c_status,
-                _part(c_sinnoh, "   SINNOH "), c_status,
+                _require_key(c_red), c_status,
+                _require_key(c_hoenn2), c_status,
+                _require_key(c_sinnoh_earned), c_status,
             ]},
-            {"name": "career.WORLD_TITLES", "max_bytes": 31, "parts": [_part(c_titles, "WORLD TITLES  "), {"literal": "255"}]},
-            {"name": "career.EXP_SHARE", "max_bytes": 31, "parts": [_part(c_exp, "EXP. SHARE  "), c_exp_val]},
+            {"name": "career.WORLD_TITLES", "max_bytes": 31, "parts": [_require_key(c_titles), {"literal": "255"}]},
+            {"name": "career.EXP_SHARE", "max_bytes": 31, "parts": [_require_key(c_exp), c_exp_val]},
         ])
+
+    if missing_keys:
+        raise ValueError(
+            f"Unresolved ui_horizon assembled-buffer/world-map rule key(s): {', '.join(dict.fromkeys(missing_keys))}"
+        )
 
     meta: dict[str, list[dict]] = {}
     if assembled_buffers:
@@ -1863,7 +2205,7 @@ def extract_all(tree: Path, *, lang: str = "en") -> list[ExtractedSpan]:
     spans: list[ExtractedSpan] = []
     spans.extend(extract_bucket1(tree, defines=defines, known_undefined=known_undefined))
     spans.extend(extract_bucket2(tree, defines=defines, known_undefined=known_undefined))
-    spans.extend(extract_buckets_3_and_4(tree))
+    spans.extend(extract_buckets_3_and_4(tree, defines=defines, known_undefined=known_undefined))
     return spans
 
 

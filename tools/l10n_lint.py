@@ -72,7 +72,8 @@ CONTAINER_BYTE_CAPS: dict[str, int] = {
     "species_category": 12,
     "move_name": 16,
     "ability_name": 16,
-    "item_name": 20,
+    "item_name": 20,        # include/constants/global.h:156 (ITEM_NAME_LENGTH = 20)
+    "item_plural_name": 22, # include/constants/global.h:157 (ITEM_NAME_PLURAL_LENGTH = 22)
     "berry_name": 6,       # include/global.berry.h:6 (BERRY_NAME_LENGTH = 6)
     "decor_name": 15,      # include/decoration.h:52 (u8 name[16])
     "type_name": 8,
@@ -117,23 +118,88 @@ PLACEHOLDER_PIXEL_WIDTHS: dict[str, int] = {
     "PK": 6,
     "LV": 10,
     "POKEBLOCK": 36,
-    "PLAYER": 42,                      # 7-char player name
-    "RIVAL": 42,                       # 7-char rival name
-    "REGION": 78,                      # "WORLD STADIUM" / "WELTSTADION" / "INDIGO-PLATEAU"
-    "STR_VAR_1": 84,                   # Conservative 14-char dynamic string (species/item/ability)
-    "STR_VAR_2": 84,
-    "STR_VAR_3": 84,
-    "B_CURRENT_MOVE": 96,              # Max 16-char move name
-    "B_LAST_ITEM": 96,                 # Max item name
-    "B_SCR_ACTIVE_ABILITY": 96,        # Max 16-char ability name
+    "PLAYER": 42,                        # 7-char player name
+    "RIVAL": 42,                         # 7-char rival name
+    "REGION": 78,                        # "WORLD STADIUM" / "WELTSTADION" / "INDIGO-PLATEAU"
+    # Generic string variables (can hold 20-char items, 16-char moves/abilities, or 104 px mapsecs)
+    "STR_VAR_1": 120,
+    "STR_VAR_2": 120,
+    "STR_VAR_3": 120,
+    "B_COPY_VAR_1": 120,
+    "B_COPY_VAR_2": 120,
+    "B_COPY_VAR_3": 120,
+    "B_BUFF1": 120,
+    "B_BUFF2": 120,
+    "B_BUFF3": 120,
+    # Moves (16-char max = 96 px)
+    "B_CURRENT_MOVE": 96,
+    "B_LAST_MOVE": 96,
+    # Items (20-char max = 120 px; covers "Unremarkable Teacup" 107 px + max 20-char German items)
+    "B_LAST_ITEM": 120,
+    # Abilities (16-char max = 96 px; covers "Compound Eyes" 75 px + max 16-char German abilities)
+    "B_LAST_ABILITY": 96,
+    "B_SCR_ABILITY": 96,
+    "B_SCR_ACTIVE_ABILITY": 96,
     "B_ATK_ABILITY": 96,
     "B_DEF_ABILITY": 96,
     "B_EFF_ABILITY": 96,
-    "B_BUFF1": 96,
-    "B_BUFF2": 96,
-    "B_BUFF3": 96,
-    "B_TRAINER1_NAME_WITH_CLASS": 108, # Class + space + trainer name
-    "B_TRAINER2_NAME_WITH_CLASS": 108,
+    # Trainer class + space + trainer name (12-char class 72 px + space 3 px + 10-char name 60 px = 135 px+)
+    "B_TRAINER1_NAME_WITH_CLASS": 138,
+    "B_TRAINER2_NAME_WITH_CLASS": 138,
+    "B_PARTNER_NAME_WITH_CLASS": 138,
+    "B_ATK_TRAINER_NAME_WITH_CLASS": 138,
+    # Trainer class alone (12-char max = 72 px)
+    "B_TRAINER1_CLASS": 72,
+    "B_TRAINER2_CLASS": 72,
+    "B_PARTNER_CLASS": 72,
+    "B_ATK_TRAINER_CLASS": 72,
+    # Trainer / player names
+    "B_TRAINER1_NAME": 60,
+    "B_TRAINER2_NAME": 60,
+    "B_PARTNER_NAME": 60,
+    "B_ATK_TRAINER_NAME": 60,
+    "B_PLAYER_NAME": 42,
+    "B_LINK_PLAYER_NAME": 42,
+    "B_LINK_PARTNER_NAME": 42,
+    "B_LINK_OPPONENT1_NAME": 42,
+    "B_LINK_OPPONENT2_NAME": 42,
+    "B_LINK_SCR_TRAINER_NAME": 42,
+    # Mon name with prefix ("The opposing " 70 px + 10-char mon 60 px = 130 px+)
+    "B_ATK_NAME_WITH_PREFIX": 132,
+    "B_ATK_NAME_WITH_PREFIX_MON1": 132,
+    "B_ATK_NAME_WITH_PREFIX2": 132,
+    "B_DEF_NAME_WITH_PREFIX": 132,
+    "B_DEF_NAME_WITH_PREFIX2": 132,
+    "B_EFF_NAME_WITH_PREFIX": 132,
+    "B_EFF_NAME_WITH_PREFIX2": 132,
+    "B_SCR_NAME_WITH_PREFIX": 132,
+    "B_SCR_NAME_WITH_PREFIX2": 132,
+    # Mon name without prefix (10-char max = 60 px)
+    "B_PLAYER_MON1_NAME": 60,
+    "B_OPPONENT_MON1_NAME": 60,
+    "B_PLAYER_MON2_NAME": 60,
+    "B_OPPONENT_MON2_NAME": 60,
+    "B_LINK_PLAYER_MON1_NAME": 60,
+    "B_LINK_OPPONENT_MON1_NAME": 60,
+    "B_LINK_PLAYER_MON2_NAME": 60,
+    "B_LINK_OPPONENT_MON2_NAME": 60,
+    "B_DEF_NAME": 60,
+    "B_ATK_PARTNER_NAME": 60,
+    "B_DEF_PARTNER_NAME": 60,
+    # Battle prefixes / team descriptors / PC creator
+    "B_ATK_PREFIX1": 72,
+    "B_DEF_PREFIX1": 72,
+    "B_ATK_PREFIX2": 72,
+    "B_DEF_PREFIX2": 72,
+    "B_ATK_PREFIX3": 72,
+    "B_DEF_PREFIX3": 72,
+    "B_ATK_TEAM1": 72,
+    "B_ATK_TEAM2": 72,
+    "B_DEF_TEAM1": 72,
+    "B_DEF_TEAM2": 72,
+    "B_EFF_TEAM1": 72,
+    "B_EFF_TEAM2": 72,
+    "B_PC_CREATOR_NAME": 54,
     "KUN": 0,
     "CHAN": 0,
     "VERSION": 42,
@@ -443,8 +509,8 @@ def measure_line_px(line: str, font: str, env: FontEnv) -> int:
                     base_w = env.widths["FONT_NORMAL"][env.charmap["W"]] or 6
                     x += (PLACEHOLDER_PIXEL_WIDTHS[inner] * w_px + base_w - 1) // base_w
             elif inner.startswith("B_"):
-                # Conservative 12-char fallback for other battle placeholders.
-                x += 12 * table[env.charmap["W"]]
+                # Conservative 16-char fallback for any other battle placeholder.
+                x += 16 * table[env.charmap["W"]]
             elif ICON_TOKEN_RE.match(inner):
                 x += 12
             continue
@@ -467,7 +533,11 @@ def measure_max_line_px(text: str, font: str, env: FontEnv) -> tuple[int, str]:
     return widest_px, widest_line
 
 
-def _resolve_part_choices(part: dict, entries: dict[str, dict]) -> list[str]:
+def _resolve_part_choices(
+    part: dict,
+    entries: dict[str, dict],
+    missing_keys: list[str] | None = None,
+) -> list[str]:
     """Expand a rule part ({literal}, {key}, or {any_of}) into candidate text strings."""
     if "literal" in part:
         return [str(part["literal"])]
@@ -481,18 +551,24 @@ def _resolve_part_choices(part: dict, entries: dict[str, dict]) -> list[str]:
             return [str(val)]
         if isinstance(entry, str):
             return [entry]
+        if missing_keys is not None:
+            missing_keys.append(str(k))
         return [""]
     if "any_of" in part:
         out: list[str] = []
         for sub in part["any_of"]:
-            out.extend(_resolve_part_choices(sub, entries))
+            out.extend(_resolve_part_choices(sub, entries, missing_keys))
         return out or [""]
     return [""]
 
 
-def _expand_assembled_candidates(parts: list[dict], entries: dict[str, dict]) -> list[str]:
+def _expand_assembled_candidates(
+    parts: list[dict],
+    entries: dict[str, dict],
+    missing_keys: list[str] | None = None,
+) -> list[str]:
     """Return all concrete worst-case assembled strings from a list of rule parts."""
-    choice_lists = [_resolve_part_choices(part, entries) for part in parts]
+    choice_lists = [_resolve_part_choices(part, entries, missing_keys) for part in parts]
     return ["".join(combo) for combo in itertools.product(*choice_lists)]
 
 
@@ -507,9 +583,19 @@ def lint_assembled_buffers(
         name = rule.get("name", "assembled_buffer")
         max_bytes = int(rule.get("max_bytes", 31))
         parts = rule.get("parts", [])
+        missing: list[str] = []
+        candidates = _expand_assembled_candidates(parts, entries, missing)
+        if missing:
+            issues.append(LintIssue(
+                "error",
+                "unresolved_rule_key",
+                name,
+                f"Assembled buffer rule references missing translation key(s): {sorted(set(missing))}",
+            ))
+            continue
         worst_len = -1
         worst_text = ""
-        for candidate in _expand_assembled_candidates(parts, entries):
+        for candidate in candidates:
             blen = encoded_byte_length(candidate, env)
             if blen > worst_len:
                 worst_len = blen
@@ -717,7 +803,11 @@ def lint_catalog_file(
     assembled_rules = data.get("assembled_buffers")
     wm_rows = data.get("world_map_rows")
     if assembled_rules is None and wm_rows is None and data.get("bucket") == "ui_horizon":
-        auto_meta = l10n_extract.build_ui_horizon_metadata(normalized_entries)
+        try:
+            auto_meta = l10n_extract.build_ui_horizon_metadata(normalized_entries)
+        except ValueError as exc:
+            issues.append(LintIssue("error", "unresolved_rule_key", "ui_horizon", str(exc)))
+            auto_meta = {}
         assembled_rules = auto_meta.get("assembled_buffers", [])
         wm_rows = auto_meta.get("world_map_rows", [])
 
@@ -733,8 +823,17 @@ def lint_catalog_file(
             gap_px = int(row.get("gap_px", 6))
             max_px = int(row.get("max_px", 218))
             if "left_parts" in row and "right_parts" in row:
-                left_cands = _expand_assembled_candidates(row["left_parts"], normalized_entries)
-                right_cands = _expand_assembled_candidates(row["right_parts"], normalized_entries)
+                missing_row_keys: list[str] = []
+                left_cands = _expand_assembled_candidates(row["left_parts"], normalized_entries, missing_row_keys)
+                right_cands = _expand_assembled_candidates(row["right_parts"], normalized_entries, missing_row_keys)
+                if missing_row_keys:
+                    issues.append(LintIssue(
+                        "error",
+                        "unresolved_rule_key",
+                        label,
+                        f"World Map row rule references missing translation key(s): {sorted(set(missing_row_keys))}",
+                    ))
+                    continue
                 worst_left = max(left_cands, key=lambda s: measure_line_px(s, left_font, env))
                 worst_right = max(right_cands, key=lambda s: measure_line_px(s, right_font, env))
                 issues.extend(lint_world_map_pairs(
@@ -747,8 +846,17 @@ def lint_catalog_file(
                 ))
             else:
                 left_key, right_key = row["left"], row["right"]
-                left_val = normalized_entries.get(left_key, {}).get("tr") or normalized_entries.get(left_key, {}).get("en", left_key)
-                right_val = normalized_entries.get(right_key, {}).get("tr") or normalized_entries.get(right_key, {}).get("en", right_key)
+                missing_pair = [k for k in (left_key, right_key) if k not in normalized_entries]
+                if missing_pair:
+                    issues.append(LintIssue(
+                        "error",
+                        "unresolved_rule_key",
+                        label,
+                        f"World Map row rule references missing translation key(s): {sorted(set(missing_pair))}",
+                    ))
+                    continue
+                left_val = normalized_entries[left_key].get("tr") or normalized_entries[left_key].get("en", "")
+                right_val = normalized_entries[right_key].get("tr") or normalized_entries[right_key].get("en", "")
                 issues.extend(lint_world_map_pairs(
                     [(label, left_val, right_val)],
                     env,

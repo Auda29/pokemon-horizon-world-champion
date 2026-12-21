@@ -154,6 +154,31 @@ def _make_mini_tree(root: Path, *, install_quote: bool = True) -> Path:
         '    [SPECIES_PIKACHU_ORIGINAL] = { .speciesName = _("Pikachu") },\n'
         '#endif\n'
     )
+    (tree / "src/data/pokemon/species_info/gen_2_families.h").write_text(
+        '#define UNOWN_MISC_INFO(letter, _noFlip) \\\n'
+        '    { \\\n'
+        '        .speciesName = _("Unown"), \\\n'
+        '        .categoryName = _("Symbol"), \\\n'
+        '        .description = gUnownPokedexText, \\\n'
+        '    }\n'
+        '    [SPECIES_UNOWN] = UNOWN_MISC_INFO(A, TRUE),\n'
+    )
+    (tree / "src/data/pokemon/species_info/gen_4_families.h").write_text(
+        '#define MOTHIM_SPECIES_INFO \\\n'
+        '    { \\\n'
+        '        .speciesName = _("Mothim"), \\\n'
+        '        .categoryName = _("Moth"), \\\n'
+        '        .description = gMothimPokedexText, \\\n'
+        '    }\n'
+        '    [SPECIES_MOTHIM_PLANT] = MOTHIM_SPECIES_INFO,\n'
+        '#define ARCEUS_SPECIES_INFO(type, typeName, iconPal) \\\n'
+        '    { \\\n'
+        '        .speciesName = _("Arceus"), \\\n'
+        '        .categoryName = _("Alpha"), \\\n'
+        '        .description = gArceusPokedexText, \\\n'
+        '    }\n'
+        '    [SPECIES_ARCEUS_NORMAL] = ARCEUS_SPECIES_INFO(TYPE_NORMAL, Normal, 1),\n'
+    )
     (tree / "src/data/moves_info.h").write_text(
         'const struct MoveInfo gMovesInfo[] = {\n'
         '    [MOVE_POUND] = {\n'
@@ -218,6 +243,11 @@ def _make_mini_tree(root: Path, *, install_quote: bool = True) -> Path:
         '    [ITEM_POKE_BALL] = {\n'
         '        .name = ITEM_NAME("Poké Ball"),\n'
         '        .description = COMPOUND_STRING("Catches wild Pokémon."),\n'
+        '    },\n'
+        '    [ITEM_TWICE_SPICED_RADISH] = {\n'
+        '        .name = ITEM_NAME("Twice-Spiced Radish"),\n'
+        '        .pluralName = ITEM_PLURAL_NAME("Twice-Spiced Radishes"),\n'
+        '        .description = COMPOUND_STRING("A spicy dish."),\n'
         '    },\n'
         '    [ITEM_SUPER_POTION] = {\n'
         '        .name = ITEM_NAME("Super Potion"),\n'
@@ -305,7 +335,7 @@ def _make_mini_tree(root: Path, *, install_quote: bool = True) -> Path:
         '    [HORIZON_M5_LANDMARK_INDIGO] = COMPOUND_STRING("INDIGO LEAGUE"),\n'
         '    [HORIZON_M5_LANDMARK_STADIUM] = COMPOUND_STRING("WORLD STADIUM"),\n'
         '};\n'
-        'void HorizonM5_FormatWorldMapStatus(u8 landmark) {\n'
+        'void HorizonM5_FormatWorldMapStatus(u8 landmark, struct HorizonM5WorldMapStatus *status) {\n'
         '    static const u8 *const harborNames[] = {\n'
         '        [HORIZON_REGION_JOHTO] = COMPOUND_STRING("OLIVINE"),\n'
         '        [HORIZON_REGION_KANTO] = COMPOUND_STRING("VERMILION"),\n'
@@ -326,12 +356,34 @@ def _make_mini_tree(root: Path, *, install_quote: bool = True) -> Path:
         '    const u8 *harbor = COMPOUND_STRING("HARBOR");\n'
         '    const u8 *sep = COMPOUND_STRING("  ");\n'
         '}\n'
+        'static void DrawWorldMapStatus(void) {\n'
+        '    const u8 *cycle = COMPOUND_STRING("L/R   START: HELP");\n'
+        '    const u8 *back = COMPOUND_STRING("B: BACK");\n'
+        '    const u8 *controls = COMPOUND_STRING("A: MAP   B: BACK");\n'
+        '}\n'
         'void HorizonM5_FormatCareerBadges(u8 *line) {\n'
         '    const u8 *b = COMPOUND_STRING("BADGES  ");\n'
         '    const u8 *l = COMPOUND_STRING("/32");\n'
         '}\n'
-        'void HorizonM5_FormatCareerSummary(void) {\n'
+        'void HorizonM5_FormatCareerSummary(u8 lines[8][32]) {\n'
+        '    const u8 *regionLimit = COMPOUND_STRING("/8");\n'
+        '    const u8 *earned = COMPOUND_STRING("OK");\n'
+        '    const u8 *missing = COMPOUND_STRING("--");\n'
+        '    const u8 *l0 = COMPOUND_STRING("JOHTO ");\n'
+        '    const u8 *l1 = COMPOUND_STRING("   KANTO ");\n'
+        '    const u8 *l2 = COMPOUND_STRING("HOENN ");\n'
+        '    const u8 *l3 = COMPOUND_STRING("   SINNOH ");\n'
         '    const u8 *t = COMPOUND_STRING("TARGET LEVEL   T = ");\n'
+        '    const u8 *q = COMPOUND_STRING("QUALIFICATIONS  ");\n'
+        '    const u8 *q3 = COMPOUND_STRING("/3");\n'
+        '    const u8 *r = COMPOUND_STRING("RED ");\n'
+        '    const u8 *h2 = COMPOUND_STRING("   HOENN ");\n'
+        '    const u8 *s2 = COMPOUND_STRING("   SINNOH ");\n'
+        '    const u8 *wt = COMPOUND_STRING("WORLD TITLES  ");\n'
+        '    const u8 *es = COMPOUND_STRING("EXP. SHARE  ");\n'
+        '    const u8 *lk = COMPOUND_STRING("LOCKED");\n'
+        '    const u8 *on = COMPOUND_STRING("ON");\n'
+        '    const u8 *off = COMPOUND_STRING("OFF");\n'
         '}\n'
     )
     (tree / "src/main_menu.c").write_text(
@@ -352,6 +404,22 @@ def _make_mini_tree(root: Path, *, install_quote: bool = True) -> Path:
     )
     (tree / "data/text/birch_speech.inc").write_text(
         'gText_Birch_Welcome::\n\t.string "Hi! Sorry to keep you waiting!$"\n'
+    )
+    (tree / "data/text/match_call.inc").write_text(
+        'MatchCall_Text_Norman1:\n'
+        '\t.ifdef HorizonM4Enabled\n'
+        '\t.string "NORMAN: In RUSTBORO, there\'s a man\\n"\n'
+        '\t.else\n'
+        '\t.string "DAD: In RUSTBORO, there\'s a man\\n"\n'
+        '\t.endif\n'
+        '\t.string "named MR. BRINEY.$"\n'
+        'MatchCall_Text_Bugfix:\n'
+        '#ifdef BUGFIX @ color fix\n'
+        '\t.string "{COLOR RED}DAISY: All done.\\n"\n'
+        '#else\n'
+        '\t.string "{FONT_FEMALE}DAISY: All done.\\n"\n'
+        '#endif\n'
+        '\t.string "Cute POKéMON.$"\n'
     )
     (tree / "data/scripts/berry_tree.inc").write_text(
         'BerryTree_Text_Soil::\n\t.string "It\'s soft, loamy soil.$"\n'
@@ -408,8 +476,45 @@ class L10nExtractionAndApplyTests(unittest.TestCase):
             ):
                 self.assertNotIn(forbidden, species_cat)
 
+            # R2 Major 4: Macro-defined shared species strings (Unown, Mothim, Arceus) MUST be extracted
+            self.assertEqual(species_cat["species:UNOWN_MISC_INFO:speciesName"]["en"], "Unown")
+            self.assertEqual(species_cat["species:UNOWN_MISC_INFO:categoryName"]["en"], "Symbol")
+            self.assertEqual(species_cat["species:MOTHIM_SPECIES_INFO:speciesName"]["en"], "Mothim")
+            self.assertEqual(species_cat["species:MOTHIM_SPECIES_INFO:categoryName"]["en"], "Moth")
+            self.assertEqual(species_cat["species:ARCEUS_SPECIES_INFO:speciesName"]["en"], "Arceus")
+            self.assertEqual(species_cat["species:ARCEUS_SPECIES_INFO:categoryName"]["en"], "Alpha")
+
+            # R2 Minor 6: item_plural_name container distinct from item_name
+            self.assertEqual(items_cat["item:ITEM_TWICE_SPICED_RADISH:pluralName"]["container"], "item_plural_name")
+
+            # R2 Major 3: Conditional ASM .string sequences stay intact (0 unterminated fragments)
+            hoenn_text_cat = json.loads((out_dir / "hoenn_text.json").read_text())["entries"]
+            for k, e in hoenn_text_cat.items():
+                self.assertTrue(e["en"].endswith("$"), f"Unterminated ASM string {k}: {e['en']!r}")
+            self.assertEqual(
+                hoenn_text_cat["inc:data/text/match_call.inc:MatchCall_Text_Norman1"]["en"],
+                "NORMAN: In RUSTBORO, there's a man\\nnamed MR. BRINEY.$",
+            )
+            self.assertEqual(
+                hoenn_text_cat["inc:data/text/match_call.inc:MatchCall_Text_Bugfix"]["en"],
+                "{COLOR RED}DAISY: All done.\\nCute POKéMON.$",
+            )
+
             # M3: Target-language preprocessor branch selection (DE vs EN)
             ui_de = json.loads((out_dir / "ui_horizon.json").read_text())
+            # R2 Major 1: Multi-parameter function keeps true scope (zero :file: fallback keys)
+            self.assertFalse(any(":file:" in k for k in ui_de["entries"]))
+            self.assertEqual(
+                ui_de["entries"]["c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"]["en"],
+                "  BADGES ",
+            )
+            # R2 Major 2: career.HOENN_SINNOH uses ordinal 6, career.EARNED uses ordinal 12
+            rules_by_name = {r["name"]: r for r in ui_de["assembled_buffers"]}
+            hoenn_sinnoh_keys = [p.get("key") for p in rules_by_name["career.HOENN_SINNOH"]["parts"] if "key" in p]
+            earned_keys = [p.get("key") for p in rules_by_name["career.EARNED"]["parts"] if "key" in p]
+            self.assertIn("c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:6", hoenn_sinnoh_keys)
+            self.assertIn("c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:12", earned_keys)
+            self.assertNotIn("c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:6", earned_keys)
             de_field_vals = [
                 v["en"] for v in ui_de["entries"].values() if v["file"] == "src/horizon/horizon_gba_field_actions.c"
             ]
@@ -460,6 +565,12 @@ class L10nExtractionAndApplyTests(unittest.TestCase):
                 "lang": "de",
                 "entries": {
                     "species:SPECIES_BULBASAUR:speciesName": {"en": "Bulbasaur", "tr": "Bisasam"},
+                    "species:UNOWN_MISC_INFO:speciesName": {"en": "Unown", "tr": "Icognito"},
+                    "species:UNOWN_MISC_INFO:categoryName": {"en": "Symbol", "tr": "Symbol"},
+                    "species:MOTHIM_SPECIES_INFO:speciesName": {"en": "Mothim", "tr": "Moterpel"},
+                    "species:MOTHIM_SPECIES_INFO:categoryName": {"en": "Moth", "tr": "Motte"},
+                    "species:ARCEUS_SPECIES_INFO:speciesName": {"en": "Arceus", "tr": "Arceus"},
+                    "species:ARCEUS_SPECIES_INFO:categoryName": {"en": "Alpha", "tr": "Alpha"},
                     "move:MOVE_SURF:description": {
                         "en": "Creates a huge wave, then\\ncrashes it on all others.",
                         "tr": "Erzeugt eine riesige Welle,\\ndie alle trifft.",
@@ -493,6 +604,14 @@ class L10nExtractionAndApplyTests(unittest.TestCase):
                         "en": "Good luck, {PLAYER}!$",
                         "tr": "Viel Glück, {PLAYER}!$",
                     },
+                    "inc:data/text/match_call.inc:MatchCall_Text_Norman1": {
+                        "en": "NORMAN: In RUSTBORO, there's a man\\nnamed MR. BRINEY.$",
+                        "tr": "NORMAN: In METAROST gibt es einen Mann\\nnamens MR. BRACK.$",
+                    },
+                    "inc:data/text/match_call.inc:MatchCall_Text_Bugfix": {
+                        "en": "{COLOR RED}DAISY: All done.\\nCute POKéMON.$",
+                        "tr": "{COLOR RED}SARAH: Fertig!\\nSüßes POKéMON.$",
+                    },
                 },
             }), encoding="utf-8")
 
@@ -502,8 +621,25 @@ class L10nExtractionAndApplyTests(unittest.TestCase):
 
             # First apply succeeds cleanly
             receipt1 = l10n_apply.apply_localization(tree, "de", l10n_root=l10n_root, strict=False)
-            self.assertEqual(receipt1["applied"], 13)
+            self.assertEqual(receipt1["applied"], 21)
             self.assertEqual(receipt1["graphics"], ["types/fire.png"])
+
+            # R2 Major 4: Shared species #define macros updated cleanly without breaking line continuations
+            gen2_after = (tree / "src/data/pokemon/species_info/gen_2_families.h").read_text()
+            self.assertIn('.speciesName = _("Icognito"), \\', gen2_after)
+            gen4_after = (tree / "src/data/pokemon/species_info/gen_4_families.h").read_text()
+            self.assertIn('.speciesName = _("Moterpel"), \\', gen4_after)
+            self.assertIn('.categoryName = _("Motte"), \\', gen4_after)
+            self.assertIn('.speciesName = _("Arceus"), \\', gen4_after)
+
+            # R2 Major 3: Conditional ASM .string replaces ONLY active branch; inactive branch stays untouched!
+            mc_after = (tree / "data/text/match_call.inc").read_text()
+            self.assertIn('.ifdef HorizonM4Enabled', mc_after)
+            self.assertIn('.string "NORMAN: In METAROST gibt es einen Mann\\nnamens MR. BRACK.$"', mc_after)
+            self.assertIn('.string "DAD: In RUSTBORO, there\'s a man\\n"', mc_after)
+            self.assertIn('#ifdef BUGFIX @ color fix', mc_after)
+            self.assertIn('.string "{COLOR RED}SARAH: Fertig!\\nSüßes POKéMON.$"', mc_after)
+            self.assertIn('.string "{FONT_FEMALE}DAISY: All done.\\n"', mc_after)
 
             # M2: Active branches replaced cleanly; inactive branches & #if/#else/#endif preserved!
             moves_after = (tree / "src/data/moves_info.h").read_text()
@@ -533,6 +669,8 @@ class L10nExtractionAndApplyTests(unittest.TestCase):
             snap1 = {
                 rel: (tree / rel).read_bytes()
                 for rel in (
+                    "src/data/pokemon/species_info/gen_2_families.h",
+                    "src/data/pokemon/species_info/gen_4_families.h",
                     "src/data/moves_info.h",
                     "src/data/abilities.h",
                     "src/data/items.h",
@@ -540,10 +678,11 @@ class L10nExtractionAndApplyTests(unittest.TestCase):
                     "src/main_menu.c",
                     "src/data/battle_partners.party",
                     "data/scripts/horizon_opening_m8.inc",
+                    "data/text/match_call.inc",
                 )
             }
             receipt2 = l10n_apply.apply_localization(tree, "de", l10n_root=l10n_root, strict=False)
-            self.assertEqual(receipt2["applied"], 13)
+            self.assertEqual(receipt2["applied"], 21)
             for rel, expected_bytes in snap1.items():
                 self.assertEqual((tree / rel).read_bytes(), expected_bytes, f"Non-idempotent file: {rel}")
 
@@ -643,6 +782,7 @@ class L10nLinterTests(unittest.TestCase):
             "move_name": 16,
             "ability_name": 16,
             "item_name": 20,
+            "item_plural_name": 22,
             "berry_name": 6,
             "decor_name": 15,
             "type_name": 8,
@@ -662,39 +802,115 @@ class L10nLinterTests(unittest.TestCase):
                     f"Expected byte_overflow at {cap + 1} B for {container}",
                 )
 
+        # R2 Minor 6: "Twice-Spiced Radishes" (21 B) passes item_plural_name (22 B) while failing item_name (20 B)
+        self.assertEqual(
+            l10n_lint.lint_entry("pl_ok", {"container": "item_plural_name", "tr": "Twice-Spiced Radishes"}, self.env),
+            [],
+        )
+        item_singular_fail = l10n_lint.lint_entry("sg_bad", {"container": "item_name", "tr": "Twice-Spiced Radishes"}, self.env)
+        self.assertTrue(any(i.code == "byte_overflow" for i in item_singular_fail))
+
     def test_m4_assembled_buffer_validation_catches_world_map_and_career_overflow(self):
-        # A 31-byte landmark name fits world_map_line individually, but MUST fail assembled validation!
+        # Extract full ui_horizon catalog from synthetic tree and verify:
+        # 1) Missing required rule keys FAIL loudly (never silently substitute English literals!)
+        # 2) Astra's Major 1 probe: translating "  BADGES " to 25 ASCII chars MUST fail assembled_byte_overflow!
+        # 3) Astra's Major 2 probe: translating HorizonM5_FormatCareerSummary:12 ("   SINNOH ") to 13 ASCII chars
+        #    MUST fail career.EARNED with assembled_byte_overflow (without touching ordinal 6 / HOENN_SINNOH)!
         with tempfile.TemporaryDirectory() as tmp:
-            cat_path = Path(tmp) / "ui_horizon.json"
-            cat_path.write_text(json.dumps({
-                "schema_version": 1,
-                "bucket": "ui_horizon",
-                "entries": {
-                    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_INDIGO": {
-                        "file": "src/horizon/horizon_gba_m5.c",
-                        "container": "world_map_line",
-                        "en": "INDIGO LEAGUE",
-                        "tr": "A" * 31,  # 31 B alone passes world_map_line, overflows with "  J+K 16/16"!
-                    },
-                    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:0": {
-                        "file": "src/horizon/horizon_gba_m5.c",
-                        "symbol": "HorizonM5_FormatCareerSummary",
-                        "container": "career_line",
-                        "en": "TARGET LEVEL   T = ",
-                        "tr": "B" * 30,  # 30 B + worst-case "99" = 32 B > 31 B!
-                    },
-                },
-            }), encoding="utf-8")
-            _checked, issues = l10n_lint.lint_catalog_file(cat_path, self.env)
-            codes = {(i.code, i.key) for i in issues}
-            self.assertIn(("assembled_byte_overflow", "world_map.title.INDIGO"), codes)
-            self.assertIn(("assembled_byte_overflow", "career.TARGET"), codes)
+            out_dir = Path(tmp) / "extracted"
+            l10n_extract.write_catalogs(self.tree, out_dir, lang="en")
+            ui_path = out_dir / "ui_horizon.json"
+            base_data = json.loads(ui_path.read_text(encoding="utf-8"))
+
+            # Baseline EN catalog passes cleanly
+            _checked, base_issues = l10n_lint.lint_catalog_file(ui_path, self.env)
+            self.assertEqual(base_issues, [])
+
+            # Missing key in assembled_buffers / build_ui_horizon_metadata MUST fail loudly!
+            incomplete = dict(base_data["entries"])
+            incomplete.pop("c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9")
+            with self.assertRaisesRegex(ValueError, "Unresolved ui_horizon"):
+                l10n_extract.build_ui_horizon_metadata(incomplete)
+
+            bad_ref_path = Path(tmp) / "missing_key.json"
+            bad_ref_data = json.loads(json.dumps(base_data))
+            bad_ref_data["entries"].pop("c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9")
+            bad_ref_path.write_text(json.dumps(bad_ref_data), encoding="utf-8")
+            _, missing_issues = l10n_lint.lint_catalog_file(bad_ref_path, self.env)
+            self.assertTrue(
+                any(i.code == "unresolved_rule_key" for i in missing_issues),
+                f"Expected unresolved_rule_key, got {missing_issues}",
+            )
+
+            # Major 1 probe: translating "  BADGES " (HorizonM5_FormatWorldMapStatus:9) to 25 ASCII chars MUST fail!
+            m1_path = Path(tmp) / "m1_badges_overflow.json"
+            m1_data = json.loads(json.dumps(base_data))
+            m1_data["entries"]["c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"]["tr"] = "B" * 25
+            m1_path.write_text(json.dumps(m1_data), encoding="utf-8")
+            _, m1_issues = l10n_lint.lint_catalog_file(m1_path, self.env)
+            m1_codes = {(i.code, i.key) for i in m1_issues}
+            self.assertIn(("assembled_byte_overflow", "world_map.title.JOHTO"), m1_codes)
+            self.assertIn(("assembled_byte_overflow", "world_map.title.SINNOH"), m1_codes)
+
+            # Major 2 probe: translating HorizonM5_FormatCareerSummary:12 to 13 ASCII chars MUST fail career.EARNED!
+            m2_path = Path(tmp) / "m2_sinnoh_ord12_overflow.json"
+            m2_data = json.loads(json.dumps(base_data))
+            m2_data["entries"]["c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:12"]["tr"] = "S" * 13
+            m2_path.write_text(json.dumps(m2_data), encoding="utf-8")
+            _, m2_issues = l10n_lint.lint_catalog_file(m2_path, self.env)
+            m2_codes = {(i.code, i.key) for i in m2_issues}
+            self.assertIn(("assembled_byte_overflow", "career.EARNED"), m2_codes)
+            self.assertNotIn(("assembled_byte_overflow", "career.HOENN_SINNOH"), m2_codes)
+
+            # INDIGO landmark 31 B & TARGET 30 B still overflow assembled buffers
+            m4_path = Path(tmp) / "m4_indigo_target.json"
+            m4_data = json.loads(json.dumps(base_data))
+            m4_data["entries"]["c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_INDIGO"]["tr"] = "A" * 31
+            m4_data["entries"]["c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:7"]["tr"] = "B" * 30
+            m4_path.write_text(json.dumps(m4_data), encoding="utf-8")
+            _, m4_issues = l10n_lint.lint_catalog_file(m4_path, self.env)
+            m4_codes = {(i.code, i.key) for i in m4_issues}
+            self.assertIn(("assembled_byte_overflow", "world_map.title.INDIGO"), m4_codes)
+            self.assertIn(("assembled_byte_overflow", "career.TARGET"), m4_codes)
 
     def test_multi_font_pixel_limits_placeholder_bounds_and_world_map_rows(self):
-        # m4: Conservative placeholder bounds match true maxima
+        # R2 Minor 5: Conservative placeholder bounds match real engine maxima
         self.assertEqual(l10n_lint.measure_line_px("{REGION}", "FONT_NORMAL", self.env), 78)
         self.assertEqual(l10n_lint.measure_line_px("{B_CURRENT_MOVE}", "FONT_NORMAL", self.env), 96)
-        self.assertEqual(l10n_lint.measure_line_px("{STR_VAR_1}", "FONT_NORMAL", self.env), 84)
+        self.assertGreaterEqual(l10n_lint.measure_line_px("{B_LAST_ITEM}", "FONT_NORMAL", self.env), 112)
+        self.assertGreaterEqual(l10n_lint.measure_line_px("{B_LAST_ABILITY}", "FONT_NORMAL", self.env), 84)
+        self.assertGreaterEqual(l10n_lint.measure_line_px("{B_TRAINER1_NAME_WITH_CLASS}", "FONT_NORMAL", self.env), 138)
+        self.assertGreaterEqual(l10n_lint.measure_line_px("{B_TRAINER2_NAME_WITH_CLASS}", "FONT_NORMAL", self.env), 138)
+        self.assertGreaterEqual(l10n_lint.measure_line_px("{STR_VAR_1}", "FONT_NORMAL", self.env), 112)
+
+        # R2 Minor 5 regression: 215 px battle-message probe (107 px "Unremarkable Teacup" + 108 px suffix = 215 px > 208 px)
+        # MUST fail battle_message pixel_overflow (previously passed at 96 + 108 = 204 px!).
+        probe_item = l10n_lint.lint_entry(
+            "bm_item_215",
+            {"container": "battle_message", "tr": "{B_LAST_ITEM} " + "A" * 17 + "   "},  # 107 + 3 + 102 + 9 = 221/215 px
+            self.env,
+        )
+        self.assertTrue(any(i.code == "pixel_overflow" for i in probe_item), f"Expected overflow: {probe_item}")
+        # Exact 108 px suffix (" " + 17*'A' + " " = 3 + 102 + 3 = 108 px; actual "Unremarkable Teacup" 107 + 108 = 215 px)
+        probe_215 = l10n_lint.lint_entry(
+            "bm_exact_215",
+            {"container": "battle_message", "tr": "{B_LAST_ITEM} " + "A" * 17 + " "},
+            self.env,
+        )
+        self.assertTrue(any(i.code == "pixel_overflow" for i in probe_215), f"Expected 215 px probe overflow: {probe_215}")
+        # Ability & trainer-with-class overflow probes
+        probe_ability = l10n_lint.lint_entry(
+            "bm_ability",
+            {"container": "battle_message", "tr": "{B_LAST_ABILITY} " + "A" * 21},
+            self.env,
+        )
+        self.assertTrue(any(i.code == "pixel_overflow" for i in probe_ability))
+        probe_trainer = l10n_lint.lint_entry(
+            "bm_trainer",
+            {"container": "battle_message", "tr": "{B_TRAINER1_NAME_WITH_CLASS} " + "A" * 14},
+            self.env,
+        )
+        self.assertTrue(any(i.code == "pixel_overflow" for i in probe_trainer))
 
         # Dialogue <= 208 px
         self.assertEqual(l10n_lint.lint_entry("d1", {"container": "dialogue", "tr": "Willkommen in Alabastia!"}, self.env), [])

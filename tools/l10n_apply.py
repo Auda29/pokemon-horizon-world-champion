@@ -190,6 +190,25 @@ def _format_inc_string_block(value: str, indent: str, trailing_comments: list[st
     return "".join(out)
 
 
+def _build_inc_line_edits(sp: l10n_extract.ExtractedSpan, tr_text: str) -> list[tuple[int, int, str]]:
+    """Build exact per-line edits for an ASM .string block.
+
+    Replaces ONLY the active .string lines so interleaved conditional directives
+    (.ifdef/.else/.endif, #if/#else/#endif) and inactive branches are preserved verbatim.
+    """
+    if not sp.line_spans:
+        return [(sp.span_start, sp.span_end, _format_inc_string_block(tr_text, sp.indent, sp.trailing_comments))]
+    edits: list[tuple[int, int, str]] = []
+    for idx, (start, end, indent, comment) in enumerate(sp.line_spans):
+        if idx == 0:
+            edits.append((start, end, f'{indent}.string "{tr_text}"{comment}\n'))
+        elif comment:
+            edits.append((start, end, f"{indent}{comment.lstrip()}\n"))
+        else:
+            edits.append((start, end, ""))
+    return edits
+
+
 def apply_graphics_overlays(tree: Path, lang_dir: Path) -> list[str]:
     """Copy any localized assets from l10n/<lang>/graphics/ onto tree/graphics/."""
     gfx_src = lang_dir / "graphics"
@@ -319,8 +338,7 @@ def apply_localization(
         elif sp.kind == "party_trainer_name":
             text_edits[sp.file].append((sp.span_start, sp.span_end, tr_text))
         elif sp.kind == "inc_string":
-            replacement = _format_inc_string_block(tr_text, sp.indent, sp.trailing_comments)
-            text_edits[sp.file].append((sp.span_start, sp.span_end, replacement))
+            text_edits[sp.file].extend(_build_inc_line_edits(sp, tr_text))
         else:
             # C string macro literal (c_symbol, c_field, c_enum, c_inline)
             text_edits[sp.file].extend(_build_c_token_edits(sp, tr_text))
