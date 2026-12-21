@@ -36,7 +36,7 @@
       "en": "Good to meet you, {PLAYER}!\\nI'll be glad to hear where you go.\\p",
       "tr": "Schön dich zu treffen, {PLAYER}!\\nWohin deine Reise wohl führt?\\p"
     },
-    "c_inline:src/option_menu.c:DrawHeaderText:d0e0bb02": {
+    "c_inline:src/option_menu.c:DrawHeaderText:0": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_header",
@@ -44,7 +44,7 @@
       "en": "SELECT: CAREER",
       "tr": "SELECT: KARRIERE"
     },
-    "c_inline:src/option_menu.c:SwitchOptionsPage:9215e0ff": {
+    "c_inline:src/option_menu.c:SwitchOptionsPage:0": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_label",
@@ -52,7 +52,7 @@
       "en": "CAREER",
       "tr": "KARRIERE"
     },
-    "c_inline:src/option_menu.c:SwitchOptionsPage:aeccfa28": {
+    "c_inline:src/option_menu.c:SwitchOptionsPage:1": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_header",
@@ -60,7 +60,7 @@
       "en": "SELECT: SYSTEM",
       "tr": "SELECT: SYSTEM"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:9106e9df": {
+    "c_inline:src/option_menu.c:DrawCareerOptions:0": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_label",
@@ -68,7 +68,7 @@
       "en": "DIFFICULTY",
       "tr": "SCHWIERIGKEIT"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:97a54687": {
+    "c_inline:src/option_menu.c:DrawCareerOptions:1": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_label",
@@ -76,7 +76,7 @@
       "en": "EXP. SHARE",
       "tr": "EP-TEILER"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:3ffe0285": {
+    "c_inline:src/option_menu.c:DrawCareerOptions:2": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_label",
@@ -84,7 +84,7 @@
       "en": "FOLLOWER",
       "tr": "BEGLEITER"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:e782e772": {
+    "c_inline:src/option_menu.c:DrawCareerOptions:3": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_label",
@@ -92,23 +92,23 @@
       "en": "DONE",
       "tr": "FERTIG"
     },
-    "c_inline:src/option_menu.c:red:387d7a59": {
+    "c_inline:src/option_menu.c:DrawCareerOptions:8": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_value",
-      "symbol": "red",
+      "symbol": "DrawCareerOptions",
       "en": "ON",
       "tr": "AN"
     },
-    "c_inline:src/option_menu.c:red:ad504890": {
+    "c_inline:src/option_menu.c:DrawCareerOptions:9": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_value",
-      "symbol": "red",
+      "symbol": "DrawCareerOptions",
       "en": "OFF",
       "tr": "AUS"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:da6bac29": {
+    "c_inline:src/option_menu.c:DrawCareerOptions:10": {
       "file": "src/option_menu.c",
       "kind": "c_inline",
       "container": "career_value",

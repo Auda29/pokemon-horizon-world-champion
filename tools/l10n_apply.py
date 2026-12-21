@@ -4,6 +4,10 @@
 Supports:
   - Default incremental mode: applies all translated entries present in l10n/<lang>/*.json.
   - --strict mode: fails if any active extracted key in the staged tree is missing/untranslated.
+  - Source-drift protection: fails loudly if a catalog entry's recorded 'en' text no longer
+    matches the staged tree (and is not already the applied translation on idempotent re-run).
+  - Strict compiled-string validation: rejects raw newlines, unmapped escapes (\\", \\\\),
+    unescaped quotes, stray C '$', and misplaced/internal ASM '$' terminators.
   - Graphics overlays: copies l10n/<lang>/graphics/** onto tree/graphics/**.
   - Title screen regeneration for the target language when graphics/horizon_title exists.
 """
@@ -12,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import shutil
@@ -28,19 +33,26 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class L10nApplyError(ValueError):
-    """Raised when an overlay is malformed, references unknown keys, or fails --strict."""
+    """Raised when an overlay is malformed, references unknown keys, drifts, or fails --strict."""
 
 
-def load_overlays(lang_dir: Path) -> dict[str, tuple[str, str]]:
+@dataclass(frozen=True)
+class OverlayEntry:
+    tr: str
+    en: str | None
+    catalog: str
+
+
+def load_overlays(lang_dir: Path) -> dict[str, OverlayEntry]:
     """Load all translated entries from l10n/<lang>/*.json.
 
-    Returns {key: (translated_text, source_catalog_filename)}.
+    Returns {key: OverlayEntry(tr, en, catalog_filename)}.
     Skips glossary.json and manifest.json. Entries without 'tr' (or 'tr': null) are skipped.
     """
     if not lang_dir.is_dir():
         raise L10nApplyError(f"Missing localization directory: {lang_dir}")
 
-    translations: dict[str, tuple[str, str]] = {}
+    translations: dict[str, OverlayEntry] = {}
     for path in sorted(lang_dir.glob("*.json")):
         if path.name in ("glossary.json", "manifest.json"):
             continue
@@ -51,50 +63,131 @@ def load_overlays(lang_dir: Path) -> dict[str, tuple[str, str]]:
         for key, value in entries.items():
             if isinstance(value, str):
                 tr_text = value
+                en_text = None
             elif isinstance(value, dict):
                 tr_text = value.get("tr")
                 if tr_text is None:
                     continue
                 if not isinstance(tr_text, str):
                     raise L10nApplyError(f"{path}: key {key!r} has non-string 'tr'")
+                raw_en = value.get("en")
+                if raw_en is not None and not isinstance(raw_en, str):
+                    raise L10nApplyError(f"{path}: key {key!r} has non-string 'en'")
+                en_text = raw_en
             else:
                 raise L10nApplyError(f"{path}: key {key!r} must be object or string")
             if key in translations:
-                raise L10nApplyError(f"Duplicate translation key {key!r} in {path.name} and {translations[key][1]}")
-            translations[key] = (tr_text, path.name)
+                raise L10nApplyError(
+                    f"Duplicate translation key {key!r} in {path.name} and {translations[key].catalog}"
+                )
+            translations[key] = OverlayEntry(tr=tr_text, en=en_text, catalog=path.name)
     return translations
 
 
-def _format_c_string_literal(value: str) -> str:
-    """Format a raw GBA C string literal (preserving \\n, \\l, \\p escapes)."""
-    # Escape any unescaped double quotes safely.
-    escaped = re_escape_unescaped_quotes(value)
-    return f'"{escaped}"'
+def validate_compiled_string(key: str, value: str, *, kind: str, original_en: str) -> None:
+    """Validate that value compiles cleanly in GBA preproc/C/ASM without corruption."""
+    if any(ch in value for ch in ("\n", "\r", "\t")):
+        raise L10nApplyError(
+            f"Key {key!r}: raw newline/control character is forbidden (use \\\\n, \\\\l, or \\\\p escapes)"
+        )
+    if '"' in value:
+        raise L10nApplyError(
+            f"Key {key!r}: ASCII double quote '\"' (or '\\\"') is unmapped in charmap.txt (use „ / “ / ”)"
+        )
 
-
-def re_escape_unescaped_quotes(value: str) -> str:
-    out: list[str] = []
+    # Check every backslash escape: GBA charmap.txt only maps \n, \l, \p.
     i = 0
     n = len(value)
     while i < n:
-        if value[i] == "\\" and i + 1 < n:
-            out.append(value[i:i + 2])
+        if value[i] == "\\":
+            if i + 1 >= n:
+                raise L10nApplyError(f"Key {key!r}: trailing unmapped backslash '\\\\'")
+            nxt = value[i + 1]
+            if nxt not in ("n", "l", "p"):
+                raise L10nApplyError(
+                    f"Key {key!r}: unmapped backslash escape '\\{nxt}' (only \\n, \\l, \\p are valid)"
+                )
             i += 2
-        elif value[i] == '"':
-            out.append('\\"')
-            i += 1
         else:
-            out.append(value[i])
             i += 1
+
+    # Terminator '$' placement validation
+    if kind == "inc_string":
+        if original_en.endswith("$") and not value.endswith("$"):
+            raise L10nApplyError(f"Key {key!r}: ASM .string translation must end with '$' terminator")
+        if "$" in value[:-1]:
+            raise L10nApplyError(f"Key {key!r}: internal '$' terminator before end of ASM .string: {value!r}")
+    elif kind == "party_trainer_name":
+        if "$" in value:
+            raise L10nApplyError(f"Key {key!r}: stray '$' in trainer/partner name: {value!r}")
+    else:
+        # C string macros & JSON mapsec automatically emit 0xFF EOS; forbid stray '$' unless in source.
+        if "$" in value and "$" not in original_en:
+            raise L10nApplyError(f"Key {key!r}: stray '$' terminator in {kind} string: {value!r}")
+
+
+def _format_c_string_literal(value: str) -> str:
+    """Format a validated GBA C string literal."""
+    return f'"{value}"'
+
+
+def _build_c_token_edits(sp: l10n_extract.ExtractedSpan, tr_text: str) -> list[tuple[int, int, str]]:
+    """Build exact per-token replacement edits for a C string macro.
+
+    Replaces ONLY active string literal spans (never touching #if/#elif/#else/#endif
+    directives, inactive branches, or interleaved C comments). If a spliced macro like
+    BINDING_TURNS is present and its expansion still occurs in tr_text, preserves the
+    macro identifier in place; otherwise collapses it cleanly to "".
+    """
+    tokens = sp.token_spans
+    if not tokens:
+        return [(sp.span_start, sp.span_end, _format_c_string_literal(tr_text))]
+
+    # Fast path: single literal token
+    if len(tokens) == 1:
+        _tk, start, end, _val = tokens[0]
+        return [(start, end, _format_c_string_literal(tr_text))]
+
+    # If a single spliced macro (e.g. BINDING_TURNS) appears and its expansion is retained in tr_text,
+    # preserve the macro identifier in place and split tr_text around it.
+    macro_indices = [idx for idx, (tk, _, _, _) in enumerate(tokens) if tk == "macro"]
+    if len(macro_indices) == 1:
+        m_idx = macro_indices[0]
+        macro_val = tokens[m_idx][3]
+        if macro_val and macro_val in tr_text:
+            prefix, suffix = tr_text.split(macro_val, 1)
+            edits: list[tuple[int, int, str]] = []
+            # Put prefix in the first literal before m_idx (if any) and suffix in the first literal after m_idx.
+            before_lits = [i for i in range(m_idx) if tokens[i][0] == "literal"]
+            after_lits = [i for i in range(m_idx + 1, len(tokens)) if tokens[i][0] == "literal"]
+            if (not prefix or before_lits) and (not suffix or after_lits):
+                for idx, (tk, start, end, _val) in enumerate(tokens):
+                    if idx == m_idx:
+                        continue  # preserve macro identifier verbatim!
+                    if before_lits and idx == before_lits[0]:
+                        edits.append((start, end, _format_c_string_literal(prefix)))
+                    elif after_lits and idx == after_lits[0]:
+                        edits.append((start, end, _format_c_string_literal(suffix)))
+                    else:
+                        edits.append((start, end, '""'))
+                return edits
+
+    # General multi-token path (multi-line strings, interleaved comments, or active #if branches):
+    # Put full translated text in the first active token and "" in each subsequent active token.
+    edits = []
+    for idx, (_tk, start, end, _val) in enumerate(tokens):
+        repl = _format_c_string_literal(tr_text) if idx == 0 else '""'
+        edits.append((start, end, repl))
+    return edits
+
+
+def _format_inc_string_block(value: str, indent: str, trailing_comments: list[str]) -> str:
+    """Format an assembly .string block preserving indentation and any trailing '@' comments."""
+    first_comment = trailing_comments[0] if trailing_comments else ""
+    out = [f'{indent}.string "{value}"{first_comment}\n']
+    for extra in trailing_comments[1:]:
+        out.append(f"{indent}{extra.lstrip()}\n")
     return "".join(out)
-
-
-def _format_inc_string_block(value: str, indent: str, original_en: str) -> str:
-    """Format an assembly .string block preserving exact indentation and trailing '$'."""
-    if original_en.endswith("$") and not value.endswith("$"):
-        value = value + "$"
-    escaped = re_escape_unescaped_quotes(value)
-    return f'{indent}.string "{escaped}"\n'
 
 
 def apply_graphics_overlays(tree: Path, lang_dir: Path) -> list[str]:
@@ -114,22 +207,8 @@ def apply_graphics_overlays(tree: Path, lang_dir: Path) -> list[str]:
     return copied
 
 
-def apply_localization(
-    tree: Path,
-    lang: str,
-    *,
-    l10n_root: Path | None = None,
-    strict: bool = False,
-) -> dict:
-    """Apply l10n/<lang>/ overlays onto a staged M5 tree before compilation."""
-    if lang == "en":
-        return {"lang": "en", "applied": 0, "strict": strict, "buckets": {}, "graphics": []}
-
-    lang_dir = (l10n_root or (ROOT / "l10n")) / lang
-    translations = load_overlays(lang_dir)
-
-    # Extract all active spans from the live staged tree for exact offset replacement.
-    spans = l10n_extract.extract_all(tree)
+def _build_span_index(tree: Path, lang: str) -> dict[str, l10n_extract.ExtractedSpan]:
+    spans = l10n_extract.extract_all(tree, lang=lang)
     index: dict[str, l10n_extract.ExtractedSpan] = {}
     for sp in spans:
         key = sp.key
@@ -140,6 +219,55 @@ def apply_localization(
             key = f"{key}__dup{suffix}"
             sp.key = key
         index[key] = sp
+    return index
+
+
+def verify_strict_coverage(
+    tree: Path,
+    lang: str,
+    *,
+    l10n_root: Path | None = None,
+) -> dict[str, int]:
+    """Verify without mutating files that every active extracted key has a non-empty translation."""
+    if lang == "en":
+        return {"total_extracted_keys": 0, "translated": 0}
+    lang_dir = (l10n_root or (ROOT / "l10n")) / lang
+    translations = load_overlays(lang_dir)
+    index = _build_span_index(tree, lang)
+
+    missing_by_bucket: dict[str, list[str]] = defaultdict(list)
+    for key, sp in index.items():
+        if not sp.en:
+            continue
+        entry = translations.get(key)
+        if entry is None or not entry.tr:
+            missing_by_bucket[sp.bucket].append(key)
+    if missing_by_bucket:
+        total_missing = sum(len(v) for v in missing_by_bucket.values())
+        summary = ", ".join(f"{b}={len(v)}" for b, v in sorted(missing_by_bucket.items()))
+        sample = ", ".join(k for vals in missing_by_bucket.values() for k in vals[:3])[:300]
+        raise L10nApplyError(
+            f"Strict l10n check failed for '{lang}': {total_missing} untranslated key(s) ({summary}); sample: {sample}"
+        )
+    return {"total_extracted_keys": len(index), "translated": len(translations)}
+
+
+def apply_localization(
+    tree: Path,
+    lang: str,
+    *,
+    l10n_root: Path | None = None,
+    strict: bool = False,
+) -> dict:
+    """Apply l10n/<lang>/ overlays onto a staged M5 tree before compilation (100% idempotent)."""
+    if lang == "en":
+        return {"lang": "en", "applied": 0, "strict": strict, "buckets": {}, "graphics": []}
+
+    lang_dir = (l10n_root or (ROOT / "l10n")) / lang
+    translations = load_overlays(lang_dir)
+
+    # Extract all active spans from the live staged tree using target-language preprocessor defines.
+    index = _build_span_index(tree, lang)
 
     # Verify no unknown/stale keys in overlay.
     unknown = sorted(k for k in translations if k not in index)
@@ -149,14 +277,25 @@ def apply_localization(
             f"Overlay l10n/{lang}/ contains {len(unknown)} unknown key(s) not present in staged tree: {sample}"
         )
 
+    # Validate compiled representation & check source drift (allowing idempotent re-run).
+    for key, overlay in translations.items():
+        sp = index[key]
+        validate_compiled_string(key, overlay.tr, kind=sp.kind, original_en=overlay.en if overlay.en is not None else sp.en)
+        if overlay.en is not None:
+            if sp.en != overlay.en and sp.en != overlay.tr:
+                raise L10nApplyError(
+                    f"Source drift for key {key!r} ({overlay.catalog}): "
+                    f"catalog expects {overlay.en!r}, staged tree has {sp.en!r}"
+                )
+
     # Strict mode: fail if any active extracted key is missing or empty.
     if strict:
         missing_by_bucket: dict[str, list[str]] = defaultdict(list)
         for key, sp in index.items():
             if not sp.en:
                 continue
-            tr_pair = translations.get(key)
-            if tr_pair is None or not tr_pair[0]:
+            overlay = translations.get(key)
+            if overlay is None or not overlay.tr:
                 missing_by_bucket[sp.bucket].append(key)
         if missing_by_bucket:
             total_missing = sum(len(v) for v in missing_by_bucket.values())
@@ -171,20 +310,20 @@ def apply_localization(
     mapsec_edits: dict[str, dict[int, str]] = defaultdict(dict)
     applied_by_bucket: dict[str, int] = defaultdict(int)
 
-    for key, (tr_text, _src_file) in translations.items():
+    for key, overlay in translations.items():
         sp = index[key]
+        tr_text = overlay.tr
         applied_by_bucket[sp.bucket] += 1
         if sp.kind == "json_mapsec":
             mapsec_edits[sp.file][sp.index] = tr_text
         elif sp.kind == "party_trainer_name":
             text_edits[sp.file].append((sp.span_start, sp.span_end, tr_text))
         elif sp.kind == "inc_string":
-            replacement = _format_inc_string_block(tr_text, sp.indent, sp.en)
+            replacement = _format_inc_string_block(tr_text, sp.indent, sp.trailing_comments)
             text_edits[sp.file].append((sp.span_start, sp.span_end, replacement))
         else:
             # C string macro literal (c_symbol, c_field, c_enum, c_inline)
-            replacement = _format_c_string_literal(tr_text)
-            text_edits[sp.file].append((sp.span_start, sp.span_end, replacement))
+            text_edits[sp.file].extend(_build_c_token_edits(sp, tr_text))
 
     # Apply byte-offset edits back-to-front per file so spans never shift.
     for relpath, edits in sorted(text_edits.items()):

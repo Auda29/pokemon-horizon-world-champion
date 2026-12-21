@@ -7228,3 +7228,16 @@ diff --git a/src/naming_screen.c b/src/naming_screen.c
      },
 +#endif
      [KEYBOARD_SYMBOLS] =
+diff --git a/include/constants/global.h b/include/constants/global.h
+--- a/include/constants/global.h
++++ b/include/constants/global.h
+@@ -76,7 +76,9 @@
+     #define IS_FRLG 0
+     #endif
+ #endif
++#ifndef GAME_LANGUAGE
+ #define GAME_LANGUAGE (LANGUAGE_ENGLISH)
++#endif
+ 
+ // party sizes
+ #define PARTY_SIZE 6

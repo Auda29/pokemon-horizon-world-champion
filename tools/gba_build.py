@@ -31,6 +31,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM_NAME = "pokeemerald-release"
+STAGING_SENTINEL = ".horizon-staging-dir"
 # Extensible language registry (future "ja" can set GAME_LANGUAGE=LANGUAGE_JAPANESE).
 LANGUAGE_CONFIG: dict[str, dict[str, object]] = {
     "en": {"cpp_defines": (), "game_language": "LANGUAGE_ENGLISH"},
@@ -404,18 +405,83 @@ def apply_lang_overlay(tree: Path, root: Path, lang: str, *, strict: bool = Fals
     return l10n_apply.apply_localization(tree, lang, l10n_root=root / "l10n", strict=strict)
 
 
+def verify_lang_strict(tree: Path, root: Path, lang: str) -> None:
+    if lang == "en":
+        return
+    if __package__:
+        from . import l10n_apply
+    else:
+        import l10n_apply
+    receipt_path = tree / "l10n-apply-receipt.json"
+    if not receipt_path.is_file():
+        raise BuildError(f"Strict l10n check failed: missing {receipt_path.name} in cached tree")
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    if not receipt.get("strict"):
+        raise BuildError("Strict l10n check failed: cached tree was prepared without --strict-l10n")
+    l10n_apply.verify_strict_coverage(tree, lang, l10n_root=root / "l10n")
+
+
+def validate_prepare_target(
+    target: Path,
+    *,
+    root: Path,
+    local: Path,
+    upstream: Path,
+    force: bool,
+) -> None:
+    """Guard `prepare --force` against deleting repo/system/non-staging directories."""
+    if target.is_symlink():
+        raise BuildError(f"Refusing symlinked prepare output: {target}")
+    resolved = target.resolve()
+    root_res = root.resolve()
+    local_res = local.resolve()
+    upstream_res = upstream.resolve()
+    home_res = Path.home().resolve()
+    tmp_res = Path(tempfile.gettempdir()).resolve()
+
+    protected_roots = {Path("/"), home_res, tmp_res, root_res, local_res, upstream_res}
+    for repo in ("pokeheartgold", "pokefirered", "pokeplatinum"):
+        protected_roots.add((local_res / repo).resolve())
+
+    if (
+        resolved in protected_roots
+        or root_res.is_relative_to(resolved)
+        or local_res.is_relative_to(resolved)
+        or upstream_res.is_relative_to(resolved)
+        or resolved.is_relative_to(upstream_res)
+        or (resolved / ".git").exists()
+    ):
+        raise BuildError(f"Refusing protected prepare output directory: {target} ({resolved})")
+
+    if target.exists():
+        if not force:
+            raise BuildError(f"Prepare output already exists: {target} (pass --force to replace)")
+        if not target.is_dir():
+            raise BuildError(f"Prepare output exists and is not a directory: {target}")
+        has_sentinel = (resolved / STAGING_SENTINEL).is_file()
+        is_empty = not any(resolved.iterdir())
+        if not has_sentinel and not is_empty:
+            raise BuildError(
+                f"Refusing prepare --force on non-staging directory without {STAGING_SENTINEL}: {target}"
+            )
+
+
 def run_make(tree: Path, args: argparse.Namespace) -> None:
     lang = getattr(args, "lang", "en")
+    game_language = str(LANGUAGE_CONFIG[lang]["game_language"])
     jobs = len(os.sched_getaffinity(0))
-    command = ["make", f"-j{jobs}", "release" if args.command == "build" else "check",
-               "CPP=arm-none-eabi-cpp -DHORIZON_GBA_NATIVE=1"]
+    cpp = "CPP=arm-none-eabi-cpp -DHORIZON_GBA_NATIVE=1"
     if args.profile in {"m4", "m5"}:
-        command[-1] += (" -DHORIZON_M4_HOENN=1 -DHORIZON_M4_JOHTO_MAPS=1 -DHORIZON_M4_KANTO_MAPS=1"
-                        " -DHORIZON_M4_SINNOH_FOUNDATION=1")
+        cpp += (" -DHORIZON_M4_HOENN=1 -DHORIZON_M4_JOHTO_MAPS=1 -DHORIZON_M4_KANTO_MAPS=1"
+                " -DHORIZON_M4_SINNOH_FOUNDATION=1")
     if args.profile == "m5":
-        command[-1] += " -DHORIZON_M5_WORLD=1"
+        cpp += f" -DHORIZON_M5_WORLD=1 -DGAME_LANGUAGE={game_language}"
+    elif game_language != "LANGUAGE_ENGLISH":
+        cpp += f" -DGAME_LANGUAGE={game_language}"
     for define in LANGUAGE_CONFIG[lang]["cpp_defines"]:
-        command[-1] += f" {define}"
+        cpp += f" {define}"
+    command = ["make", f"-j{jobs}", "release" if args.command == "build" else "check",
+               f"GAME_LANGUAGE={game_language}", cpp]
     if args.command == "test" and args.filter:
         command.append(f"TESTS={args.filter}")
     env = os.environ.copy()
@@ -478,6 +544,7 @@ def build(root: Path, args: argparse.Namespace) -> None:
         manifest = {
             "profile": args.profile,
             "lang": args.lang,
+            "strict_l10n": bool(args.strict_l10n),
             "upstream_commit": commit,
             "runner_sha256": digest(Path(__file__)),
             "compiler": capture(root, arm_tool("gcc"), "--version").splitlines()[0],
@@ -505,11 +572,11 @@ def build(root: Path, args: argparse.Namespace) -> None:
                                     Path("tools/gba_gen_m5.py"))}
         if args.command == "prepare":
             target = Path(args.output)
+            validate_prepare_target(target, root=root, local=local, upstream=upstream, force=args.force)
             if target.exists():
-                if not args.force:
-                    raise BuildError(f"Prepare output already exists: {target} (pass --force to replace)")
                 shutil.rmtree(target)
             target.mkdir(parents=True)
+            (target / STAGING_SENTINEL).write_text("pokemon-horizon-staging\n", encoding="utf-8")
             prepare_tree(target, upstream, commit, patches, inputs)
             if has_donors:
                 manifest["conversion"] = convert_profile(target, local, lock, args.profile, root, lang=args.lang)
@@ -537,6 +604,9 @@ def build(root: Path, args: argparse.Namespace) -> None:
                     if args.lang != "en":
                         apply_lang_overlay(cache / "source", root, args.lang, strict=args.strict_l10n)
                     stamp.write_text(fingerprint)
+                elif args.lang != "en" and args.strict_l10n:
+                    # Independently enforce strict coverage even on cache hits.
+                    verify_lang_strict(cache / "source", root, args.lang)
                 if has_donors:
                     manifest["conversion"] = json.loads((cache / "source/johto-conversion-budget.json").read_text())
                     if m3_or_later:

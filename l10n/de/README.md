@@ -4,7 +4,7 @@ Build-time German (`--lang de`) localization overlays for **Pokémon Horizon: Wo
 
 ## Architecture
 
-- **Build-time overlay (`Option B`):** EN and DE ROMs compile from the exact same 4 US Rev 0 donor cartridges and share 100% binary-identical HZSV v3 `.sav` files (`GAME_LANGUAGE = LANGUAGE_ENGLISH`, `-DHORIZON_LANG_DE=1` on DE builds).
+- **Build-time overlay (`Option B`):** EN and DE ROMs compile from the exact same 4 US Rev 0 donor cartridges and share 100% binary-identical HZSV v3 `.sav` files (`GAME_LANGUAGE = LANGUAGE_ENGLISH`, `-DHORIZON_LANG_DE=1` on DE builds). Note: cross-language evolution auto-renaming currently checks the active ROM's species name (e.g., an un-nicknamed English-named Pokémon evolving in a DE ROM retains its current name unless renamed); cross-language species-name recognition for evolution auto-renaming will be addressed in M19.2 when German species names land.
 - **Zero RAM overhead:** Replacing text at build time costs `0 B` static IWRAM, `0 B` EWRAM, and `0` extra stack frames.
 - **Clean-room authoring:** All prose (Pokédex entries, descriptions, battle messages, scripts, dialogue) is translated fresh from open-source English text. Retail German ROM text dumps are never used (`audit-literals --min-bytes 16` must stay at `0`).
 
@@ -13,10 +13,10 @@ Build-time German (`--lang de`) localization overlays for **Pokémon Horizon: Wo
 ```bash
 # 1. Stage a converted M5 EN source tree and extract all 19 bucket catalogs:
 python3 tools/gba_build.py prepare --profile m5 --lang en -o /tmp/m5-en --force
-python3 tools/l10n_extract.py /tmp/m5-en -o /tmp/m5-extracted
+python3 tools/l10n_extract.py /tmp/m5-en --lang de -o /tmp/m5-extracted
 
-# 2. Lint all German catalogs (charmap, pixel widths, byte caps, placeholders, glossary):
-python3 tools/l10n_lint.py l10n/de --tree /tmp/m5-en
+# 2. Lint all German catalogs (charmap, pixel widths, byte caps, assembled buffers, placeholders, glossary):
+python3 tools/l10n_lint.py l10n/de --strict-glossary
 
 # 3. Build a German M5 ROM (incremental mode during M19.1-M19.4, --strict-l10n once complete):
 python3 tools/gba_build.py build --profile m5 --lang de --clean

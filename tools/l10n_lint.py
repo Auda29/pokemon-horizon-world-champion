@@ -2,11 +2,15 @@
 """Automated localization linter for Pokémon Horizon GBA catalogs.
 
 Validates:
-  1. Every character maps cleanly in charmap.txt (including '„' at 0x18).
+  1. Every character & escape maps cleanly in charmap.txt (including '„' at 0x18),
+     rejecting raw newlines, unmapped escapes (\\", \\\\), and stray/internal '$' terminators.
   2. Multi-font pixel-width ceilings per UI container using src/fonts.c tables.
-  3. Struct byte caps (Species, Category, Move, Ability, Item, Type, Trainer, World Map/Career).
-  4. Exact placeholder & control-code multiset parity ({PLAYER}, {STR_VAR_*}, {B_*}, {COLOR ...}, {PAUSE ...}, $).
-  5. Optional glossary consistency against l10n/<lang>/glossary.json.
+  3. Exact struct byte caps (Species, Category, Move, Ability, Item, Berry, Decor,
+     Type, Trainer Class, Trainer Name, World Map/Career lines).
+  4. Full assembled-buffer byte ceilings & combined World Map row pixel ceilings.
+  5. Exact placeholder & control-code multiset parity.
+  6. Optional glossary consistency against l10n/<lang>/glossary.json (--strict-glossary
+     promotes glossary drift to errors in both directory and single-file modes).
 """
 
 from __future__ import annotations
@@ -15,11 +19,19 @@ import argparse
 import ast
 from collections import Counter
 from dataclasses import dataclass
+import itertools
 import json
 from pathlib import Path
 import re
 import sys
 from typing import Iterable
+
+if __package__:
+    from . import l10n_extract
+    from .ds_to_gba import l10n_fonts_m5
+else:
+    import l10n_extract
+    from ds_to_gba import l10n_fonts_m5
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,17 +66,20 @@ CONTAINER_PIXEL_LIMITS: dict[str, tuple[str, int]] = {
     "world_map_right": ("FONT_SMALL", 218),
 }
 
-# Container -> max encoded GBA bytes (excluding trailing 0xFF EOS)
+# Container -> exact max encoded GBA bytes (excluding trailing 0xFF EOS)
 CONTAINER_BYTE_CAPS: dict[str, int] = {
     "species_name": 10,
     "species_category": 12,
     "move_name": 16,
     "ability_name": 16,
     "item_name": 20,
+    "berry_name": 6,       # include/global.berry.h:6 (BERRY_NAME_LENGTH = 6)
+    "decor_name": 15,      # include/decoration.h:52 (u8 name[16])
     "type_name": 8,
+    "trainer_class": 12,   # include/data.h:152 (u8 name[13])
     "trainer_name": 10,
-    "world_map_line": 31,
-    "career_line": 31,
+    "world_map_line": 31,  # include/horizon_gba_m5.h:90 (u8 title[32], detail[32])
+    "career_line": 31,     # include/horizon_gba_m5.h:113 (HORIZON_M5_CAREER_LINE_LENGTH = 32)
 }
 
 # Non-printable control tags that take 0 horizontal pixels.
@@ -96,18 +111,29 @@ ZERO_WIDTH_PREFIXES = (
     "ENG",
 )
 
-# Conservative pixel bounds for runtime-expanded placeholders.
+# Conservative pixel bounds for runtime-expanded placeholders in FONT_NORMAL (scaled for other fonts).
 PLACEHOLDER_PIXEL_WIDTHS: dict[str, int] = {
     "PKMN": 11,
     "PK": 6,
     "LV": 10,
     "POKEBLOCK": 36,
-    "PLAYER": 42,
-    "RIVAL": 42,
-    "REGION": 36,
-    "STR_VAR_1": 60,
-    "STR_VAR_2": 60,
-    "STR_VAR_3": 60,
+    "PLAYER": 42,                      # 7-char player name
+    "RIVAL": 42,                       # 7-char rival name
+    "REGION": 78,                      # "WORLD STADIUM" / "WELTSTADION" / "INDIGO-PLATEAU"
+    "STR_VAR_1": 84,                   # Conservative 14-char dynamic string (species/item/ability)
+    "STR_VAR_2": 84,
+    "STR_VAR_3": 84,
+    "B_CURRENT_MOVE": 96,              # Max 16-char move name
+    "B_LAST_ITEM": 96,                 # Max item name
+    "B_SCR_ACTIVE_ABILITY": 96,        # Max 16-char ability name
+    "B_ATK_ABILITY": 96,
+    "B_DEF_ABILITY": 96,
+    "B_EFF_ABILITY": 96,
+    "B_BUFF1": 96,
+    "B_BUFF2": 96,
+    "B_BUFF3": 96,
+    "B_TRAINER1_NAME_WITH_CLASS": 108, # Class + space + trainer name
+    "B_TRAINER2_NAME_WITH_CLASS": 108,
     "KUN": 0,
     "CHAN": 0,
     "VERSION": 42,
@@ -148,7 +174,59 @@ ICON_TOKEN_RE = re.compile(
     r"CIRCLE_DOT|BIG_MULT_X|V_D_ARROW|TRIPLE_DOT|HYPHEN|UNDERSCORE)$"
 )
 
-TOKEN_RE = re.compile(r"(\{[^{}]+\}|\\(?:[nlp\"\\])|\$|.)")
+# Tokenize {PLACEHOLDER}, \X (any backslash escape), $, or any single char (including raw newlines!).
+TOKEN_RE = re.compile(r"(\{[^{}]+\}|\\.|\\|\$|.)", re.S)
+
+# Compact built-in Latin charmap + (FONT_NORMAL, FONT_SMALL, FONT_SHORT_NARROW) widths
+# matching pokeemerald-expansion + Horizon's '„' (0x18), so bare lint works asset-free.
+_BUILTIN_LATIN_SPECS: tuple[tuple[int, str, int, int, int], ...] = (
+    (0x00, " ", 3, 3, 3), (0x01, "À", 6, 5, 5), (0x02, "Á", 6, 5, 5), (0x03, "Â", 6, 5, 5),
+    (0x04, "Ç", 6, 5, 5), (0x05, "È", 6, 5, 5), (0x06, "É", 6, 5, 5), (0x07, "Ê", 6, 5, 5),
+    (0x08, "Ë", 6, 5, 5), (0x09, "Ì", 6, 4, 4), (0x0B, "Î", 6, 4, 4), (0x0C, "Ï", 6, 4, 4),
+    (0x0D, "Ò", 6, 5, 5), (0x0E, "Ó", 6, 5, 5), (0x0F, "Ô", 6, 5, 5), (0x10, "Œ", 8, 5, 8),
+    (0x11, "Ù", 6, 5, 5), (0x12, "Ú", 6, 5, 5), (0x13, "Û", 6, 5, 5), (0x14, "Ñ", 6, 5, 5),
+    (0x15, "ß", 6, 5, 6), (0x16, "à", 6, 5, 5), (0x17, "á", 6, 5, 5),
+    (0x18, l10n_fonts_m5.GERMAN_OPEN_QUOTE, 6, 5, 6),
+    (0x19, "ç", 6, 5, 5), (0x1A, "è", 6, 5, 5), (0x1B, "é", 6, 5, 5), (0x1C, "ê", 6, 5, 5),
+    (0x1D, "ë", 6, 5, 5), (0x1E, "ì", 6, 4, 4), (0x20, "î", 6, 4, 4), (0x21, "ï", 6, 4, 4),
+    (0x22, "ò", 6, 5, 5), (0x23, "ó", 6, 5, 5), (0x24, "ô", 6, 5, 5), (0x25, "œ", 8, 6, 8),
+    (0x26, "ù", 6, 5, 5), (0x27, "ú", 6, 5, 5), (0x28, "û", 6, 5, 5), (0x29, "ñ", 6, 5, 5),
+    (0x2A, "º", 6, 5, 6), (0x2B, "ª", 6, 5, 6), (0x2D, "&", 7, 7, 6), (0x2E, "+", 6, 8, 6),
+    (0x35, "=", 8, 8, 8), (0x36, ";", 3, 7, 5), (0x39, "~", 3, 3, 3), (0x51, "¿", 6, 5, 6),
+    (0x52, "¡", 4, 5, 6), (0x5A, "Í", 6, 4, 6), (0x5B, "%", 6, 7, 8), (0x5C, "(", 4, 5, 5),
+    (0x5D, ")", 4, 5, 5), (0x68, "â", 6, 5, 5), (0x6F, "í", 6, 4, 6), (0x85, "<", 6, 7, 8),
+    (0x86, ">", 6, 7, 8), (0xA1, "0", 6, 5, 5), (0xA2, "1", 6, 5, 5), (0xA3, "2", 6, 5, 5),
+    (0xA4, "3", 6, 5, 5), (0xA5, "4", 6, 5, 5), (0xA6, "5", 6, 5, 5), (0xA7, "6", 6, 5, 5),
+    (0xA8, "7", 6, 5, 5), (0xA9, "8", 6, 5, 5), (0xAA, "9", 6, 5, 5), (0xAB, "!", 4, 4, 6),
+    (0xAC, "?", 6, 5, 6), (0xAD, ".", 3, 5, 5), (0xAE, "-", 6, 5, 5), (0xAF, "·", 3, 5, 5),
+    (0xB0, "…", 6, 5, 6), (0xB1, "“", 6, 5, 6), (0xB2, "”", 6, 5, 6), (0xB3, "‘", 3, 5, 3),
+    (0xB4, "’", 3, 5, 3), (0xB4, "'", 3, 5, 3), (0xB5, "♂", 6, 5, 6), (0xB6, "♀", 6, 5, 6),
+    (0xB7, "¥", 6, 8, 8), (0xB8, ",", 3, 5, 5), (0xB9, "×", 7, 8, 9), (0xBA, "/", 6, 5, 6),
+    (0xBB, "A", 6, 5, 5), (0xBC, "B", 6, 5, 5), (0xBD, "C", 6, 5, 5), (0xBE, "D", 6, 5, 5),
+    (0xBF, "E", 6, 5, 5), (0xC0, "F", 6, 5, 5), (0xC1, "G", 6, 5, 5), (0xC2, "H", 6, 5, 5),
+    (0xC3, "I", 6, 4, 4), (0xC4, "J", 6, 5, 5), (0xC5, "K", 6, 5, 5), (0xC6, "L", 6, 5, 5),
+    (0xC7, "M", 6, 5, 5), (0xC8, "N", 6, 5, 5), (0xC9, "O", 6, 5, 5), (0xCA, "P", 6, 5, 5),
+    (0xCB, "Q", 6, 5, 5), (0xCC, "R", 6, 5, 5), (0xCD, "S", 6, 5, 5), (0xCE, "T", 6, 4, 4),
+    (0xCF, "U", 6, 5, 5), (0xD0, "V", 6, 5, 5), (0xD1, "W", 6, 5, 5), (0xD2, "X", 6, 5, 4),
+    (0xD3, "Y", 6, 4, 4), (0xD4, "Z", 6, 5, 5), (0xD5, "a", 6, 5, 5), (0xD6, "b", 6, 5, 5),
+    (0xD7, "c", 6, 5, 5), (0xD8, "d", 6, 5, 5), (0xD9, "e", 6, 5, 5), (0xDA, "f", 6, 5, 5),
+    (0xDB, "g", 6, 5, 5), (0xDC, "h", 6, 5, 5), (0xDD, "i", 4, 4, 4), (0xDE, "j", 5, 5, 5),
+    (0xDF, "k", 6, 5, 5), (0xE0, "l", 4, 5, 4), (0xE1, "m", 6, 5, 6), (0xE2, "n", 6, 5, 5),
+    (0xE3, "o", 6, 5, 5), (0xE4, "p", 6, 5, 5), (0xE5, "q", 6, 5, 5), (0xE6, "r", 5, 5, 5),
+    (0xE7, "s", 6, 5, 5), (0xE8, "t", 6, 5, 4), (0xE9, "u", 6, 5, 5), (0xEA, "v", 6, 5, 5),
+    (0xEB, "w", 6, 5, 6), (0xEC, "x", 6, 5, 4), (0xED, "y", 6, 5, 5), (0xEE, "z", 6, 5, 5),
+    (0xEF, "▶", 8, 8, 8), (0xF0, ":", 3, 7, 5), (0xF1, "Ä", 6, 5, 5), (0xF2, "Ö", 6, 5, 5),
+    (0xF3, "Ü", 6, 5, 5), (0xF4, "ä", 6, 5, 5), (0xF5, "ö", 6, 5, 5), (0xF6, "ü", 6, 5, 5),
+    (0xFF, "$", 3, 3, 3),
+)
+
+_BUILTIN_NAMED_TOKENS: frozenset[str] = frozenset({
+    "PLAYER", "RIVAL", "STR_VAR_1", "STR_VAR_2", "STR_VAR_3", "PKMN", "PK", "LV",
+    "POKEBLOCK", "REGION", "KUN", "CHAN", "VERSION", "AQUA", "MAGMA", "ARCHIE",
+    "MAXIE", "KYOGRE", "GROUDON", "COLOR", "HIGHLIGHT", "SHADOW", "PAUSE",
+    "PAUSE_UNTIL_PRESS", "CLEAR", "CLEAR_TO", "A_BUTTON", "B_BUTTON", "L_BUTTON",
+    "R_BUTTON", "START_BUTTON", "SELECT_BUTTON",
+})
 
 
 @dataclass(frozen=True)
@@ -169,8 +247,37 @@ class FontEnv:
         return self.widths[font][self.charmap[char]]
 
 
+def default_font_env() -> FontEnv:
+    """Return a built-in Latin FontEnv (including '„' at 0x18) when no engine tree is present."""
+    charmap: dict[str, int] = {}
+    w_normal = [6] * 256
+    w_small = [5] * 256
+    w_short_narrow = [5] * 256
+    for code, ch, wn, ws, wsn in _BUILTIN_LATIN_SPECS:
+        charmap[ch] = code
+        w_normal[code] = wn
+        w_small[code] = ws
+        w_short_narrow[code] = wsn
+    widths = {
+        "FONT_NORMAL": list(w_normal),
+        "FONT_SMALL": list(w_small),
+        "FONT_SHORT": list(w_normal),
+        "FONT_SHORT_NARROW": list(w_short_narrow),
+        "FONT_NARROW": list(w_small),
+        "FONT_NARROWER": [max(1, v - 1) for v in w_small],
+        "FONT_SMALL_NARROW": list(w_small),
+        "FONT_SMALL_NARROWER": [max(1, v - 1) for v in w_small],
+        "FONT_SHORT_NARROWER": [max(1, v - 1) for v in w_short_narrow],
+    }
+    return FontEnv(charmap=charmap, named_tokens=set(_BUILTIN_NAMED_TOKENS), widths=widths)
+
+
 def load_font_env(tree: Path) -> FontEnv:
-    """Parse charmap.txt and all Latin width arrays from src/fonts.c."""
+    """Parse charmap.txt and all Latin width arrays from src/fonts.c.
+
+    Automatically injects Horizon's German low double quote ('„' at 0x18, width copied
+    from 0xB2 per l10n_fonts_m5.py) when reading an unpatched upstream tree.
+    """
     charmap_text = (tree / "charmap.txt").read_text(encoding="utf-8")
     charmap: dict[str, int] = {}
     for raw_char, raw_hex in re.findall(r"^('(?:[^'\\]|\\.)')\s*=\s*([0-9A-Fa-f]{2})\s*(?:@.*)?$", charmap_text, re.M):
@@ -186,6 +293,17 @@ def load_font_env(tree: Path) -> FontEnv:
         if not match:
             raise ValueError(f"Missing width table {symbol} in {tree / 'src/fonts.c'}")
         widths[font_name] = [int(v) for v in re.findall(r"\d+", match.group(1))]
+
+    # Ensure '„' (0x18) is known even when linting against an unpatched upstream tree.
+    q_char = l10n_fonts_m5.GERMAN_OPEN_QUOTE
+    q_code = l10n_fonts_m5.GERMAN_OPEN_QUOTE_CODE
+    close_code = l10n_fonts_m5.CLOSE_QUOTE_CODE
+    if q_char not in charmap:
+        charmap[q_char] = q_code
+        for table in widths.values():
+            if len(table) > close_code:
+                table[q_code] = table[close_code]
+
     return FontEnv(charmap=charmap, named_tokens=named_tokens, widths=widths)
 
 
@@ -193,25 +311,31 @@ def extract_placeholders(text: str) -> Counter[str]:
     """Return multiset of placeholders, control codes, and '$' terminators."""
     counts: Counter[str] = Counter()
     for token in re.findall(r"\{[^{}]+\}", text):
-        inner = token[1:-1]
-        # Skip layout spacing directives like {CLEAR 6} when comparing pure prose placeholders?
-        # Keep all control codes & placeholders so parity is strictly verified.
         counts[token] += 1
-        _ = inner
-    if text.endswith("$"):
-        counts["$"] += 1
-    elif "$" in text:
+    if "$" in text:
         counts["$"] += text.count("$")
     return counts
 
 
 def validate_charmap(text: str, env: FontEnv) -> list[str]:
-    """Return list of unmapped characters/tokens in text."""
+    """Return list of unmapped characters/escapes/tokens in text.
+
+    Strictly rejects raw newlines/tabs, unmapped backslash escapes (\\", \\\\, etc.),
+    and unmapped characters not present in charmap.txt.
+    """
     unmapped: list[str] = []
-    # Strip trailing/inline $ terminator and escape sequences (\n, \l, \p, \", \\).
     for match in TOKEN_RE.finditer(text):
         tok = match.group(1)
-        if tok == "$" or tok in (r"\n", r"\l", r"\p", r"\\", r"\""):
+        if tok == "$":
+            continue
+        if tok in (r"\n", r"\l", r"\p"):
+            continue
+        if tok.startswith("\\"):
+            # GBA charmap.txt ONLY maps \n, \l, \p; reject \", \\, \t, trailing \, etc.
+            unmapped.append(tok)
+            continue
+        if tok in ("\n", "\r", "\t"):
+            unmapped.append(repr(tok))
             continue
         if tok.startswith("{") and tok.endswith("}"):
             inner = tok[1:-1]
@@ -223,17 +347,45 @@ def validate_charmap(text: str, env: FontEnv) -> list[str]:
                     or inner.startswith(ZERO_WIDTH_PREFIXES)
                     or ICON_TOKEN_RE.match(inner)):
                 continue
-            # Also allow valid hex/macro control codes like {STR_VAR_1} or {COLOR RED}
             head = inner.split()[0]
             if head in env.named_tokens:
                 continue
             unmapped.append(tok)
             continue
-        if tok == "\n":
-            continue
         if tok not in env.charmap:
             unmapped.append(tok)
     return unmapped
+
+
+def validate_terminators(key: str, text: str, *, kind: str = "", en_text: str = "") -> list[LintIssue]:
+    """Enforce exact '$' EOS placement for ASM .string vs C/JSON/party strings."""
+    issues: list[LintIssue] = []
+    is_inc = kind == "inc_string" or (not kind and en_text.endswith("$"))
+    if is_inc:
+        if (kind == "inc_string" or en_text.endswith("$")) and not text.endswith("$"):
+            issues.append(LintIssue(
+                "error",
+                "terminator_error",
+                key,
+                f"ASM .string must end with '$' terminator: {text!r}",
+            ))
+        if "$" in text[:-1]:
+            issues.append(LintIssue(
+                "error",
+                "terminator_error",
+                key,
+                f"Internal '$' terminator before end of ASM .string truncates compiled output: {text!r}",
+            ))
+    else:
+        # C macros, JSON mapsec, and .party names auto-append 0xFF; forbid stray '$' unless in source.
+        if "$" in text and "$" not in en_text:
+            issues.append(LintIssue(
+                "error",
+                "terminator_error",
+                key,
+                f"Stray '$' terminator in {kind or 'C'} string (not present in source): {text!r}",
+            ))
+    return issues
 
 
 def encoded_byte_length(text: str, env: FontEnv) -> int:
@@ -243,8 +395,6 @@ def encoded_byte_length(text: str, env: FontEnv) -> int:
     for match in TOKEN_RE.finditer(stripped):
         tok = match.group(1)
         if tok in (r"\n", r"\l", r"\p"):
-            total += 1
-        elif tok in (r"\"", r"\\"):
             total += 1
         elif tok.startswith("{") and tok.endswith("}"):
             inner = tok[1:-1]
@@ -257,7 +407,7 @@ def encoded_byte_length(text: str, env: FontEnv) -> int:
             else:
                 total += 2
         elif tok == "$":
-            continue
+            total += 1
         else:
             total += 1
     return total
@@ -286,7 +436,6 @@ def measure_line_px(line: str, font: str, env: FontEnv) -> int:
             elif inner.startswith(ZERO_WIDTH_PREFIXES):
                 continue
             elif inner in PLACEHOLDER_PIXEL_WIDTHS:
-                # Scale conservative placeholder width proportionally to font's 'W' width.
                 if inner in ("PKMN", "PK", "LV", "POKEBLOCK"):
                     x += PLACEHOLDER_PIXEL_WIDTHS[inner]
                 else:
@@ -294,15 +443,10 @@ def measure_line_px(line: str, font: str, env: FontEnv) -> int:
                     base_w = env.widths["FONT_NORMAL"][env.charmap["W"]] or 6
                     x += (PLACEHOLDER_PIXEL_WIDTHS[inner] * w_px + base_w - 1) // base_w
             elif inner.startswith("B_"):
-                # Battle placeholders (mon/move/trainer/item names): conservative 10 chars.
-                x += 10 * table[env.charmap["W"]]
+                # Conservative 12-char fallback for other battle placeholders.
+                x += 12 * table[env.charmap["W"]]
             elif ICON_TOKEN_RE.match(inner):
                 x += 12
-            continue
-        if tok in (r"\"", r"\\"):
-            ch = tok[1]
-            if ch in env.charmap:
-                x += table[env.charmap[ch]]
             continue
         if tok in env.charmap:
             x += table[env.charmap[tok]]
@@ -321,6 +465,63 @@ def measure_max_line_px(text: str, font: str, env: FontEnv) -> tuple[int, str]:
             widest_px = w
             widest_line = line
     return widest_px, widest_line
+
+
+def _resolve_part_choices(part: dict, entries: dict[str, dict]) -> list[str]:
+    """Expand a rule part ({literal}, {key}, or {any_of}) into candidate text strings."""
+    if "literal" in part:
+        return [str(part["literal"])]
+    if "key" in part:
+        k = part["key"]
+        entry = entries.get(k)
+        if isinstance(entry, dict):
+            val = entry.get("tr")
+            if val is None:
+                val = entry.get("en", "")
+            return [str(val)]
+        if isinstance(entry, str):
+            return [entry]
+        return [""]
+    if "any_of" in part:
+        out: list[str] = []
+        for sub in part["any_of"]:
+            out.extend(_resolve_part_choices(sub, entries))
+        return out or [""]
+    return [""]
+
+
+def _expand_assembled_candidates(parts: list[dict], entries: dict[str, dict]) -> list[str]:
+    """Return all concrete worst-case assembled strings from a list of rule parts."""
+    choice_lists = [_resolve_part_choices(part, entries) for part in parts]
+    return ["".join(combo) for combo in itertools.product(*choice_lists)]
+
+
+def lint_assembled_buffers(
+    rules: Iterable[dict],
+    entries: dict[str, dict],
+    env: FontEnv,
+) -> list[LintIssue]:
+    """Validate complete assembled buffer strings (e.g. World Map 31 B, Career 31 B) + EOS."""
+    issues: list[LintIssue] = []
+    for rule in rules:
+        name = rule.get("name", "assembled_buffer")
+        max_bytes = int(rule.get("max_bytes", 31))
+        parts = rule.get("parts", [])
+        worst_len = -1
+        worst_text = ""
+        for candidate in _expand_assembled_candidates(parts, entries):
+            blen = encoded_byte_length(candidate, env)
+            if blen > worst_len:
+                worst_len = blen
+                worst_text = candidate
+        if worst_len > max_bytes:
+            issues.append(LintIssue(
+                "error",
+                "assembled_byte_overflow",
+                name,
+                f"Assembled buffer {worst_len} B > {max_bytes} B cap (excluding EOS) on {worst_text!r}",
+            ))
+    return issues
 
 
 def load_glossary_terms(glossary_path: Path) -> dict[str, str]:
@@ -383,17 +584,21 @@ def lint_entry(
     if not isinstance(text, str):
         return [LintIssue("error", "invalid_type", key, f"Expected string value, got {type(text).__name__}")]
 
-    # 1. Charmap validation
+    # 1. Charmap & compiled-escape validation
     unmapped = validate_charmap(text, env)
     if unmapped:
         issues.append(LintIssue(
             "error",
             "unmapped_char",
             key,
-            f"Unmapped character(s) not in charmap.txt: {sorted(set(unmapped))}",
+            f"Unmapped character(s)/escape(s) not in charmap.txt: {sorted(set(unmapped))}",
         ))
 
-    # 2. Placeholder & terminator parity (only when comparing translation vs source EN)
+    # 2. Exact terminator placement validation
+    kind = entry.get("kind", "")
+    issues.extend(validate_terminators(key, text, kind=kind, en_text=en_text if isinstance(en_text, str) else ""))
+
+    # 3. Placeholder & terminator parity (only when comparing translation vs source EN)
     if tr_text is not None and isinstance(en_text, str) and en_text:
         en_ph = extract_placeholders(en_text)
         tr_ph = extract_placeholders(tr_text)
@@ -407,7 +612,7 @@ def lint_entry(
                 f"Placeholder/control mismatch: missing={missing}, extra={extra}",
             ))
 
-    # 3. Container pixel width check
+    # 4. Container pixel width check
     container = entry.get("container", "")
     explicit_max_px = entry.get("max_px")
     explicit_font = entry.get("font")
@@ -429,7 +634,7 @@ def lint_entry(
                 f"{container or font}: {measured} px > {max_px} px limit on {widest!r}",
             ))
 
-    # 4. Struct byte cap check
+    # 5. Struct byte cap check
     explicit_max_bytes = entry.get("max_bytes")
     max_bytes = int(explicit_max_bytes) if explicit_max_bytes is not None else CONTAINER_BYTE_CAPS.get(container)
     if max_bytes is not None:
@@ -442,7 +647,7 @@ def lint_entry(
                 f"{container}: {byte_len} B > {max_bytes} B struct cap ({text!r})",
             ))
 
-    # 5. Optional glossary consistency
+    # 6. Optional glossary consistency
     if glossary and tr_text is not None and en_text:
         issues.extend(check_glossary_consistency(key, en_text, tr_text, glossary))
 
@@ -458,7 +663,7 @@ def lint_world_map_pairs(
     gap_px: int = 6,
     max_px: int = 218,
 ) -> list[LintIssue]:
-    """Verify combined left + right World Map status rows satisfy width(left)+width(right)+6 <= 218 px."""
+    """Verify combined left + right World Map status rows satisfy width(left)+width(right)+gap <= max_px."""
     issues: list[LintIssue] = []
     for label, left_text, right_text in pairs:
         lw = measure_line_px(left_text, left_font, env)
@@ -474,40 +679,86 @@ def lint_world_map_pairs(
     return issues
 
 
+def _promote_strict_glossary(issues: list[LintIssue], strict_glossary: bool) -> list[LintIssue]:
+    if not strict_glossary:
+        return issues
+    return [
+        LintIssue("error", i.code, i.key, i.message) if i.code == "glossary_drift" else i
+        for i in issues
+    ]
+
+
 def lint_catalog_file(
     catalog_path: Path,
     env: FontEnv,
     *,
     glossary: dict[str, str] | None = None,
     check_source: bool = False,
+    strict_glossary: bool = False,
 ) -> tuple[int, list[LintIssue]]:
-    """Lint every entry in a JSON catalog file."""
+    """Lint every entry and assembled-buffer / World Map row rule in a JSON catalog file."""
     data = json.loads(catalog_path.read_text(encoding="utf-8"))
     entries = data.get("entries", {})
     issues: list[LintIssue] = []
     checked = 0
+    normalized_entries: dict[str, dict] = {}
     for key, entry in entries.items():
         if isinstance(entry, str):
             entry = {"tr": entry}
         if not isinstance(entry, dict):
             issues.append(LintIssue("error", "invalid_entry", key, "Catalog entry must be object or string"))
             continue
+        normalized_entries[key] = entry
         if entry.get("tr") is not None or check_source:
             checked += 1
         issues.extend(lint_entry(key, entry, env, glossary=glossary, check_source=check_source))
 
-    # Optional combined World Map row checks embedded in catalog metadata
-    wm_rows = data.get("world_map_rows", [])
-    if wm_rows:
-        pairs = []
-        for idx, row in enumerate(wm_rows):
-            left_key, right_key = row["left"], row["right"]
-            left_val = entries.get(left_key, {}).get("tr") or entries.get(left_key, {}).get("en", left_key)
-            right_val = entries.get(right_key, {}).get("tr") or entries.get(right_key, {}).get("en", right_key)
-            pairs.append((row.get("name", f"world_map_row[{idx}]"), left_val, right_val))
-        issues.extend(lint_world_map_pairs(pairs, env))
+    # Assembled buffer checks (from catalog metadata, or synthesized automatically for Horizon M5 keys)
+    assembled_rules = data.get("assembled_buffers")
+    wm_rows = data.get("world_map_rows")
+    if assembled_rules is None and wm_rows is None and data.get("bucket") == "ui_horizon":
+        auto_meta = l10n_extract.build_ui_horizon_metadata(normalized_entries)
+        assembled_rules = auto_meta.get("assembled_buffers", [])
+        wm_rows = auto_meta.get("world_map_rows", [])
 
-    return checked, issues
+    if assembled_rules:
+        issues.extend(lint_assembled_buffers(assembled_rules, normalized_entries, env))
+
+    # Combined World Map row checks (supports both simple {left, right} and assembled {left_parts, right_parts})
+    if wm_rows:
+        for idx, row in enumerate(wm_rows):
+            label = row.get("name", f"world_map_row[{idx}]")
+            left_font = row.get("left_font", "FONT_NORMAL")
+            right_font = row.get("right_font", "FONT_SMALL")
+            gap_px = int(row.get("gap_px", 6))
+            max_px = int(row.get("max_px", 218))
+            if "left_parts" in row and "right_parts" in row:
+                left_cands = _expand_assembled_candidates(row["left_parts"], normalized_entries)
+                right_cands = _expand_assembled_candidates(row["right_parts"], normalized_entries)
+                worst_left = max(left_cands, key=lambda s: measure_line_px(s, left_font, env))
+                worst_right = max(right_cands, key=lambda s: measure_line_px(s, right_font, env))
+                issues.extend(lint_world_map_pairs(
+                    [(label, worst_left, worst_right)],
+                    env,
+                    left_font=left_font,
+                    right_font=right_font,
+                    gap_px=gap_px,
+                    max_px=max_px,
+                ))
+            else:
+                left_key, right_key = row["left"], row["right"]
+                left_val = normalized_entries.get(left_key, {}).get("tr") or normalized_entries.get(left_key, {}).get("en", left_key)
+                right_val = normalized_entries.get(right_key, {}).get("tr") or normalized_entries.get(right_key, {}).get("en", right_key)
+                issues.extend(lint_world_map_pairs(
+                    [(label, left_val, right_val)],
+                    env,
+                    left_font=left_font,
+                    right_font=right_font,
+                    gap_px=gap_px,
+                    max_px=max_px,
+                ))
+
+    return checked, _promote_strict_glossary(issues, strict_glossary)
 
 
 def lint_directory(
@@ -530,21 +781,24 @@ def lint_directory(
     for path in sorted(catalog_dir.glob("*.json")):
         if path.name in ("glossary.json", "manifest.json"):
             continue
-        checked, issues = lint_catalog_file(path, env, glossary=glossary, check_source=check_source)
+        checked, issues = lint_catalog_file(
+            path,
+            env,
+            glossary=glossary,
+            check_source=check_source,
+            strict_glossary=strict_glossary,
+        )
         total_checked += checked
         for issue in issues:
-            if strict_glossary and issue.code == "glossary_drift":
-                all_issues.append(LintIssue("error", issue.code, f"{path.name}:{issue.key}", issue.message))
-            else:
-                all_issues.append(LintIssue(issue.severity, issue.code, f"{path.name}:{issue.key}", issue.message))
+            all_issues.append(LintIssue(issue.severity, issue.code, f"{path.name}:{issue.key}", issue.message))
     return total_checked, all_issues
 
 
-def default_engine_tree(root: Path = ROOT) -> Path:
+def default_engine_tree(root: Path = ROOT) -> Path | None:
     candidate = root / ".local/pokeemerald-expansion"
     if candidate.is_dir():
         return candidate
-    raise FileNotFoundError(f"Specify --tree pointing to a prepared M5 tree (missing {candidate})")
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -557,7 +811,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     tree = args.tree or default_engine_tree()
-    env = load_font_env(tree)
+    env = load_font_env(tree) if tree is not None else default_font_env()
+
     if args.target.is_dir():
         checked, issues = lint_directory(
             args.target,
@@ -567,8 +822,19 @@ def main(argv: list[str] | None = None) -> int:
             strict_glossary=args.strict_glossary,
         )
     else:
-        glossary = load_glossary_terms(args.glossary) if args.glossary and args.glossary.is_file() else None
-        checked, issues = lint_catalog_file(args.target, env, glossary=glossary, check_source=args.check_source)
+        glossary_path = args.glossary
+        if glossary_path is None:
+            sibling = args.target.parent / "glossary.json"
+            if sibling.is_file():
+                glossary_path = sibling
+        glossary = load_glossary_terms(glossary_path) if glossary_path and glossary_path.is_file() else None
+        checked, issues = lint_catalog_file(
+            args.target,
+            env,
+            glossary=glossary,
+            check_source=args.check_source,
+            strict_glossary=args.strict_glossary,
+        )
 
     errors = [i for i in issues if i.severity == "error"]
     warnings = [i for i in issues if i.severity == "warning"]

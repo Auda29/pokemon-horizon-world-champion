@@ -16,8 +16,7 @@ Organizes every active player-facing text surface across 4 buckets (19 catalogs)
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
-import hashlib
+from dataclasses import dataclass, field as dataclass_field
 import json
 from pathlib import Path
 import re
@@ -75,25 +74,36 @@ STATIC_CAMPAIGN_INC_FILES = frozenset({
     "data/scripts/horizon_sinnoh_m94_quests.inc",
 })
 
-# Preprocessor guards in gen_1..4_families.h that are disabled by 00_horizon_config.patch.
-DISABLED_SPECIES_GUARDS = (
+# Preprocessor guards in include/config/species_enabled.h disabled by 00_horizon_config.patch.
+DISABLED_SPECIES_GUARDS = frozenset({
     "P_MEGA_EVOLUTIONS",
+    "P_GEN_9_MEGA_EVOLUTIONS",
     "P_PRIMAL_REVERSIONS",
+    "P_ULTRA_BURST_FORMS",
+    "P_GIGANTAMAX_FORMS",
+    "P_TERA_FORMS",
+    "P_FUSION_FORMS",
+    "P_REGIONAL_FORMS",
     "P_ALOLAN_FORMS",
     "P_GALARIAN_FORMS",
     "P_HISUIAN_FORMS",
     "P_PALDEAN_FORMS",
-    "P_GIGANTAMAX_FORMS",
+    "P_PIKACHU_EXTRA_FORMS",
+    "P_COSPLAY_PIKACHU_FORMS",
+    "P_CAP_PIKACHU_FORMS",
     "P_COSPLAY_PIKACHU",
     "P_CAP_PIKACHU",
     "P_PARTNER_PIKACHU",
-    "P_PIKACHU_EXTRA_FORMS",
     "P_GEN_5_POKEMON",
     "P_GEN_6_POKEMON",
     "P_GEN_7_POKEMON",
     "P_GEN_8_POKEMON",
     "P_GEN_9_POKEMON",
-)
+    "P_GEN_6_CROSS_EVOS",
+    "P_GEN_8_CROSS_EVOS",
+    "P_GEN_9_CROSS_EVOS",
+    "OW_BATTLE_ONLY_FORMS",
+})
 
 # Horizon-owned C symbols/functions inside patched engine source files -> ui_horizon bucket.
 HORIZON_C_FILES_SYMBOLS: dict[str, tuple[str, ...]] = {
@@ -111,6 +121,9 @@ HORIZON_C_FILES_SYMBOLS: dict[str, tuple[str, ...]] = {
     ),
     "src/trainer_card.c": (
         "PrintHorizonCareerSummary",
+    ),
+    "src/pokenav_main_menu.c": (
+        "DrawM5RegionMapHeader",
     ),
     "src/region_map.c": (
         "DrawM5RegionalStatus",
@@ -133,12 +146,10 @@ HORIZON_C_FILES_SYMBOLS: dict[str, tuple[str, ...]] = {
     ),
 }
 
-# Known string macros spliced into C string literals (e.g. moves_info.h).
-KNOWN_C_STRING_MACROS = {
-    "BINDING_TURNS": "2 to 5",
-}
-
 STRING_MACROS = frozenset({"_", "COMPOUND_STRING", "ITEM_NAME", "ITEM_PLURAL_NAME", "COMPOUND_STRING_SIZE_LIMIT"})
+
+# Config prefixes whose identifiers are always resolved against M5 preprocessor defines.
+CONFIG_IDENT_PREFIXES = ("P_", "B_", "I_", "OW_", "C_", "FREE_", "GEN_", "HORIZON_")
 
 
 @dataclass
@@ -156,6 +167,11 @@ class ExtractedSpan:
     macro: str = ""
     indent: str = ""
     index: int = 0
+    # Ordered active token spans for C string macros: (tok_kind, start, end, value)
+    # where tok_kind is "literal" (quoted span incl. quotes) or "macro" (e.g. BINDING_TURNS).
+    token_spans: list[tuple[str, int, int, str]] = dataclass_field(default_factory=list)
+    # Trailing ASM '@' comments captured on .string lines so l10n_apply preserves them.
+    trailing_comments: list[str] = dataclass_field(default_factory=list)
 
     def to_catalog_entry(self) -> dict:
         out: dict = {
@@ -171,20 +187,464 @@ class ExtractedSpan:
         return out
 
 
-def _short_hash(text: str) -> str:
-    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:8]
+# ---------------------------------------------------------------------------
+# Lightweight C preprocessor config loader & integer/boolean expression engine
+# ---------------------------------------------------------------------------
+
+_PP_TOK_RE = re.compile(
+    r"\s*(?:"
+    r"(0[xX][0-9A-Fa-f]+|\d+)[uUlL]*|"
+    r"(==|!=|<=|>=|&&|\|\||[()!~+\-*<>])|"
+    r"([A-Za-z_][A-Za-z0-9_]*)"
+    r")"
+)
+
+
+def _strip_c_comments(text: str) -> str:
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    text = re.sub(r"//[^\n]*", "", text)
+    return text
+
+
+class _PPExprParser:
+    """Safe recursive-descent evaluator for C #if / #elif constant expressions."""
+
+    def __init__(
+        self,
+        tokens: list[tuple[str, str]],
+        defines: dict[str, int],
+        known_undefined: set[str],
+    ) -> None:
+        self.tokens = tokens
+        self.pos = 0
+        self.defines = defines
+        self.known_undefined = known_undefined
+        self.unknown = False
+
+    def peek(self) -> tuple[str, str] | None:
+        return self.tokens[self.pos] if self.pos < len(self.tokens) else None
+
+    def take(self) -> tuple[str, str]:
+        tok = self.tokens[self.pos]
+        self.pos += 1
+        return tok
+
+    def parse(self) -> int | None:
+        if not self.tokens:
+            return None
+        val = self.parse_or()
+        if self.unknown or self.pos != len(self.tokens):
+            return None
+        return val
+
+    def parse_or(self) -> int:
+        left = self.parse_and()
+        while (tok := self.peek()) and tok == ("op", "||"):
+            self.take()
+            # Short-circuit: if left is known True, right isn't needed even if unknown
+            saved_unknown = self.unknown
+            if not saved_unknown and left:
+                self.parse_and()
+                self.unknown = False
+                left = 1
+            else:
+                right = self.parse_and()
+                left = 1 if (left or right) else 0
+        return left
+
+    def parse_and(self) -> int:
+        left = self.parse_eq()
+        while (tok := self.peek()) and tok == ("op", "&&"):
+            self.take()
+            saved_unknown = self.unknown
+            if not saved_unknown and not left:
+                self.parse_eq()
+                self.unknown = False
+                left = 0
+            else:
+                right = self.parse_eq()
+                left = 1 if (left and right) else 0
+        return left
+
+    def parse_eq(self) -> int:
+        left = self.parse_rel()
+        while (tok := self.peek()) and tok[0] == "op" and tok[1] in ("==", "!="):
+            op = self.take()[1]
+            right = self.parse_rel()
+            left = int(left == right) if op == "==" else int(left != right)
+        return left
+
+    def parse_rel(self) -> int:
+        left = self.parse_add()
+        while (tok := self.peek()) and tok[0] == "op" and tok[1] in ("<", "<=", ">", ">="):
+            op = self.take()[1]
+            right = self.parse_add()
+            if op == "<":
+                left = int(left < right)
+            elif op == "<=":
+                left = int(left <= right)
+            elif op == ">":
+                left = int(left > right)
+            else:
+                left = int(left >= right)
+        return left
+
+    def parse_add(self) -> int:
+        left = self.parse_mul()
+        while (tok := self.peek()) and tok[0] == "op" and tok[1] in ("+", "-"):
+            op = self.take()[1]
+            right = self.parse_mul()
+            left = left + right if op == "+" else left - right
+        return left
+
+    def parse_mul(self) -> int:
+        left = self.parse_unary()
+        while (tok := self.peek()) and tok == ("op", "*"):
+            self.take()
+            right = self.parse_unary()
+            left = left * right
+        return left
+
+    def parse_unary(self) -> int:
+        tok = self.peek()
+        if tok and tok[0] == "op" and tok[1] in ("!", "+", "-", "~"):
+            op = self.take()[1]
+            val = self.parse_unary()
+            if op == "!":
+                return int(not val)
+            if op == "-":
+                return -val
+            if op == "~":
+                return ~val
+            return val
+        return self.parse_primary()
+
+    def parse_primary(self) -> int:
+        tok = self.peek()
+        if tok is None:
+            self.unknown = True
+            return 0
+        kind, text = self.take()
+        if kind == "num":
+            return int(text, 0)
+        if kind == "op" and text == "(":
+            val = self.parse_or()
+            if self.peek() == ("op", ")"):
+                self.take()
+            else:
+                self.unknown = True
+            return val
+        if kind == "id" and text == "defined":
+            if self.peek() == ("op", "("):
+                self.take()
+                id_tok = self.peek()
+                if id_tok and id_tok[0] == "id":
+                    name = self.take()[1]
+                else:
+                    self.unknown = True
+                    return 0
+                if self.peek() == ("op", ")"):
+                    self.take()
+                else:
+                    self.unknown = True
+                    return 0
+            else:
+                id_tok = self.peek()
+                if id_tok and id_tok[0] == "id":
+                    name = self.take()[1]
+                else:
+                    self.unknown = True
+                    return 0
+            if name in self.defines:
+                return 1
+            if name in self.known_undefined or name.startswith("HORIZON_LANG_"):
+                return 0
+            self.unknown = True
+            return 0
+        if kind == "id":
+            if text in self.defines:
+                return self.defines[text]
+            if text in self.known_undefined or text in DISABLED_SPECIES_GUARDS:
+                return 0
+            self.unknown = True
+            return 0
+        self.unknown = True
+        return 0
+
+
+def _tokenize_pp_expr(expr: str) -> list[tuple[str, str]] | None:
+    tokens: list[tuple[str, str]] = []
+    pos = 0
+    n = len(expr)
+    while pos < n:
+        if expr[pos].isspace():
+            pos += 1
+            continue
+        m = _PP_TOK_RE.match(expr, pos)
+        if not m or m.end() == pos:
+            return None
+        if m.group(1) is not None:
+            tokens.append(("num", m.group(1)))
+        elif m.group(2) is not None:
+            tokens.append(("op", m.group(2)))
+        else:
+            tokens.append(("id", m.group(3)))
+        pos = m.end()
+    return tokens
+
+
+def _eval_pp_expr(expr: str, defines: dict[str, int], known_undefined: set[str]) -> int | None:
+    expr = _strip_c_comments(expr).strip()
+    tokens = _tokenize_pp_expr(expr)
+    if tokens is None:
+        return None
+    return _PPExprParser(tokens, defines, known_undefined).parse()
+
+
+def load_pp_defines(tree: Path, lang: str = "en") -> tuple[dict[str, int], set[str]]:
+    """Build effective M5 preprocessor define table from tree/include/config/*.h + target lang."""
+    defines: dict[str, int] = {
+        "TRUE": 1,
+        "FALSE": 0,
+        "GEN_1": 0,
+        "GEN_2": 1,
+        "GEN_3": 2,
+        "GEN_4": 3,
+        "GEN_5": 4,
+        "GEN_6": 5,
+        "GEN_7": 6,
+        "GEN_8": 7,
+        "GEN_9": 8,
+        "GEN_CHAMPIONS": 9,
+        "GEN_COUNT": 10,
+        "GEN_LATEST": 3,  # GEN_4 under 00_horizon_config.patch
+        # M5 build flags
+        "HORIZON_GBA_NATIVE": 1,
+        "HORIZON_M3_HUB": 1,
+        "HORIZON_M4_HOENN": 1,
+        "HORIZON_M4_JOHTO_MAPS": 1,
+        "HORIZON_M4_KANTO_MAPS": 1,
+        "HORIZON_M4_SINNOH_FOUNDATION": 1,
+        "HORIZON_M5_WORLD": 1,
+        "EMERALD": 1,
+        "IS_FRLG": 0,
+        "MODERN": 1,
+        "RELEASE": 1,
+        "TESTING": 0,
+        # Default M5 battle/item/overworld values (overridden by tree/include/config/*.h when present)
+        "B_ICE_WEATHER_BOTH": 0,
+        "B_ICE_WEATHER_HAIL": 1,
+        "B_ICE_WEATHER_SNOW": 2,
+        "B_PREFERRED_ICE_WEATHER": 0,
+        "B_USE_FROSTBITE": 0,
+        "B_UPDATED_MOVE_DATA": 3,
+        "B_BINDING_TURNS": 3,
+        "B_DISABLE_TURNS": 3,
+        "B_ENCORE_TURNS": 3,
+        "B_TAUNT_TURNS": 3,
+        "B_OBLIVIOUS_TAUNT": 3,
+        "B_DIVE_BALL_MODIFIER": 3,
+        "B_DREAM_BALL_MODIFIER": 3,
+        "B_REDIRECT_ABILITY_IMMUNITY": 3,
+        "B_POWDER_OVERCOAT": 3,
+        "B_SKIP_RECHARGE": 3,
+        "I_HEALTH_RECOVERY": 3,
+        "I_EXP_SHARE_ITEM": 5,  # GEN_6
+        "I_USE_EVO_HELD_ITEMS_FROM_BAG": 1,
+        "I_REUSABLE_TMS": 1,
+        "I_VS_SEEKER_CHARGING": 0,
+        "OW_BERRY_MULCH_USAGE": 0,
+        "OW_DEFOG_FIELD_MOVE": 1,
+        "OW_ROCK_CLIMB_FIELD_MOVE": 1,
+        "OW_FOLLOWERS_ENABLED": 1,
+        "P_GEN_1_POKEMON": 1,
+        "P_GEN_2_POKEMON": 1,
+        "P_GEN_3_POKEMON": 1,
+        "P_GEN_4_POKEMON": 1,
+        "P_CROSS_GENERATION_EVOS": 1,
+        "P_GEN_2_CROSS_EVOS": 1,
+        "P_GEN_3_CROSS_EVOS": 1,
+        "P_GEN_4_CROSS_EVOS": 1,
+    }
+    for guard in DISABLED_SPECIES_GUARDS:
+        defines[guard] = 0
+
+    known_undefined: set[str] = {
+        "__INTELLISENSE__",
+        "FIRERED",
+        "LEAFGREEN",
+        "DEBUG",
+    }
+
+    # Parse actual config headers from the staged tree if present.
+    config_dir = tree / "include/config"
+    if config_dir.is_dir():
+        priority = ["general.h", "species_enabled.h", "battle.h", "item.h", "overworld.h", "pokemon.h", "save.h"]
+        ordered_files: list[Path] = []
+        seen: set[Path] = set()
+        for name in priority:
+            p = config_dir / name
+            if p.is_file():
+                ordered_files.append(p)
+                seen.add(p)
+        # Skip test.h / debug.h (only active under TESTING / DEBUG) and honor #if/#ifdef guards.
+        skip_cfg = {"test.h", "debug.h"}
+        for p in sorted(config_dir.glob("*.h")):
+            if p not in seen and p.name not in skip_cfg:
+                ordered_files.append(p)
+
+        raw_macros: dict[str, str] = {}
+        define_re = re.compile(r"^\s*#\s*define\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+(.*))?$")
+        for cfg in ordered_files:
+            cleaned = _strip_c_comments(cfg.read_text(encoding="utf-8", errors="replace"))
+            # Join backslash-continued lines
+            cleaned = re.sub(r"\\\r?\n", " ", cleaned)
+            cfg_pp: list[tuple[str, bool]] = []
+            cfg_disabled = 0
+            for line in cleaned.splitlines():
+                stripped = line.strip()
+                if stripped.startswith("#"):
+                    if re.match(r"^#\s*if(?:def|ndef)?\b", stripped):
+                        st = _eval_pp_directive(stripped, defines, known_undefined)
+                        cfg_pp.append((st, st == "active"))
+                        if st == "inactive":
+                            cfg_disabled += 1
+                        continue
+                    if re.match(r"^#\s*elif\b", stripped) and cfg_pp:
+                        prev_st, taken = cfg_pp[-1]
+                        if prev_st == "inactive":
+                            cfg_disabled -= 1
+                        st = "inactive" if taken else _eval_pp_directive(stripped, defines, known_undefined)
+                        cfg_pp[-1] = (st, taken or st == "active")
+                        if st == "inactive":
+                            cfg_disabled += 1
+                        continue
+                    if re.match(r"^#\s*else\b", stripped) and cfg_pp:
+                        prev_st, taken = cfg_pp[-1]
+                        if prev_st == "inactive":
+                            cfg_disabled -= 1
+                        st = "inactive" if taken else ("active" if prev_st == "inactive" else "neutral")
+                        cfg_pp[-1] = (st, True)
+                        if st == "inactive":
+                            cfg_disabled += 1
+                        continue
+                    if re.match(r"^#\s*endif\b", stripped) and cfg_pp:
+                        prev_st, _ = cfg_pp.pop()
+                        if prev_st == "inactive":
+                            cfg_disabled -= 1
+                        continue
+                if cfg_disabled > 0:
+                    continue
+                # Skip function-like macros: #define FOO(x) ...
+                if re.match(r"^\s*#\s*define\s+[A-Za-z_][A-Za-z0-9_]*\(", line):
+                    continue
+                m = define_re.match(line)
+                if not m:
+                    continue
+                name = m.group(1)
+                rhs = (m.group(2) or "1").strip()
+                raw_macros[name] = rhs
+
+        # Iteratively resolve symbolic config definitions to integer values.
+        for _ in range(10):
+            changed = False
+            for name, rhs in raw_macros.items():
+                val = _eval_pp_expr(rhs, defines, known_undefined)
+                if val is not None and defines.get(name) != val:
+                    defines[name] = val
+                    changed = True
+            if not changed:
+                break
+
+    # Apply target language defines last so they always win.
+    if lang == "de":
+        defines["HORIZON_LANG_DE"] = 1
+        known_undefined.discard("HORIZON_LANG_DE")
+    else:
+        defines.pop("HORIZON_LANG_DE", None)
+        known_undefined.add("HORIZON_LANG_DE")
+
+    return defines, known_undefined
+
+
+def _eval_pp_directive(
+    directive: str,
+    defines: dict[str, int],
+    known_undefined: set[str],
+    *,
+    skip_disabled_species: bool = False,
+) -> str:
+    """Evaluate a #if / #elif / #ifdef / #ifndef directive to 'active', 'inactive', or 'neutral'."""
+    m = re.match(r"^#\s*(ifdef|ifndef|if|elif)\b(.*)$", directive)
+    if not m:
+        return "neutral"
+    kind = m.group(1)
+    arg = m.group(2).strip()
+    if kind in ("ifdef", "ifndef"):
+        sym = arg.split()[0] if arg else ""
+        if not sym:
+            return "neutral"
+        if sym in defines:
+            is_def = True
+        elif sym in known_undefined or sym.startswith("HORIZON_LANG_"):
+            is_def = False
+        else:
+            return "neutral"
+        cond = is_def if kind == "ifdef" else not is_def
+        return "active" if cond else "inactive"
+
+    # #if or #elif
+    val = _eval_pp_expr(arg, defines, known_undefined)
+    if val is not None:
+        return "active" if val != 0 else "inactive"
+    if skip_disabled_species and any(re.search(rf"\b{guard}\b", arg) for guard in DISABLED_SPECIES_GUARDS):
+        return "inactive"
+    return "neutral"
+
+
+def _read_pp_directive(text: str, start: int) -> tuple[str, int]:
+    """Read a preprocessor directive starting at text[start] == '#', honoring '\\' continuations."""
+    n = len(text)
+    pos = start
+    parts: list[str] = []
+    while pos < n:
+        nl = text.find("\n", pos)
+        if nl == -1:
+            parts.append(text[pos:n])
+            pos = n
+            break
+        line = text[pos:nl].rstrip("\r")
+        pos = nl + 1
+        if line.endswith("\\"):
+            parts.append(line[:-1] + " ")
+        else:
+            parts.append(line)
+            break
+    return "".join(parts).strip(), pos
 
 
 def _scan_c_string_macros(
     text: str,
     *,
     skip_disabled_species: bool = False,
+    defines: dict[str, int] | None = None,
+    known_undefined: set[str] | None = None,
 ) -> list[dict]:
     """Token-aware scanner finding all _(...), COMPOUND_STRING(...), ITEM_NAME(...), etc.
 
-    Tracks enclosing C function/variable symbol, struct entry [ENUM_ID], and .field name,
-    plus exact character offsets (span_start, span_end) of the inner string literal region.
+    Evaluates C preprocessor conditionals (#if/#elif/#else/#ifdef/#ifndef) both around AND
+    inside string macro calls using M5 config flags + target language defines, recording
+    exact active token spans so l10n_apply replaces ONLY active string literals while
+    preserving inactive branches, preprocessor directives, and interleaved comments.
     """
+    if defines is None:
+        defines, known_undefined = load_pp_defines(ROOT, "en")
+    if known_undefined is None:
+        known_undefined = set()
+
+    binding_turns_val = "4 or 5" if defines.get("B_BINDING_TURNS", 3) >= 4 else "2 to 5"
+    known_c_string_macros = {"BINDING_TURNS": binding_turns_val}
+
     results: list[dict] = []
     n = len(text)
     i = 0
@@ -195,62 +655,63 @@ def _scan_c_string_macros(
     current_enum_depth = -1
     current_field = ""
     pending_ident = ""
-    # Track preprocessor branches disabled in an active M5 English source tree.
-    pp_state_stack: list[str] = []  # "active", "inactive", "neutral"
+    # Outer preprocessor stack: list of (state, any_taken) where state in {"active", "inactive", "neutral"}
+    pp_stack: list[tuple[str, bool]] = []
     disabled_count = 0
 
-    def _eval_pp_if(directive: str) -> str:
-        # Language-specific branches handled natively in C (skip DE-only branch during EN extraction)
-        if re.search(r"#\s*ifdef\s+HORIZON_LANG_DE\b", directive) or re.search(r"defined\s*\(\s*HORIZON_LANG_DE\s*\)", directive):
-            return "inactive"
-        if re.search(r"#\s*ifndef\s+HORIZON_LANG_DE\b", directive):
-            return "active"
-        # M5 is active in M5 builds; skip the non-M5 legacy #else branch
-        if re.search(r"#\s*ifdef\s+HORIZON_M5_WORLD\b", directive):
-            return "active"
-        if re.search(r"#\s*ifndef\s+HORIZON_M5_WORLD\b", directive):
-            return "inactive"
-        if skip_disabled_species and any(re.search(rf"\b{guard}\b", directive) for guard in DISABLED_SPECIES_GUARDS):
-            return "inactive"
-        return "neutral"
+    def _is_line_start(idx: int) -> bool:
+        if idx == 0:
+            return True
+        prev_nl = text.rfind("\n", 0, idx)
+        return text[prev_nl + 1:idx].strip() == ""
 
     while i < n:
         ch = text[i]
 
-        # Preprocessor directives at start of line (skipping leading whitespace)
-        if ch == "#" and (i == 0 or text[i - 1] == "\n" or text[text.rfind("\n", 0, i) + 1:i].strip() == ""):
-            line_end = text.find("\n", i)
-            if line_end == -1:
-                line_end = n
-            directive = text[i:line_end].strip()
-            if directive.startswith("#if"):
-                state = _eval_pp_if(directive)
-                pp_state_stack.append(state)
+        # Preprocessor directives at start of line
+        if ch == "#" and _is_line_start(i):
+            directive, next_i = _read_pp_directive(text, i)
+            if re.match(r"^#\s*if(?:def|ndef)?\b", directive):
+                state = _eval_pp_directive(
+                    directive, defines, known_undefined, skip_disabled_species=skip_disabled_species
+                )
+                pp_stack.append((state, state == "active"))
                 if state == "inactive":
                     disabled_count += 1
-            elif directive.startswith("#elif"):
-                if pp_state_stack:
-                    prev = pp_state_stack[-1]
-                    if prev == "inactive":
+            elif re.match(r"^#\s*elif\b", directive):
+                if pp_stack:
+                    prev_state, any_taken = pp_stack[-1]
+                    if prev_state == "inactive":
                         disabled_count -= 1
-                    state = "inactive" if prev == "active" else _eval_pp_if(directive)
-                    pp_state_stack[-1] = state
-                    if state == "inactive":
+                    if any_taken:
+                        new_state = "inactive"
+                    else:
+                        new_state = _eval_pp_directive(
+                            directive, defines, known_undefined, skip_disabled_species=skip_disabled_species
+                        )
+                    pp_stack[-1] = (new_state, any_taken or new_state == "active")
+                    if new_state == "inactive":
                         disabled_count += 1
-            elif directive.startswith("#else"):
-                if pp_state_stack:
-                    prev = pp_state_stack[-1]
-                    if prev == "inactive":
+            elif re.match(r"^#\s*else\b", directive):
+                if pp_stack:
+                    prev_state, any_taken = pp_stack[-1]
+                    if prev_state == "inactive":
                         disabled_count -= 1
-                        pp_state_stack[-1] = "active"
-                    elif prev == "active":
-                        pp_state_stack[-1] = "inactive"
+                    if any_taken:
+                        new_state = "inactive"
+                    elif prev_state == "inactive":
+                        new_state = "active"
+                    else:
+                        new_state = "neutral"
+                    pp_stack[-1] = (new_state, True)
+                    if new_state == "inactive":
                         disabled_count += 1
-            elif directive.startswith("#endif"):
-                if pp_state_stack:
-                    if pp_state_stack.pop() == "inactive":
+            elif re.match(r"^#\s*endif\b", directive):
+                if pp_stack:
+                    prev_state, _ = pp_stack.pop()
+                    if prev_state == "inactive":
                         disabled_count -= 1
-            i = line_end + 1
+            i = next_i
             continue
 
         # Line comment
@@ -291,6 +752,11 @@ def _scan_c_string_macros(
                     i += 1
             continue
 
+        # Inside an inactive preprocessor branch, do NOT mutate braces/enums/fields/pending_ident.
+        if disabled_count > 0:
+            i += 1
+            continue
+
         if ch == "(":
             paren_depth += 1
             i += 1
@@ -305,6 +771,7 @@ def _scan_c_string_macros(
             brace_depth += 1
             if brace_depth == 1 and pending_ident:
                 current_decl = pending_ident
+            pending_ident = ""
             i += 1
             continue
 
@@ -316,17 +783,18 @@ def _scan_c_string_macros(
             if brace_depth == 0:
                 current_decl = ""
                 current_field = ""
+            pending_ident = ""
             i += 1
             continue
 
         if ch == ";" or ch == ",":
             current_field = ""
+            pending_ident = ""
             if current_enum and brace_depth < current_enum_depth:
                 current_enum = ""
                 current_enum_depth = -1
             if ch == ";" and brace_depth == 0:
                 current_decl = ""
-                pending_ident = ""
             i += 1
             continue
 
@@ -367,20 +835,73 @@ def _scan_c_string_macros(
             while k < n and text[k] in " \t\r\n":
                 k += 1
             if ident in STRING_MACROS and k < n and text[k] == "(":
-                # Parse arguments inside (...)
-                arg_start = k + 1
-                pos = arg_start
-                parts: list[str] = []
-                span_start = -1
-                span_end = -1
+                pos = k + 1
+                token_spans: list[tuple[str, int, int, str]] = []
                 valid_literal = True
+                closed_in_active = False
+                saw_outer_sep = False
+                # Inner preprocessor stack for #if/#elif/#else/#endif inside macro args:
+                # list of (branch_active: bool, any_taken: bool)
+                inner_pp: list[tuple[bool, bool]] = []
+
                 while pos < n:
                     while pos < n and text[pos] in " \t\r\n":
                         pos += 1
                     if pos >= n:
                         valid_literal = False
                         break
-                    # Skip comments inside macro invocation
+
+                    # Preprocessor directive inside macro arguments
+                    if text[pos] == "#" and _is_line_start(pos):
+                        directive, next_pos = _read_pp_directive(text, pos)
+                        if re.match(r"^#\s*if(?:def|ndef)?\b", directive):
+                            state = _eval_pp_directive(
+                                directive, defines, known_undefined, skip_disabled_species=skip_disabled_species
+                            )
+                            if state == "neutral":
+                                valid_literal = False
+                                pos = next_pos
+                                break
+                            active_branch = state == "active"
+                            inner_pp.append((active_branch, active_branch))
+                        elif re.match(r"^#\s*elif\b", directive):
+                            if not inner_pp:
+                                valid_literal = False
+                                pos = next_pos
+                                break
+                            _prev_active, any_taken = inner_pp[-1]
+                            if any_taken:
+                                inner_pp[-1] = (False, True)
+                            else:
+                                state = _eval_pp_directive(
+                                    directive, defines, known_undefined, skip_disabled_species=skip_disabled_species
+                                )
+                                if state == "neutral":
+                                    valid_literal = False
+                                    pos = next_pos
+                                    break
+                                active_branch = state == "active"
+                                inner_pp[-1] = (active_branch, active_branch)
+                        elif re.match(r"^#\s*else\b", directive):
+                            if not inner_pp:
+                                valid_literal = False
+                                pos = next_pos
+                                break
+                            _prev_active, any_taken = inner_pp[-1]
+                            inner_pp[-1] = (not any_taken, True)
+                        elif re.match(r"^#\s*endif\b", directive):
+                            if not inner_pp:
+                                valid_literal = False
+                                pos = next_pos
+                                break
+                            inner_pp.pop()
+                            if not inner_pp and closed_in_active:
+                                pos = next_pos
+                                break
+                        pos = next_pos
+                        continue
+
+                    # Skip C comments inside macro invocation (preserved verbatim by l10n_apply)
                     if text[pos] == "/" and pos + 1 < n and text[pos + 1] == "/":
                         nl = text.find("\n", pos + 2)
                         pos = n if nl == -1 else nl + 1
@@ -389,64 +910,102 @@ def _scan_c_string_macros(
                         end = text.find("*/", pos + 2)
                         pos = n if end == -1 else end + 2
                         continue
+
+                    in_active_branch = all(active for active, _ in inner_pp)
+
+                    # Skip inactive preprocessor branch tokens cleanly up to next line/directive
+                    if not in_active_branch:
+                        if text[pos] == '"':
+                            pos += 1
+                            while pos < n:
+                                if text[pos] == "\\":
+                                    pos += 2
+                                elif text[pos] == '"':
+                                    pos += 1
+                                    break
+                                else:
+                                    pos += 1
+                        elif text[pos] == "'":
+                            pos += 1
+                            while pos < n:
+                                if text[pos] == "\\":
+                                    pos += 2
+                                elif text[pos] == "'":
+                                    pos += 1
+                                    break
+                                else:
+                                    pos += 1
+                        else:
+                            pos += 1
+                        continue
+
+                    # If active branch already saw closing ')', allow trailing ',' or ';' before #else/#endif
+                    if closed_in_active:
+                        if text[pos] in (",", ";"):
+                            saw_outer_sep = True
+                            pos += 1
+                            continue
+                        valid_literal = False
+                        break
+
                     if text[pos] == '"':
-                        if span_start == -1:
-                            span_start = pos
+                        tok_start = pos
                         pos += 1
                         lit_start = pos
                         while pos < n:
                             if text[pos] == "\\":
                                 pos += 2
                             elif text[pos] == '"':
-                                parts.append(text[lit_start:pos])
+                                lit_val = text[lit_start:pos]
                                 pos += 1
-                                span_end = pos
+                                token_spans.append(("literal", tok_start, pos, lit_val))
                                 break
                             else:
                                 pos += 1
                         continue
+
                     if text[pos] == ")" or (ident == "COMPOUND_STRING_SIZE_LIMIT" and text[pos] == ","):
-                        # Consume closing paren for COMPOUND_STRING_SIZE_LIMIT too
                         if text[pos] == ",":
                             close_p = text.find(")", pos + 1)
                             pos = n if close_p == -1 else close_p + 1
                         else:
                             pos += 1
-                        break
+                        closed_in_active = True
+                        if not inner_pp:
+                            break
+                        continue
+
                     # Check known spliced string macros like BINDING_TURNS
                     if text[pos].isalpha() or text[pos] == "_":
                         m_end = pos + 1
                         while m_end < n and (text[m_end].isalnum() or text[m_end] == "_"):
                             m_end += 1
                         macro_tok = text[pos:m_end]
-                        if macro_tok in KNOWN_C_STRING_MACROS:
-                            if span_start == -1:
-                                span_start = pos
-                            parts.append(KNOWN_C_STRING_MACROS[macro_tok])
+                        if macro_tok in known_c_string_macros:
+                            token_spans.append(("macro", pos, m_end, known_c_string_macros[macro_tok]))
                             pos = m_end
-                            span_end = pos
                             continue
+
                     valid_literal = False
                     break
 
-                if valid_literal and span_start != -1 and span_end != -1 and disabled_count == 0:
-                    # Determine direct symbol name if this is `const u8 sym[] = _(...)`
-                    direct_sym = ""
-                    if brace_depth == 0:
-                        direct_sym = pending_ident
-                    elif current_field == "" and pending_ident and text[max(0, i - 40):i].rstrip().endswith("="):
-                        direct_sym = pending_ident
+                if valid_literal and closed_in_active and token_spans and disabled_count == 0:
+                    direct_sym = pending_ident if brace_depth == 0 else ""
                     results.append({
                         "macro": ident,
-                        "en": "".join(parts),
-                        "span_start": span_start,
-                        "span_end": span_end,
+                        "en": "".join(val for _, _, _, val in token_spans),
+                        "span_start": token_spans[0][1],
+                        "span_end": token_spans[-1][2],
+                        "token_spans": token_spans,
                         "decl": current_decl,
                         "direct_sym": direct_sym,
                         "enum": current_enum,
                         "field": current_field,
                         "brace_depth": brace_depth,
                     })
+                if saw_outer_sep:
+                    current_field = ""
+                    pending_ident = ""
                 i = pos
                 continue
 
@@ -457,11 +1016,6 @@ def _scan_c_string_macros(
                              "if", "else", "for", "while", "switch", "case", "break"):
                 if brace_depth == 0 and paren_depth == 0:
                     pending_ident = ident
-                elif k < n and text[k] == "[":
-                    # Local `static const u8 sFoo[] = _("...")` inside a function
-                    close_b = text.find("]", k + 1)
-                    if close_b != -1 and text[close_b + 1:close_b + 12].lstrip().startswith("="):
-                        pending_ident = ident
             i = j
             continue
 
@@ -488,7 +1042,7 @@ def _scan_inc_file(tree: Path, relpath: str, bucket: str, container: str = "dial
     spans: list[ExtractedSpan] = []
 
     label_re = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)::?(?:\s*@.*)?$")
-    str_re = re.compile(r'^([ \t]+)\.string\s+"((?:[^"\\]|\\.)*)"(?:\s*@.*)?$')
+    str_re = re.compile(r'^([ \t]+)\.string\s+"((?:[^"\\]|\\.)*)"([ \t]*@.*)?$')
 
     lines = text.splitlines(keepends=True)
     offsets: list[int] = []
@@ -514,6 +1068,7 @@ def _scan_inc_file(tree: Path, relpath: str, bucket: str, container: str = "dial
             indent = sm.group(1)
             block_start = offsets[idx]
             parts = [sm.group(2)]
+            comments = [sm.group(3)] if sm.group(3) else []
             block_end = offsets[idx] + len(lines[idx])
             idx += 1
             while not parts[-1].endswith("$") and idx < total:
@@ -522,6 +1077,8 @@ def _scan_inc_file(tree: Path, relpath: str, bucket: str, container: str = "dial
                 if not nsm:
                     break
                 parts.append(nsm.group(2))
+                if nsm.group(3):
+                    comments.append(nsm.group(3))
                 block_end = offsets[idx] + len(lines[idx])
                 idx += 1
             en_val = "".join(parts)
@@ -541,6 +1098,7 @@ def _scan_inc_file(tree: Path, relpath: str, bucket: str, container: str = "dial
                 symbol=current_label,
                 indent=indent,
                 index=count,
+                trailing_comments=comments,
             ))
             continue
         idx += 1
@@ -562,8 +1120,18 @@ def _classify_horizon_container(relpath: str, symbol: str, en_text: str) -> str:
     if relpath == "src/horizon/horizon_gba_m5.c":
         if en_text in ("NORMAL", "STORY", "HARD", "EXPERT"):
             return "career_value"
+        if symbol == "DrawWorldMapStatus":
+            return "world_map_right"
+        if symbol in ("HorizonM5_FormatCareerBadges", "HorizonM5_FormatCareerSummary"):
+            return "career_line"
+        if symbol in ("sWorldLandmarkNames", "HorizonM5_FormatWorldMapStatus") or symbol.startswith(
+            ("HORIZON_M5_LANDMARK_", "HORIZON_REGION_")
+        ):
+            return "world_map_line"
         if len(en_text) <= 31 and "\n" not in en_text and r"\n" not in en_text:
             return "world_map_line"
+    if relpath == "src/pokenav_main_menu.c" and symbol == "DrawM5RegionMapHeader":
+        return "regional_banner"
     if relpath == "src/region_map.c":
         if en_text in ("JOHTO MAP", "KANTO MAP", "HOENN MAP", "SINNOH MAP", "JOHTO", "KANTO", "HOENN", "SINNOH"):
             return "regional_banner"
@@ -592,8 +1160,14 @@ def _is_horizon_c_hit(relpath: str, hit: dict) -> bool:
         return decl in ("DrawCareerOptions", "SwitchOptionsPage", "DrawHeaderText")
     if relpath == "src/trainer_card.c":
         return decl == "PrintHorizonCareerSummary"
+    if relpath == "src/pokenav_main_menu.c":
+        return decl == "DrawM5RegionMapHeader"
     if relpath == "src/region_map.c":
-        return "M5" in decl or "Horizon" in decl or en in ("JOHTO MAP", "KANTO MAP", "SINNOH MAP", "FLY", "L/R REGION  B BACK", "{SELECT_BUTTON} WORLD MAP")
+        return (
+            "M5" in decl
+            or "Horizon" in decl
+            or en in ("JOHTO MAP", "KANTO MAP", "SINNOH MAP", "FLY", "L/R REGION  B BACK", "{SELECT_BUTTON} WORLD MAP")
+        )
     if relpath == "src/pokemon_storage_system.c":
         return "Horizon" in decl or "Horizon" in sym or "starter" in en.lower() or "champion" in en.lower()
     return any(sym.startswith(p) or decl.startswith(p) for p in prefixes)
@@ -612,20 +1186,28 @@ def _extract_c_file_generic(
     field_containers: dict[str, str] | None = None,
     key_prefix: str | None = None,
     skip_disabled_species: bool = False,
+    defines: dict[str, int] | None = None,
+    known_undefined: set[str] | None = None,
 ) -> list[ExtractedSpan]:
-    """Extract C string macro occurrences from a single C or header file."""
+    """Extract C string macro occurrences from a single C or header file using stable structural keys."""
     path = tree / relpath
     if not path.is_file():
         return []
     text = path.read_text(encoding="utf-8", errors="replace")
-    hits = _scan_c_string_macros(text, skip_disabled_species=skip_disabled_species)
+    hits = _scan_c_string_macros(
+        text,
+        skip_disabled_species=skip_disabled_species,
+        defines=defines,
+        known_undefined=known_undefined,
+    )
 
     spans: list[ExtractedSpan] = []
     seen_keys: dict[str, int] = {}
+    inline_ordinals: dict[str, int] = {}
 
     for hit in hits:
         enum_id = hit["enum"]
-        field = hit["field"]
+        field_name = hit["field"]
         direct_sym = hit["direct_sym"]
         decl = hit["decl"]
         en = hit["en"]
@@ -635,22 +1217,24 @@ def _extract_c_file_generic(
                 continue
         if skip_enums is not None and enum_id in skip_enums:
             continue
-        if only_fields is not None and field and field not in only_fields:
+        if only_fields is not None and field_name and field_name not in only_fields:
             continue
 
         target_bucket = bucket
         if split_horizon and _is_horizon_c_hit(relpath, hit):
             target_bucket = "ui_horizon"
 
-        if field_containers and field in field_containers:
-            container = field_containers[field]
+        if field_containers and field_name in field_containers:
+            container = field_containers[field_name]
+        elif relpath == "src/berry.c" and direct_sym.startswith("sBerryName_"):
+            container = "berry_name"
         elif target_bucket == "ui_horizon":
-            container = _classify_horizon_container(relpath, direct_sym or decl, en)
+            container = _classify_horizon_container(relpath, direct_sym or decl or enum_id, en)
         else:
             container = default_container
 
-        if key_prefix and enum_id and field:
-            base_key = f"{key_prefix}:{enum_id}:{field}"
+        if key_prefix and enum_id and field_name:
+            base_key = f"{key_prefix}:{enum_id}:{field_name}"
             kind = "c_field"
             symbol = enum_id
         elif key_prefix and enum_id:
@@ -661,8 +1245,8 @@ def _extract_c_file_generic(
             base_key = f"c_sym:{relpath}:{direct_sym}"
             kind = "c_symbol"
             symbol = direct_sym
-        elif enum_id and field:
-            base_key = f"c_field:{relpath}:{enum_id}:{field}"
+        elif enum_id and field_name:
+            base_key = f"c_field:{relpath}:{enum_id}:{field_name}"
             kind = "c_field"
             symbol = enum_id
         elif enum_id:
@@ -670,8 +1254,11 @@ def _extract_c_file_generic(
             kind = "c_enum"
             symbol = enum_id
         else:
-            scope = direct_sym or decl or "file"
-            base_key = f"c_inline:{relpath}:{scope}:{_short_hash(en)}"
+            # Stable structural identity independent of string text (100% idempotent on re-apply)
+            scope = decl or "file"
+            ordinal = inline_ordinals.get(scope, 0)
+            inline_ordinals[scope] = ordinal + 1
+            base_key = f"c_inline:{relpath}:{scope}:{ordinal}"
             kind = "c_inline"
             symbol = scope
 
@@ -689,14 +1276,65 @@ def _extract_c_file_generic(
             span_start=hit["span_start"],
             span_end=hit["span_end"],
             symbol=symbol,
-            field=field,
+            field=field_name,
             macro=hit["macro"],
             index=count,
+            token_spans=hit["token_spans"],
         ))
     return spans
 
 
-def extract_bucket1(tree: Path) -> list[ExtractedSpan]:
+def _extract_party_file(
+    tree: Path,
+    relpath: str,
+    header_prefix: str,
+    key_prefix: str,
+    bucket: str = "hoenn_trainers",
+) -> list[ExtractedSpan]:
+    """Extract non-empty trainer/partner names from a .party file with exact byte offsets."""
+    party_path = tree / relpath
+    if not party_path.is_file():
+        return []
+    party_text = party_path.read_text(encoding="utf-8", errors="replace")
+    header_re = re.compile(rf"^===\s+({header_prefix}[A-Z0-9_]+)\s+===")
+    spans: list[ExtractedSpan] = []
+    current_id = ""
+    pos = 0
+    for line in party_text.splitlines(keepends=True):
+        header = header_re.match(line)
+        if header:
+            current_id = header.group(1)
+        elif current_id and line.startswith("Name:"):
+            raw_after = line[len("Name:"):].rstrip("\r\n")
+            if raw_after.startswith(" "):
+                val_start = pos + len("Name: ")
+                val = raw_after[1:]
+            else:
+                val_start = pos + len("Name:")
+                val = raw_after
+            val_end = val_start + len(val)
+            if val:
+                spans.append(ExtractedSpan(
+                    key=f"{key_prefix}:{current_id}:name",
+                    bucket=bucket,
+                    file=relpath,
+                    kind="party_trainer_name",
+                    container="trainer_name",
+                    en=val,
+                    span_start=val_start,
+                    span_end=val_end,
+                    symbol=current_id,
+                ))
+        pos += len(line)
+    return spans
+
+
+def extract_bucket1(
+    tree: Path,
+    *,
+    defines: dict[str, int] | None = None,
+    known_undefined: set[str] | None = None,
+) -> list[ExtractedSpan]:
     """Bucket 1: Core Pokémon Database (9 catalogs)."""
     spans: list[ExtractedSpan] = []
 
@@ -715,12 +1353,16 @@ def extract_bucket1(tree: Path) -> list[ExtractedSpan]:
             },
             key_prefix="species",
             skip_disabled_species=True,
+            defines=defines,
+            known_undefined=known_undefined,
         ))
     spans.extend(_extract_c_file_generic(
         tree,
         "src/data/pokemon/species_info/shared_dex_text.h",
         "species",
         default_container="pokedex_desc",
+        defines=defines,
+        known_undefined=known_undefined,
     ))
 
     # 2. moves (Gen 1-4 active)
@@ -733,6 +1375,8 @@ def extract_bucket1(tree: Path) -> list[ExtractedSpan]:
         only_fields={"name", "description"},
         field_containers={"name": "move_name", "description": "move_desc"},
         key_prefix="move",
+        defines=defines,
+        known_undefined=known_undefined,
     ))
 
     # 3. abilities (Gen 1-4 active)
@@ -747,6 +1391,8 @@ def extract_bucket1(tree: Path) -> list[ExtractedSpan]:
         only_fields={"name", "description"},
         field_containers={"name": "ability_name", "description": "ability_desc"},
         key_prefix="ability",
+        defines=defines,
+        known_undefined=known_undefined,
     ))
 
     # 4. items
@@ -757,6 +1403,8 @@ def extract_bucket1(tree: Path) -> list[ExtractedSpan]:
         only_fields={"name", "pluralName", "description"},
         field_containers={"name": "item_name", "pluralName": "item_name", "description": "item_desc"},
         key_prefix="item",
+        defines=defines,
+        known_undefined=known_undefined,
     ))
 
     # 5. types_natures
@@ -767,6 +1415,8 @@ def extract_bucket1(tree: Path) -> list[ExtractedSpan]:
         default_container="type_name",
         field_containers={"name": "type_name"},
         key_prefix="type",
+        defines=defines,
+        known_undefined=known_undefined,
     ))
     # Natures live in src/pokemon.c inside gNaturesInfo ([NATURE_*])
     pokemon_c = tree / "src/pokemon.c"
@@ -777,6 +1427,8 @@ def extract_bucket1(tree: Path) -> list[ExtractedSpan]:
             "types_natures",
             field_containers={"name": "nature_name"},
             key_prefix="nature",
+            defines=defines,
+            known_undefined=known_undefined,
         ):
             if sp.symbol.startswith("NATURE_"):
                 spans.append(sp)
@@ -790,6 +1442,8 @@ def extract_bucket1(tree: Path) -> list[ExtractedSpan]:
             "trainer_classes",
             default_container="trainer_class",
             key_prefix="trainer_class",
+            defines=defines,
+            known_undefined=known_undefined,
         ):
             if sp.symbol.startswith("TRAINER_CLASS_"):
                 spans.append(sp)
@@ -819,63 +1473,55 @@ def extract_bucket1(tree: Path) -> list[ExtractedSpan]:
                 index=idx,
             ))
 
-    # 8. berries_decor
+    # 8. berries_decor (exact struct byte caps: berry_name=6 B, decor_name=15 B)
     spans.extend(_extract_c_file_generic(
         tree,
         "src/berry.c",
         "berries_decor",
         default_container="dialogue",
-        field_containers={"name": "item_name"},
+        field_containers={"name": "berry_name"},
         key_prefix="berry",
+        defines=defines,
+        known_undefined=known_undefined,
     ))
     spans.extend(_extract_c_file_generic(
         tree,
         "src/data/decoration/header.h",
         "berries_decor",
         only_fields={"name", "description"},
-        field_containers={"name": "item_name", "description": "item_desc"},
+        field_containers={"name": "decor_name", "description": "item_desc"},
         key_prefix="decor",
+        defines=defines,
+        known_undefined=known_undefined,
     ))
 
-    # 9. hoenn_trainers (src/data/trainers.party)
-    party_rel = "src/data/trainers.party"
-    party_path = tree / party_rel
-    if party_path.is_file():
-        party_text = party_path.read_text(encoding="utf-8", errors="replace")
-        current_trainer = ""
-        pos = 0
-        for line in party_text.splitlines(keepends=True):
-            header = re.match(r"^===\s+(TRAINER_[A-Z0-9_]+)\s+===", line)
-            if header:
-                current_trainer = header.group(1)
-            elif current_trainer and line.startswith("Name: "):
-                val_start = pos + len("Name: ")
-                val = line[len("Name: "):].rstrip("\r\n")
-                val_end = val_start + len(val)
-                spans.append(ExtractedSpan(
-                    key=f"trainer:{current_trainer}:name",
-                    bucket="hoenn_trainers",
-                    file=party_rel,
-                    kind="party_trainer_name",
-                    container="trainer_name",
-                    en=val,
-                    span_start=val_start,
-                    span_end=val_end,
-                    symbol=current_trainer,
-                ))
-            pos += len(line)
+    # 9. hoenn_trainers (src/data/trainers.party + src/data/battle_partners.party)
+    spans.extend(_extract_party_file(tree, "src/data/trainers.party", "TRAINER_", "trainer"))
+    spans.extend(_extract_party_file(tree, "src/data/battle_partners.party", "PARTNER_", "partner"))
 
     return spans
 
 
-def extract_bucket2(tree: Path) -> list[ExtractedSpan]:
+def extract_bucket2(
+    tree: Path,
+    *,
+    defines: dict[str, int] | None = None,
+    known_undefined: set[str] | None = None,
+) -> list[ExtractedSpan]:
     """Bucket 2: Core Engine UI, Battle Messages, Text Tables & Horizon C UI (4 catalogs)."""
     spans: list[ExtractedSpan] = []
 
     # 11. battle_messages (src/battle_message.c) — split Horizon Spear/Rival lines to ui_horizon
     bm_path = tree / "src/battle_message.c"
     if bm_path.is_file():
-        for sp in _extract_c_file_generic(tree, "src/battle_message.c", "battle_messages", default_container="battle_message"):
+        for sp in _extract_c_file_generic(
+            tree,
+            "src/battle_message.c",
+            "battle_messages",
+            default_container="battle_message",
+            defines=defines,
+            known_undefined=known_undefined,
+        ):
             if sp.symbol in ("sText_SpearCommandersChallenge", "sRival") or "Spear" in sp.symbol:
                 sp.bucket = "ui_horizon"
             spans.append(sp)
@@ -912,14 +1558,28 @@ def extract_bucket2(tree: Path) -> list[ExtractedSpan]:
                 continue
             seen_tables.add(path)
             rel = path.relative_to(tree).as_posix()
-            spans.extend(_extract_c_file_generic(tree, rel, "text_tables", default_container="dialogue"))
+            spans.extend(_extract_c_file_generic(
+                tree,
+                rel,
+                "text_tables",
+                default_container="dialogue",
+                defines=defines,
+                known_undefined=known_undefined,
+            ))
 
     # 13. ui_horizon (src/horizon/*.c)
     horizon_dir = tree / "src/horizon"
     if horizon_dir.is_dir():
         for path in sorted(horizon_dir.glob("*.c")):
             rel = path.relative_to(tree).as_posix()
-            spans.extend(_extract_c_file_generic(tree, rel, "ui_horizon", default_container="dialogue"))
+            spans.extend(_extract_c_file_generic(
+                tree,
+                rel,
+                "ui_horizon",
+                default_container="dialogue",
+                defines=defines,
+                known_undefined=known_undefined,
+            ))
 
     # 10. ui_engine (src/strings.c + remaining src/*.c, splitting Horizon hunks into ui_horizon)
     src_dir = tree / "src"
@@ -934,6 +1594,8 @@ def extract_bucket2(tree: Path) -> list[ExtractedSpan]:
                 "ui_engine",
                 default_container="dialogue",
                 split_horizon=(rel in HORIZON_C_FILES_SYMBOLS),
+                defines=defines,
+                known_undefined=known_undefined,
             )
             # Avoid duplicating NATURE_* from src/pokemon.c or TRAINER_CLASS_* from src/battle_main.c
             for sp in file_spans:
@@ -989,21 +1651,227 @@ def extract_buckets_3_and_4(tree: Path) -> list[ExtractedSpan]:
     return spans
 
 
-def extract_all(tree: Path) -> list[ExtractedSpan]:
+def build_ui_horizon_metadata(entries: dict[str, dict]) -> dict[str, list[dict]]:
+    """Build assembled-buffer & combined World Map row rules for ui_horizon.json.
+
+    Matches HorizonM5_FormatWorldMapStatus (32-byte title/detail buffers),
+    DrawWorldMapStatus (left+right <= 218 px), and HorizonM5_FormatCareerSummary
+    (HORIZON_M5_CAREER_LINE_LENGTH = 32 bytes) with worst-case numeric expansions.
+    """
+    m5 = "src/horizon/horizon_gba_m5.c"
+    assembled_buffers: list[dict] = []
+    world_map_rows: list[dict] = []
+
+    def _find_key(symbol: str, default_en: str) -> str | None:
+        for k, entry in entries.items():
+            if entry.get("file") == m5 and entry.get("symbol") == symbol and entry.get("en") == default_en:
+                return k
+        return None
+
+    def _part(key: str | None, fallback_lit: str) -> dict:
+        return {"key": key} if key and key in entries else {"literal": fallback_lit}
+
+    # --- World Map Status assembled buffers (u8 title[32], u8 detail[32] -> 31 B max + EOS) ---
+    wm_landmarks = {
+        "JOHTO": f"c_enum:{m5}:HORIZON_M5_LANDMARK_JOHTO",
+        "KANTO": f"c_enum:{m5}:HORIZON_M5_LANDMARK_KANTO",
+        "HOENN": f"c_enum:{m5}:HORIZON_M5_LANDMARK_HOENN",
+        "SINNOH": f"c_enum:{m5}:HORIZON_M5_LANDMARK_SINNOH",
+        "INDIGO": f"c_enum:{m5}:HORIZON_M5_LANDMARK_INDIGO",
+        "STADIUM": f"c_enum:{m5}:HORIZON_M5_LANDMARK_STADIUM",
+    }
+    wm_harbors = {
+        "JOHTO": f"c_enum:{m5}:HORIZON_REGION_JOHTO",
+        "KANTO": f"c_enum:{m5}:HORIZON_REGION_KANTO",
+        "HOENN": f"c_enum:{m5}:HORIZON_REGION_HOENN",
+        "SINNOH": f"c_enum:{m5}:HORIZON_REGION_SINNOH",
+    }
+    has_wm = any(k in entries for k in wm_landmarks.values()) or any(
+        e.get("file") == m5 and e.get("symbol") == "HorizonM5_FormatWorldMapStatus" for e in entries.values()
+    )
+    if has_wm:
+        k_ok = _find_key("HorizonM5_FormatWorldMapStatus", " OK")
+        k_missing = _find_key("HorizonM5_FormatWorldMapStatus", " --")
+        k_jk = _find_key("HorizonM5_FormatWorldMapStatus", "  J+K ")
+        k_16 = _find_key("HorizonM5_FormatWorldMapStatus", "/16")
+        k_red = _find_key("HorizonM5_FormatWorldMapStatus", "RED")
+        k_open = _find_key("HorizonM5_FormatWorldMapStatus", "  OPEN")
+        k_locked = _find_key("HorizonM5_FormatWorldMapStatus", "  LOCKED")
+        k_quals = _find_key("HorizonM5_FormatWorldMapStatus", "QUALS ")
+        k_titles = _find_key("HorizonM5_FormatWorldMapStatus", "/3  TITLES ")
+        k_badges = _find_key("HorizonM5_FormatWorldMapStatus", "  BADGES ")
+        k_8 = _find_key("HorizonM5_FormatWorldMapStatus", "/8")
+        k_harbor = _find_key("HorizonM5_FormatWorldMapStatus", "HARBOR")
+        k_sep = _find_key("HorizonM5_FormatWorldMapStatus", "  ")
+        k_cycle = _find_key("DrawWorldMapStatus", "L/R   START: HELP")
+        k_back = _find_key("DrawWorldMapStatus", "B: BACK")
+        k_map_back = _find_key("DrawWorldMapStatus", "A: MAP   B: BACK")
+
+        ok_or_missing = {"any_of": [_part(k_ok, " OK"), _part(k_missing, " --")]}
+        open_or_locked = {"any_of": [_part(k_open, "  OPEN"), _part(k_locked, "  LOCKED")]}
+
+        # Indigo title & detail
+        indigo_title = [_part(wm_landmarks["INDIGO"], "INDIGO LEAGUE"), _part(k_jk, "  J+K "), {"literal": "16"}, _part(k_16, "/16")]
+        indigo_detail = [_part(k_red, "RED"), ok_or_missing]
+        assembled_buffers.append({"name": "world_map.title.INDIGO", "max_bytes": 31, "parts": indigo_title})
+        assembled_buffers.append({"name": "world_map.detail.INDIGO", "max_bytes": 31, "parts": indigo_detail})
+        world_map_rows.append({
+            "name": "world_map.row.INDIGO.title",
+            "left_parts": indigo_title,
+            "right_parts": [_part(k_cycle, "L/R   START: HELP")],
+            "left_font": "FONT_NORMAL",
+            "right_font": "FONT_SMALL",
+            "gap_px": 6,
+            "max_px": 218,
+        })
+        world_map_rows.append({
+            "name": "world_map.row.INDIGO.detail",
+            "left_parts": indigo_detail,
+            "right_parts": [_part(k_map_back, "A: MAP   B: BACK")],
+            "left_font": "FONT_SMALL",
+            "right_font": "FONT_SMALL",
+            "gap_px": 6,
+            "max_px": 218,
+        })
+
+        # Stadium title & detail
+        stadium_title = [_part(wm_landmarks["STADIUM"], "WORLD STADIUM"), open_or_locked]
+        stadium_detail = [_part(k_quals, "QUALS "), {"literal": "3"}, _part(k_titles, "/3  TITLES "), {"literal": "255"}]
+        assembled_buffers.append({"name": "world_map.title.STADIUM", "max_bytes": 31, "parts": stadium_title})
+        assembled_buffers.append({"name": "world_map.detail.STADIUM", "max_bytes": 31, "parts": stadium_detail})
+        world_map_rows.append({
+            "name": "world_map.row.STADIUM.title",
+            "left_parts": stadium_title,
+            "right_parts": [_part(k_cycle, "L/R   START: HELP")],
+            "left_font": "FONT_NORMAL",
+            "right_font": "FONT_SMALL",
+            "gap_px": 6,
+            "max_px": 218,
+        })
+        world_map_rows.append({
+            "name": "world_map.row.STADIUM.detail",
+            "left_parts": stadium_detail,
+            "right_parts": [_part(k_back, "B: BACK")],
+            "left_font": "FONT_SMALL",
+            "right_font": "FONT_SMALL",
+            "gap_px": 6,
+            "max_px": 218,
+        })
+
+        # 4 regional landmarks (Johto, Kanto, Hoenn, Sinnoh)
+        harbor_defaults = {"JOHTO": "OLIVINE", "KANTO": "VERMILION", "HOENN": "SLATEPORT", "SINNOH": "CANALAVE"}
+        for region in ("JOHTO", "KANTO", "HOENN", "SINNOH"):
+            r_title = [_part(wm_landmarks[region], region), _part(k_badges, "  BADGES "), {"literal": "8"}, _part(k_8, "/8")]
+            assembled_buffers.append({"name": f"world_map.title.{region}", "max_bytes": 31, "parts": r_title})
+            world_map_rows.append({
+                "name": f"world_map.row.{region}.title",
+                "left_parts": r_title,
+                "right_parts": [_part(k_cycle, "L/R   START: HELP")],
+                "left_font": "FONT_NORMAL",
+                "right_font": "FONT_SMALL",
+                "gap_px": 6,
+                "max_px": 218,
+            })
+
+            if region == "JOHTO":
+                r_detail = [
+                    {"any_of": [_part(k_harbor, "HARBOR"), _part(wm_harbors[region], harbor_defaults[region])]},
+                    ok_or_missing,
+                ]
+            elif region == "KANTO":
+                r_detail = [_part(wm_harbors[region], harbor_defaults[region]), ok_or_missing]
+            else:
+                r_detail = [
+                    _part(wm_harbors[region], harbor_defaults[region]),
+                    ok_or_missing,
+                    _part(k_sep, "  "),
+                    _part(wm_landmarks[region], region),
+                    ok_or_missing,
+                ]
+            assembled_buffers.append({"name": f"world_map.detail.{region}", "max_bytes": 31, "parts": r_detail})
+            world_map_rows.append({
+                "name": f"world_map.row.{region}.detail",
+                "left_parts": r_detail,
+                "right_parts": [_part(k_map_back, "A: MAP   B: BACK")],
+                "left_font": "FONT_SMALL",
+                "right_font": "FONT_SMALL",
+                "gap_px": 6,
+                "max_px": 218,
+            })
+
+    # --- Career Summary assembled buffers (HORIZON_M5_CAREER_LINE_LENGTH = 32 -> 31 B max + EOS) ---
+    has_career = any(
+        e.get("file") == m5 and e.get("symbol") in ("HorizonM5_FormatCareerBadges", "HorizonM5_FormatCareerSummary")
+        for e in entries.values()
+    )
+    if has_career:
+        c_badges = _find_key("HorizonM5_FormatCareerBadges", "BADGES  ")
+        c_32 = _find_key("HorizonM5_FormatCareerBadges", "/32")
+        c_8 = _find_key("HorizonM5_FormatCareerSummary", "/8")
+        c_ok = _find_key("HorizonM5_FormatCareerSummary", "OK")
+        c_missing = _find_key("HorizonM5_FormatCareerSummary", "--")
+        c_johto = _find_key("HorizonM5_FormatCareerSummary", "JOHTO ")
+        c_kanto = _find_key("HorizonM5_FormatCareerSummary", "   KANTO ")
+        c_hoenn = _find_key("HorizonM5_FormatCareerSummary", "HOENN ")
+        c_sinnoh = _find_key("HorizonM5_FormatCareerSummary", "   SINNOH ")
+        c_target = _find_key("HorizonM5_FormatCareerSummary", "TARGET LEVEL   T = ")
+        c_quals = _find_key("HorizonM5_FormatCareerSummary", "QUALIFICATIONS  ")
+        c_3 = _find_key("HorizonM5_FormatCareerSummary", "/3")
+        c_red = _find_key("HorizonM5_FormatCareerSummary", "RED ")
+        c_hoenn2 = _find_key("HorizonM5_FormatCareerSummary", "   HOENN ")
+        c_titles = _find_key("HorizonM5_FormatCareerSummary", "WORLD TITLES  ")
+        c_exp = _find_key("HorizonM5_FormatCareerSummary", "EXP. SHARE  ")
+        c_locked = _find_key("HorizonM5_FormatCareerSummary", "LOCKED")
+        c_on = _find_key("HorizonM5_FormatCareerSummary", "ON")
+        c_off = _find_key("HorizonM5_FormatCareerSummary", "OFF")
+
+        c_status = {"any_of": [_part(c_ok, "OK"), _part(c_missing, "--")]}
+        c_exp_val = {"any_of": [_part(c_locked, "LOCKED"), _part(c_on, "ON"), _part(c_off, "OFF")]}
+
+        assembled_buffers.extend([
+            {"name": "career.BADGES", "max_bytes": 31, "parts": [_part(c_badges, "BADGES  "), {"literal": "32"}, _part(c_32, "/32")]},
+            {"name": "career.JOHTO_KANTO", "max_bytes": 31, "parts": [
+                _part(c_johto, "JOHTO "), {"literal": "8"}, _part(c_8, "/8"),
+                _part(c_kanto, "   KANTO "), {"literal": "8"}, _part(c_8, "/8"),
+            ]},
+            {"name": "career.HOENN_SINNOH", "max_bytes": 31, "parts": [
+                _part(c_hoenn, "HOENN "), {"literal": "8"}, _part(c_8, "/8"),
+                _part(c_sinnoh, "   SINNOH "), {"literal": "8"}, _part(c_8, "/8"),
+            ]},
+            {"name": "career.TARGET", "max_bytes": 31, "parts": [_part(c_target, "TARGET LEVEL   T = "), {"literal": "99"}]},
+            {"name": "career.QUALIFICATIONS", "max_bytes": 31, "parts": [_part(c_quals, "QUALIFICATIONS  "), {"literal": "3"}, _part(c_3, "/3")]},
+            {"name": "career.EARNED", "max_bytes": 31, "parts": [
+                _part(c_red, "RED "), c_status,
+                _part(c_hoenn2, "   HOENN "), c_status,
+                _part(c_sinnoh, "   SINNOH "), c_status,
+            ]},
+            {"name": "career.WORLD_TITLES", "max_bytes": 31, "parts": [_part(c_titles, "WORLD TITLES  "), {"literal": "255"}]},
+            {"name": "career.EXP_SHARE", "max_bytes": 31, "parts": [_part(c_exp, "EXP. SHARE  "), c_exp_val]},
+        ])
+
+    meta: dict[str, list[dict]] = {}
+    if assembled_buffers:
+        meta["assembled_buffers"] = assembled_buffers
+    if world_map_rows:
+        meta["world_map_rows"] = world_map_rows
+    return meta
+
+
+def extract_all(tree: Path, *, lang: str = "en") -> list[ExtractedSpan]:
     """Extract all translatable spans across all 19 buckets deterministically."""
+    defines, known_undefined = load_pp_defines(tree, lang=lang)
     spans: list[ExtractedSpan] = []
-    spans.extend(extract_bucket1(tree))
-    spans.extend(extract_bucket2(tree))
+    spans.extend(extract_bucket1(tree, defines=defines, known_undefined=known_undefined))
+    spans.extend(extract_bucket2(tree, defines=defines, known_undefined=known_undefined))
     spans.extend(extract_buckets_3_and_4(tree))
     return spans
 
 
-def write_catalogs(tree: Path, out_dir: Path) -> dict:
+def write_catalogs(tree: Path, out_dir: Path, *, lang: str = "en") -> dict:
     """Extract and write all 19 bucket JSON catalogs + manifest.json to out_dir."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    spans = extract_all(tree)
+    spans = extract_all(tree, lang=lang)
     by_bucket: dict[str, dict[str, dict]] = {name: {} for name, _ in BUCKETS}
-    group_map = dict(BUCKETS)
 
     for sp in spans:
         bucket_dict = by_bucket[sp.bucket]
@@ -1021,13 +1889,16 @@ def write_catalogs(tree: Path, out_dir: Path) -> dict:
         entries = by_bucket[bucket_name]
         counts[bucket_name] = len(entries)
         group_totals[group_name] += len(entries)
-        payload = {
+        payload: dict = {
             "schema_version": 1,
+            "lang": lang,
             "bucket": bucket_name,
             "group": group_name,
             "count": len(entries),
             "entries": entries,
         }
+        if bucket_name == "ui_horizon":
+            payload.update(build_ui_horizon_metadata(entries))
         (out_dir / f"{bucket_name}.json").write_text(
             json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
@@ -1035,6 +1906,7 @@ def write_catalogs(tree: Path, out_dir: Path) -> dict:
 
     manifest = {
         "schema_version": 1,
+        "lang": lang,
         "total_keys": sum(counts.values()),
         "groups": group_totals,
         "buckets": counts,
@@ -1050,13 +1922,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tree", type=Path, help="Prepared/converted M5 build source tree")
     parser.add_argument("-o", "--output", type=Path, required=True, help="Output directory for extracted JSON catalogs")
+    parser.add_argument("--lang", default="en", help="Target language for preprocessor branch evaluation (default: en)")
     args = parser.parse_args(argv)
 
     if not args.tree.is_dir():
         print(f"l10n_extract: missing source tree {args.tree}", file=sys.stderr)
         return 1
-    manifest = write_catalogs(args.tree, args.output)
-    print(f"Extracted {manifest['total_keys']:,} keys across {len(BUCKETS)} catalogs into {args.output}")
+    manifest = write_catalogs(args.tree, args.output, lang=args.lang)
+    print(f"Extracted {manifest['total_keys']:,} keys ({manifest['lang']}) across {len(BUCKETS)} catalogs into {args.output}")
     for group_name, total in manifest["groups"].items():
         print(f"  {group_name}: {total:,}")
     return 0

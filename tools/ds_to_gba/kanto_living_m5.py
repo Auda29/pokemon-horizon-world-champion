@@ -214,11 +214,12 @@ class Dialogue:
         pkmn_count = line.count("{PKMN}")
         line = line.replace("{PKMN}", "")
         for token, sample in (
-            ("{STR_VAR_1}", "W" * 10),
-            ("{STR_VAR_2}", "W" * 10),
-            ("{STR_VAR_3}", "W" * 10),
+            ("{STR_VAR_1}", "W" * 14),
+            ("{STR_VAR_2}", "W" * 14),
+            ("{STR_VAR_3}", "W" * 14),
+            ("{PLAYER}", "W" * 7),
             ("{RIVAL}", "W" * 7),
-            ("{REGION}", "W" * 6),
+            ("{REGION}", "W" * 13),
         ):
             line = line.replace(token, sample)
         return pkmn_count * 11 + sum(self.widths[self.glyph[c]] for c in line)
