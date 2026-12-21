@@ -5736,7 +5736,7 @@
       "container": "dialogue",
       "en": "{COLOR GREEN}{SHADOW LIGHT_GREEN}SLOW",
       "symbol": "gText_TextSpeedSlow",
-      "tr": "{COLOR GREEN}{SHADOW LIGHT_GREEN}LANGSAM"
+      "tr": "{COLOR GREEN}{SHADOW LIGHT_GREEN}LANG."
     },
     "c_sym:src/option_menu.c:gText_TextSpeedMid": {
       "file": "src/option_menu.c",
@@ -5744,7 +5744,7 @@
       "container": "dialogue",
       "en": "{COLOR GREEN}{SHADOW LIGHT_GREEN}MID",
       "symbol": "gText_TextSpeedMid",
-      "tr": "{COLOR GREEN}{SHADOW LIGHT_GREEN}MITTEL"
+      "tr": "{COLOR GREEN}{SHADOW LIGHT_GREEN}MITT."
     },
     "c_sym:src/option_menu.c:gText_TextSpeedFast": {
       "file": "src/option_menu.c",
@@ -5752,7 +5752,7 @@
       "container": "dialogue",
       "en": "{COLOR GREEN}{SHADOW LIGHT_GREEN}FAST",
       "symbol": "gText_TextSpeedFast",
-      "tr": "{COLOR GREEN}{SHADOW LIGHT_GREEN}SCHNELL"
+      "tr": "{COLOR GREEN}{SHADOW LIGHT_GREEN}SCHN."
     },
     "c_sym:src/option_menu.c:gText_BattleSceneOn": {
       "file": "src/option_menu.c",
@@ -8968,7 +8968,7 @@
       "container": "dialogue",
       "en": "{PP}{DYNAMIC 0}/{DYNAMIC 1}",
       "symbol": "sMovesPPLayout",
-      "tr": "{PP}{DYNAMIC 0}/{DYNAMIC 1}"
+      "tr": "AP{DYNAMIC 0}/{DYNAMIC 1}"
     },
     "c_inline:src/pokemon_summary_screen.c:BufferStat:0": {
       "file": "src/pokemon_summary_screen.c",

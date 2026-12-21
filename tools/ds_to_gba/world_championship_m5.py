@@ -1547,6 +1547,7 @@ _CHART_FONT = {
 }
 _CHART_LABELS = {"WORLD MAP": (26, 10), "HOENN": (35, 81), "JOHTO": (99, 98),
                  "INDIGO": (134, 98), "KANTO": (174, 77), "SINNOH": (158, 12), "STADIUM": (175, 118)}
+_CHART_LABELS_DE = {"WORLD MAP": "WELTKARTE", "STADIUM": "STADION"}
 # Slateport, Olivine, Vermilion and Canalave, in that order.
 WORLD_PORTS = ((79, 94), (116, 89), (157, 94), (194, 34))
 
@@ -1587,19 +1588,20 @@ def _chart_ink(text, x, y):
         x += width + 1
 
 
-def world_map_highlight(name):
+def world_map_highlight(name, *, lang="en"):
     """A transparent 6×2 tile window over exactly one label, in BG0 gold."""
     x, y = _CHART_LABELS[name]
+    text = _CHART_LABELS_DE.get(name, name) if lang == "de" else name
     rows = [0] * (6 * 2 * 8)
-    for u, v in _chart_ink(name, x, y):
+    for u, v in _chart_ink(text, x, y):
         dx, dy = u - x // 8 * 8, v - y // 8 * 8
         if not (0 <= dx < 48 and 0 <= dy < 16):
-            raise ValueError(f"{name} exceeds the selected label window")
+            raise ValueError(f"{text} exceeds the selected label window")
         rows[(dy // 8 * 6 + dx // 8) * 8 + dy % 8] |= 5 << (4 * (dx % 8))
     return x // 8, y // 8, rows
 
 
-def world_map_pixels():
+def world_map_pixels(*, lang="en"):
     """Render the atlas at native resolution, also usable in stdlib-only tests."""
     width, height = WORLD_MAP_WIDTH, WORLD_MAP_HEIGHT
     pixels = bytearray(width * height)
@@ -1732,7 +1734,8 @@ def world_map_pixels():
                    ".....0................."))
     label("N", 39, 24)
     for name, (x, y) in _CHART_LABELS.items():
-        label(name, x, y, 9 if name == "WORLD MAP" else 15)
+        text = _CHART_LABELS_DE.get(name, name) if lang == "de" else name
+        label(text, x, y, 9 if name == "WORLD MAP" else 15)
     for y in (1, 126, 129, 158):
         for x in range(1, 239):
             dot(x, y, 4 if y != 158 else 1)
@@ -1742,9 +1745,9 @@ def world_map_pixels():
     return bytes(pixels)
 
 
-def world_map_assets():
+def world_map_assets(*, lang="en"):
     """Pack a native 4bpp character block and 32×32 text-mode screenblock."""
-    pixels = world_map_pixels()
+    pixels = world_map_pixels(lang=lang)
     tiles, tilemap = {}, [0] * (32 * 32)
     tiles[bytes(32)] = 0
     for ty in range(WORLD_MAP_HEIGHT // 8):
@@ -1760,17 +1763,17 @@ def world_map_assets():
     return b"".join(tiles), pack("<1024H", *tilemap), pack("<16H", *palette)
 
 
-def install_world_map(tree):
+def install_world_map(tree, *, lang="en"):
     gfx = tree / "graphics/horizon_world_map"
     gfx.mkdir(parents=True, exist_ok=True)
-    tiles, tilemap, palette = world_map_assets()
+    tiles, tilemap, palette = world_map_assets(lang=lang)
     for name, data in zip(("tiles.4bpp", "map.bin", "palette.gbapal"), (tiles, tilemap, palette), strict=True):
         (gfx / name).write_bytes(data)
     marks = "".join(f"    [HORIZON_M5_LANDMARK_{name}] = {{{x}, {y}}},\n"
                     for name, (x, y) in WORLD_MAP_LANDMARKS.items())
     highlights = []
     for name in WORLD_MAP_LANDMARKS:
-        left, top, rows = world_map_highlight(name)
+        left, top, rows = world_map_highlight(name, lang=lang)
         highlights.append(f"    [HORIZON_M5_LANDMARK_{name}] = {{{left}, {top}, {{")
         for i in range(0, len(rows), 8):
             highlights.append("        " + ", ".join(f"0x{row:08X}" for row in rows[i:i+8]) + ",")
@@ -2326,7 +2329,7 @@ def convert(tree, platinum, heartgold=None, *, lang="en"):
     prepare_regional_maps(tree)
     report = dict(german_quote=german_quote, stadium_widths=widths, maps={name: GROUP * 256 + i for i, name in enumerate(MAP_IDS)}, envoys=envoys,
                   cynthia=cynthia, portraits=portraits, barry_back=barry_back, regional_portraits=REGIONAL_PORTRAITS,
-                  world_map=install_world_map(tree),
+                  world_map=install_world_map(tree, lang=lang),
                   partner_portraits=PARTNER_PORTRAITS, overworld=overworld, overworld_actors=overworld_actors,
                   overworld_palette_budget=palette_budget)
     definitions = "\n".join((tree / path).read_text() for path in (

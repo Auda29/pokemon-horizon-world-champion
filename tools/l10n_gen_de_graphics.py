@@ -1264,17 +1264,17 @@ def gen_battle_move_info_window(im: Image.Image) -> None:
 
 def gen_naming_back_button(im: Image.Image) -> None:
     """Localize graphics/naming_screen/back_button.png (40x24): BACK->ZURÜCK, B BUTTON->B-KNOPF."""
-    # Upper yellow button pill interior: x=6..33, y=4..12 (bg=12, shadow=13, fg=1)
+    # Upper yellow button pill interior: x=6..33, y=4..12.
+    # In Emerald's palette, 12=rich gold (high contrast behind white 1), 13=pale highlight.
+    # Keep y=4 and y=12 clean gold padding (except 1px umlaut dots on y=4) so text never
+    # merges into the white button border at y=3, and omit bright-yellow shadow washout.
     fill_rect(im, (6, 4, 34, 13), 12)
-    # Render ZURÜCK in crisp 3x7 condensed (6 chars * 3 + 5 = 23px + 1px shadow = 24px inside 28px!)
     draw_centered(
         im,
-        (6, 4, 34, 13),
+        (6, 5, 34, 12),
         "ZURÜCK",
-        FONT_3X7,
+        FONT_3X5,
         fg=1,
-        shadow=13,
-        shadow_offsets=((1, 0), (0, 1), (1, 1)),
         spacing=1,
         dy=0,
     )

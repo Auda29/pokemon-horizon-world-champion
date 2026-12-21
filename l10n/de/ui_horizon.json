@@ -819,7 +819,7 @@
       "container": "career_line",
       "en": "EXP. SHARE  ",
       "symbol": "HorizonM5_FormatCareerSummary",
-      "tr": "EP-TEILER  "
+      "tr": "EP-TEIL. "
     },
     "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:15": {
       "file": "src/horizon/horizon_gba_m5.c",

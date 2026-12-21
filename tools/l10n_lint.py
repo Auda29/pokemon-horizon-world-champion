@@ -415,10 +415,16 @@ def load_font_env(tree: Path) -> FontEnv:
     return FontEnv(charmap=charmap, named_tokens=named_tokens, widths=widths)
 
 
+# Static English-only ligature glyphs that translate to plain letters in other languages (e.g. {PP} -> AP).
+LOCALIZABLE_GLYPH_TOKENS: frozenset[str] = frozenset({"{PP}"})
+
+
 def extract_placeholders(text: str) -> Counter[str]:
     """Return multiset of placeholders, control codes, and '$' terminators."""
     counts: Counter[str] = Counter()
     for token in re.findall(r"\{[^{}]+\}", text):
+        if token in LOCALIZABLE_GLYPH_TOKENS:
+            continue
         counts[token] += 1
     if "$" in text:
         counts["$"] += text.count("$")

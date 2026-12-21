@@ -344,7 +344,7 @@
       "en": "A Ball that works\\nbetter on Moon\\nStone evolvers.",
       "symbol": "ITEM_MOON_BALL",
       "field": "description",
-      "tr": "Wirkt gut bei\\nPokémon, die ein\\nMondstein entwickelt."
+      "tr": "Gut gegen Pokémon,\\ndie ein Mondstein\\nentwickelt."
     },
     "item:ITEM_FRIEND_BALL:name": {
       "file": "src/data/items.h",
@@ -524,7 +524,7 @@
       "en": "A rare Ball crafted\\nto commemorate a\\nspecial occasion.",
       "symbol": "ITEM_CHERISH_BALL",
       "field": "description",
-      "tr": "Ein seltener Ball\\nzu Ehren eines\\nbesonderen Anlasses."
+      "tr": "Ein seltener Ball zu\\nEhren eines großen\\nAnlasses."
     },
     "item:ITEM_POTION:name": {
       "file": "src/data/items.h",
@@ -974,7 +974,7 @@
       "en": "Fully restores the\\nPP of a Pokémon's\\nmoves.",
       "symbol": "ITEM_MAX_ELIXIR",
       "field": "description",
-      "tr": "Füllt die AP aller\\nAttacken vollständig\\nwieder auf."
+      "tr": "Füllt die AP aller\\nAttacken komplett\\nwieder auf."
     },
     "item:ITEM_BERRY_JUICE:name": {
       "file": "src/data/items.h",
@@ -2360,7 +2360,7 @@
       "en": "Raises the stat\\nDefense during one\\nbattle.",
       "symbol": "ITEM_X_DEFENSE",
       "field": "description",
-      "tr": "Erhöht die\\nVerteidigung während\\neines Kampfes."
+      "tr": "Erhöht die Vert.\\nwährend eines\\nKampfes."
     },
     "item:ITEM_X_SP_ATK:name": {
       "file": "src/data/items.h",
@@ -2711,7 +2711,7 @@
       "en": "A pretty pearl\\nthat would sell at a\\ncheap price.",
       "symbol": "ITEM_PEARL",
       "field": "description",
-      "tr": "Eine hübsche Perle,\\ndie günstig verkauft\\nwerden kann."
+      "tr": "Eine hübsche Perle,\\ndie sich gut\\nverkaufen lässt."
     },
     "item:ITEM_BIG_PEARL:name": {
       "file": "src/data/items.h",
@@ -2927,7 +2927,7 @@
       "en": "A lovely scale.\\nIt is coveted by\\ncollectors.",
       "symbol": "ITEM_HEART_SCALE",
       "field": "description",
-      "tr": "Eine hübsche Schuppe,\\ndie bei Sammlern\\nsehr begehrt ist."
+      "tr": "Schöne Schuppe,\\ndie bei Sammlern\\nsehr begehrt ist."
     },
     "item:ITEM_HONEY:name": {
       "file": "src/data/items.h",
@@ -6032,7 +6032,7 @@
       "en": "This stone enables\\nAerodactyl to Mega\\nEvolve in battle.",
       "symbol": "ITEM_AERODACTYLITE",
       "field": "description",
-      "tr": "Ermöglicht Aerodactyl\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Aerodactyl\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_MEWTWONITE_X:name": {
       "file": "src/data/items.h",
@@ -6140,7 +6140,7 @@
       "en": "This stone enables\\nHeracross to Mega\\nEvolve in battle.",
       "symbol": "ITEM_HERACRONITE",
       "field": "description",
-      "tr": "Ermöglicht Skaraborn\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Skaraborn\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_HOUNDOOMINITE:name": {
       "file": "src/data/items.h",
@@ -6248,7 +6248,7 @@
       "en": "This stone enables\\nGardevoir to Mega\\nEvolve in battle.",
       "symbol": "ITEM_GARDEVOIRITE",
       "field": "description",
-      "tr": "Ermöglicht Guardevoir\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Guardevoir\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_SABLENITE:name": {
       "file": "src/data/items.h",
@@ -6464,7 +6464,7 @@
       "en": "This stone enables\\nSalamence to Mega\\nEvolve in battle.",
       "symbol": "ITEM_SALAMENCITE",
       "field": "description",
-      "tr": "Ermöglicht Brutalanda\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Brutalanda\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_METAGROSSITE:name": {
       "file": "src/data/items.h",
@@ -6482,7 +6482,7 @@
       "en": "This stone enables\\nMetagross to Mega\\nEvolve in battle.",
       "symbol": "ITEM_METAGROSSITE",
       "field": "description",
-      "tr": "Ermöglicht Metagross\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Metagross\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_LATIASITE:name": {
       "file": "src/data/items.h",
@@ -6752,7 +6752,7 @@
       "en": "This stone enables\\nFeraligatr to Mega\\nEvolve in battle.",
       "symbol": "ITEM_FERALIGITE",
       "field": "description",
-      "tr": "Ermöglicht Impergator\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Impergator\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_SKARMORITE:name": {
       "file": "src/data/items.h",
@@ -6770,7 +6770,7 @@
       "en": "This stone enables\\nSkarmory to Mega\\nEvolve in battle.",
       "symbol": "ITEM_SKARMORITE",
       "field": "description",
-      "tr": "Ermöglicht Panzaeron\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Panzaeron\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_FROSLASSITE:name": {
       "file": "src/data/items.h",
@@ -6788,7 +6788,7 @@
       "en": "This stone enables\\nFroslass to Mega\\nEvolve in battle.",
       "symbol": "ITEM_FROSLASSITE",
       "field": "description",
-      "tr": "Ermöglicht Frosdedje\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Frosdedje\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_EMBOARITE:name": {
       "file": "src/data/items.h",
@@ -6842,7 +6842,7 @@
       "en": "This stone enables\\nScolipede to Mega\\nEvolve in battle.",
       "symbol": "ITEM_SCOLIPITE",
       "field": "description",
-      "tr": "Ermöglicht Cerapendra\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Cerapendra\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_SCRAFTINITE:name": {
       "file": "src/data/items.h",
@@ -6878,7 +6878,7 @@
       "en": "This stone enables\\nEelektross to Mega\\nEvolve in battle.",
       "symbol": "ITEM_EELEKTROSSITE",
       "field": "description",
-      "tr": "Ermöglicht Zapplarang\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Zapplarang\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_CHANDELURITE:name": {
       "file": "src/data/items.h",
@@ -7004,7 +7004,7 @@
       "en": "This stone enables\\nMalamar to Mega\\nEvolve in battle.",
       "symbol": "ITEM_MALAMARITE",
       "field": "description",
-      "tr": "Ermöglicht Calamanero\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Calamanero\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_BARBARACITE:name": {
       "file": "src/data/items.h",
@@ -7022,7 +7022,7 @@
       "en": "This stone enables\\nBarbaracle to Mega\\nEvolve in battle.",
       "symbol": "ITEM_BARBARACITE",
       "field": "description",
-      "tr": "Ermöglicht Thanathora\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Thanathora\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_DRAGALGITE:name": {
       "file": "src/data/items.h",
@@ -7058,7 +7058,7 @@
       "en": "This stone enables\\nHawlucha to Mega\\nEvolve in battle.",
       "symbol": "ITEM_HAWLUCHANITE",
       "field": "description",
-      "tr": "Ermöglicht Resladero\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Resladero\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_ZYGARDITE:name": {
       "file": "src/data/items.h",
@@ -7220,7 +7220,7 @@
       "en": "This stone enables\\nChimecho to Mega\\nEvolve in battle.",
       "symbol": "ITEM_CHIMECHITE",
       "field": "description",
-      "tr": "Ermöglicht Palimpalim\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Palimpalim\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_ABSOLITE_Z:name": {
       "file": "src/data/items.h",
@@ -7256,7 +7256,7 @@
       "en": "This stone enables\\nStaraptor to Mega\\nEvolve in battle.",
       "symbol": "ITEM_STARAPTITE",
       "field": "description",
-      "tr": "Ermöglicht Staraptor\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Staraptor\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_GARCHOMPITE_Z:name": {
       "file": "src/data/items.h",
@@ -7310,7 +7310,7 @@
       "en": "This stone enables\\nGolurk to Mega\\nEvolve in battle.",
       "symbol": "ITEM_GOLURKITE",
       "field": "description",
-      "tr": "Ermöglicht Golgantes\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Golgantes\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_MEOWSTICITE:name": {
       "file": "src/data/items.h",
@@ -7400,7 +7400,7 @@
       "en": "This stone enables\\nScovillain to Mega\\nEvolve in battle.",
       "symbol": "ITEM_SCOVILLAINITE",
       "field": "description",
-      "tr": "Ermöglicht Halupenjo\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Halupenjo\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_BAXCALIBRITE:name": {
       "file": "src/data/items.h",
@@ -7418,7 +7418,7 @@
       "en": "This stone enables\\nBaxcalibur to Mega\\nEvolve in battle.",
       "symbol": "ITEM_BAXCALIBRITE",
       "field": "description",
-      "tr": "Ermöglicht Espinodon\\nim Kampf die\\nMega-Entwicklung."
+      "tr": "Löst bei Espinodon\\nim Kampf die\\nMega-Entwicklung."
     },
     "item:ITEM_TATSUGIRINITE:name": {
       "file": "src/data/items.h",
@@ -8624,7 +8624,7 @@
       "en": "Boosts Palkia's\\nDragon- and Water-\\ntype moves.",
       "symbol": "ITEM_LUSTROUS_ORB",
       "field": "description",
-      "tr": "Verstärkt Drachen-\\nund Wasser-Attacken\\nvon Palkia."
+      "tr": "Stärkt Drachen- und\\nWasser-Attacken,\\nhält Palkia ihn."
     },
     "item:ITEM_GRISEOUS_ORB:name": {
       "file": "src/data/items.h",
@@ -12566,7 +12566,7 @@
       "en": "If hit by a physical\\nmove, the foe will\\nalso take damage.",
       "symbol": "ITEM_JABOCA_BERRY",
       "field": "description",
-      "tr": "Bei physischem\\nTreffer erleidet\\nauch Gegner Schaden."
+      "tr": "Bei phys. Treffer\\nerleidet der Gegner\\nauch Schaden."
     },
     "item:ITEM_ROWAP_BERRY:name": {
       "file": "src/data/items.h",
@@ -12593,7 +12593,7 @@
       "en": "If hit by a special\\nmove, the foe will\\nalso take damage.",
       "symbol": "ITEM_ROWAP_BERRY",
       "field": "description",
-      "tr": "Bei speziellem\\nTreffer erleidet\\nauch Gegner Schaden."
+      "tr": "Bei Spezialtreffer\\nerleidet der Gegner\\nauch Schaden."
     },
     "item:ITEM_KEE_BERRY:name": {
       "file": "src/data/items.h",
@@ -12692,7 +12692,7 @@
       "en": "Powerful, but fails\\nif the user is\\nhit by the foe.",
       "symbol": "ITEM_TM_FOCUS_PUNCH",
       "field": "description",
-      "tr": "Stark, schlägt aber\\nfehl, wenn der\\nAnwender Schaden hat."
+      "tr": "Stark, schlägt aber\\nfehl, falls man\\ngetroffen wird."
     },
     "item:ITEM_TM_DRAGON_CLAW:name": {
       "file": "src/data/items.h",
@@ -12728,7 +12728,7 @@
       "en": "Generates an\\nultrasonic wave\\nthat may confuse.",
       "symbol": "ITEM_TM_WATER_PULSE",
       "field": "description",
-      "tr": "Erzeugt Ultraschall-\\nwellen, die das Ziel\\nverwirren können."
+      "tr": "Ultraschallwellen,\\ndie das Ziel\\nverwirren können."
     },
     "item:ITEM_TM_CALM_MIND:name": {
       "file": "src/data/items.h",
@@ -12926,7 +12926,7 @@
       "en": "A brutal snow-and-\\nwind attack that\\nmay freeze the foe.",
       "symbol": "ITEM_TM_BLIZZARD",
       "field": "description",
-      "tr": "Heftiger Schneesturm,\\nder Gegner eventuell\\neinfriert."
+      "tr": "Eisiger Schneesturm,\\nder Gegner eventuell\\neinfriert."
     },
     "item:ITEM_TM_HYPER_BEAM:name": {
       "file": "src/data/items.h",
@@ -13232,7 +13232,7 @@
       "en": "Destroys barriers\\nlike Light Screen\\nand causes damage.",
       "symbol": "ITEM_TM_BRICK_BREAK",
       "field": "description",
-      "tr": "Zerschlägt Barrieren\\nwie Lichtschild und\\nrichtet Schaden an."
+      "tr": "Zerstört Barrieren\\nwie Lichtschild und\\nschadet dem Ziel."
     },
     "item:ITEM_TM_DOUBLE_TEAM:name": {
       "file": "src/data/items.h",
@@ -13322,7 +13322,7 @@
       "en": "Hurls sludge at the\\nfoe. It may poison\\nthe foe.",
       "symbol": "ITEM_TM_SLUDGE_BOMB",
       "field": "description",
-      "tr": "Wirft Matsch auf\\ndas Ziel. Kann\\nVergiftung auslösen."
+      "tr": "Wirft Matsch auf das\\nZiel. Kann das Ziel\\nvergiften."
     },
     "item:ITEM_TM_SANDSTORM:name": {
       "file": "src/data/items.h",
@@ -13448,7 +13448,7 @@
       "en": "Adds an effect to\\nattack depending\\non the location.",
       "symbol": "ITEM_TM_SECRET_POWER",
       "field": "description",
-      "tr": "Zusatzeffekt richtet\\nsich nach der\\nUmgebung."
+      "tr": "Der Zusatzeffekt\\nhängt stark von der\\nUmgebung ab."
     },
     "item:ITEM_TM_REST:name": {
       "file": "src/data/items.h",
@@ -13484,7 +13484,7 @@
       "en": "Makes it tough for\\nthe opposite\\ngender to attack.",
       "symbol": "ITEM_TM_ATTRACT",
       "field": "description",
-      "tr": "Erschwert Angriffe\\nvon Pokémon des\\nanderen Geschlechts."
+      "tr": "Erschwert Angriffe\\nvon Pokémon des\\nGegengeschlechts."
     },
     "item:ITEM_TM_THIEF:name": {
       "file": "src/data/items.h",
@@ -14978,7 +14978,7 @@
       "en": "Use to have Rotom\\nhop in and out of\\nthe devices listed.",
       "symbol": "ITEM_ROTOM_CATALOG",
       "field": "description",
-      "tr": "Lässt Rotom in die\\naufgeführten Geräte\\nschlüpfen."
+      "tr": "Lässt Rotom in die\\nGeräte im Katalog\\nschlüpfen."
     },
     "item:ITEM_GRACIDEA:name": {
       "file": "src/data/items.h",
@@ -15086,7 +15086,7 @@
       "en": "A bottle used to\\nseal a certain\\nPokémon long ago.",
       "symbol": "ITEM_PRISON_BOTTLE",
       "field": "description",
-      "tr": "Ein Gefäß, das einst\\nein mächtiges\\nPokémon versiegelte."
+      "tr": "Ein Gefäß, das einst\\nein starkes Pokémon\\nversiegelte."
     },
     "item:ITEM_N_SOLARIZER:name": {
       "file": "src/data/items.h",
@@ -16211,7 +16211,7 @@
       "en": "A thirst-quenching\\ntea prepared by an\\nold lady.",
       "symbol": "ITEM_TEA",
       "field": "description",
-      "tr": "Durstlöschender Tee,\\nzubereitet von\\neiner alten Dame."
+      "tr": "Ein köstlicher Tee,\\nzubereitet von einer\\nalten Dame."
     },
     "item:ITEM_RUBY:name": {
       "file": "src/data/items.h",
@@ -16310,7 +16310,7 @@
       "en": "Boosts punching\\nmoves and prevents\\ncontact with foes.",
       "symbol": "ITEM_PUNCHING_GLOVE",
       "field": "description",
-      "tr": "Stärkt Hieb-Attacken\\nund vermeidet\\ndirekten Kontakt."
+      "tr": "Stärkt Hiebe und\\nvermeidet direkten\\nKontakt."
     },
     "item:ITEM_COVERT_CLOAK:name": {
       "file": "src/data/items.h",
@@ -16418,7 +16418,7 @@
       "en": "A large bamboo\\nshoot. It's popular\\nwith gourmands.",
       "symbol": "ITEM_BIG_BAMBOO_SHOOT",
       "field": "description",
-      "tr": "Großer Bambusspross.\\nBei Feinschmeckern\\nsehr beliebt."
+      "tr": "Großer Bambus.\\nBei Feinschmeckern\\nsehr beliebt."
     },
     "item:ITEM_GIMMIGHOUL_COIN:name": {
       "file": "src/data/items.h",
@@ -16562,7 +16562,7 @@
       "en": "When charged, it\\ncan cause Pokémon\\nto Terastallize.",
       "symbol": "ITEM_TERA_ORB",
       "field": "description",
-      "tr": "Aufgeladen erlaubt\\ner Pokémon die\\nTerakristallisierung."
+      "tr": "Aufgeladen erlaubt\\ner Pokémon die\\nTera-Wandlung."
     },
     "item:ITEM_TINY_BAMBOO_SHOOT:name": {
       "file": "src/data/items.h",
