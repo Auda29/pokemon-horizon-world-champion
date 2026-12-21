@@ -31,6 +31,12 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM_NAME = "pokeemerald-release"
+# Extensible language registry (future "ja" can set GAME_LANGUAGE=LANGUAGE_JAPANESE).
+LANGUAGE_CONFIG: dict[str, dict[str, object]] = {
+    "en": {"cpp_defines": (), "game_language": "LANGUAGE_ENGLISH"},
+    "de": {"cpp_defines": ("-DHORIZON_LANG_DE=1",), "game_language": "LANGUAGE_ENGLISH"},
+}
+SUPPORTED_LANGS = tuple(LANGUAGE_CONFIG)
 JOHTO_DONOR_PATHS = (
     "src/data/map_headers.h", "include/constants/maps.h", "include/constants/species.h",
     "files/a/0/6/5", "files/fielddata/mapmatrix/map_matrix",
@@ -137,7 +143,8 @@ def convert_johto_commit(tree: Path, donor: Path, commit: str) -> dict:
         return convert_johto(tree, snapshot)
 
 
-def convert_profile(tree: Path, local: Path, lock: dict, profile: str, root: Path = ROOT) -> dict:
+def convert_profile(tree: Path, local: Path, lock: dict, profile: str, root: Path = ROOT,
+                    lang: str = "en") -> dict:
     m5 = profile == "m5"
     if m5:
         profile = "m4"
@@ -215,7 +222,7 @@ def convert_profile(tree: Path, local: Path, lock: dict, profile: str, root: Pat
             snapshot = Path(work)
             extract_commit(local / "pokeplatinum", lock["donors"]["sinnoh"]["commit"],
                            snapshot, world_championship_m5.DONOR_PATHS)
-            report["m5_world"] = world_championship_m5.convert(tree, snapshot)
+            report["m5_world"] = world_championship_m5.convert(tree, snapshot, lang=lang)
     return report
 
 
@@ -374,7 +381,31 @@ def publish(tree: Path, local: Path, manifest: dict, budgets: dict) -> None:
     print(f"Audited {measured['rom_used_bytes']:,} ROM bytes and wrote artifacts to {destination}")
 
 
+def l10n_inputs(root: Path, lang: str) -> dict[str, str]:
+    """Hash tools/l10n_*.py and l10n/<lang>/** for deterministic build fingerprints."""
+    hashes: dict[str, str] = {}
+    for tool in sorted((root / "tools").glob("l10n_*.py")):
+        hashes[tool.relative_to(root).as_posix()] = digest(tool)
+    lang_dir = root / "l10n" / lang
+    if lang != "en" and lang_dir.is_dir():
+        for path in sorted(lang_dir.rglob("*")):
+            if path.is_file():
+                hashes[path.relative_to(root).as_posix()] = digest(path)
+    return hashes
+
+
+def apply_lang_overlay(tree: Path, root: Path, lang: str, *, strict: bool = False) -> dict | None:
+    if lang == "en":
+        return None
+    if __package__:
+        from . import l10n_apply
+    else:
+        import l10n_apply
+    return l10n_apply.apply_localization(tree, lang, l10n_root=root / "l10n", strict=strict)
+
+
 def run_make(tree: Path, args: argparse.Namespace) -> None:
+    lang = getattr(args, "lang", "en")
     jobs = len(os.sched_getaffinity(0))
     command = ["make", f"-j{jobs}", "release" if args.command == "build" else "check",
                "CPP=arm-none-eabi-cpp -DHORIZON_GBA_NATIVE=1"]
@@ -383,6 +414,8 @@ def run_make(tree: Path, args: argparse.Namespace) -> None:
                         " -DHORIZON_M4_SINNOH_FOUNDATION=1")
     if args.profile == "m5":
         command[-1] += " -DHORIZON_M5_WORLD=1"
+    for define in LANGUAGE_CONFIG[lang]["cpp_defines"]:
+        command[-1] += f" {define}"
     if args.command == "test" and args.filter:
         command.append(f"TESTS={args.filter}")
     env = os.environ.copy()
@@ -393,6 +426,10 @@ def run_make(tree: Path, args: argparse.Namespace) -> None:
 
 def build(root: Path, args: argparse.Namespace) -> None:
     args.profile = getattr(args, "profile", "m2a")
+    args.lang = getattr(args, "lang", "en")
+    args.strict_l10n = getattr(args, "strict_l10n", False)
+    if args.lang not in LANGUAGE_CONFIG:
+        raise BuildError(f"Unsupported language {args.lang!r} (expected one of {', '.join(SUPPORTED_LANGS)})")
     m4_or_later = args.profile in {"m4", "m5"}
     m3_or_later = args.profile == "m3" or m4_or_later
     has_donors = args.profile == "m2b" or m3_or_later
@@ -440,11 +477,13 @@ def build(root: Path, args: argparse.Namespace) -> None:
                 raise BuildError(f"Missing M1.1 dependency engine/gba/include/{name}")
         manifest = {
             "profile": args.profile,
+            "lang": args.lang,
             "upstream_commit": commit,
             "runner_sha256": digest(Path(__file__)),
             "compiler": capture(root, arm_tool("gcc"), "--version").splitlines()[0],
             "patches": {patch.name: digest(patch) for patch in patches},
             "overlay": {str(dest): digest(src) for dest, src in inputs.items()},
+            "l10n": l10n_inputs(root, args.lang),
         }
         if has_donors:
             manifest["donor_commits"] = {r: d["commit"] for r, d in lock["donors"].items()} if m3_or_later else {}
@@ -464,8 +503,25 @@ def build(root: Path, args: argparse.Namespace) -> None:
             manifest["m5_data"] = {str(path): digest(root / path) for path in
                                    (gba_gen_m5.WORLD, gba_gen_m5.HOENN, gba_gen_m5.CAMPAIGN,
                                     Path("tools/gba_gen_m5.py"))}
+        if args.command == "prepare":
+            target = Path(args.output)
+            if target.exists():
+                if not args.force:
+                    raise BuildError(f"Prepare output already exists: {target} (pass --force to replace)")
+                shutil.rmtree(target)
+            target.mkdir(parents=True)
+            prepare_tree(target, upstream, commit, patches, inputs)
+            if has_donors:
+                manifest["conversion"] = convert_profile(target, local, lock, args.profile, root, lang=args.lang)
+            if args.lang != "en":
+                manifest["l10n_apply"] = apply_lang_overlay(target, root, args.lang, strict=args.strict_l10n)
+            (target / "horizon-prepare-manifest.json").write_text(
+                json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+            )
+            print(f"Prepared {args.profile} ({args.lang}) source tree in {target}")
+            return
         if args.command == "build" and args.reuse:
-            cache = local / "gba-build-cache"
+            cache = local / f"gba-build-cache-{args.lang}"
             if cache.is_symlink():
                 raise BuildError(f"Refusing symlinked build cache: {cache}")
             stamp = cache / "inputs.json"
@@ -477,7 +533,9 @@ def build(root: Path, args: argparse.Namespace) -> None:
                     cache.mkdir()
                     prepare_tree(cache / "source", upstream, commit, patches, inputs)
                     if has_donors:
-                        convert_profile(cache / "source", local, lock, args.profile, root)
+                        convert_profile(cache / "source", local, lock, args.profile, root, lang=args.lang)
+                    if args.lang != "en":
+                        apply_lang_overlay(cache / "source", root, args.lang, strict=args.strict_l10n)
                     stamp.write_text(fingerprint)
                 if has_donors:
                     manifest["conversion"] = json.loads((cache / "source/johto-conversion-budget.json").read_text())
@@ -495,17 +553,21 @@ def build(root: Path, args: argparse.Namespace) -> None:
                     if args.profile == "m5":
                         manifest["conversion"]["m5_world"] = json.loads(
                             (cache / "source/m5-world-championship-receipt.json").read_text())
+                if args.lang != "en" and (cache / "source/l10n-apply-receipt.json").is_file():
+                    manifest["l10n_apply"] = json.loads((cache / "source/l10n-apply-receipt.json").read_text())
                 run_make(cache / "source", args)
                 publish(cache / "source", local, manifest, lock["budgets"])
             except BaseException:
                 shutil.rmtree(cache, ignore_errors=True)
                 raise
         else:
-            with tempfile.TemporaryDirectory(prefix="gba-build-", dir=local) as isolated:
+            with tempfile.TemporaryDirectory(prefix=f"gba-build-{args.lang}-", dir=local) as isolated:
                 tree = Path(isolated)
                 prepare_tree(tree, upstream, commit, patches, inputs)
                 if has_donors:
-                    manifest["conversion"] = convert_profile(tree, local, lock, args.profile, root)
+                    manifest["conversion"] = convert_profile(tree, local, lock, args.profile, root, lang=args.lang)
+                if args.lang != "en":
+                    manifest["l10n_apply"] = apply_lang_overlay(tree, root, args.lang, strict=args.strict_l10n)
                 run_make(tree, args)
                 if args.command == "build":
                     publish(tree, local, manifest, lock["budgets"])
@@ -519,13 +581,21 @@ def main() -> int:
     mode = release.add_mutually_exclusive_group()
     mode.add_argument("--clean", action="store_true", help="start in a clean tree (the default)")
     mode.add_argument("--reuse", action="store_true", help="reuse build products for identical inputs")
+    prep = commands.add_parser("prepare", help="stage and convert a source tree without compiling")
+    prep.add_argument("-o", "--output", required=True, help="destination directory for the prepared source tree")
+    prep.add_argument("--force", action="store_true", help="replace an existing output directory")
     tests = commands.add_parser("test", help="run native mGBA tests")
     tests.add_argument("--filter", metavar="PREFIX", help="run test names beginning with PREFIX")
-    for command in (release, tests):
+    for command in (release, prep):
+        command.add_argument("--lang", choices=SUPPORTED_LANGS, default="en",
+                             help="target ROM language (default: en)")
+        command.add_argument("--strict-l10n", action="store_true",
+                             help="fail build if any active extracted key is missing from l10n/<lang>/")
+    for command in (release, prep, tests):
         command.add_argument("--profile", choices=("m2a", "m2b", "m3", "m4", "m5"), default="m2a")
     args = parser.parse_args()
     if args.check_patches == (args.command is not None):
-        parser.error("choose --check-patches, build, or test")
+        parser.error("choose --check-patches, build, prepare, or test")
     if args.command == "test" and args.filter is not None:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _./+-]{0,252}", args.filter):
             parser.error("--filter requires a plain-text test name prefix")

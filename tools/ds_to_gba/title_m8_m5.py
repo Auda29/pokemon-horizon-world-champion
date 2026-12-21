@@ -52,6 +52,7 @@ CAPTIONS = {
     "E": (31, 16, 16, 30, 16, 16, 31),
     "H": (17, 17, 17, 31, 17, 17, 17),
     "I": (14, 4, 4, 4, 4, 4, 14),
+    "K": (17, 18, 20, 24, 20, 18, 17),
     "L": (16, 16, 16, 16, 16, 16, 31),
     "M": (17, 27, 21, 21, 17, 17, 17),
     "N": (17, 25, 21, 21, 19, 17, 17),
@@ -60,17 +61,34 @@ CAPTIONS = {
     "R": (30, 17, 17, 30, 20, 18, 17),
     "S": (15, 16, 16, 14, 1, 1, 30),
     "T": (31, 4, 4, 4, 4, 4, 4),
+    "U": (17, 17, 17, 17, 17, 17, 14),
+    "Ü": (17, 17, 17, 17, 17, 17, 14),
     "W": (17, 17, 17, 21, 21, 27, 17),
+}
+
+CAPTION_ACCENTS = {
+    "Ü": (-2, 10),
+}
+
+START_CAPTIONS = {
+    "en": "PRESS START",
+    "de": "DRÜCKE START",
 }
 
 
 def draw_caption(draw, text, center, top, color, spacing):
     left = center - (len(text) * (5 + spacing) - spacing) // 2
     for i, char in enumerate(text):
+        x0 = left + i * (5 + spacing)
         for row, pattern in enumerate(CAPTIONS.get(char, ())):
             for col in range(5):
                 if pattern & (16 >> col):
-                    draw.point((left + i * (5 + spacing) + col, top + row), fill=color)
+                    draw.point((x0 + col, top + row), fill=color)
+        if char in CAPTION_ACCENTS:
+            dy, pattern = CAPTION_ACCENTS[char]
+            for col in range(5):
+                if pattern & (16 >> col):
+                    draw.point((x0 + col, top + dy), fill=color)
 
 
 def draw_word(layer, glyphs, top, spacing, face_rows, bevel, edges):
@@ -225,9 +243,10 @@ def coast_art(sky):
         d.point((x, y + 1), fill=STAR_LIGHT)
 
 
-def title_layers():
+def title_layers(lang="en"):
     from PIL import Image, ImageDraw
 
+    start_caption = START_CAPTIONS.get(lang, START_CAPTIONS["en"])
     sky = Image.new("P", (240, 160), 1)
     sky.putpalette([c for rgb in SKY for c in rgb])
     coast_art(sky)
@@ -267,7 +286,7 @@ def title_layers():
     d.line((79, 154, 160, 154), fill=3)
     d.point((76, 142), fill=6)
     d.point((163, 142), fill=6)
-    draw_caption(d, "PRESS START", 120, 143, START_INK, 1)
+    draw_caption(d, start_caption, 120, 143, START_INK, 1)
     return sky, logo
 
 
@@ -291,11 +310,11 @@ def encode_color(rgb):
     return (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10)
 
 
-def install(tree):
+def install(tree, lang="en"):
     directory = tree / "graphics/horizon_title"
-    directory.mkdir()
+    directory.mkdir(exist_ok=True)
     counts = {}
-    for slot, (name, image) in enumerate(zip(("coast", "logo"), title_layers(), strict=True)):
+    for slot, (name, image) in enumerate(zip(("coast", "logo"), title_layers(lang=lang), strict=True)):
         tiles, tilemap = pack_layer(image, slot)
         (directory / f"{name}.4bpp").write_bytes(tiles)
         (directory / f"{name}.bin").write_bytes(tilemap)

@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "lang": "de",
+  "bucket": "ui_horizon",
+  "notes": "M19.1 verified smoke overlay for Oak's intro and Career Options.",
+  "entries": {
+    "c_sym:src/main_menu.c:gHorizonM3Text_OakWelcome": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "symbol": "gHorizonM3Text_OakWelcome",
+      "en": "Ah, hello there! I'm PROFESSOR OAK.\\nWelcome to the world of POKéMON!\\p",
+      "tr": "Ah, hallo! Ich bin PROF. EICH. Grüße\\naus der „Welt der POKéMON“!\\p"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakPokemon": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "symbol": "sHorizonText_OakPokemon",
+      "en": "Come on out, PIKACHU!{PAUSE 96}\\p",
+      "tr": "Komm heraus, PIKACHU!{PAUSE 96}\\p"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakTrainer": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "symbol": "sHorizonText_OakTrainer",
+      "en": "Every journey begins somewhere.\\nFirst, let me get to know you.\\p",
+      "tr": "Jede Reise beginnt irgendwo.\\nLass mich dich zuerst kennenlernen.\\p"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakPlayer": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "symbol": "sHorizonText_OakPlayer",
+      "en": "Good to meet you, {PLAYER}!\\nI'll be glad to hear where you go.\\p",
+      "tr": "Schön dich zu treffen, {PLAYER}!\\nWohin deine Reise wohl führt?\\p"
+    },
+    "c_inline:src/option_menu.c:DrawHeaderText:d0e0bb02": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_header",
+      "symbol": "DrawHeaderText",
+      "en": "SELECT: CAREER",
+      "tr": "SELECT: KARRIERE"
+    },
+    "c_inline:src/option_menu.c:SwitchOptionsPage:9215e0ff": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "symbol": "SwitchOptionsPage",
+      "en": "CAREER",
+      "tr": "KARRIERE"
+    },
+    "c_inline:src/option_menu.c:SwitchOptionsPage:aeccfa28": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_header",
+      "symbol": "SwitchOptionsPage",
+      "en": "SELECT: SYSTEM",
+      "tr": "SELECT: SYSTEM"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:9106e9df": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "symbol": "DrawCareerOptions",
+      "en": "DIFFICULTY",
+      "tr": "SCHWIERIGKEIT"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:97a54687": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "symbol": "DrawCareerOptions",
+      "en": "EXP. SHARE",
+      "tr": "EP-TEILER"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:3ffe0285": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "symbol": "DrawCareerOptions",
+      "en": "FOLLOWER",
+      "tr": "BEGLEITER"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:e782e772": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "symbol": "DrawCareerOptions",
+      "en": "DONE",
+      "tr": "FERTIG"
+    },
+    "c_inline:src/option_menu.c:red:387d7a59": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_value",
+      "symbol": "red",
+      "en": "ON",
+      "tr": "AN"
+    },
+    "c_inline:src/option_menu.c:red:ad504890": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_value",
+      "symbol": "red",
+      "en": "OFF",
+      "tr": "AUS"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:da6bac29": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_value",
+      "symbol": "DrawCareerOptions",
+      "en": "LOCKED",
+      "tr": "GESPERRT"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_DIFFICULTY_NORMAL": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "career_value",
+      "symbol": "HORIZON_DIFFICULTY_NORMAL",
+      "en": "NORMAL",
+      "tr": "NORMAL"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_DIFFICULTY_STORY": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "career_value",
+      "symbol": "HORIZON_DIFFICULTY_STORY",
+      "en": "STORY",
+      "tr": "STORY"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_DIFFICULTY_HARD": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "career_value",
+      "symbol": "HORIZON_DIFFICULTY_HARD",
+      "en": "HARD",
+      "tr": "SCHWER"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_DIFFICULTY_EXPERT": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "career_value",
+      "symbol": "HORIZON_DIFFICULTY_EXPERT",
+      "en": "EXPERT",
+      "tr": "EXPERTE"
+    }
+  }
+}

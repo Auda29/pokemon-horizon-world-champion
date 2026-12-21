@@ -103,6 +103,7 @@ static const u8 *const sRegionNames[HORIZON_REGION_COUNT] =
     [HORIZON_REGION_SINNOH] = COMPOUND_STRING("Sinnoh"),
 };
 
+#ifndef HORIZON_LANG_DE
 static const u8 *const sBadgeNames[HORIZON_REGION_COUNT][8] =
 {
     [HORIZON_REGION_JOHTO] = {
@@ -130,6 +131,77 @@ static u8 *AppendBadgeName(u8 *text, u8 region, u8 badge)
     text = StringCopy(text, sBadgeNames[region][badge]);
     return StringCopy(text, COMPOUND_STRING(" Badge"));
 }
+
+static void HorizonField_FormatMissingBadge(u8 *dst, u8 region, u8 badge, u8 alternative)
+{
+    if (badge == UNUSED_ACTION)
+    {
+        StringCopy(dst, COMPOUND_STRING("This action isn't authorized here."));
+        return;
+    }
+
+    u8 *text = StringCopy(dst, COMPOUND_STRING("You need "));
+    text = AppendBadgeName(text, region, badge);
+    if (alternative != UNUSED_ACTION)
+        text = AppendBadgeName(StringCopy(text, COMPOUND_STRING("\nor ")), HORIZON_REGION_KANTO, alternative);
+    StringCopy(text, COMPOUND_STRING("."));
+}
+#else
+static const u8 *const sBadgeNames[HORIZON_REGION_COUNT][8] =
+{
+    [HORIZON_REGION_JOHTO] = {
+        COMPOUND_STRING("Flügel"), COMPOUND_STRING("Insekt"), COMPOUND_STRING("Basis"), COMPOUND_STRING("Phantom"),
+        COMPOUND_STRING("Faust"), COMPOUND_STRING("Stahl"), COMPOUND_STRING("Eis"), COMPOUND_STRING("Drachen"),
+    },
+    [HORIZON_REGION_KANTO] = {
+        COMPOUND_STRING("Fels"), COMPOUND_STRING("Quell"), COMPOUND_STRING("Donner"), COMPOUND_STRING("Farb"),
+        COMPOUND_STRING("Seelen"), COMPOUND_STRING("Sumpf"), COMPOUND_STRING("Vulkan"), COMPOUND_STRING("Erd"),
+    },
+    [HORIZON_REGION_HOENN] = {
+        COMPOUND_STRING("Stein"), COMPOUND_STRING("Knöchel"), COMPOUND_STRING("Dynamo"), COMPOUND_STRING("Hitze"),
+        COMPOUND_STRING("Balance"), COMPOUND_STRING("Feder"), COMPOUND_STRING("Mental"), COMPOUND_STRING("Schauer"),
+    },
+    [HORIZON_REGION_SINNOH] = {
+        COMPOUND_STRING("Kohle"), COMPOUND_STRING("Wald"), COMPOUND_STRING("Relikt"), COMPOUND_STRING("Berg"),
+        COMPOUND_STRING("Fenn"), COMPOUND_STRING("Minen"), COMPOUND_STRING("Firn"), COMPOUND_STRING("Licht"),
+    },
+};
+
+static u8 *AppendGermanBadgeCompound(u8 *text, u8 region, u8 badge)
+{
+    text = StringCopy(text, sBadgeNames[region][badge]);
+    return StringCopy(text, COMPOUND_STRING("orden"));
+}
+
+static void HorizonField_FormatMissingBadge(u8 *dst, u8 region, u8 badge, u8 alternative)
+{
+    if (badge == UNUSED_ACTION)
+    {
+        StringCopy(dst, COMPOUND_STRING("Diese Aktion ist hier nicht erlaubt."));
+        return;
+    }
+
+    u8 *text = StringCopy(dst, COMPOUND_STRING("Du brauchst den "));
+    text = AppendGermanBadgeCompound(text, region, badge);
+    if (alternative != UNUSED_ACTION)
+    {
+        text = StringCopy(text, COMPOUND_STRING(" ("));
+        text = StringCopy(text, sRegionNames[region]);
+        text = StringCopy(text, COMPOUND_STRING(")\noder den "));
+        text = AppendGermanBadgeCompound(text, HORIZON_REGION_KANTO, alternative);
+        text = StringCopy(text, COMPOUND_STRING(" ("));
+        text = StringCopy(text, sRegionNames[HORIZON_REGION_KANTO]);
+        StringCopy(text, COMPOUND_STRING(")."));
+        return;
+    }
+
+    // Wrap stems of 7+ glyphs before "aus <Region>." so every badge stays <= 208 px.
+    text = StringCopy(text, StringLength(sBadgeNames[region][badge]) >= 7
+                            ? COMPOUND_STRING("\naus ") : COMPOUND_STRING(" aus "));
+    text = StringCopy(text, sRegionNames[region]);
+    StringCopy(text, COMPOUND_STRING("."));
+}
+#endif
 
 bool8 HorizonField_PrepareBadgeHint(u8 actionId)
 {
@@ -160,16 +232,7 @@ bool8 HorizonField_PrepareBadgeHint(u8 actionId)
         badge = EARTH_BADGE;
     }
 
-    if (badge == UNUSED_ACTION)
-        StringCopy(gStringVar1, COMPOUND_STRING("This action isn't authorized here."));
-    else
-    {
-        u8 *text = StringCopy(gStringVar1, COMPOUND_STRING("You need "));
-        text = AppendBadgeName(text, region, badge);
-        if (alternative != UNUSED_ACTION)
-            text = AppendBadgeName(StringCopy(text, COMPOUND_STRING("\nor ")), HORIZON_REGION_KANTO, alternative);
-        StringCopy(text, COMPOUND_STRING("."));
-    }
+    HorizonField_FormatMissingBadge(gStringVar1, region, badge, alternative);
     return TRUE;
 }
 

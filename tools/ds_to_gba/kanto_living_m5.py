@@ -210,9 +210,18 @@ class Dialogue:
         self.max_width = 0
 
     def width(self, line):
-        # Elm's receipt goes through this pass before the linked-ROM audit.
-        line = line.replace("{STR_VAR_1}", "W" * 10)
-        return sum(self.widths[self.glyph[c]] for c in line)
+        # Conservative bounds for dynamic placeholders before the linked-ROM audit.
+        pkmn_count = line.count("{PKMN}")
+        line = line.replace("{PKMN}", "")
+        for token, sample in (
+            ("{STR_VAR_1}", "W" * 10),
+            ("{STR_VAR_2}", "W" * 10),
+            ("{STR_VAR_3}", "W" * 10),
+            ("{RIVAL}", "W" * 7),
+            ("{REGION}", "W" * 6),
+        ):
+            line = line.replace(token, sample)
+        return pkmn_count * 11 + sum(self.widths[self.glyph[c]] for c in line)
 
     def text(self, label, value, *, scroll=False):
         reject_text(label, value)

@@ -33,6 +33,7 @@ from .intercepts_m5 import install as install_intercepts
 from .johto_m92_expansion import install as install_johto_m92
 from .johto_m93_legendaries import install as install_johto_m93
 from .title_m8_m5 import install as install_title
+from .l10n_fonts_m5 import install_german_quote
 from .kanto_polish_m5 import convert as polish_kanto
 from .pilot import append, write_json
 from .sinnoh_fidelity_m5 import MUD_LAND_PATHS
@@ -2192,7 +2193,7 @@ def record_envoy_bindings(tree, envoys):
         envoy["script"] = event["script"]
 
 
-def convert(tree, platinum, heartgold=None):
+def convert(tree, platinum, heartgold=None, *, lang="en"):
     if Image is None:
         raise ValueError("M5 staging requires Pillow for trainer graphics conversion")
     if heartgold is None:
@@ -2214,7 +2215,7 @@ def convert(tree, platinum, heartgold=None):
                 archive.seek(0)
                 with tarfile.open(fileobj=archive) as bundle:
                     bundle.extractall(work, filter="data")
-            return convert(tree, platinum, Path(work))
+            return convert(tree, platinum, Path(work), lang=lang)
     cynthia = install_cynthia(tree, platinum)
     portraits = install_front_portraits(tree, platinum, heartgold)
     barry_back = install_barry_back(tree, platinum)
@@ -2319,10 +2320,11 @@ def convert(tree, platinum, heartgold=None):
     (tree / script_path).write_text(common + scripts + tutor_scripts() + "\n    .align 2\n"
                                     + "HorizonWorld_MartStock:\n" + stock + "    pokemartlistend\n")
     append(tree / "data/event_scripts.s", f'    .include "{script_path}"')
+    german_quote = install_german_quote(tree)
     from .kanto_living_m5 import Dialogue
     widths = stadium_widths(Dialogue(tree), (tree / script_path).read_text())
     prepare_regional_maps(tree)
-    report = dict(stadium_widths=widths, maps={name: GROUP * 256 + i for i, name in enumerate(MAP_IDS)}, envoys=envoys,
+    report = dict(german_quote=german_quote, stadium_widths=widths, maps={name: GROUP * 256 + i for i, name in enumerate(MAP_IDS)}, envoys=envoys,
                   cynthia=cynthia, portraits=portraits, barry_back=barry_back, regional_portraits=REGIONAL_PORTRAITS,
                   world_map=install_world_map(tree),
                   partner_portraits=PARTNER_PORTRAITS, overworld=overworld, overworld_actors=overworld_actors,
@@ -2416,7 +2418,7 @@ def convert(tree, platinum, heartgold=None):
     report["sinnoh_polish"]["pokemon_actors"] = pokemon_actors
     report["sinnoh_polish"]["findings"].update(pokemon_actors)
     report["kanto_home"] = install_kanto_home(tree)
-    report["title"] = install_title(tree)
+    report["title"] = install_title(tree, lang=lang)
     report["kanto_polish"] = polish_kanto(tree)
     report["visual_cohesion"] = install_visual_cohesion(tree)
     # Keep the native Rival class (and its payout). Only Horizon's two
