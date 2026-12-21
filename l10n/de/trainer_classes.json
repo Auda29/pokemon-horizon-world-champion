@@ -1,0 +1,969 @@
+{
+  "schema_version": 1,
+  "lang": "de",
+  "bucket": "trainer_classes",
+  "group": "bucket1",
+  "count": 120,
+  "entries": {
+    "trainer_class:TRAINER_CLASS_EXECUTIVE": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "EXECUTIVE",
+      "symbol": "TRAINER_CLASS_EXECUTIVE",
+      "tr": "Vorstand"
+    },
+    "trainer_class:TRAINER_CLASS_GALACTIC": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "GALACTIC",
+      "symbol": "TRAINER_CLASS_GALACTIC",
+      "tr": "T. Galaktik"
+    },
+    "trainer_class:TRAINER_CLASS_COMMANDER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "COMMANDER",
+      "symbol": "TRAINER_CLASS_COMMANDER",
+      "tr": "Commander"
+    },
+    "trainer_class:TRAINER_CLASS_BOSS": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BOSS",
+      "symbol": "TRAINER_CLASS_BOSS",
+      "tr": "Boss"
+    },
+    "trainer_class:TRAINER_CLASS_PKMN_TRAINER_1": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} TRAINER",
+      "symbol": "TRAINER_CLASS_PKMN_TRAINER_1",
+      "tr": "{PKMN} Trainer"
+    },
+    "trainer_class:TRAINER_CLASS_PKMN_TRAINER_2": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} TRAINER",
+      "symbol": "TRAINER_CLASS_PKMN_TRAINER_2",
+      "tr": "{PKMN} Trainer"
+    },
+    "trainer_class:TRAINER_CLASS_HIKER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "HIKER",
+      "symbol": "TRAINER_CLASS_HIKER",
+      "tr": "Wanderer"
+    },
+    "trainer_class:TRAINER_CLASS_TEAM_AQUA": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TEAM AQUA",
+      "symbol": "TRAINER_CLASS_TEAM_AQUA",
+      "tr": "Team Aqua"
+    },
+    "trainer_class:TRAINER_CLASS_PKMN_BREEDER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} BREEDER",
+      "symbol": "TRAINER_CLASS_PKMN_BREEDER",
+      "tr": "{PKMN} Züchter"
+    },
+    "trainer_class:TRAINER_CLASS_COOLTRAINER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "COOLTRAINER",
+      "symbol": "TRAINER_CLASS_COOLTRAINER",
+      "tr": "Ass-Trainer"
+    },
+    "trainer_class:TRAINER_CLASS_BIRD_KEEPER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BIRD KEEPER",
+      "symbol": "TRAINER_CLASS_BIRD_KEEPER",
+      "tr": "Vogelfänger"
+    },
+    "trainer_class:TRAINER_CLASS_COLLECTOR": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "COLLECTOR",
+      "symbol": "TRAINER_CLASS_COLLECTOR",
+      "tr": "Sammler"
+    },
+    "trainer_class:TRAINER_CLASS_SWIMMER_M": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SWIMMER♂",
+      "symbol": "TRAINER_CLASS_SWIMMER_M",
+      "tr": "Schwimmer♂"
+    },
+    "trainer_class:TRAINER_CLASS_TEAM_MAGMA": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TEAM MAGMA",
+      "symbol": "TRAINER_CLASS_TEAM_MAGMA",
+      "tr": "Team Magma"
+    },
+    "trainer_class:TRAINER_CLASS_EXPERT": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "EXPERT",
+      "symbol": "TRAINER_CLASS_EXPERT",
+      "tr": "Experte"
+    },
+    "trainer_class:TRAINER_CLASS_AQUA_ADMIN": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "AQUA ADMIN",
+      "symbol": "TRAINER_CLASS_AQUA_ADMIN",
+      "tr": "Aqua-Vorst."
+    },
+    "trainer_class:TRAINER_CLASS_BLACK_BELT": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BLACK BELT",
+      "symbol": "TRAINER_CLASS_BLACK_BELT",
+      "tr": "Schwarzgurt"
+    },
+    "trainer_class:TRAINER_CLASS_AQUA_LEADER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "AQUA LEADER",
+      "symbol": "TRAINER_CLASS_AQUA_LEADER",
+      "tr": "Aqua-Boss"
+    },
+    "trainer_class:TRAINER_CLASS_HEX_MANIAC": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "HEX MANIAC",
+      "symbol": "TRAINER_CLASS_HEX_MANIAC",
+      "tr": "Hexe"
+    },
+    "trainer_class:TRAINER_CLASS_AROMA_LADY": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "AROMA LADY",
+      "symbol": "TRAINER_CLASS_AROMA_LADY",
+      "tr": "Aromalady"
+    },
+    "trainer_class:TRAINER_CLASS_RUIN_MANIAC": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "RUIN MANIAC",
+      "symbol": "TRAINER_CLASS_RUIN_MANIAC",
+      "tr": "Ruinenmaniac"
+    },
+    "trainer_class:TRAINER_CLASS_INTERVIEWER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "INTERVIEWER",
+      "symbol": "TRAINER_CLASS_INTERVIEWER",
+      "tr": "Reporter"
+    },
+    "trainer_class:TRAINER_CLASS_TUBER_F": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TUBER",
+      "symbol": "TRAINER_CLASS_TUBER_F",
+      "tr": "Planscher"
+    },
+    "trainer_class:TRAINER_CLASS_TUBER_M": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TUBER",
+      "symbol": "TRAINER_CLASS_TUBER_M",
+      "tr": "Planscher"
+    },
+    "trainer_class:TRAINER_CLASS_LADY": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "LADY",
+      "symbol": "TRAINER_CLASS_LADY",
+      "tr": "Lady"
+    },
+    "trainer_class:TRAINER_CLASS_BEAUTY": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BEAUTY",
+      "symbol": "TRAINER_CLASS_BEAUTY",
+      "tr": "Schönheit"
+    },
+    "trainer_class:TRAINER_CLASS_RICH_BOY": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "RICH BOY",
+      "symbol": "TRAINER_CLASS_RICH_BOY",
+      "tr": "Schnösel"
+    },
+    "trainer_class:TRAINER_CLASS_POKEMANIAC": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "POKéMANIAC",
+      "symbol": "TRAINER_CLASS_POKEMANIAC",
+      "tr": "Pokémaniac"
+    },
+    "trainer_class:TRAINER_CLASS_GUITARIST": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "GUITARIST",
+      "symbol": "TRAINER_CLASS_GUITARIST",
+      "tr": "Gitarrist"
+    },
+    "trainer_class:TRAINER_CLASS_KINDLER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "KINDLER",
+      "symbol": "TRAINER_CLASS_KINDLER",
+      "tr": "Hitzkopf"
+    },
+    "trainer_class:TRAINER_CLASS_CAMPER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "CAMPER",
+      "symbol": "TRAINER_CLASS_CAMPER",
+      "tr": "Camper"
+    },
+    "trainer_class:TRAINER_CLASS_PICNICKER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "PICNICKER",
+      "symbol": "TRAINER_CLASS_PICNICKER",
+      "tr": "Picknicker"
+    },
+    "trainer_class:TRAINER_CLASS_BUG_MANIAC": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BUG MANIAC",
+      "symbol": "TRAINER_CLASS_BUG_MANIAC",
+      "tr": "Käfermaniac"
+    },
+    "trainer_class:TRAINER_CLASS_PSYCHIC": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "PSYCHIC",
+      "symbol": "TRAINER_CLASS_PSYCHIC",
+      "tr": "Psycho"
+    },
+    "trainer_class:TRAINER_CLASS_GENTLEMAN": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "GENTLEMAN",
+      "symbol": "TRAINER_CLASS_GENTLEMAN",
+      "tr": "Gentleman"
+    },
+    "trainer_class:TRAINER_CLASS_ELITE_FOUR": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "ELITE FOUR",
+      "symbol": "TRAINER_CLASS_ELITE_FOUR",
+      "tr": "Top Vier"
+    },
+    "trainer_class:TRAINER_CLASS_LEADER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "LEADER",
+      "symbol": "TRAINER_CLASS_LEADER",
+      "tr": "Arenaleiter"
+    },
+    "trainer_class:TRAINER_CLASS_SCHOOL_KID": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SCHOOL KID",
+      "symbol": "TRAINER_CLASS_SCHOOL_KID",
+      "tr": "Schulkind"
+    },
+    "trainer_class:TRAINER_CLASS_SR_AND_JR": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SR. AND JR.",
+      "symbol": "TRAINER_CLASS_SR_AND_JR",
+      "tr": "Sen. & Jun."
+    },
+    "trainer_class:TRAINER_CLASS_WINSTRATE": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "WINSTRATE",
+      "symbol": "TRAINER_CLASS_WINSTRATE",
+      "tr": "Stratege"
+    },
+    "trainer_class:TRAINER_CLASS_POKEFAN": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "POKéFAN",
+      "symbol": "TRAINER_CLASS_POKEFAN",
+      "tr": "Pokéfan"
+    },
+    "trainer_class:TRAINER_CLASS_YOUNGSTER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "YOUNGSTER",
+      "symbol": "TRAINER_CLASS_YOUNGSTER",
+      "tr": "Teenager"
+    },
+    "trainer_class:TRAINER_CLASS_CHAMPION": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "CHAMPION",
+      "symbol": "TRAINER_CLASS_CHAMPION",
+      "tr": "Champ"
+    },
+    "trainer_class:TRAINER_CLASS_FISHERMAN": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "FISHERMAN",
+      "symbol": "TRAINER_CLASS_FISHERMAN",
+      "tr": "Angler"
+    },
+    "trainer_class:TRAINER_CLASS_TRIATHLETE": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TRIATHLETE",
+      "symbol": "TRAINER_CLASS_TRIATHLETE",
+      "tr": "Triathlet"
+    },
+    "trainer_class:TRAINER_CLASS_DRAGON_TAMER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "DRAGON TAMER",
+      "symbol": "TRAINER_CLASS_DRAGON_TAMER",
+      "tr": "Drachenprofi"
+    },
+    "trainer_class:TRAINER_CLASS_NINJA_BOY": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "NINJA BOY",
+      "symbol": "TRAINER_CLASS_NINJA_BOY",
+      "tr": "Ninjajunge"
+    },
+    "trainer_class:TRAINER_CLASS_BATTLE_GIRL": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BATTLE GIRL",
+      "symbol": "TRAINER_CLASS_BATTLE_GIRL",
+      "tr": "Kämpferin"
+    },
+    "trainer_class:TRAINER_CLASS_PARASOL_LADY": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "PARASOL LADY",
+      "symbol": "TRAINER_CLASS_PARASOL_LADY",
+      "tr": "Schirmdame"
+    },
+    "trainer_class:TRAINER_CLASS_SWIMMER_F": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SWIMMER♀",
+      "symbol": "TRAINER_CLASS_SWIMMER_F",
+      "tr": "Schwimmer♀"
+    },
+    "trainer_class:TRAINER_CLASS_TWINS": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TWINS",
+      "symbol": "TRAINER_CLASS_TWINS",
+      "tr": "Zwillinge"
+    },
+    "trainer_class:TRAINER_CLASS_SAILOR": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SAILOR",
+      "symbol": "TRAINER_CLASS_SAILOR",
+      "tr": "Matrose"
+    },
+    "trainer_class:TRAINER_CLASS_COOLTRAINER_2": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "COOLTRAINER",
+      "symbol": "TRAINER_CLASS_COOLTRAINER_2",
+      "tr": "Ass-Trainer"
+    },
+    "trainer_class:TRAINER_CLASS_MAGMA_ADMIN": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "MAGMA ADMIN",
+      "symbol": "TRAINER_CLASS_MAGMA_ADMIN",
+      "tr": "Magma-Vorst."
+    },
+    "trainer_class:TRAINER_CLASS_RIVAL": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} TRAINER",
+      "symbol": "TRAINER_CLASS_RIVAL",
+      "tr": "{PKMN} Trainer"
+    },
+    "trainer_class:TRAINER_CLASS_BUG_CATCHER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BUG CATCHER",
+      "symbol": "TRAINER_CLASS_BUG_CATCHER",
+      "tr": "Käfersammler"
+    },
+    "trainer_class:TRAINER_CLASS_PKMN_RANGER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} RANGER",
+      "symbol": "TRAINER_CLASS_PKMN_RANGER",
+      "tr": "{PKMN} Ranger"
+    },
+    "trainer_class:TRAINER_CLASS_MAGMA_LEADER": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "MAGMA LEADER",
+      "symbol": "TRAINER_CLASS_MAGMA_LEADER",
+      "tr": "Magma-Boss"
+    },
+    "trainer_class:TRAINER_CLASS_LASS": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "LASS",
+      "symbol": "TRAINER_CLASS_LASS",
+      "tr": "Göre"
+    },
+    "trainer_class:TRAINER_CLASS_YOUNG_COUPLE": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "YOUNG COUPLE",
+      "symbol": "TRAINER_CLASS_YOUNG_COUPLE",
+      "tr": "Junges Glück"
+    },
+    "trainer_class:TRAINER_CLASS_OLD_COUPLE": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "OLD COUPLE",
+      "symbol": "TRAINER_CLASS_OLD_COUPLE",
+      "tr": "Altes Paar"
+    },
+    "trainer_class:TRAINER_CLASS_SIS_AND_BRO": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SIS AND BRO",
+      "symbol": "TRAINER_CLASS_SIS_AND_BRO",
+      "tr": "Geschwister"
+    },
+    "trainer_class:TRAINER_CLASS_SALON_MAIDEN": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SALON MAIDEN",
+      "symbol": "TRAINER_CLASS_SALON_MAIDEN",
+      "tr": "Turmfräulein"
+    },
+    "trainer_class:TRAINER_CLASS_DOME_ACE": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "DOME ACE",
+      "symbol": "TRAINER_CLASS_DOME_ACE",
+      "tr": "Stadionstar"
+    },
+    "trainer_class:TRAINER_CLASS_PALACE_MAVEN": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "PALACE MAVEN",
+      "symbol": "TRAINER_CLASS_PALACE_MAVEN",
+      "tr": "Palastregent"
+    },
+    "trainer_class:TRAINER_CLASS_ARENA_TYCOON": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "ARENA TYCOON",
+      "symbol": "TRAINER_CLASS_ARENA_TYCOON",
+      "tr": "Ringmeister"
+    },
+    "trainer_class:TRAINER_CLASS_FACTORY_HEAD": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "FACTORY HEAD",
+      "symbol": "TRAINER_CLASS_FACTORY_HEAD",
+      "tr": "Fabrikleiter"
+    },
+    "trainer_class:TRAINER_CLASS_PIKE_QUEEN": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "PIKE QUEEN",
+      "symbol": "TRAINER_CLASS_PIKE_QUEEN",
+      "tr": "Pfipitistin"
+    },
+    "trainer_class:TRAINER_CLASS_PYRAMID_KING": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "PYRAMID KING",
+      "symbol": "TRAINER_CLASS_PYRAMID_KING",
+      "tr": "Pyrakönig"
+    },
+    "trainer_class:TRAINER_CLASS_RS_PROTAG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} TRAINER",
+      "symbol": "TRAINER_CLASS_RS_PROTAG",
+      "tr": "{PKMN} Trainer"
+    },
+    "trainer_class:TRAINER_CLASS_YOUNGSTER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "YOUNGSTER",
+      "symbol": "TRAINER_CLASS_YOUNGSTER_FRLG",
+      "tr": "Teenager"
+    },
+    "trainer_class:TRAINER_CLASS_BUG_CATCHER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BUG CATCHER",
+      "symbol": "TRAINER_CLASS_BUG_CATCHER_FRLG",
+      "tr": "Käfersammler"
+    },
+    "trainer_class:TRAINER_CLASS_LASS_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "LASS",
+      "symbol": "TRAINER_CLASS_LASS_FRLG",
+      "tr": "Göre"
+    },
+    "trainer_class:TRAINER_CLASS_SAILOR_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SAILOR",
+      "symbol": "TRAINER_CLASS_SAILOR_FRLG",
+      "tr": "Matrose"
+    },
+    "trainer_class:TRAINER_CLASS_CAMPER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "CAMPER",
+      "symbol": "TRAINER_CLASS_CAMPER_FRLG",
+      "tr": "Camper"
+    },
+    "trainer_class:TRAINER_CLASS_PICNICKER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "PICNICKER",
+      "symbol": "TRAINER_CLASS_PICNICKER_FRLG",
+      "tr": "Picknicker"
+    },
+    "trainer_class:TRAINER_CLASS_POKEMANIAC_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "POKéMANIAC",
+      "symbol": "TRAINER_CLASS_POKEMANIAC_FRLG",
+      "tr": "Pokémaniac"
+    },
+    "trainer_class:TRAINER_CLASS_SUPER_NERD_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SUPER NERD",
+      "symbol": "TRAINER_CLASS_SUPER_NERD_FRLG",
+      "tr": "Streber"
+    },
+    "trainer_class:TRAINER_CLASS_HIKER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "HIKER",
+      "symbol": "TRAINER_CLASS_HIKER_FRLG",
+      "tr": "Wanderer"
+    },
+    "trainer_class:TRAINER_CLASS_BIKER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BIKER",
+      "symbol": "TRAINER_CLASS_BIKER_FRLG",
+      "tr": "Biker"
+    },
+    "trainer_class:TRAINER_CLASS_BURGLAR_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BURGLAR",
+      "symbol": "TRAINER_CLASS_BURGLAR_FRLG",
+      "tr": "Dieb"
+    },
+    "trainer_class:TRAINER_CLASS_ENGINEER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "ENGINEER",
+      "symbol": "TRAINER_CLASS_ENGINEER_FRLG",
+      "tr": "Mechaniker"
+    },
+    "trainer_class:TRAINER_CLASS_FISHERMAN_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "FISHERMAN",
+      "symbol": "TRAINER_CLASS_FISHERMAN_FRLG",
+      "tr": "Angler"
+    },
+    "trainer_class:TRAINER_CLASS_SWIMMER_M_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SWIMMER♂",
+      "symbol": "TRAINER_CLASS_SWIMMER_M_FRLG",
+      "tr": "Schwimmer♂"
+    },
+    "trainer_class:TRAINER_CLASS_CUE_BALL_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "CUE BALL",
+      "symbol": "TRAINER_CLASS_CUE_BALL_FRLG",
+      "tr": "Glatzkopf"
+    },
+    "trainer_class:TRAINER_CLASS_GAMER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "GAMER",
+      "symbol": "TRAINER_CLASS_GAMER_FRLG",
+      "tr": "Spieler"
+    },
+    "trainer_class:TRAINER_CLASS_BEAUTY_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BEAUTY",
+      "symbol": "TRAINER_CLASS_BEAUTY_FRLG",
+      "tr": "Schönheit"
+    },
+    "trainer_class:TRAINER_CLASS_SWIMMER_F_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SWIMMER♀",
+      "symbol": "TRAINER_CLASS_SWIMMER_F_FRLG",
+      "tr": "Schwimmer♀"
+    },
+    "trainer_class:TRAINER_CLASS_PSYCHIC_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "PSYCHIC",
+      "symbol": "TRAINER_CLASS_PSYCHIC_FRLG",
+      "tr": "Psycho"
+    },
+    "trainer_class:TRAINER_CLASS_ROCKER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "ROCKER",
+      "symbol": "TRAINER_CLASS_ROCKER_FRLG",
+      "tr": "Rocker"
+    },
+    "trainer_class:TRAINER_CLASS_JUGGLER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "JUGGLER",
+      "symbol": "TRAINER_CLASS_JUGGLER_FRLG",
+      "tr": "Jongleur"
+    },
+    "trainer_class:TRAINER_CLASS_TAMER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TAMER",
+      "symbol": "TRAINER_CLASS_TAMER_FRLG",
+      "tr": "Dompteur"
+    },
+    "trainer_class:TRAINER_CLASS_BIRD_KEEPER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BIRD KEEPER",
+      "symbol": "TRAINER_CLASS_BIRD_KEEPER_FRLG",
+      "tr": "Vogelfänger"
+    },
+    "trainer_class:TRAINER_CLASS_BLACK_BELT_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BLACK BELT",
+      "symbol": "TRAINER_CLASS_BLACK_BELT_FRLG",
+      "tr": "Schwarzgurt"
+    },
+    "trainer_class:TRAINER_CLASS_RIVAL_EARLY_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "RIVAL",
+      "symbol": "TRAINER_CLASS_RIVAL_EARLY_FRLG",
+      "tr": "Rivale"
+    },
+    "trainer_class:TRAINER_CLASS_SCIENTIST_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SCIENTIST",
+      "symbol": "TRAINER_CLASS_SCIENTIST_FRLG",
+      "tr": "Forscher"
+    },
+    "trainer_class:TRAINER_CLASS_BOSS_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "BOSS",
+      "symbol": "TRAINER_CLASS_BOSS_FRLG",
+      "tr": "Boss"
+    },
+    "trainer_class:TRAINER_CLASS_LEADER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "LEADER",
+      "symbol": "TRAINER_CLASS_LEADER_FRLG",
+      "tr": "Arenaleiter"
+    },
+    "trainer_class:TRAINER_CLASS_TEAM_ROCKET_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TEAM ROCKET",
+      "symbol": "TRAINER_CLASS_TEAM_ROCKET_FRLG",
+      "tr": "Team Rocket"
+    },
+    "trainer_class:TRAINER_CLASS_COOLTRAINER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "COOLTRAINER",
+      "symbol": "TRAINER_CLASS_COOLTRAINER_FRLG",
+      "tr": "Ass-Trainer"
+    },
+    "trainer_class:TRAINER_CLASS_ELITE_FOUR_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "ELITE FOUR",
+      "symbol": "TRAINER_CLASS_ELITE_FOUR_FRLG",
+      "tr": "Top Vier"
+    },
+    "trainer_class:TRAINER_CLASS_GENTLEMAN_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "GENTLEMAN",
+      "symbol": "TRAINER_CLASS_GENTLEMAN_FRLG",
+      "tr": "Gentleman"
+    },
+    "trainer_class:TRAINER_CLASS_RIVAL_LATE_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "RIVAL",
+      "symbol": "TRAINER_CLASS_RIVAL_LATE_FRLG",
+      "tr": "Rivale"
+    },
+    "trainer_class:TRAINER_CLASS_CHAMPION_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "CHAMPION",
+      "symbol": "TRAINER_CLASS_CHAMPION_FRLG",
+      "tr": "Champ"
+    },
+    "trainer_class:TRAINER_CLASS_CHANNELER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "CHANNELER",
+      "symbol": "TRAINER_CLASS_CHANNELER_FRLG",
+      "tr": "Exorzistin"
+    },
+    "trainer_class:TRAINER_CLASS_TWINS_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TWINS",
+      "symbol": "TRAINER_CLASS_TWINS_FRLG",
+      "tr": "Zwillinge"
+    },
+    "trainer_class:TRAINER_CLASS_COOL_COUPLE_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "COOL COUPLE",
+      "symbol": "TRAINER_CLASS_COOL_COUPLE_FRLG",
+      "tr": "Ass-Paar"
+    },
+    "trainer_class:TRAINER_CLASS_YOUNG_COUPLE_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "YOUNG COUPLE",
+      "symbol": "TRAINER_CLASS_YOUNG_COUPLE_FRLG",
+      "tr": "Junges Glück"
+    },
+    "trainer_class:TRAINER_CLASS_CRUSH_KIN_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "CRUSH KIN",
+      "symbol": "TRAINER_CLASS_CRUSH_KIN_FRLG",
+      "tr": "Mühlensippe"
+    },
+    "trainer_class:TRAINER_CLASS_SIS_AND_BRO_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "SIS AND BRO",
+      "symbol": "TRAINER_CLASS_SIS_AND_BRO_FRLG",
+      "tr": "Geschwister"
+    },
+    "trainer_class:TRAINER_CLASS_PKMN_PROF_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} PROF.",
+      "symbol": "TRAINER_CLASS_PKMN_PROF_FRLG",
+      "tr": "{PKMN} Prof."
+    },
+    "trainer_class:TRAINER_CLASS_PLAYER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} TRAINER",
+      "symbol": "TRAINER_CLASS_PLAYER_FRLG",
+      "tr": "{PKMN} Trainer"
+    },
+    "trainer_class:TRAINER_CLASS_CRUSH_GIRL_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "CRUSH GIRL",
+      "symbol": "TRAINER_CLASS_CRUSH_GIRL_FRLG",
+      "tr": "Mühlenmädel"
+    },
+    "trainer_class:TRAINER_CLASS_TUBER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "TUBER",
+      "symbol": "TRAINER_CLASS_TUBER_FRLG",
+      "tr": "Planscher"
+    },
+    "trainer_class:TRAINER_CLASS_PKMN_BREEDER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} BREEDER",
+      "symbol": "TRAINER_CLASS_PKMN_BREEDER_FRLG",
+      "tr": "{PKMN} Züchter"
+    },
+    "trainer_class:TRAINER_CLASS_PKMN_RANGER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "{PKMN} RANGER",
+      "symbol": "TRAINER_CLASS_PKMN_RANGER_FRLG",
+      "tr": "{PKMN} Ranger"
+    },
+    "trainer_class:TRAINER_CLASS_AROMA_LADY_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "AROMA LADY",
+      "symbol": "TRAINER_CLASS_AROMA_LADY_FRLG",
+      "tr": "Aromalady"
+    },
+    "trainer_class:TRAINER_CLASS_RUIN_MANIAC_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "RUIN MANIAC",
+      "symbol": "TRAINER_CLASS_RUIN_MANIAC_FRLG",
+      "tr": "Ruinenmaniac"
+    },
+    "trainer_class:TRAINER_CLASS_LADY_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "LADY",
+      "symbol": "TRAINER_CLASS_LADY_FRLG",
+      "tr": "Lady"
+    },
+    "trainer_class:TRAINER_CLASS_PAINTER_FRLG": {
+      "file": "src/battle_main.c",
+      "kind": "c_enum",
+      "container": "trainer_class",
+      "en": "PAINTER",
+      "symbol": "TRAINER_CLASS_PAINTER_FRLG",
+      "tr": "Malerin"
+    }
+  }
+}

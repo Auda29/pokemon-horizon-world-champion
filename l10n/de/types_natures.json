@@ -1,0 +1,633 @@
+{
+  "schema_version": 1,
+  "lang": "de",
+  "bucket": "types_natures",
+  "group": "bucket1",
+  "count": 67,
+  "entries": {
+    "type:TYPE_NONE:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "None",
+      "symbol": "TYPE_NONE",
+      "field": "name",
+      "tr": "Keiner"
+    },
+    "type:TYPE_NONE:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a move",
+      "symbol": "TYPE_NONE",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "eine Attacke"
+    },
+    "type:TYPE_NORMAL:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Normal",
+      "symbol": "TYPE_NORMAL",
+      "field": "name",
+      "tr": "Normal"
+    },
+    "type:TYPE_NORMAL:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a NORMAL move",
+      "symbol": "TYPE_NORMAL",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "NORMAL-Attacke"
+    },
+    "type:TYPE_FIGHTING:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Fighting",
+      "symbol": "TYPE_FIGHTING",
+      "field": "name",
+      "tr": "Kampf"
+    },
+    "type:TYPE_FIGHTING:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a FIGHTING move",
+      "symbol": "TYPE_FIGHTING",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "KAMPF-Attacke"
+    },
+    "type:TYPE_FLYING:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Flying",
+      "symbol": "TYPE_FLYING",
+      "field": "name",
+      "tr": "Flug"
+    },
+    "type:TYPE_FLYING:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a FLYING move",
+      "symbol": "TYPE_FLYING",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "FLUG-Attacke"
+    },
+    "type:TYPE_POISON:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Poison",
+      "symbol": "TYPE_POISON",
+      "field": "name",
+      "tr": "Gift"
+    },
+    "type:TYPE_POISON:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a POISON move",
+      "symbol": "TYPE_POISON",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "GIFT-Attacke"
+    },
+    "type:TYPE_GROUND:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Ground",
+      "symbol": "TYPE_GROUND",
+      "field": "name",
+      "tr": "Boden"
+    },
+    "type:TYPE_GROUND:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a GROUND move",
+      "symbol": "TYPE_GROUND",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "BODEN-Attacke"
+    },
+    "type:TYPE_ROCK:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Rock",
+      "symbol": "TYPE_ROCK",
+      "field": "name",
+      "tr": "Gestein"
+    },
+    "type:TYPE_ROCK:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a ROCK move",
+      "symbol": "TYPE_ROCK",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "GESTEIN-Attacke"
+    },
+    "type:TYPE_BUG:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Bug",
+      "symbol": "TYPE_BUG",
+      "field": "name",
+      "tr": "Käfer"
+    },
+    "type:TYPE_BUG:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a BUG move",
+      "symbol": "TYPE_BUG",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "KÄFER-Attacke"
+    },
+    "type:TYPE_GHOST:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Ghost",
+      "symbol": "TYPE_GHOST",
+      "field": "name",
+      "tr": "Geist"
+    },
+    "type:TYPE_GHOST:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a GHOST move",
+      "symbol": "TYPE_GHOST",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "GEIST-Attacke"
+    },
+    "type:TYPE_STEEL:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Steel",
+      "symbol": "TYPE_STEEL",
+      "field": "name",
+      "tr": "Stahl"
+    },
+    "type:TYPE_STEEL:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a STEEL move",
+      "symbol": "TYPE_STEEL",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "STAHL-Attacke"
+    },
+    "type:TYPE_MYSTERY:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "???",
+      "symbol": "TYPE_MYSTERY",
+      "field": "name",
+      "tr": "???"
+    },
+    "type:TYPE_MYSTERY:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a ??? move",
+      "symbol": "TYPE_MYSTERY",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "???-Attacke"
+    },
+    "type:TYPE_FIRE:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Fire",
+      "symbol": "TYPE_FIRE",
+      "field": "name",
+      "tr": "Feuer"
+    },
+    "type:TYPE_FIRE:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a FIRE move",
+      "symbol": "TYPE_FIRE",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "FEUER-Attacke"
+    },
+    "type:TYPE_WATER:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Water",
+      "symbol": "TYPE_WATER",
+      "field": "name",
+      "tr": "Wasser"
+    },
+    "type:TYPE_WATER:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a WATER move",
+      "symbol": "TYPE_WATER",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "WASSER-Attacke"
+    },
+    "type:TYPE_GRASS:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Grass",
+      "symbol": "TYPE_GRASS",
+      "field": "name",
+      "tr": "Pflanze"
+    },
+    "type:TYPE_GRASS:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a GRASS move",
+      "symbol": "TYPE_GRASS",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "PFLANZE-Attacke"
+    },
+    "type:TYPE_ELECTRIC:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Electric",
+      "symbol": "TYPE_ELECTRIC",
+      "field": "name",
+      "tr": "Elektro"
+    },
+    "type:TYPE_ELECTRIC:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "an ELECTRIC move",
+      "symbol": "TYPE_ELECTRIC",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "ELEKTRO-Attacke"
+    },
+    "type:TYPE_PSYCHIC:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Psychic",
+      "symbol": "TYPE_PSYCHIC",
+      "field": "name",
+      "tr": "Psycho"
+    },
+    "type:TYPE_PSYCHIC:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a PSYCHIC move",
+      "symbol": "TYPE_PSYCHIC",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "PSYCHO-Attacke"
+    },
+    "type:TYPE_ICE:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Ice",
+      "symbol": "TYPE_ICE",
+      "field": "name",
+      "tr": "Eis"
+    },
+    "type:TYPE_ICE:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "an ICE move",
+      "symbol": "TYPE_ICE",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "EIS-Attacke"
+    },
+    "type:TYPE_DRAGON:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Dragon",
+      "symbol": "TYPE_DRAGON",
+      "field": "name",
+      "tr": "Drache"
+    },
+    "type:TYPE_DRAGON:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a DRAGON move",
+      "symbol": "TYPE_DRAGON",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "DRACHE-Attacke"
+    },
+    "type:TYPE_DARK:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Dark",
+      "symbol": "TYPE_DARK",
+      "field": "name",
+      "tr": "Unlicht"
+    },
+    "type:TYPE_DARK:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a DARK move",
+      "symbol": "TYPE_DARK",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "UNLICHT-Attacke"
+    },
+    "type:TYPE_FAIRY:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Fairy",
+      "symbol": "TYPE_FAIRY",
+      "field": "name",
+      "tr": "Fee"
+    },
+    "type:TYPE_FAIRY:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a FAIRY move",
+      "symbol": "TYPE_FAIRY",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "FEE-Attacke"
+    },
+    "type:TYPE_STELLAR:name": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "Stellar",
+      "symbol": "TYPE_STELLAR",
+      "field": "name",
+      "tr": "Stellar"
+    },
+    "type:TYPE_STELLAR:generic": {
+      "file": "src/data/types_info.h",
+      "kind": "c_field",
+      "container": "type_name",
+      "en": "a STELLAR move",
+      "symbol": "TYPE_STELLAR",
+      "field": "generic",
+      "max_bytes": 16,
+      "tr": "STELLAR-Attacke"
+    },
+    "nature:NATURE_HARDY:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Hardy",
+      "symbol": "NATURE_HARDY",
+      "field": "name",
+      "tr": "Robust"
+    },
+    "nature:NATURE_LONELY:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Lonely",
+      "symbol": "NATURE_LONELY",
+      "field": "name",
+      "tr": "Solo"
+    },
+    "nature:NATURE_BRAVE:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Brave",
+      "symbol": "NATURE_BRAVE",
+      "field": "name",
+      "tr": "Mutig"
+    },
+    "nature:NATURE_ADAMANT:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Adamant",
+      "symbol": "NATURE_ADAMANT",
+      "field": "name",
+      "tr": "Hart"
+    },
+    "nature:NATURE_NAUGHTY:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Naughty",
+      "symbol": "NATURE_NAUGHTY",
+      "field": "name",
+      "tr": "Frech"
+    },
+    "nature:NATURE_BOLD:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Bold",
+      "symbol": "NATURE_BOLD",
+      "field": "name",
+      "tr": "Kühn"
+    },
+    "nature:NATURE_DOCILE:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Docile",
+      "symbol": "NATURE_DOCILE",
+      "field": "name",
+      "tr": "Sanft"
+    },
+    "nature:NATURE_RELAXED:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Relaxed",
+      "symbol": "NATURE_RELAXED",
+      "field": "name",
+      "tr": "Locker"
+    },
+    "nature:NATURE_IMPISH:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Impish",
+      "symbol": "NATURE_IMPISH",
+      "field": "name",
+      "tr": "Pfiffig"
+    },
+    "nature:NATURE_LAX:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Lax",
+      "symbol": "NATURE_LAX",
+      "field": "name",
+      "tr": "Lasch"
+    },
+    "nature:NATURE_TIMID:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Timid",
+      "symbol": "NATURE_TIMID",
+      "field": "name",
+      "tr": "Scheu"
+    },
+    "nature:NATURE_HASTY:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Hasty",
+      "symbol": "NATURE_HASTY",
+      "field": "name",
+      "tr": "Hastig"
+    },
+    "nature:NATURE_SERIOUS:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Serious",
+      "symbol": "NATURE_SERIOUS",
+      "field": "name",
+      "tr": "Ernst"
+    },
+    "nature:NATURE_JOLLY:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Jolly",
+      "symbol": "NATURE_JOLLY",
+      "field": "name",
+      "tr": "Froh"
+    },
+    "nature:NATURE_NAIVE:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Naive",
+      "symbol": "NATURE_NAIVE",
+      "field": "name",
+      "tr": "Naiv"
+    },
+    "nature:NATURE_MODEST:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Modest",
+      "symbol": "NATURE_MODEST",
+      "field": "name",
+      "tr": "Mäßig"
+    },
+    "nature:NATURE_MILD:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Mild",
+      "symbol": "NATURE_MILD",
+      "field": "name",
+      "tr": "Mild"
+    },
+    "nature:NATURE_QUIET:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Quiet",
+      "symbol": "NATURE_QUIET",
+      "field": "name",
+      "tr": "Ruhig"
+    },
+    "nature:NATURE_BASHFUL:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Bashful",
+      "symbol": "NATURE_BASHFUL",
+      "field": "name",
+      "tr": "Zaghaft"
+    },
+    "nature:NATURE_RASH:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Rash",
+      "symbol": "NATURE_RASH",
+      "field": "name",
+      "tr": "Hitzig"
+    },
+    "nature:NATURE_CALM:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Calm",
+      "symbol": "NATURE_CALM",
+      "field": "name",
+      "tr": "Still"
+    },
+    "nature:NATURE_GENTLE:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Gentle",
+      "symbol": "NATURE_GENTLE",
+      "field": "name",
+      "tr": "Zart"
+    },
+    "nature:NATURE_SASSY:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Sassy",
+      "symbol": "NATURE_SASSY",
+      "field": "name",
+      "tr": "Forsch"
+    },
+    "nature:NATURE_CAREFUL:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Careful",
+      "symbol": "NATURE_CAREFUL",
+      "field": "name",
+      "tr": "Sacht"
+    },
+    "nature:NATURE_QUIRKY:name": {
+      "file": "src/pokemon.c",
+      "kind": "c_field",
+      "container": "nature_name",
+      "en": "Quirky",
+      "symbol": "NATURE_QUIRKY",
+      "field": "name",
+      "tr": "Kauzig"
+    }
+  }
+}

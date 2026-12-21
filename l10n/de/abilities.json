@@ -1,0 +1,2241 @@
+{
+  "schema_version": 1,
+  "lang": "de",
+  "bucket": "abilities",
+  "group": "bucket1",
+  "count": 248,
+  "entries": {
+    "ability:ABILITY_NONE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "-------",
+      "symbol": "ABILITY_NONE",
+      "field": "name",
+      "tr": "-------"
+    },
+    "ability:ABILITY_NONE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "No Ability.",
+      "symbol": "ABILITY_NONE",
+      "field": "description",
+      "tr": "Keine Fähigkeit."
+    },
+    "ability:ABILITY_STENCH:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Stench",
+      "symbol": "ABILITY_STENCH",
+      "field": "name",
+      "tr": "Duftnote"
+    },
+    "ability:ABILITY_STENCH:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Moves may cause flinching.",
+      "symbol": "ABILITY_STENCH",
+      "field": "description",
+      "tr": "Lässt Gegner evtl. zucken."
+    },
+    "ability:ABILITY_DRIZZLE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Drizzle",
+      "symbol": "ABILITY_DRIZZLE",
+      "field": "name",
+      "tr": "Niesel"
+    },
+    "ability:ABILITY_DRIZZLE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Summons rain in battle.",
+      "symbol": "ABILITY_DRIZZLE",
+      "field": "description",
+      "tr": "Ruft im Kampf Regen herbei."
+    },
+    "ability:ABILITY_SPEED_BOOST:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Speed Boost",
+      "symbol": "ABILITY_SPEED_BOOST",
+      "field": "name",
+      "tr": "Temposchub"
+    },
+    "ability:ABILITY_SPEED_BOOST:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Speed raises every turn.",
+      "symbol": "ABILITY_SPEED_BOOST",
+      "field": "description",
+      "tr": "Erhöht jede Runde Init."
+    },
+    "ability:ABILITY_BATTLE_ARMOR:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Battle Armor",
+      "symbol": "ABILITY_BATTLE_ARMOR",
+      "field": "name",
+      "tr": "Kampfpanzer"
+    },
+    "ability:ABILITY_BATTLE_ARMOR:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Blocks critical hits.",
+      "symbol": "ABILITY_BATTLE_ARMOR",
+      "field": "description",
+      "tr": "Wehrt Volltreffer ab."
+    },
+    "ability:ABILITY_STURDY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Sturdy",
+      "symbol": "ABILITY_STURDY",
+      "field": "name",
+      "tr": "Robustheit"
+    },
+    "ability:ABILITY_STURDY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Negates 1-hit KO attacks.",
+      "symbol": "ABILITY_STURDY",
+      "field": "description",
+      "tr": "Schützt vor K.O.-Attacken."
+    },
+    "ability:ABILITY_DAMP:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Damp",
+      "symbol": "ABILITY_DAMP",
+      "field": "name",
+      "tr": "Feuchtigkeit"
+    },
+    "ability:ABILITY_DAMP:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents self-destruction.",
+      "symbol": "ABILITY_DAMP",
+      "field": "description",
+      "tr": "Blockt Selbstzerstörung."
+    },
+    "ability:ABILITY_LIMBER:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Limber",
+      "symbol": "ABILITY_LIMBER",
+      "field": "name",
+      "tr": "Flexibilität"
+    },
+    "ability:ABILITY_LIMBER:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents paralysis.",
+      "symbol": "ABILITY_LIMBER",
+      "field": "description",
+      "tr": "Verhindert Paralyse."
+    },
+    "ability:ABILITY_SAND_VEIL:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Sand Veil",
+      "symbol": "ABILITY_SAND_VEIL",
+      "field": "name",
+      "tr": "Sandschleier"
+    },
+    "ability:ABILITY_SAND_VEIL:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups evasion in a sandstorm.",
+      "symbol": "ABILITY_SAND_VEIL",
+      "field": "description",
+      "tr": "Fluchtwert+ im Sandsturm."
+    },
+    "ability:ABILITY_STATIC:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Static",
+      "symbol": "ABILITY_STATIC",
+      "field": "name",
+      "tr": "Statik"
+    },
+    "ability:ABILITY_STATIC:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "May paralyze on contact.",
+      "symbol": "ABILITY_STATIC",
+      "field": "description",
+      "tr": "Evtl. Paralyse bei Kontakt."
+    },
+    "ability:ABILITY_VOLT_ABSORB:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Volt Absorb",
+      "symbol": "ABILITY_VOLT_ABSORB",
+      "field": "name",
+      "tr": "Voltabsorber"
+    },
+    "ability:ABILITY_VOLT_ABSORB:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Restores if hit by Electric.",
+      "symbol": "ABILITY_VOLT_ABSORB",
+      "field": "description",
+      "tr": "Heilt KP durch Elektro."
+    },
+    "ability:ABILITY_WATER_ABSORB:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Water Absorb",
+      "symbol": "ABILITY_WATER_ABSORB",
+      "field": "name",
+      "tr": "H2O-Absorber"
+    },
+    "ability:ABILITY_WATER_ABSORB:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Restores HP if hit by Water.",
+      "symbol": "ABILITY_WATER_ABSORB",
+      "field": "description",
+      "tr": "Heilt KP durch Wasser."
+    },
+    "ability:ABILITY_OBLIVIOUS:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Oblivious",
+      "symbol": "ABILITY_OBLIVIOUS",
+      "field": "name",
+      "tr": "Dösigkeit"
+    },
+    "ability:ABILITY_OBLIVIOUS:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents attraction.",
+      "symbol": "ABILITY_OBLIVIOUS",
+      "field": "description",
+      "tr": "Verhindert Anziehung."
+    },
+    "ability:ABILITY_CLOUD_NINE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Cloud Nine",
+      "symbol": "ABILITY_CLOUD_NINE",
+      "field": "name",
+      "tr": "Wolke Sieben"
+    },
+    "ability:ABILITY_CLOUD_NINE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Negates weather effects.",
+      "symbol": "ABILITY_CLOUD_NINE",
+      "field": "description",
+      "tr": "Hebt Wettereffekte auf."
+    },
+    "ability:ABILITY_COMPOUND_EYES:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Compound Eyes",
+      "symbol": "ABILITY_COMPOUND_EYES",
+      "field": "name",
+      "tr": "Facettenauge"
+    },
+    "ability:ABILITY_COMPOUND_EYES:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Boosts accuracy.",
+      "symbol": "ABILITY_COMPOUND_EYES",
+      "field": "description",
+      "tr": "Erhöht die Genauigkeit."
+    },
+    "ability:ABILITY_INSOMNIA:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Insomnia",
+      "symbol": "ABILITY_INSOMNIA",
+      "field": "name",
+      "tr": "Insomnia"
+    },
+    "ability:ABILITY_INSOMNIA:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents sleep.",
+      "symbol": "ABILITY_INSOMNIA",
+      "field": "description",
+      "tr": "Verhindert Einschlafen."
+    },
+    "ability:ABILITY_COLOR_CHANGE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Color Change",
+      "symbol": "ABILITY_COLOR_CHANGE",
+      "field": "name",
+      "tr": "Farbwechsel"
+    },
+    "ability:ABILITY_COLOR_CHANGE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Changes type to foe's move.",
+      "symbol": "ABILITY_COLOR_CHANGE",
+      "field": "description",
+      "tr": "Nimmt Typ der Treffer an."
+    },
+    "ability:ABILITY_IMMUNITY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Immunity",
+      "symbol": "ABILITY_IMMUNITY",
+      "field": "name",
+      "tr": "Immunität"
+    },
+    "ability:ABILITY_IMMUNITY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents poisoning.",
+      "symbol": "ABILITY_IMMUNITY",
+      "field": "description",
+      "tr": "Verhindert Vergiftung."
+    },
+    "ability:ABILITY_FLASH_FIRE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Flash Fire",
+      "symbol": "ABILITY_FLASH_FIRE",
+      "field": "name",
+      "tr": "Feuerfänger"
+    },
+    "ability:ABILITY_FLASH_FIRE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Powers up Fire if hit by it.",
+      "symbol": "ABILITY_FLASH_FIRE",
+      "field": "description",
+      "tr": "Feuer stärkt eig. Feuer."
+    },
+    "ability:ABILITY_SHIELD_DUST:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Shield Dust",
+      "symbol": "ABILITY_SHIELD_DUST",
+      "field": "name",
+      "tr": "Puderabwehr"
+    },
+    "ability:ABILITY_SHIELD_DUST:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Blocks foes' added effects.",
+      "symbol": "ABILITY_SHIELD_DUST",
+      "field": "description",
+      "tr": "Blockt Zusatzeffekte ab."
+    },
+    "ability:ABILITY_OWN_TEMPO:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Own Tempo",
+      "symbol": "ABILITY_OWN_TEMPO",
+      "field": "name",
+      "tr": "Tempomacher"
+    },
+    "ability:ABILITY_OWN_TEMPO:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents confusion.",
+      "symbol": "ABILITY_OWN_TEMPO",
+      "field": "description",
+      "tr": "Verhindert Verwirrung."
+    },
+    "ability:ABILITY_SUCTION_CUPS:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Suction Cups",
+      "symbol": "ABILITY_SUCTION_CUPS",
+      "field": "name",
+      "tr": "Saugnapf"
+    },
+    "ability:ABILITY_SUCTION_CUPS:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Can't be forced to switch.",
+      "symbol": "ABILITY_SUCTION_CUPS",
+      "field": "description",
+      "tr": "Verhindert Zwangswechsel."
+    },
+    "ability:ABILITY_INTIMIDATE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Intimidate",
+      "symbol": "ABILITY_INTIMIDATE",
+      "field": "name",
+      "tr": "Bedroher"
+    },
+    "ability:ABILITY_INTIMIDATE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Lowers foes' Atk on entry.",
+      "symbol": "ABILITY_INTIMIDATE",
+      "field": "description",
+      "tr": "Senkt Angriff des Gegners."
+    },
+    "ability:ABILITY_SHADOW_TAG:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Shadow Tag",
+      "symbol": "ABILITY_SHADOW_TAG",
+      "field": "name",
+      "tr": "Wegsperre"
+    },
+    "ability:ABILITY_SHADOW_TAG:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents the foes' escape.",
+      "symbol": "ABILITY_SHADOW_TAG",
+      "field": "description",
+      "tr": "Hindert Gegner an Flucht."
+    },
+    "ability:ABILITY_ROUGH_SKIN:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Rough Skin",
+      "symbol": "ABILITY_ROUGH_SKIN",
+      "field": "name",
+      "tr": "Rauhaut"
+    },
+    "ability:ABILITY_ROUGH_SKIN:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Damages foe on contact.",
+      "symbol": "ABILITY_ROUGH_SKIN",
+      "field": "description",
+      "tr": "Verletzt bei Berührung."
+    },
+    "ability:ABILITY_WONDER_GUARD:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Wonder Guard",
+      "symbol": "ABILITY_WONDER_GUARD",
+      "field": "name",
+      "tr": "Wunderwache"
+    },
+    "ability:ABILITY_WONDER_GUARD:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Only “supereffective” hits.",
+      "symbol": "ABILITY_WONDER_GUARD",
+      "field": "description",
+      "tr": "Nur „sehr effekt.“ Treffer."
+    },
+    "ability:ABILITY_LEVITATE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Levitate",
+      "symbol": "ABILITY_LEVITATE",
+      "field": "name",
+      "tr": "Schwebe"
+    },
+    "ability:ABILITY_LEVITATE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Not hit by Ground attacks.",
+      "symbol": "ABILITY_LEVITATE",
+      "field": "description",
+      "tr": "Immun gegen Boden-Attack."
+    },
+    "ability:ABILITY_EFFECT_SPORE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Effect Spore",
+      "symbol": "ABILITY_EFFECT_SPORE",
+      "field": "name",
+      "tr": "Sporenwirt"
+    },
+    "ability:ABILITY_EFFECT_SPORE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Contact may psn/slp/par.",
+      "symbol": "ABILITY_EFFECT_SPORE",
+      "field": "description",
+      "tr": "Kontakt: Gift/Schlaf/Par."
+    },
+    "ability:ABILITY_SYNCHRONIZE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Synchronize",
+      "symbol": "ABILITY_SYNCHRONIZE",
+      "field": "name",
+      "tr": "Synchro"
+    },
+    "ability:ABILITY_SYNCHRONIZE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Passes on brn/par/psn.",
+      "symbol": "ABILITY_SYNCHRONIZE",
+      "field": "description",
+      "tr": "Gibt Brd./Par./Gift weiter."
+    },
+    "ability:ABILITY_CLEAR_BODY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Clear Body",
+      "symbol": "ABILITY_CLEAR_BODY",
+      "field": "name",
+      "tr": "Neutraltorso"
+    },
+    "ability:ABILITY_CLEAR_BODY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Stats can't be lowered.",
+      "symbol": "ABILITY_CLEAR_BODY",
+      "field": "description",
+      "tr": "Werte nicht senkbar."
+    },
+    "ability:ABILITY_NATURAL_CURE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Natural Cure",
+      "symbol": "ABILITY_NATURAL_CURE",
+      "field": "name",
+      "tr": "Innere Kraft"
+    },
+    "ability:ABILITY_NATURAL_CURE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Heals status upon switch.",
+      "symbol": "ABILITY_NATURAL_CURE",
+      "field": "description",
+      "tr": "Heilt Status beim Wechsel."
+    },
+    "ability:ABILITY_LIGHTNING_ROD:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Lightning Rod",
+      "symbol": "ABILITY_LIGHTNING_ROD",
+      "field": "name",
+      "tr": "Blitzfänger"
+    },
+    "ability:ABILITY_LIGHTNING_ROD:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Draws Electr. to up Sp. Atk.",
+      "symbol": "ABILITY_LIGHTNING_ROD",
+      "field": "description",
+      "tr": "Zieht Elektro an, Sp.-Ang.+."
+    },
+    "ability:ABILITY_SERENE_GRACE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Serene Grace",
+      "symbol": "ABILITY_SERENE_GRACE",
+      "field": "name",
+      "tr": "Edelmut"
+    },
+    "ability:ABILITY_SERENE_GRACE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Promotes added effects.",
+      "symbol": "ABILITY_SERENE_GRACE",
+      "field": "description",
+      "tr": "Fördert Zusatzeffekte."
+    },
+    "ability:ABILITY_SWIFT_SWIM:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Swift Swim",
+      "symbol": "ABILITY_SWIFT_SWIM",
+      "field": "name",
+      "tr": "Wassertempo"
+    },
+    "ability:ABILITY_SWIFT_SWIM:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Boosts Speed in rain.",
+      "symbol": "ABILITY_SWIFT_SWIM",
+      "field": "description",
+      "tr": "Erhöht Init. bei Regen."
+    },
+    "ability:ABILITY_CHLOROPHYLL:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Chlorophyll",
+      "symbol": "ABILITY_CHLOROPHYLL",
+      "field": "name",
+      "tr": "Chlorophyll"
+    },
+    "ability:ABILITY_CHLOROPHYLL:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Boosts Speed in sunlight.",
+      "symbol": "ABILITY_CHLOROPHYLL",
+      "field": "description",
+      "tr": "Erhöht Init. bei Sonne."
+    },
+    "ability:ABILITY_ILLUMINATE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Illuminate",
+      "symbol": "ABILITY_ILLUMINATE",
+      "field": "name",
+      "tr": "Erleuchtung"
+    },
+    "ability:ABILITY_ILLUMINATE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Encounter rate increases.",
+      "symbol": "ABILITY_ILLUMINATE",
+      "field": "description",
+      "tr": "Mehr wilde Begegnungen."
+    },
+    "ability:ABILITY_TRACE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Trace",
+      "symbol": "ABILITY_TRACE",
+      "field": "name",
+      "tr": "Fährte"
+    },
+    "ability:ABILITY_TRACE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Copies a foe's Ability.",
+      "symbol": "ABILITY_TRACE",
+      "field": "description",
+      "tr": "Kopiert Gegner-Fähigkeit."
+    },
+    "ability:ABILITY_HUGE_POWER:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Huge Power",
+      "symbol": "ABILITY_HUGE_POWER",
+      "field": "name",
+      "tr": "Kraftkoloss"
+    },
+    "ability:ABILITY_HUGE_POWER:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Doubles Attack.",
+      "symbol": "ABILITY_HUGE_POWER",
+      "field": "description",
+      "tr": "Verdoppelt den Angriff."
+    },
+    "ability:ABILITY_POISON_POINT:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Poison Point",
+      "symbol": "ABILITY_POISON_POINT",
+      "field": "name",
+      "tr": "Giftdorn"
+    },
+    "ability:ABILITY_POISON_POINT:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "May poison foe on contact.",
+      "symbol": "ABILITY_POISON_POINT",
+      "field": "description",
+      "tr": "Evtl. Gift bei Kontakt."
+    },
+    "ability:ABILITY_INNER_FOCUS:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Inner Focus",
+      "symbol": "ABILITY_INNER_FOCUS",
+      "field": "name",
+      "tr": "Konzentrator"
+    },
+    "ability:ABILITY_INNER_FOCUS:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents flinching.",
+      "symbol": "ABILITY_INNER_FOCUS",
+      "field": "description",
+      "tr": "Kein Zurückschrecken."
+    },
+    "ability:ABILITY_MAGMA_ARMOR:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Magma Armor",
+      "symbol": "ABILITY_MAGMA_ARMOR",
+      "field": "name",
+      "tr": "Magmapanzer"
+    },
+    "ability:ABILITY_MAGMA_ARMOR:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents freezing.",
+      "symbol": "ABILITY_MAGMA_ARMOR",
+      "field": "description",
+      "tr": "Verhindert Einfrieren."
+    },
+    "ability:ABILITY_WATER_VEIL:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Water Veil",
+      "symbol": "ABILITY_WATER_VEIL",
+      "field": "name",
+      "tr": "Aquahülle"
+    },
+    "ability:ABILITY_WATER_VEIL:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents burns.",
+      "symbol": "ABILITY_WATER_VEIL",
+      "field": "description",
+      "tr": "Verhindert Verbrennung."
+    },
+    "ability:ABILITY_MAGNET_PULL:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Magnet Pull",
+      "symbol": "ABILITY_MAGNET_PULL",
+      "field": "name",
+      "tr": "Magnetfalle"
+    },
+    "ability:ABILITY_MAGNET_PULL:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Traps Steel-type foes.",
+      "symbol": "ABILITY_MAGNET_PULL",
+      "field": "description",
+      "tr": "Hält Stahl-Gegner fest."
+    },
+    "ability:ABILITY_SOUNDPROOF:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Soundproof",
+      "symbol": "ABILITY_SOUNDPROOF",
+      "field": "name",
+      "tr": "Lärmschutz"
+    },
+    "ability:ABILITY_SOUNDPROOF:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Avoids sound-based moves.",
+      "symbol": "ABILITY_SOUNDPROOF",
+      "field": "description",
+      "tr": "Immun gegen Lärm-Attack."
+    },
+    "ability:ABILITY_RAIN_DISH:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Rain Dish",
+      "symbol": "ABILITY_RAIN_DISH",
+      "field": "name",
+      "tr": "Regengenuss"
+    },
+    "ability:ABILITY_RAIN_DISH:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Slight HP recovery in rain.",
+      "symbol": "ABILITY_RAIN_DISH",
+      "field": "description",
+      "tr": "Heilt bei Regen etwas KP."
+    },
+    "ability:ABILITY_SAND_STREAM:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Sand Stream",
+      "symbol": "ABILITY_SAND_STREAM",
+      "field": "name",
+      "tr": "Sandsturm"
+    },
+    "ability:ABILITY_SAND_STREAM:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Summons a sandstorm.",
+      "symbol": "ABILITY_SAND_STREAM",
+      "field": "description",
+      "tr": "Ruft Sandsturm herbei."
+    },
+    "ability:ABILITY_PRESSURE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Pressure",
+      "symbol": "ABILITY_PRESSURE",
+      "field": "name",
+      "tr": "Erzwinger"
+    },
+    "ability:ABILITY_PRESSURE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Raises foe's PP usage.",
+      "symbol": "ABILITY_PRESSURE",
+      "field": "description",
+      "tr": "Erhöht gegn. AP-Verbrauch."
+    },
+    "ability:ABILITY_THICK_FAT:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Thick Fat",
+      "symbol": "ABILITY_THICK_FAT",
+      "field": "name",
+      "tr": "Speckschicht"
+    },
+    "ability:ABILITY_THICK_FAT:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Halves Fire and Ice damage.",
+      "symbol": "ABILITY_THICK_FAT",
+      "field": "description",
+      "tr": "Halbiert Feuer-/Eis-Schad."
+    },
+    "ability:ABILITY_EARLY_BIRD:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Early Bird",
+      "symbol": "ABILITY_EARLY_BIRD",
+      "field": "name",
+      "tr": "Frühwecker"
+    },
+    "ability:ABILITY_EARLY_BIRD:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Awakens twice as fast.",
+      "symbol": "ABILITY_EARLY_BIRD",
+      "field": "description",
+      "tr": "Wacht doppelt schnell auf."
+    },
+    "ability:ABILITY_FLAME_BODY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Flame Body",
+      "symbol": "ABILITY_FLAME_BODY",
+      "field": "name",
+      "tr": "Flammkörper"
+    },
+    "ability:ABILITY_FLAME_BODY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "May burn foe on contact.",
+      "symbol": "ABILITY_FLAME_BODY",
+      "field": "description",
+      "tr": "Evtl. Brand bei Kontakt."
+    },
+    "ability:ABILITY_RUN_AWAY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Run Away",
+      "symbol": "ABILITY_RUN_AWAY",
+      "field": "name",
+      "tr": "Angsthase"
+    },
+    "ability:ABILITY_RUN_AWAY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Enables a sure getaway.",
+      "symbol": "ABILITY_RUN_AWAY",
+      "field": "description",
+      "tr": "Ermöglicht sichere Flucht."
+    },
+    "ability:ABILITY_KEEN_EYE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Keen Eye",
+      "symbol": "ABILITY_KEEN_EYE",
+      "field": "name",
+      "tr": "Adlerauge"
+    },
+    "ability:ABILITY_KEEN_EYE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Accuracy can't be lowered.",
+      "symbol": "ABILITY_KEEN_EYE",
+      "field": "description",
+      "tr": "Genauigkeit nicht senkbar."
+    },
+    "ability:ABILITY_HYPER_CUTTER:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Hyper Cutter",
+      "symbol": "ABILITY_HYPER_CUTTER",
+      "field": "name",
+      "tr": "Scherenmacht"
+    },
+    "ability:ABILITY_HYPER_CUTTER:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Attack can't be lowered.",
+      "symbol": "ABILITY_HYPER_CUTTER",
+      "field": "description",
+      "tr": "Angriff nicht senkbar."
+    },
+    "ability:ABILITY_PICKUP:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Pickup",
+      "symbol": "ABILITY_PICKUP",
+      "field": "name",
+      "tr": "Mitnahme"
+    },
+    "ability:ABILITY_PICKUP:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "May pick up items.",
+      "symbol": "ABILITY_PICKUP",
+      "field": "description",
+      "tr": "Findet gelegentlich Items."
+    },
+    "ability:ABILITY_TRUANT:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Truant",
+      "symbol": "ABILITY_TRUANT",
+      "field": "name",
+      "tr": "Schnarchnase"
+    },
+    "ability:ABILITY_TRUANT:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Moves only every two turns.",
+      "symbol": "ABILITY_TRUANT",
+      "field": "description",
+      "tr": "Greift nur jede 2. Runde an."
+    },
+    "ability:ABILITY_HUSTLE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Hustle",
+      "symbol": "ABILITY_HUSTLE",
+      "field": "name",
+      "tr": "Übereifer"
+    },
+    "ability:ABILITY_HUSTLE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Trades accuracy for power.",
+      "symbol": "ABILITY_HUSTLE",
+      "field": "description",
+      "tr": "Mehr Angriff, ungenauer."
+    },
+    "ability:ABILITY_CUTE_CHARM:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Cute Charm",
+      "symbol": "ABILITY_CUTE_CHARM",
+      "field": "name",
+      "tr": "Charmebolzen"
+    },
+    "ability:ABILITY_CUTE_CHARM:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "May infatuate on contact.",
+      "symbol": "ABILITY_CUTE_CHARM",
+      "field": "description",
+      "tr": "Kontakt: evtl. Anziehung."
+    },
+    "ability:ABILITY_PLUS:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Plus",
+      "symbol": "ABILITY_PLUS",
+      "field": "name",
+      "tr": "Plus"
+    },
+    "ability:ABILITY_PLUS:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Plus or Minus ups Sp. Atk.",
+      "symbol": "ABILITY_PLUS",
+      "field": "description",
+      "tr": "Plus/Minus stärkt Sp.-Ang."
+    },
+    "ability:ABILITY_MINUS:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Minus",
+      "symbol": "ABILITY_MINUS",
+      "field": "name",
+      "tr": "Minus"
+    },
+    "ability:ABILITY_MINUS:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Plus or Minus ups Sp. Atk.",
+      "symbol": "ABILITY_MINUS",
+      "field": "description",
+      "tr": "Plus/Minus stärkt Sp.-Ang."
+    },
+    "ability:ABILITY_FORECAST:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Forecast",
+      "symbol": "ABILITY_FORECAST",
+      "field": "name",
+      "tr": "Prognose"
+    },
+    "ability:ABILITY_FORECAST:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Changes with the weather.",
+      "symbol": "ABILITY_FORECAST",
+      "field": "description",
+      "tr": "Wandelt sich mit Wetter."
+    },
+    "ability:ABILITY_STICKY_HOLD:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Sticky Hold",
+      "symbol": "ABILITY_STICKY_HOLD",
+      "field": "name",
+      "tr": "Wertehalter"
+    },
+    "ability:ABILITY_STICKY_HOLD:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Held item can't be removed.",
+      "symbol": "ABILITY_STICKY_HOLD",
+      "field": "description",
+      "tr": "Item kann nicht wegfallen."
+    },
+    "ability:ABILITY_SHED_SKIN:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Shed Skin",
+      "symbol": "ABILITY_SHED_SKIN",
+      "field": "name",
+      "tr": "Expidermis"
+    },
+    "ability:ABILITY_SHED_SKIN:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "May heal status problems.",
+      "symbol": "ABILITY_SHED_SKIN",
+      "field": "description",
+      "tr": "Heilt evtl. Statusprobleme."
+    },
+    "ability:ABILITY_GUTS:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Guts",
+      "symbol": "ABILITY_GUTS",
+      "field": "name",
+      "tr": "Adrenalin"
+    },
+    "ability:ABILITY_GUTS:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Boosts Attack if statused.",
+      "symbol": "ABILITY_GUTS",
+      "field": "description",
+      "tr": "Status hebt den Angriff."
+    },
+    "ability:ABILITY_MARVEL_SCALE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Marvel Scale",
+      "symbol": "ABILITY_MARVEL_SCALE",
+      "field": "name",
+      "tr": "Notschutz"
+    },
+    "ability:ABILITY_MARVEL_SCALE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups Defense if statused.",
+      "symbol": "ABILITY_MARVEL_SCALE",
+      "field": "description",
+      "tr": "Status hebt Verteidigung."
+    },
+    "ability:ABILITY_LIQUID_OOZE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Liquid Ooze",
+      "symbol": "ABILITY_LIQUID_OOZE",
+      "field": "name",
+      "tr": "Kloakensoße"
+    },
+    "ability:ABILITY_LIQUID_OOZE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Damages HP-draining foes.",
+      "symbol": "ABILITY_LIQUID_OOZE",
+      "field": "description",
+      "tr": "Schadet KP-Absorbern."
+    },
+    "ability:ABILITY_OVERGROW:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Overgrow",
+      "symbol": "ABILITY_OVERGROW",
+      "field": "name",
+      "tr": "Notdünger"
+    },
+    "ability:ABILITY_OVERGROW:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups Grass moves at low HP.",
+      "symbol": "ABILITY_OVERGROW",
+      "field": "description",
+      "tr": "Not: stärkt Pflanze."
+    },
+    "ability:ABILITY_BLAZE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Blaze",
+      "symbol": "ABILITY_BLAZE",
+      "field": "name",
+      "tr": "Großbrand"
+    },
+    "ability:ABILITY_BLAZE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups Fire moves at low HP.",
+      "symbol": "ABILITY_BLAZE",
+      "field": "description",
+      "tr": "Not: stärkt Feuer."
+    },
+    "ability:ABILITY_TORRENT:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Torrent",
+      "symbol": "ABILITY_TORRENT",
+      "field": "name",
+      "tr": "Sturzbach"
+    },
+    "ability:ABILITY_TORRENT:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups Water moves at low HP.",
+      "symbol": "ABILITY_TORRENT",
+      "field": "description",
+      "tr": "Not: stärkt Wasser."
+    },
+    "ability:ABILITY_SWARM:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Swarm",
+      "symbol": "ABILITY_SWARM",
+      "field": "name",
+      "tr": "Hexaplaga"
+    },
+    "ability:ABILITY_SWARM:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups Bug moves at low HP.",
+      "symbol": "ABILITY_SWARM",
+      "field": "description",
+      "tr": "Not: stärkt Käfer."
+    },
+    "ability:ABILITY_ROCK_HEAD:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Rock Head",
+      "symbol": "ABILITY_ROCK_HEAD",
+      "field": "name",
+      "tr": "Steinhaupt"
+    },
+    "ability:ABILITY_ROCK_HEAD:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents recoil damage.",
+      "symbol": "ABILITY_ROCK_HEAD",
+      "field": "description",
+      "tr": "Kein Rückstoßschaden."
+    },
+    "ability:ABILITY_DROUGHT:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Drought",
+      "symbol": "ABILITY_DROUGHT",
+      "field": "name",
+      "tr": "Dürre"
+    },
+    "ability:ABILITY_DROUGHT:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Summons sunlight in battle.",
+      "symbol": "ABILITY_DROUGHT",
+      "field": "description",
+      "tr": "Ruft im Kampf Sonne herbei."
+    },
+    "ability:ABILITY_ARENA_TRAP:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Arena Trap",
+      "symbol": "ABILITY_ARENA_TRAP",
+      "field": "name",
+      "tr": "Ausweglos"
+    },
+    "ability:ABILITY_ARENA_TRAP:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents foes from fleeing.",
+      "symbol": "ABILITY_ARENA_TRAP",
+      "field": "description",
+      "tr": "Hindert Gegner an Flucht."
+    },
+    "ability:ABILITY_VITAL_SPIRIT:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Vital Spirit",
+      "symbol": "ABILITY_VITAL_SPIRIT",
+      "field": "name",
+      "tr": "Munterkeit"
+    },
+    "ability:ABILITY_VITAL_SPIRIT:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Prevents sleep.",
+      "symbol": "ABILITY_VITAL_SPIRIT",
+      "field": "description",
+      "tr": "Verhindert Einschlafen."
+    },
+    "ability:ABILITY_WHITE_SMOKE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "White Smoke",
+      "symbol": "ABILITY_WHITE_SMOKE",
+      "field": "name",
+      "tr": "Pulverrauch"
+    },
+    "ability:ABILITY_WHITE_SMOKE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Stats can't be lowered.",
+      "symbol": "ABILITY_WHITE_SMOKE",
+      "field": "description",
+      "tr": "Werte nicht senkbar."
+    },
+    "ability:ABILITY_PURE_POWER:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Pure Power",
+      "symbol": "ABILITY_PURE_POWER",
+      "field": "name",
+      "tr": "Mentalkraft"
+    },
+    "ability:ABILITY_PURE_POWER:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Doubles Attack.",
+      "symbol": "ABILITY_PURE_POWER",
+      "field": "description",
+      "tr": "Verdoppelt den Angriff."
+    },
+    "ability:ABILITY_SHELL_ARMOR:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Shell Armor",
+      "symbol": "ABILITY_SHELL_ARMOR",
+      "field": "name",
+      "tr": "Panzerhaut"
+    },
+    "ability:ABILITY_SHELL_ARMOR:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Blocks critical hits.",
+      "symbol": "ABILITY_SHELL_ARMOR",
+      "field": "description",
+      "tr": "Wehrt Volltreffer ab."
+    },
+    "ability:ABILITY_AIR_LOCK:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Air Lock",
+      "symbol": "ABILITY_AIR_LOCK",
+      "field": "name",
+      "tr": "Klimaschutz"
+    },
+    "ability:ABILITY_AIR_LOCK:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Negates weather effects.",
+      "symbol": "ABILITY_AIR_LOCK",
+      "field": "description",
+      "tr": "Hebt Wettereffekte auf."
+    },
+    "ability:ABILITY_TANGLED_FEET:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Tangled Feet",
+      "symbol": "ABILITY_TANGLED_FEET",
+      "field": "name",
+      "tr": "Fußangel"
+    },
+    "ability:ABILITY_TANGLED_FEET:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Boosts evasion if confused.",
+      "symbol": "ABILITY_TANGLED_FEET",
+      "field": "description",
+      "tr": "Fluchtwert+ bei Verwirr."
+    },
+    "ability:ABILITY_MOTOR_DRIVE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Motor Drive",
+      "symbol": "ABILITY_MOTOR_DRIVE",
+      "field": "name",
+      "tr": "Starthilfe"
+    },
+    "ability:ABILITY_MOTOR_DRIVE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups Speed if hit by Electr.",
+      "symbol": "ABILITY_MOTOR_DRIVE",
+      "field": "description",
+      "tr": "Elektro hebt Initiative."
+    },
+    "ability:ABILITY_RIVALRY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Rivalry",
+      "symbol": "ABILITY_RIVALRY",
+      "field": "name",
+      "tr": "Rivalität"
+    },
+    "ability:ABILITY_RIVALRY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Strong vs. opposite gender.",
+      "symbol": "ABILITY_RIVALRY",
+      "field": "description",
+      "tr": "Stärke nach Geschlecht."
+    },
+    "ability:ABILITY_STEADFAST:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Steadfast",
+      "symbol": "ABILITY_STEADFAST",
+      "field": "name",
+      "tr": "Felsenfest"
+    },
+    "ability:ABILITY_STEADFAST:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Flinching raises Speed.",
+      "symbol": "ABILITY_STEADFAST",
+      "field": "description",
+      "tr": "Zurückschrecken hebt Init."
+    },
+    "ability:ABILITY_SNOW_CLOAK:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Snow Cloak",
+      "symbol": "ABILITY_SNOW_CLOAK",
+      "field": "name",
+      "tr": "Schneemantel"
+    },
+    "ability:ABILITY_SNOW_CLOAK:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups evasion in hail or snow.",
+      "symbol": "ABILITY_SNOW_CLOAK",
+      "field": "description",
+      "tr": "Fluchtwert+ bei Hagel."
+    },
+    "ability:ABILITY_GLUTTONY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Gluttony",
+      "symbol": "ABILITY_GLUTTONY",
+      "field": "name",
+      "tr": "Völlerei"
+    },
+    "ability:ABILITY_GLUTTONY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Eats Berries at half HP.",
+      "symbol": "ABILITY_GLUTTONY",
+      "field": "description",
+      "tr": "Isst Beeren ab halben KP."
+    },
+    "ability:ABILITY_ANGER_POINT:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Anger Point",
+      "symbol": "ABILITY_ANGER_POINT",
+      "field": "name",
+      "tr": "Kurzschluss"
+    },
+    "ability:ABILITY_ANGER_POINT:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Maxes Attack when crit.",
+      "symbol": "ABILITY_ANGER_POINT",
+      "field": "description",
+      "tr": "Volltreffer max. Angriff."
+    },
+    "ability:ABILITY_UNBURDEN:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Unburden",
+      "symbol": "ABILITY_UNBURDEN",
+      "field": "name",
+      "tr": "Entlastung"
+    },
+    "ability:ABILITY_UNBURDEN:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Item loss boosts Speed.",
+      "symbol": "ABILITY_UNBURDEN",
+      "field": "description",
+      "tr": "Itemverlust hebt Init."
+    },
+    "ability:ABILITY_HEATPROOF:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Heatproof",
+      "symbol": "ABILITY_HEATPROOF",
+      "field": "name",
+      "tr": "Hitzeschutz"
+    },
+    "ability:ABILITY_HEATPROOF:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Halves Fire-type damage.",
+      "symbol": "ABILITY_HEATPROOF",
+      "field": "description",
+      "tr": "Halbiert Feuer-Schaden."
+    },
+    "ability:ABILITY_SIMPLE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Simple",
+      "symbol": "ABILITY_SIMPLE",
+      "field": "name",
+      "tr": "Wankelmut"
+    },
+    "ability:ABILITY_SIMPLE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Doubles stat changes.",
+      "symbol": "ABILITY_SIMPLE",
+      "field": "description",
+      "tr": "Verdoppelt Wertwechsel."
+    },
+    "ability:ABILITY_DRY_SKIN:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Dry Skin",
+      "symbol": "ABILITY_DRY_SKIN",
+      "field": "name",
+      "tr": "Trockenheit"
+    },
+    "ability:ABILITY_DRY_SKIN:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Heat hurts, Water restores.",
+      "symbol": "ABILITY_DRY_SKIN",
+      "field": "description",
+      "tr": "Hitze schadet, H2O heilt."
+    },
+    "ability:ABILITY_DOWNLOAD:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Download",
+      "symbol": "ABILITY_DOWNLOAD",
+      "field": "name",
+      "tr": "Download"
+    },
+    "ability:ABILITY_DOWNLOAD:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups offense based on foe.",
+      "symbol": "ABILITY_DOWNLOAD",
+      "field": "description",
+      "tr": "Stärkt Off. nach Gegner."
+    },
+    "ability:ABILITY_IRON_FIST:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Iron Fist",
+      "symbol": "ABILITY_IRON_FIST",
+      "field": "name",
+      "tr": "Eisenfaust"
+    },
+    "ability:ABILITY_IRON_FIST:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Powers up punching moves.",
+      "symbol": "ABILITY_IRON_FIST",
+      "field": "description",
+      "tr": "Stärkt Hieb-Attacken."
+    },
+    "ability:ABILITY_POISON_HEAL:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Poison Heal",
+      "symbol": "ABILITY_POISON_HEAL",
+      "field": "name",
+      "tr": "Aufheber"
+    },
+    "ability:ABILITY_POISON_HEAL:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Restores HP if poisoned.",
+      "symbol": "ABILITY_POISON_HEAL",
+      "field": "description",
+      "tr": "Heilt KP bei Vergiftung."
+    },
+    "ability:ABILITY_ADAPTABILITY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Adaptability",
+      "symbol": "ABILITY_ADAPTABILITY",
+      "field": "name",
+      "tr": "Anpassung"
+    },
+    "ability:ABILITY_ADAPTABILITY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Powers up same-type moves.",
+      "symbol": "ABILITY_ADAPTABILITY",
+      "field": "description",
+      "tr": "Stärkt Attacken eig. Typs."
+    },
+    "ability:ABILITY_SKILL_LINK:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Skill Link",
+      "symbol": "ABILITY_SKILL_LINK",
+      "field": "name",
+      "tr": "Wertelink"
+    },
+    "ability:ABILITY_SKILL_LINK:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Maxes multistrike hits.",
+      "symbol": "ABILITY_SKILL_LINK",
+      "field": "description",
+      "tr": "Serien treffen immer max."
+    },
+    "ability:ABILITY_HYDRATION:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Hydration",
+      "symbol": "ABILITY_HYDRATION",
+      "field": "name",
+      "tr": "Hydration"
+    },
+    "ability:ABILITY_HYDRATION:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Cures status in rain.",
+      "symbol": "ABILITY_HYDRATION",
+      "field": "description",
+      "tr": "Heilt Status bei Regen."
+    },
+    "ability:ABILITY_SOLAR_POWER:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Solar Power",
+      "symbol": "ABILITY_SOLAR_POWER",
+      "field": "name",
+      "tr": "Solarkraft"
+    },
+    "ability:ABILITY_SOLAR_POWER:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Sunlight boosts, but hurts.",
+      "symbol": "ABILITY_SOLAR_POWER",
+      "field": "description",
+      "tr": "Sonne stärkt, kostet KP."
+    },
+    "ability:ABILITY_QUICK_FEET:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Quick Feet",
+      "symbol": "ABILITY_QUICK_FEET",
+      "field": "name",
+      "tr": "Rasanz"
+    },
+    "ability:ABILITY_QUICK_FEET:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Boosts Speed if statused.",
+      "symbol": "ABILITY_QUICK_FEET",
+      "field": "description",
+      "tr": "Status hebt Initiative."
+    },
+    "ability:ABILITY_NORMALIZE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Normalize",
+      "symbol": "ABILITY_NORMALIZE",
+      "field": "name",
+      "tr": "Regulierung"
+    },
+    "ability:ABILITY_NORMALIZE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Moves become Normal-type.",
+      "symbol": "ABILITY_NORMALIZE",
+      "field": "description",
+      "tr": "Attacken werden Normal."
+    },
+    "ability:ABILITY_SNIPER:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Sniper",
+      "symbol": "ABILITY_SNIPER",
+      "field": "name",
+      "tr": "Superschütze"
+    },
+    "ability:ABILITY_SNIPER:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Powers up critical hits.",
+      "symbol": "ABILITY_SNIPER",
+      "field": "description",
+      "tr": "Stärkt eigene Volltreffer."
+    },
+    "ability:ABILITY_MAGIC_GUARD:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Magic Guard",
+      "symbol": "ABILITY_MAGIC_GUARD",
+      "field": "name",
+      "tr": "Magieschild"
+    },
+    "ability:ABILITY_MAGIC_GUARD:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Only damaged by attacks.",
+      "symbol": "ABILITY_MAGIC_GUARD",
+      "field": "description",
+      "tr": "Nur direkter Kampfschaden."
+    },
+    "ability:ABILITY_NO_GUARD:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "No Guard",
+      "symbol": "ABILITY_NO_GUARD",
+      "field": "name",
+      "tr": "Schildlos"
+    },
+    "ability:ABILITY_NO_GUARD:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ensures all attacks land.",
+      "symbol": "ABILITY_NO_GUARD",
+      "field": "description",
+      "tr": "Alle Treffer landen sicher."
+    },
+    "ability:ABILITY_STALL:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Stall",
+      "symbol": "ABILITY_STALL",
+      "field": "name",
+      "tr": "Zeitspiel"
+    },
+    "ability:ABILITY_STALL:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Always last to use moves.",
+      "symbol": "ABILITY_STALL",
+      "field": "description",
+      "tr": "Handelt immer als Letztes."
+    },
+    "ability:ABILITY_TECHNICIAN:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Technician",
+      "symbol": "ABILITY_TECHNICIAN",
+      "field": "name",
+      "tr": "Techniker"
+    },
+    "ability:ABILITY_TECHNICIAN:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Powers up weak moves.",
+      "symbol": "ABILITY_TECHNICIAN",
+      "field": "description",
+      "tr": "Stärkt schwache Attacken."
+    },
+    "ability:ABILITY_LEAF_GUARD:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Leaf Guard",
+      "symbol": "ABILITY_LEAF_GUARD",
+      "field": "name",
+      "tr": "Floraschild"
+    },
+    "ability:ABILITY_LEAF_GUARD:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Blocks status in sunlight.",
+      "symbol": "ABILITY_LEAF_GUARD",
+      "field": "description",
+      "tr": "Kein Status bei Sonne."
+    },
+    "ability:ABILITY_KLUTZ:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Klutz",
+      "symbol": "ABILITY_KLUTZ",
+      "field": "name",
+      "tr": "Tollpatsch"
+    },
+    "ability:ABILITY_KLUTZ:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Can't use held items.",
+      "symbol": "ABILITY_KLUTZ",
+      "field": "description",
+      "tr": "Kann Items nicht nutzen."
+    },
+    "ability:ABILITY_MOLD_BREAKER:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Mold Breaker",
+      "symbol": "ABILITY_MOLD_BREAKER",
+      "field": "name",
+      "tr": "Überbrückung"
+    },
+    "ability:ABILITY_MOLD_BREAKER:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Moves ignore Abilities.",
+      "symbol": "ABILITY_MOLD_BREAKER",
+      "field": "description",
+      "tr": "Ignoriert Fähigkeiten."
+    },
+    "ability:ABILITY_SUPER_LUCK:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Super Luck",
+      "symbol": "ABILITY_SUPER_LUCK",
+      "field": "name",
+      "tr": "Glückspilz"
+    },
+    "ability:ABILITY_SUPER_LUCK:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Raises critical-hit ratio.",
+      "symbol": "ABILITY_SUPER_LUCK",
+      "field": "description",
+      "tr": "Erhöht Volltrefferquote."
+    },
+    "ability:ABILITY_AFTERMATH:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Aftermath",
+      "symbol": "ABILITY_AFTERMATH",
+      "field": "name",
+      "tr": "Finalschlag"
+    },
+    "ability:ABILITY_AFTERMATH:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Fainting damages the foe.",
+      "symbol": "ABILITY_AFTERMATH",
+      "field": "description",
+      "tr": "K.O. schadet dem Angreifer."
+    },
+    "ability:ABILITY_ANTICIPATION:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Anticipation",
+      "symbol": "ABILITY_ANTICIPATION",
+      "field": "name",
+      "tr": "Vorahnung"
+    },
+    "ability:ABILITY_ANTICIPATION:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Senses dangerous moves.",
+      "symbol": "ABILITY_ANTICIPATION",
+      "field": "description",
+      "tr": "Spürt Gefahren-Attacken."
+    },
+    "ability:ABILITY_FOREWARN:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Forewarn",
+      "symbol": "ABILITY_FOREWARN",
+      "field": "name",
+      "tr": "Vorwarnung"
+    },
+    "ability:ABILITY_FOREWARN:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Determines a foe's move.",
+      "symbol": "ABILITY_FOREWARN",
+      "field": "description",
+      "tr": "Erkennt gegn. Attacke."
+    },
+    "ability:ABILITY_UNAWARE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Unaware",
+      "symbol": "ABILITY_UNAWARE",
+      "field": "name",
+      "tr": "Unkenntnis"
+    },
+    "ability:ABILITY_UNAWARE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ignores foes' stat changes.",
+      "symbol": "ABILITY_UNAWARE",
+      "field": "description",
+      "tr": "Ignoriert gegn. Wertänder."
+    },
+    "ability:ABILITY_TINTED_LENS:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Tinted Lens",
+      "symbol": "ABILITY_TINTED_LENS",
+      "field": "name",
+      "tr": "Aufwertung"
+    },
+    "ability:ABILITY_TINTED_LENS:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Ups “not very effective”.",
+      "symbol": "ABILITY_TINTED_LENS",
+      "field": "description",
+      "tr": "Stärkt schwache Treffer."
+    },
+    "ability:ABILITY_FILTER:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Filter",
+      "symbol": "ABILITY_FILTER",
+      "field": "name",
+      "tr": "Filter"
+    },
+    "ability:ABILITY_FILTER:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Weakens “supereffective”.",
+      "symbol": "ABILITY_FILTER",
+      "field": "description",
+      "tr": "Schwächt „sehr effektive“."
+    },
+    "ability:ABILITY_SLOW_START:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Slow Start",
+      "symbol": "ABILITY_SLOW_START",
+      "field": "name",
+      "tr": "Saumselig"
+    },
+    "ability:ABILITY_SLOW_START:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Takes 5 turns to get going.",
+      "symbol": "ABILITY_SLOW_START",
+      "field": "description",
+      "tr": "Braucht 5 Runden Anlauf."
+    },
+    "ability:ABILITY_SCRAPPY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Scrappy",
+      "symbol": "ABILITY_SCRAPPY",
+      "field": "name",
+      "tr": "Rauflust"
+    },
+    "ability:ABILITY_SCRAPPY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Normal & Fight. hit Ghosts.",
+      "symbol": "ABILITY_SCRAPPY",
+      "field": "description",
+      "tr": "Normal/Kampf trifft Geist."
+    },
+    "ability:ABILITY_STORM_DRAIN:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Storm Drain",
+      "symbol": "ABILITY_STORM_DRAIN",
+      "field": "name",
+      "tr": "Sturmsog"
+    },
+    "ability:ABILITY_STORM_DRAIN:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Draws Water to up Sp. Atk.",
+      "symbol": "ABILITY_STORM_DRAIN",
+      "field": "description",
+      "tr": "Zieht Wasser an, Sp.-Ang.+."
+    },
+    "ability:ABILITY_ICE_BODY:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Ice Body",
+      "symbol": "ABILITY_ICE_BODY",
+      "field": "name",
+      "tr": "Eishaut"
+    },
+    "ability:ABILITY_ICE_BODY:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "HP recovery in hail or snow.",
+      "symbol": "ABILITY_ICE_BODY",
+      "field": "description",
+      "tr": "Heilt KP bei Hagel/Schnee."
+    },
+    "ability:ABILITY_SOLID_ROCK:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Solid Rock",
+      "symbol": "ABILITY_SOLID_ROCK",
+      "field": "name",
+      "tr": "Felskern"
+    },
+    "ability:ABILITY_SOLID_ROCK:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Weakens “supereffective”.",
+      "symbol": "ABILITY_SOLID_ROCK",
+      "field": "description",
+      "tr": "Schwächt „sehr effektive“."
+    },
+    "ability:ABILITY_SNOW_WARNING:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Snow Warning",
+      "symbol": "ABILITY_SNOW_WARNING",
+      "field": "name",
+      "tr": "Hagelalarm"
+    },
+    "ability:ABILITY_SNOW_WARNING:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Summons hail in battle.",
+      "symbol": "ABILITY_SNOW_WARNING",
+      "field": "description",
+      "tr": "Ruft im Kampf Hagel herbei."
+    },
+    "ability:ABILITY_HONEY_GATHER:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Honey Gather",
+      "symbol": "ABILITY_HONEY_GATHER",
+      "field": "name",
+      "tr": "Honigmaul"
+    },
+    "ability:ABILITY_HONEY_GATHER:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "May gather Honey.",
+      "symbol": "ABILITY_HONEY_GATHER",
+      "field": "description",
+      "tr": "Sammelt evtl. Honig auf."
+    },
+    "ability:ABILITY_FRISK:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Frisk",
+      "symbol": "ABILITY_FRISK",
+      "field": "name",
+      "tr": "Schnüffler"
+    },
+    "ability:ABILITY_FRISK:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Checks a foe's held item.",
+      "symbol": "ABILITY_FRISK",
+      "field": "description",
+      "tr": "Prüft Item des Gegners."
+    },
+    "ability:ABILITY_RECKLESS:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Reckless",
+      "symbol": "ABILITY_RECKLESS",
+      "field": "name",
+      "tr": "Achtlos"
+    },
+    "ability:ABILITY_RECKLESS:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Powers up recoil moves.",
+      "symbol": "ABILITY_RECKLESS",
+      "field": "description",
+      "tr": "Stärkt Rückstoß-Attacken."
+    },
+    "ability:ABILITY_MULTITYPE:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Multitype",
+      "symbol": "ABILITY_MULTITYPE",
+      "field": "name",
+      "tr": "Variabilität"
+    },
+    "ability:ABILITY_MULTITYPE:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Matches Plate or Z-Crystal.",
+      "symbol": "ABILITY_MULTITYPE",
+      "field": "description",
+      "tr": "Typ je nach Tafel/Kristall."
+    },
+    "ability:ABILITY_FLOWER_GIFT:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Flower Gift",
+      "symbol": "ABILITY_FLOWER_GIFT",
+      "field": "name",
+      "tr": "Pflanzengabe"
+    },
+    "ability:ABILITY_FLOWER_GIFT:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Sun ups allies' Atk & Sp.Def.",
+      "symbol": "ABILITY_FLOWER_GIFT",
+      "field": "description",
+      "tr": "Sonne stärkt das Team."
+    },
+    "ability:ABILITY_BAD_DREAMS:name": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_name",
+      "en": "Bad Dreams",
+      "symbol": "ABILITY_BAD_DREAMS",
+      "field": "name",
+      "tr": "Alptraum"
+    },
+    "ability:ABILITY_BAD_DREAMS:description": {
+      "file": "src/data/abilities.h",
+      "kind": "c_field",
+      "container": "ability_desc",
+      "en": "Damages sleeping foes.",
+      "symbol": "ABILITY_BAD_DREAMS",
+      "field": "description",
+      "tr": "Schadet Schlafenden."
+    }
+  }
+}
