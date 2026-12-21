@@ -1,6 +1,6 @@
 # Progression and Battle Rules, Version 1
 
-The beta-3.1.0 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
+The beta-3.1.1 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
 The [trainer data](../content/rules/trainers.json) records the current values under
 `m5`. The top-level interpolation anchors and two-level step belong to the frozen
 M2a–M4 profiles.
@@ -60,6 +60,8 @@ Marts at `T >= 21` (four badges without seals) on every difficulty. The Follower
 switch hides the lead Pokémon while leaving story companions and normal
 indoor restrictions intact.
 
+Your home starter joins at Lv. 5. A guest starter uses `min(30, max(5, base T − 20))` on all four difficulties. Guest starters arrive unevolved. For example, a Lv. 30 Turtwig can evolve on its next two level gains.
+
 ## Mythical encounters in M18.6
 
 The [seven wild quests](player-guide.md#mythical-quests) scale with your career. Start with the Normal target including qualifications, add the bonus, clamp to the tier, then apply the difficulty modifier once (Story −3, Normal 0, Hard +4, Expert +8). The final level cannot exceed 100.
@@ -90,7 +92,7 @@ The [M5 generator](../tools/gba_gen_m5.py) applies roster changes to a copy of
 the regional data. Mars and Jupiter keep one signature ace each. Silver and
 Lake Verity Barry evolve their counterstarters at the scaled battle level.
 Gym aces retain their signature moves. Boss move checks ensure each party
-member can attack.
+member can attack. From eight badges, League opponents keep the moves and held items assigned to the scaled species. In the Blue and Wallace title defense, Cynthia and Red also change tactics.
 
 | Role | Ace level before support offsets |
 | --- | --- |
@@ -124,13 +126,15 @@ Leaders can train a team for the Stadium through repeat battles.
 
 ### Johto Wings
 
-The HeartGold encounter order gives Ho-Oh a Lv. 45 floor and Lugia a Lv. 70 floor. Neither encounter requires catching the other.
+Ho-Oh and Lugia both have a Lv. 45 floor. Neither encounter requires catching the other.
 
 After Goldenrod Radio Tower, the Ecruteak sage gives the Rainbow Wing.
 Ho-Oh on Tin Tower's roof uses `min(80, max(45, T+6))`. The sage also gives
 the Silver Wing once the player has won the Indigo League. Lugia in the Whirl
-Islands uses `min(85, max(70, T+6))`. The Wings are permanent event flags.
+Islands uses `min(70, max(45, base T + 5))`. The Wings are permanent event flags.
 The chamber checks the Silver Wing directly, including on earlier saves.
+
+In Kanto, Mewtwo uses `min(70, max(52, base T + 6))`. The 16-badge gate makes Lv. 53 the earliest encounter without seals. Both Mewtwo and Lugia ignore difficulty modifiers, including on retries.
 
 ## Battle EXP
 

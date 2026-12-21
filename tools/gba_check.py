@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -109,13 +110,31 @@ def check_markdown_files(root: Path, md_files: list[Path]) -> tuple[int, int]:
     return len(md_files), checked_links
 
 
+def removed_release_patch(name: str) -> bool:
+    """During an unstaged cutover, verify the retired index blob and its replacement."""
+    match = re.fullmatch(r"docs/patches/pokemon-horizon-world-champion-(beta-\d+\.\d+\.\d+)\.hzmp", name)
+    path = ROOT / name
+    if not match or path.exists() or path.is_symlink():
+        return False
+    archive = ROOT / f"config/release-{match[1]}.json"
+    current = ROOT / gba_release.HOSTED_PATCH
+    if not archive.is_file() or not current.is_file() or current.is_symlink():
+        return False
+    old = gba_release.read_json(archive)["patch"]
+    new = gba_release.read_json(gba_release.MANIFEST_PATH)["patch"]
+    indexed = subprocess.check_output(["git", "show", ":" + name], cwd=ROOT)
+    return (path.name == old["filename"] and hashlib.sha256(indexed).hexdigest() == old["sha256"]
+            and current.name == new["filename"] and gba_release.file_sha256(current) == new["sha256"])
+
+
 def check_tracked_hygiene() -> int:
     raw = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
     tracked = [x.decode("utf-8") for x in raw.split(b"\0") if x]
     bad = [
         f
         for f in tracked
-        if f.startswith(".local/") or (f.lower().endswith(FORBIDDEN_SUFFIXES) and f not in ALLOWED_PUBLIC_PATCHES)
+        if f.startswith(".local/") or (f.lower().endswith(FORBIDDEN_SUFFIXES)
+                                       and f not in ALLOWED_PUBLIC_PATCHES and not removed_release_patch(f))
     ]
     if bad:
         raise SystemExit("Forbidden private/binary files tracked in git:\n  " + "\n  ".join(bad))

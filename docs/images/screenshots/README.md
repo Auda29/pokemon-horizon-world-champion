@@ -3,18 +3,36 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## beta-3.1.1 showcase
+
+On 21 December 2026, twelve unedited frames came from clean build
+`d8d939cea32f4d4cbcc92f4725593e94` of the [Public Beta](../../../config/release-beta-3.1.1.json).
+The ROM SHA-256 was `3ac530669a3d50de77c68442f26371ddcd4dcf9ebfd50b09d7558e0ae58a9d2e`.
+Emulator fixtures supplied positions, story progress and representative parties.
+The game rendered each scene. Capture paths below are relative to the private verification directory.
+
+| Screenshot | Original capture | PNG SHA-256 |
+| --- | --- | --- |
+| [01 world map](01-world-map.png) | `checks/final-183/world-map.png` | `3d4f4d3bf24f00f75228091ecc28a34e91a3691b45d4cb492a4bb19512e25df5` |
+| [03 world stadium battle](03-world-stadium-battle.png) | `checks/final-gallery/red-intro165.png` | `3dcdd3c334898fb7a5db70266b5eeeeeb735c4d34a4641378e4d3204e9bbbfdd` |
+| [11 sinnoh spear pillar](11-sinnoh-spear-pillar.png) | `checks/final-gallery/rift-center.png` | `b0b4b3c7e7ae78fc7067787b5b7350418baa6f6841d38ee5ddfac0dc6e55f7a2` |
+| [12 sinnoh distortion world](12-sinnoh-distortion-world.png) | `checks/final-art_options/d-cyrus.png` | `c489476f7e89bb9a8c95838d0f043f31bb09f2724ecf5c26eff600fa5e08a8eb` |
+| [13 trainer card 32 badges](13-trainer-card-32-badges.png) | `checks/final-183/trainer-card.png` | `1744fc82b13fa0ae7375f41f0fdf2f93d2e667ca17f27aebdf6beffec99358da` |
+| [14 night snowpoint](14-night-snowpoint.png) | `checks/final-art_options/snow-16-9.png` | `bdfad34ca5f4cc9921036d818df6b12ff38b0b5b5ec09cfbfade0c6810e5d0ef` |
+| [18 sinnoh lake verity](18-sinnoh-lake-verity.png) | `checks/final-164-guests/lake-verity.png` | `1550d74cf3fbe756445601a637deaf3c139dde231fa714f420fe7d07daba5aa8` |
+| [27 world coronation professors](27-world-coronation-professors.png) | `checks/final-art_options/hall7.png` | `fd9ea3a3d86a4c3ba30ec635ce781d15b7e5dd855f50001cdcd6b3e0ca6917a1` |
+| [28 grand final red aside](28-grand-final-red-aside.png) | `checks/final-167-championship/REDRespect.png` | `17aee95ac8e728fb701c6c30ecec061f66202bcf571cc15f9e5c5ac514df320c` |
+| [33 career options difficulty](33-career-options-difficulty.png) | `checks/final-183/options-normal.png` | `233e1c509b9f0ddff4bf2bf06e06be70cf45c484684d2e47a9d135e3b0a2e86d` |
+| [34 grand final sunset battle](34-grand-final-sunset-battle.png) | `checks/final-gallery/red-sunset.png` | `0759067f865fc0d2ab3e5734b2bd9aa5777e241c915be19d714c029cc25449fa` |
+| [37 newmoon island darkrai](37-newmoon-island-darkrai.png) | `checks/final-186/Darkrai.png` | `00533e5ab5ff9cb4ab66824a20fe59d2019a0f0d418d44525aa01ea944b8b13e` |
+
 ## beta-3.1.0 showcase
 
-These four frames from 20 December 2026 replace the v1.0.0 map and card
-and the beta-3.0.0 scenes at Flower Paradise and Newmoon Island. The M18.3
-and M18.6 checks capture the full game screen with no overlays.
+Flower Paradise remains from the four frames from 20 December 2026. The map, card and Newmoon Island frames appear in the newer set above.
 
 | Screenshot | Scene |
 | --- | --- |
-| [01 · World Map](01-world-map.png) | All four regions, the open Stadium route, three seals and the START help prompt. |
-| [13 · Trainer Card](13-trainer-card-32-badges.png) | Expert with 32 badges, three seals, target level 86 and Exp. Share on. |
 | [36 · Flower Paradise](36-flower-paradise-shaymin.png) | Shaymin on the round stone clearing with an open path through the flowers beyond Route 224. |
-| [37 · Newmoon Island](37-newmoon-island-darkrai.png) | The trainer stands one tile farther west, leaving a clear tile before Darkrai beside the forest lake. The map and sprites are unchanged from beta-3.0.0. |
 
 ## beta-3.0.0 showcase
 
@@ -23,8 +41,6 @@ Captured on 18 December 2026 from the [Public Beta candidate](../../../config/re
 | Screenshot | Scene |
 | --- | --- |
 | [29 · Distortion World](29-battle-distortion-world.png) | Lucario faces Giratina against the new indigo and cyan rift. This frame replaces the M16.8 capture. |
-| [33 · Career Options](33-career-options-difficulty.png) | START → OPTION → SELECT. The screen shows one difficulty at a time. Cycle through Story, Normal, Hard and Expert with Left and Right. |
-| [34 · Grand Final](34-grand-final-sunset-battle.png) | Typhlosion faces Red’s Snorlax in the gold and navy World Stadium. |
 | [35 · Hall of Origin](35-hall-of-origin-arceus.png) | Arceus on the sky altar above Spear Pillar. |
 
 ## alpha-2.0.0 showcase
@@ -36,8 +52,6 @@ and do not specify encounter rates or minimum levels.
 
 | Screenshot | Scene |
 | --- | --- |
-| [Coronation](27-world-coronation-professors.png) | Professors Oak, Elm, Birch and Rowan gather beside the podium. |
-| [Grand Final](28-grand-final-red-aside.png) | Red nods and steps away from the open door. |
 | [Route 217](30-battle-route217-snow.png) | Infernape faces Snover on the snowy route. |
 | [Maniac Tunnel](31-steelix-cave-follower.png) | Steelix follows the trainer underground with a 64 × 64 sprite. |
 | [Floaroma Town](32-floaroma-berry-plot.png) | A ripe Oran Berry tree beside the flower shop after watering and an RTC advance. |
@@ -71,18 +85,15 @@ controller playthroughs and guest visits. [Release manifest](../../../config/rel
 | [Oak and Pikachu](15-oak-pikachu.png) | Professor Oak’s New Game introduction. |
 | [Silver in Pallet Town](16-kanto-silver.png) | Silver appears at the Kanto starter ceremony. |
 | [Elm’s errand](17-johto-elm.png) | Elm gives the player the Mystery Egg errand. |
-| [Lake Verity](18-sinnoh-lake-verity.png) | The starter selection menu opens beside Rowan’s briefcase. |
 
 ## v1.0.0 world and late-game scenes
 
 Captured on 9 December 2026. The capture used emulator checkpoints to reach
-late-game scenes. Snowpoint runs with the emulated RTC at **21:00 UTC** and snow
-weather active. [Historical release manifest](../../../config/release-v1.0.0.json)
+late-game scenes. [Historical release manifest](../../../config/release-v1.0.0.json)
 
 | Screenshot | Scene and capture details |
 | --- | --- |
 | [02 · World Stadium Plaza](02-world-stadium-plaza.png) | Island plaza entry banner, Champion Monument and the charter ship at the south pier. |
-| [03 · World Stadium Grand Final](03-world-stadium-battle.png) | Opening battle text and portrait for Champion Red, with both party rows on screen. |
 | [04 · Goldenrod City](04-johto-goldenrod.png) | Heart & Soul native GBA streets with the marble Goldenrod City banner. |
 | [05 · Ecruteak City](05-johto-ecruteak.png) | Teak buildings and autumn foliage around a paved plaza. |
 | [06 · Saffron City](06-kanto-saffron.png) | FireRed city streets and the marble Saffron City banner. |
@@ -90,9 +101,6 @@ weather active. [Historical release manifest](../../../config/release-v1.0.0.jso
 | [08 · Slateport City](08-hoenn-slateport.png) | Emerald’s harbor city with the marble Slateport banner. |
 | [09 · Jubilife City](09-sinnoh-jubilife.png) | Morti and Jaizu-style native GBA plaza with the marble Jubilife banner. |
 | [10 · Valley Windworks](10-sinnoh-windworks.png) | A single phase of the live eight-phase turbine rotor animation. |
-| [11 · Spear Pillar](11-sinnoh-spear-pillar.png) | Giratina and Cynthia at Spear Pillar, with the in-game dialogue about the rift into the Distortion World. |
-| [12 · Distortion World](12-sinnoh-distortion-world.png) | B7F, with a gravity node and a floating platform above the star field. |
-| [14 · Snowpoint City at Night](14-night-snowpoint.png) | Night-time palette, falling snow and the Snowpoint City banner at 21:00 UTC. |
 
 See the [full gallery in English](https://auda29.github.io/pokemon-horizon-world-champion/#regions)
 or [auf Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/de.html#regions).

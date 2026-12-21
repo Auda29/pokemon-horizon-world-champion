@@ -1,8 +1,8 @@
 # Development milestones
 
-> **[beta-3.1.0 Public Beta candidate](gba-beta-3-1-0-release-evidence.md) · 2026-12-21.** The linked ROM uses 23,080,812 bytes. SaveBlock1 retains 1,728 bytes of headroom. The bilingual offline patcher and the website share the game's Continue rules.
+> **[beta-3.1.1 Public Beta candidate](gba-beta-3-1-1-release-evidence.md) · 2026-12-21.** The linked ROM uses 23,141,816 bytes. SaveBlock1 retains 1,728 bytes of headroom. The bilingual offline patcher and the website share the game's Continue rules.
 >
-> The [regional soundtrack](player-guide.md#regional-music) now covers 217 Johto maps with 63 tracks and 417 Sinnoh maps with 105 tracks. First-clear Gyms scale more smoothly at 20–24 badges. Birth Island previews the difficulty-adjusted encounter level.
+> Guest starters and two early Legendary encounters follow base progress. Title defenses vary the final battles. The [regional soundtrack](player-guide.md#regional-music) keeps all 168 tracks and reduces simultaneous attacks in busy passages.
 
 > **Historical release candidate · 2026-12-18.** The [verification record](gba-beta-3-0-0-release-evidence.md) describes the candidate while it was awaiting publication approval.
 >

@@ -1,4 +1,6 @@
 from pathlib import Path
+import hashlib
+import json
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -42,3 +44,30 @@ class MarkdownLinkTests(unittest.TestCase):
             active.write_text(citation.replace("https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.0.0/docs/", ""))
             with self.assertRaisesRegex(SystemExit, "missing link target"):
                 gba_check.check_markdown_files(root, [active])
+
+
+class ReleasePatchTests(unittest.TestCase):
+    def test_only_a_deleted_pinned_bundle_with_verified_replacement_is_retired(self):
+        old = "docs/patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp"
+        with tempfile.TemporaryDirectory() as work, patch.object(gba_check, "ROOT", Path(work)):
+            root = Path(work)
+            (root / "config").mkdir()
+            (root / "docs/patches").mkdir(parents=True)
+            current = root / gba_check.gba_release.HOSTED_PATCH
+            manifest = root / "config/release-beta-3.1.1.json"
+            for version, path, data in (("3.1.0", root / old, b"old"), ("3.1.1", current, b"new")):
+                pin = {"filename": path.name, "sha256": hashlib.sha256(data).hexdigest()}
+                (root / f"config/release-beta-{version}.json").write_text(json.dumps({"patch": pin}))
+            with patch.object(gba_check.gba_release, "MANIFEST_PATH", manifest), \
+                    patch.object(gba_check.subprocess, "check_output", return_value=b"old") as git:
+                self.assertFalse(gba_check.removed_release_patch(old))
+                current.write_bytes(b"new")
+                self.assertTrue(gba_check.removed_release_patch(old))
+                git.return_value = b"changed index"
+                self.assertFalse(gba_check.removed_release_patch(old))
+                git.return_value = b"old"
+                current.write_bytes(b"wrong patch")
+                self.assertFalse(gba_check.removed_release_patch(old))
+                current.write_bytes(b"new")
+                (root / old).write_bytes(b"old")
+                self.assertFalse(gba_check.removed_release_patch(old))

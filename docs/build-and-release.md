@@ -1,6 +1,6 @@
-# Build and release beta-3.1.0
+# Build and release beta-3.1.1
 
-The **beta-3.1.0 Public Beta** includes [168 regional tracks](player-guide.md#regional-music) and stricter Continue checks. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Compare your results with the [technical verification (late-game spoilers)](gba-beta-3-1-0-release-evidence.md).
+The **beta-3.1.1 Public Beta** includes [168 regional tracks](player-guide.md#regional-music) and warnings when the inspector recovers an older save. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Compare your results with the [technical verification (late-game spoilers)](gba-beta-3-1-1-release-evidence.md).
 
 Only pushes of `v[0-9]*` tags trigger automatic release runs. The manual
 workflow for alpha and beta releases defaults to a dry run.
@@ -24,24 +24,24 @@ The expected compiler line is `arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 2023100
 ```sh
 python3 tools/gba_release.py fetch-donors
 make release-repro
-(cd dist/beta-3.1.0 && sha256sum -c SHA256SUMS.txt)
+(cd dist/beta-3.1.1 && sha256sum -c SHA256SUMS.txt)
 python3 -B -S tools/gba_release.py verify-manifest \
-  --rom dist/beta-3.1.0/pokemon-horizon-world-champion-beta-3.1.0.gba
+  --rom dist/beta-3.1.1/pokemon-horizon-world-champion-beta-3.1.1.gba
 ```
 
 `fetch-donors` fetches the exact engine and five donor revisions into ignored `.local/` checkouts when missing and verifies existing checkouts. Add `--check-only` for a read-only check. If a checkout has local edits or a different HEAD, save your work and use a clean checkout at the lockfile revision.
 
 `make release-repro` builds twice from independent clean source trees and compares the ROM and ELF byte for byte. `make release` performs one clean build with the same release checks. Add `--work-root PATH` to the direct `gba_release.py build` command to retain both audited build bundles and their ELF files. Use `--out-dir PATH` to change the package destination.
 
-The local build package contains the ROM, `SHA256SUMS.txt` and `release-receipt.json`. The release manifest pins the following SHA-256 values. [beta-3.1.0 release manifest](../config/release-beta-3.1.0.json)
+The local build package contains the ROM, `SHA256SUMS.txt` and `release-receipt.json`. The release manifest pins the following SHA-256 values. [beta-3.1.1 release manifest](../config/release-beta-3.1.1.json)
 
 | Artifact | SHA-256 |
 | --- | --- |
-| ROM | `2e8c965a72841bf952c024942f3f85c884e196ae3f7bdd1e0f062311097942d1` |
-| ELF | `4587a40e1549d603f8457d5c333901023b1ed0cb7d4ecf9600de9b7558f976e4` |
-| HZMP1 (9,775,330 bytes) | `13b51f94538730ff37327e6e66db32804b22cee2773fa357c03e7a91598cf171` |
+| ROM | `3ac530669a3d50de77c68442f26371ddcd4dcf9ebfd50b09d7558e0ae58a9d2e` |
+| ELF | `c39f5de4ba2b75bddb391b08a3157ce5d8fcf339e7be60114318efc1a4f1dc9c` |
+| HZMP1 (9,801,183 bytes) | `a10238b33480e207e977092d3112fb090338918064b946a7419c0dfe8668fcb4` |
 
-The linked ROM occupies 23,080,812 bytes. Padding brings the playable file to
+The linked ROM occupies 23,141,816 bytes. Padding brings the playable file to
 33,554,432 bytes. SaveBlock1 retains 1,728 bytes after HZSV v3.
 
 ## Build offline with Docker
@@ -58,8 +58,8 @@ python3 tools/gba_release.py fetch-donors
 docker build --platform linux/amd64 -t horizon-release:v1.1.0 - < docker/Dockerfile.release
 docker image inspect --format '{{.Id}}' horizon-release:v1.1.0
 # Compare the local image ID with docker_image.id in the release manifest.
-mkdir -p .local/artifacts/beta_3_1_0/release
-build_root=$(mktemp -d "$PWD/.local/artifacts/beta_3_1_0/release/docker.XXXXXX")
+mkdir -p .local/artifacts/beta_3_1_1/release
+build_root=$(mktemp -d "$PWD/.local/artifacts/beta_3_1_1/release/docker.XXXXXX")
 docker run --rm --pull=never --platform linux/amd64 --network=none \
   --user "$(id -u):$(id -g)" \
   --mount "type=bind,source=$PWD,target=/workspace,readonly" \
@@ -86,9 +86,9 @@ After building the verified target, generate and test a patch locally:
 python3 -B -S tools/gba_release.py patch --base-rom emerald-us-rev0.gba
 python3 -B -S tools/gba_release.py apply \
   --base-rom emerald-us-rev0.gba \
-  --patch dist/beta-3.1.0/pokemon-horizon-world-champion-beta-3.1.0.bps \
-  --out dist/beta-3.1.0/patched.gba
-sha256sum dist/beta-3.1.0/patched.gba
+  --patch dist/beta-3.1.1/pokemon-horizon-world-champion-beta-3.1.1.bps \
+  --out dist/beta-3.1.1/patched.gba
+sha256sum dist/beta-3.1.1/patched.gba
 ```
 
 The patch command verifies its reconstruction against the target SHA-256 and tests that a one-bit change in the base is rejected. The apply command verifies the resulting ROM against the release manifest. Both commands also work with explicit file paths. `--allow-custom-base` is a test-only mode that labels the output non-official and permits synthetic fixtures.
@@ -102,11 +102,11 @@ The BPS file can also be applied with a compatible local patcher such as Floatin
 Supply your US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
 
 - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html),
-  choose **Build my GBA game**, then **Download verified .gba**. It fetches and verifies the official beta-3.1.0 HZMP1 bundle.
-- The [beta-3.1.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.1.0/horizon-patcher.html)
+  choose **Build my GBA game**, then **Download verified .gba**. It fetches and verifies the official beta-3.1.1 HZMP1 bundle.
+- The [beta-3.1.1 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.1.1/horizon-patcher.html)
   embeds the patch. Choose **Build my GBA game**, then **Download verified .gba**.
 - The [standalone template](../patcher/horizon-patcher.html) in the checkout and tools
-  archives uses the same bilingual controls. Select the [separate patch](patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp).
+  archives uses the same bilingual controls. Select the [separate patch](patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp).
 
 Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. The [patcher guide](multirom-patcher.md) lists the cartridge pins, patch size and checksum.
@@ -119,22 +119,21 @@ In earlier test reports, `$EVIDENCE_DIR` stands for the private directory that h
 
 Run the same packaging commands used by release CI. These commands create local
 downloads for inspection. Both commands require the exact tag pinned by the
-manifest, patch, input configuration and release notes. A stable tag such as
-`v3.1.0` or `v3.0.0` fails against this beta kit.
+manifest, patch, input configuration and release notes. Both the stable tag `v3.1.1` and the previous beta tag `beta-3.1.0` fail against this kit.
 
 ```sh
-python3 -B -S tools/release_ci.py prepare --tag beta-3.1.0
-python3 -B -S tools/release_ci.py package --tag beta-3.1.0 --out-dir dist/beta-3.1.0-kit
-(cd dist/beta-3.1.0-kit && sha256sum -c SHA256SUMS.txt)
+python3 -B -S tools/release_ci.py prepare --tag beta-3.1.1
+python3 -B -S tools/release_ci.py package --tag beta-3.1.1 --out-dir dist/beta-3.1.1-kit
+(cd dist/beta-3.1.1-kit && sha256sum -c SHA256SUMS.txt)
 ```
 
 The ZIP and TAR.GZ archives contain the offline patcher, official HZMP1 bundle,
 Python tools, guides, release manifests, `LICENSE` and `CREDITS.md`. The patch bundle and standalone
 patcher are also available as separate files in the kit. The other four assets
-are `multirom-inputs.json`, `release-beta-3.1.0.json`, `RELEASE_NOTES.md` and
+are `multirom-inputs.json`, `release-beta-3.1.1.json`, `RELEASE_NOTES.md` and
 `SHA256SUMS.txt`. Verify all seven listed hashes before distribution.
 
-Both archives include the same `verification-summary.json`. Its `source_sha` identifies the package checkout and is null outside Git. The `native_checks` section names the game source revision used for the private measurements. Before packaging a release, update the [recorded native checks (spoilers)](gba-beta-3-1-0-release-evidence.md#recorded-native-checks) from the verified ROM, ELF and patch. The packager checks those hashes against the manifest and verifies that static IWRAM, maximum sampled stack depth and minimum untouched margin fit below the initial stack pointer. A margin below the recorded guard fails packaging. The public job cannot repeat a private cartridge test.
+Both archives include the same `verification-summary.json`. Its `source_sha` identifies the package checkout and is null outside Git. The `native_checks` section names the game source revision used for the private measurements. Before packaging a release, update the [recorded native checks (spoilers)](gba-beta-3-1-1-release-evidence.md#recorded-native-checks) from the verified ROM, ELF and patch. The packager checks those hashes against the manifest and verifies that static IWRAM, maximum sampled stack depth and minimum untouched margin fit below the initial stack pointer. A margin below the recorded guard fails packaging. The public job cannot repeat a private cartridge test.
 
 CI passes `--test-log` with the successful unittest log. Only the total, passed and skipped counts go into `public_tests`. A local package without a log records null. No test names, logs or private build paths are included in the summary.
 
@@ -153,7 +152,7 @@ immediately before publication.
 
 If a pre-publication check fails, the workflow stops before sending the publish request. If the request or the final response check fails, the release may already be public. Check the release by its original ID, the tag and all eight assets before retrying.
 
-## Continue and stack checks for beta-3.1.0
+## Continue and stack checks for beta-3.1.1
 
 Run `python3 tools/gba_m182_verify.py --bundle PATH` against an audited M5
 build directory containing its receipt, ROM and ELF. The verifier needs a host
@@ -163,7 +162,7 @@ checksummed battery fixtures. If map geometry, warp events or scripted layouts c
 review the output of `--write-tables` and rerun without that flag.
 
 Each measured path must leave at least 1,024 bytes between static IWRAM and
-the system stack. The published build left at least 1,440 bytes across 23 probes. The verifier samples the stack pointer after each instruction
+the system stack. The static ceiling is 28,224 bytes, reserving 4,096 bytes below the initial stack pointer at offset 32,320. The candidate left at least 1,440 bytes across 23 probes. The verifier samples the stack pointer after each instruction
 and checks a byte pattern installed at boot. It measures selected controller
 sequences, including staged late-game battles and saves. Each phase also
 checks the lowest observed IRQ and supervisor stack pointers against their
@@ -185,7 +184,7 @@ client hidden. Its initial copy now uses the size of the two commands
 
 Keep ROMs, local patches, saves, donor checkouts and extracted third-party
 assets out of Git and public CI. Store private inputs and build outputs in ignored directories.
-The beta-3.1.0 [HZMP1 stream](multirom-patcher.md#hzmp1-wire-format) uses
+The beta-3.1.1 [HZMP1 stream](multirom-patcher.md#hzmp1-wire-format) uses
 zlib compression without XOR obfuscation. `SourceCopy` references donor data
 and `TargetCopy` repeats reconstructed output. `TargetInsert` stores literal
 bytes, including compiled changes and adapted third-party content. The
@@ -201,4 +200,4 @@ make check
 make release-check
 ```
 
-[Credits](../CREDITS.md) · [Changelog](../CHANGELOG.md) · [beta-3.1.0 release verification (late-game spoilers)](gba-beta-3-1-0-release-evidence.md)
+[Credits](../CREDITS.md) · [Changelog](../CHANGELOG.md) · [beta-3.1.1 release verification (late-game spoilers)](gba-beta-3-1-1-release-evidence.md)

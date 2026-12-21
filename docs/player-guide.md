@@ -1,12 +1,12 @@
 # Player guide
 
-Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.1.0 Public Beta** spans 1,358 maps and 32 Gyms. The game is in English. Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
+Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.1.1 Public Beta** spans 1,358 maps and 32 Gyms. The game is in English. Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
 
 Select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
 
 - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html),
   choose **Build my GBA game**, then **Download verified .gba** (32 MiB).
-- In the [beta-3.1.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.1.0/horizon-patcher.html),
+- In the [beta-3.1.1 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.1.1/horizon-patcher.html),
   the patch is included. Choose **Build my GBA game**, then **Download verified .gba**.
 
 [File requirements and troubleshooting](multirom-patcher.md)
@@ -17,11 +17,11 @@ Open the `.gba` in standalone mGBA (tested) and choose **New Game** for a fresh 
 
 In mGBA, let the emulator detect the save hardware and use the host's local clock for day and night. VBA-M is another option with GBA RTC and Flash size overrides. If your emulator or flashcart needs manual settings, choose **Flash 128 KiB (1 Mbit)** and enable RTC. Use the in-game Save command for portable progress.
 
-Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 or beta-3.0.0. Close the emulator and back up your .sav or .srm.
+Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0 or beta-3.1.0. Close the emulator and back up your .sav or .srm.
 
 Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. It checks your 128 KiB save locally and accepts an optional 16-byte RTC footer.
-Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.1.0.sav`.
+Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.1.1.sav`.
 Keep your backup separate. If the inspector warns about a damaged newer slot,
 compare the older progress with your backup before saving in-game. The download preserves both slots.
 
@@ -39,6 +39,8 @@ Both starts lead to the same four-region career.
 
 - **Johto.** Start upstairs in New Bark Town. Visit Professor Elm to choose Chikorita, Cyndaquil, or Totodile and begin the Mystery Egg errand. Falkner in Violet City is your first Gym challenge.
 - **Kanto.** Start upstairs in the third house in Pallet Town. Visit Professor Oak to choose Bulbasaur, Charmander, or Squirtle and get your Pokédex. Brock in Pewter City is your first Gym challenge.
+
+Your home starter joins at Lv. 5. In another region, your starter joins 20 levels below your base career target, with a minimum of Lv. 5 and a maximum of Lv. 30. Changing difficulty leaves that level alone.
 
 ## Regional music
 
@@ -61,7 +63,7 @@ Distortion World each have a separate theme.
 
 After starting or continuing a game, open **START → OPTION** and press
 **SELECT** for Career. Use Up and Down to pick a row and Left and Right to
-change it. Press SELECT again for system settings or B to leave. Changes
+change it. Press SELECT again for system settings. Choose DONE or press B to leave. Changes
 take effect immediately. Save in-game to keep them.
 
 - **Difficulty** changes the target level (T) used for trainer battles and battle experience. Regional Poké Marts and Day Care always use the base career T. Story lowers T by 3 with a minimum of 5. Normal uses the base target. Hard adds 4 and Expert adds 8. Expert opponents also choose moves more carefully. Stadium teams range from 77–87, 80–90, 84–94 and 88–98 respectively.
@@ -136,7 +138,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Completing the Pokédex
 
-**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [Pokédex audit (spoilers)](gba-beta-3-1-0-release-evidence.md#single-save-completion) checks all 81 starter combinations with both Dojo choices.
+**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [Pokédex audit (spoilers)](gba-beta-3-1-1-release-evidence.md#single-save-completion) checks all 81 starter combinations with both Dojo choices.
 
 - Talk to Bill and Bebe about Eevee, and leave room for the Riolu and Togepi Eggs. Revisit the labs later to adopt the other starters.
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
@@ -208,13 +210,13 @@ The three imports account for 492 visible and 386 hidden items. With Hoenn, ther
 
 Your badges and qualifications set your base target level T for these encounters. Add the tier bonus, raise to the encounter minimum if needed, then apply the cap. Special encounters use T up to 65, with floors such as 20 for Rotom and 25 for Lapras. Birds, Beasts, lake guardians, the Regis, Latias, Latios and Cresselia use T + 3 up to 82. The Regis and roaming Lati start at 40, the others at 50.
 
-Ho-Oh uses T + 6 with a minimum of 45 and a maximum of 80. Giratina starts at 47. Lugia, the Hoenn weather trio, Dialga, Palkia, Regigigas and Heatran start at 70. Giratina and the Lv. 70 group use T + 6. On Normal, T reaches 78, so the highest encounter level is 84. On Hard and Expert the Lv. 85 cap applies. Mewtwo uses T + 10, minimum 70 and maximum 88.
+Ho-Oh uses T + 6 with a minimum of 45 and a maximum of 80. Giratina starts at 47. The Hoenn weather trio, Dialga, Palkia, Regigigas and Heatran start at 70. Giratina and the Lv. 70 group use T + 6. On Normal, T reaches 78, so the highest encounter level is 84. On Hard and Expert the Lv. 85 cap applies. Lugia and Mewtwo use your base target on every difficulty. Lugia adds 5 levels and appears at Lv. 45–70. Mewtwo adds 6 and appears at Lv. 53–70 once you have 16 badges.
 
 Only a catch retires a Legendary. After a KO, escape or Teleport, leave the encounter map and re-enter it. Story events may still advance and clear a road. Some older saves already recorded cleared story encounters.
 
 ### Kanto
 
-- **Mewtwo (Lv. 70–88).** With 16 career badges, enter Cerulean Cave. Use Rock Smash on 2F and descend to B1F.
+- **Mewtwo (Lv. 53–70).** With 16 career badges, enter Cerulean Cave. Use Rock Smash on 2F and descend to B1F.
 - **Articuno.** Drop Strength boulders to tame the Seafoam Islands currents. Surf to the B4F ice shelf.
 - **Zapdos · Electrode.** Surf from Route 10 to the Power Plant. Search the generator room and check the two moving item balls.
 - **Moltres.** Search the shared Victory Road 2F on the Indigo approach.
@@ -224,7 +226,7 @@ Only a catch retires a Legendary. After a KO, escape or Teleport, leave the enco
 
 - **Raikou · Entei · Suicune.** After the Burned Tower B1F awakening, ask Eusine. Raikou waits south of the middle cave on Route 42, Entei west of the Route 37 path and Suicune on Cianwood’s north shore. All three stay in fixed spots.
 - **Ho-Oh (Lv. 45–80).** Save Goldenrod Radio Tower and ask the sage north of Ecruteak for the Rainbow Wing. Follow Bellchime Trail and climb to the Tin Tower roof.
-- **Lugia (Lv. 70–84 on Normal, up to 85 on Hard or Expert).** After saving the Radio Tower and winning the Indigo League, visit the same sage for the Silver Wing. Surf on Route 41, use Whirlpool and descend through the Whirl Islands to Lugia’s chamber. If you already earned the Silver Wing on an earlier save, you can go straight there.
+- **Lugia (Lv. 45–70).** After saving the Radio Tower and winning the Indigo League, visit the same sage for the Silver Wing. Surf on Route 41, use Whirlpool and descend through the Whirl Islands to Lugia’s chamber. If you already earned the Silver Wing on an earlier save, you can go straight there.
 - **Lapras · Tyrogue · Unown.** Surf to Union Cave B2F any day. Beat Kiyo in Mt. Mortar B1F for his gift. Visit the Ruins of Alph lab and Unown chamber. Explore Dark Cave between Routes 31, 45 and 46, and use Surf and Strength in Slowpoke Well for the King’s Rock.
 - **Sudowoodo · Gyarados · Electrode.** Water the tree on Route 36. Surf to the red Gyarados at the Lake of Rage, then help Lance with the six Rocket HQ generators. Check beside a cleared path when returning.
 
@@ -272,7 +274,7 @@ Check the game code, US Rev 0, byte count and SHA-1 in the slot. Extract archive
 
 ### Why does the patch fail?
 
-Check that the patcher and HZMP1 both say beta-3.1.0. Use the paired files from the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.1.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
+Check that the patcher and HZMP1 both say beta-3.1.1. Use the paired files from the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.1.1) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
 
 ### Why is Continue missing?
 

@@ -58,7 +58,7 @@ class GameplayHardening(unittest.TestCase):
     def test_archive_navigation(self):
         doc = ROOT / "docs/build-and-release.md"
         targets = set(re.findall(r"\]\((\.\./[^)]+)\)", doc.read_text()))
-        for path in ("config/release-beta-3.1.0.json", "docker/Dockerfile.release", "config/gba-engine.lock.json",
+        for path in ("config/release-beta-3.1.1.json", "docker/Dockerfile.release", "config/gba-engine.lock.json",
                      "patcher/horizon-patcher.html", "CREDITS.md", "CHANGELOG.md"):
             self.assertIn("../"+path, targets)
             self.assertTrue((doc.parent / ".." / path).is_file())

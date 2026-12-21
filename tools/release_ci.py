@@ -27,7 +27,7 @@ else:
 
 ROOT = gba_release.ROOT
 # Update only when the hand-written release notes below have been reviewed.
-RELEASE_NOTES_TAG = "beta-3.1.0"
+RELEASE_NOTES_TAG = "beta-3.1.1"
 PATCHER = "patcher/horizon-patcher.html"
 HOSTED_PATCH = gba_release.HOSTED_PATCH
 RELEASE_MANIFEST = gba_release.MANIFEST_PATH.relative_to(ROOT).as_posix()
@@ -58,6 +58,7 @@ ARCHIVE_FILES = (
     "config/release-alpha-2.1.0.json",
     "config/release-alpha-2.2.0.json",
     "config/release-beta-3.0.0.json",
+    "config/release-beta-3.1.0.json",
     RELEASE_MANIFEST,
     "content/rules/hoenn_trainers.json",
     "content/rules/trainers.json",
@@ -107,6 +108,7 @@ ARCHIVE_FILES = (
     "docs/gba-alpha-2-1-0-release-evidence.md",
     "docs/gba-alpha-2-2-0-release-evidence.md",
     "docs/gba-beta-3-0-0-release-evidence.md",
+    "docs/gba-beta-3-1-0-release-evidence.md",
     EVIDENCE,
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
@@ -305,15 +307,20 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 
 ## What’s new in {tag}
 
+- **New partners** · Your first partner starts at Lv. 5. Starters you meet in other regions can join at up to Lv. 30, depending on your badges and seals. Changing difficulty leaves their levels alone.
+- **League battles** · Expect more varied moves and held items. Two returning opponents change tactics when you defend your title.
+- **On screen** · Oak’s greeting clears the region menu. The World Map, Trainer Card and battle prompts are easier to read. Look for new scenery in Sinnoh and at the Stadium.
+- **Sound** · Some busy arrangements now play fewer backing notes at once to give the melody and bass room.
+- **Save recovery** · Both inspectors tell you when they had to fall back to an older save. Compare the counters and check your backup before playing on.
+
+## Public Beta features
+
 - **Regional music** · Hear 168 authentic tracks across all 634 maps in Johto and Sinnoh. Johto has 63 tracks and Sinnoh has 105. Listen for the Sinnoh Gym Leader theme and Platinum’s daytime music in Sandgem and Pastoria. Occupied towns change music as the story progresses.
 - **The final stretch** · First-clear Gym levels rise more gradually at 20–24 badges. A late-game island encounter now shows the exact level for your difficulty.
 - **Continue** · The game and both save inspectors check the map and layout together, your position, four warp destinations and party size. An invalid music override reverts to the map theme in memory.
 - **Bilingual offline patcher** · Switch between English and German for controls, diagnostics and the save inspector. Both patchers read cartridge files one at a time.
-
-## Public Beta features
-
 - **Complete the Pokédex solo** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find all nine Mythicals at your own pace. The [quest tracker]({site}/guide.html#mythicals) lets you check off each species and reveal just its hint.
-- **Career Options** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Saves through alpha-2.2.0 start on Normal with the follower on. Saves from beta-3.0.0 retain your choices.
+- **Career Options** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Saves through alpha-2.2.0 start on Normal with the follower on. Saves from beta-3.0.0 and beta-3.1.0 retain your choices.
 - **Shopping and storage** · There are 36 adjusted prices (45 audited total). The nine Incenses still cost ₽9,600 each. The PC checks 27 families before release. Aerodactyl is a family of one, so you can release your only one after reviving it.
 - **Championship** · A full Bag no longer holds up your victory.
 - **Patch and save checks** · Both patchers verify the official bundle and the output ROM. Inspect your battery save without uploading it or selecting a ROM.
@@ -407,10 +414,13 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
     gba_release.require(all(type(native[key]) is int and native[key] > 0 for key in counts)
                         and type(native["literal_matches"]) is int and native["literal_matches"] == 0
                         and native["minimum_stack_margin_bytes"] >= native["stack_guard_bytes"] >= 1024
-                        and native["stack_top_offset_bytes"] == 0x7E40
+                        and native["stack_top_offset_bytes"] == gba_release.SP_INITIAL
                         and manifest["measured"]["iwram_used_bytes"] + native["maximum_stack_depth_bytes"]
                         + native["minimum_stack_margin_bytes"] <= native["stack_top_offset_bytes"]
                         and native["literal_minimum_bytes"] == 16
+                        and native["three_way_build_match"] is True
+                        and type(native["iwram_static_limit"]) is int
+                        and native["iwram_static_limit"] == gba_release.IWRAM_STATIC_CEILING
                         and gba_release.valid_hex(native["game_source_sha"], 40)
                         and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", native["libmgba_version"]),
                         "Invalid native verification measurements")
@@ -432,7 +442,8 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
         "outputs": outputs,
         "static_limits_bytes": {
             "rom": manifest["budgets"]["rom_ci_ceiling_bytes"],
-            **{name: manifest["ram_budgets"][name + "_ceiling_bytes"] for name in ("ewram", "iwram")},
+            "ewram": manifest["ram_budgets"]["ewram_ceiling_bytes"],
+            "iwram": gba_release.IWRAM_STATIC_CEILING,
             **{name: manifest["budgets"][name + "_ceiling_bytes"]
                for name in ("save_block1", "save_block2", "save_block3", "pokemon_storage")},
         },
@@ -442,7 +453,7 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
                for name in ("save_block1", "save_block2", "save_block3", "pokemon_storage")},
         },
         "native_checks": {key: native[key] for key in (*counts, "game_source_sha", "libmgba_version",
-                                                       "literal_matches")},
+                                                       "literal_matches", "three_way_build_match")},
         "public_tests": public_test_counts(test_log) if test_log else None,
     }
     return gba_release.json_text(summary).encode("utf-8")
