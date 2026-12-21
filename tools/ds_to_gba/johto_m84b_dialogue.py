@@ -193,12 +193,12 @@ OPENING = {
                    "No move slot needed. When you travel, check which badge the region requires.\n"
                    "Tell Falkner the tower has tested you. The floor at his Gym "
                    "is steady, but his Pokémon know every current in the air.",
-    "PickupCall": "Rrring! Rrring!\nELM: Can you hear me on your Pokégear?\n"
+    "PickupCall": "Rrring! Rrring!\nELM: Can you hear me?\n"
                   "The egg is healthy. It reacts whenever my aide walks past "
                   "with his team. I think it's ready to travel.\n"
                   "He's waiting at Violet Poké Mart. Would you go see him?",
     "AssistantWait": "AIDE: The lab sent me up to Violet with an incubator. "
-                     "Elm will call your Pokégear when we're ready to open it.",
+                     "Elm will call you when we're ready to open it.",
     "AssistantEgg": "AIDE: There it goes again. It rocks whenever your Pokémon "
                     "come close. Elm asked me to let you take it along.\n"
                     "You received a Togepi Egg! Keep it in your party "

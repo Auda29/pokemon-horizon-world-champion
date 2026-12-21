@@ -184,6 +184,7 @@ def inventory(donors, labels, parties, manifest):
 # Original replacements for individual lines that advertise unavailable
 # features or assume an event. Keys identify a source object and text phase.
 ADAPT = {
+    ("Route206", 5, "Intro"): "Nice bike! How about a quick battle before the next bend?",
     ("Route212_North", 5, "Intro"): "Hold it, citizen! I'm on patrol. Let's see how you handle a battle!",
     ("Route212_North", 5, "After"): "I'll keep an eye on the road. Safe travels, citizen!",
     ("LostTower_3F", 2, "Intro"): "I came here to remember the partners I lost. Will you battle me?",

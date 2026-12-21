@@ -135,7 +135,8 @@ def gift_script(label, receipt, item=None):
                f"\tmsgbox {label}_Challenge, MSGBOX_DEFAULT\n"
                f"\ttrainerbattle_no_intro TRAINER_HORIZON_M92_KIYO, {label}_Defeat\n{label}_Gift:\n" if not item else "")
             + f"\tmsgbox {label}_Intro, MSGBOX_DEFAULT\n" + delivery + f"\tsetflag {receipt}\n"
-            f"{label}_After:\n\tmsgbox {label}_AfterText, MSGBOX_DEFAULT\n\trelease\n\tend\n"
+            + ("" if item else "\tbufferspeciesname STR_VAR_1, SPECIES_TYROGUE\n\tgoto HorizonM164_GiftReceipt\n")
+            + f"{label}_After:\n\tmsgbox {label}_AfterText, MSGBOX_DEFAULT\n\trelease\n\tend\n"
             f"{label}_Full:\n\tmsgbox {label}_FullText, MSGBOX_DEFAULT\n\trelease\n\tend\n")
 
 

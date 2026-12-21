@@ -154,30 +154,19 @@ static void Interact(void)
 static void SelectJohtoStarter(u8 selection)
 {
 #ifdef HORIZON_M5_WORLD
+    extern const u8 HorizonM2b_Text_Choose[];
     LoadField(MAP_JOHTO_NEW_BARK_TOWN_ELMS_LAB, 6, 4, DIR_NORTH);
+    Frame(A_BUTTON);
+    EXPECT(FinishScene(HorizonM2b_Text_Choose));
+    EXPECT_EQ(HorizonEntry_GetChoice(HORIZON_REGION_JOHTO), 0);
+    EXPECT_EQ(CountPartyMons(), 0);
+    LoadField(MAP_JOHTO_NEW_BARK_TOWN_ELMS_LAB, 8 + selection, 5, DIR_NORTH);
+    Interact();
 #else
     LoadField(MAP_JOHTO_NEW_BARK_TOWN_ELMS_LAB, 6, 6, DIR_NORTH);
-#endif
-#ifdef HORIZON_M5_WORLD
-    extern const u8 HorizonM8_Text_ElmPartners[];
-    bool8 sawPartners = FALSE;
-    gSpecialVar_Result = 0;
-    Frame(A_BUTTON);
-    // ScriptMenu_Multichoice publishes 0xFF while awaiting a selection.
-    for (u32 i = 0; i < 3600 && gSpecialVar_Result != 0xFF; i++)
-    {
-        sawPartners |= !IsFieldMessageBoxHidden() && StringCompareN(gStringVar4, HorizonM8_Text_ElmPartners, 16) == 0;
-        Frame(i % 12 == 0 ? A_BUTTON : 0);
-    }
-    EXPECT(sawPartners);
-    EXPECT_EQ(gSpecialVar_Result, 0xFF);
-    for (u32 i = 0; i < 18; i++)
-        Frame(0);
-#else
     Frame(A_BUTTON);
     for (u32 i = 0; i < 160; i++)
         Frame(0);
-#endif
     for (u8 i = 0; i < selection; i++)
     {
         Frame(DPAD_DOWN);
@@ -185,6 +174,7 @@ static void SelectJohtoStarter(u8 selection)
     }
     Frame(A_BUTTON);
     FinishScene(NULL);
+#endif
     EXPECT_EQ(HorizonEntry_GetChoice(HORIZON_REGION_JOHTO), selection + 1);
     EXPECT_EQ(CountPartyMons(), 1);
     EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_LEVEL), 5);

@@ -84,6 +84,9 @@ def trainer_party(record, parties, symbol, double):
 
 def canon(label, value):
     plain = " ".join(re.sub(r"\\[nlp]", " ", value).split())
+    if label == "Route2_ViridianForest_NorthEntrance_EventScript_OldMan":
+        # A memory of the old ship, never directions to board it.
+        plain = plain.removeprefix("The S.S. Anne captain taught me Cut. ")
     reject_text(label, plain)
     if CANON.search(plain):
         raise ValueError(f"{label}: obsolete Kanto state")
@@ -130,11 +133,15 @@ def dialogue(writer, labels, identity, policy, script, symbol=None):
     hashes = {}
     for phase, ref in zip(phases, refs, strict=True):
         value = labels.text(ref)
+        if identity == "Route2_ViridianForest_NorthEntrance_EventScript_OldMan":
+            value = ("The S.S. Anne captain taught me Cut. "
+                     "Ask the captain aboard the S.S. Aqua in Vermilion now. "
+                     "You'll need the Cascade Badge to use Cut.")
         if identity == "Route25_EventScript_Dan":
             value = re.sub(r"S\.S\.(?: |\\[nlp])ANNE", "harbor ferry", value)
         if identity.startswith("FuchsiaCity_Gym_"):
             value = value.replace("Master KOGA", "JANINE").replace("KOGA", "JANINE")
-        canon(ref, value)
+        canon(identity, value)
         hashes[phase] = writer.render(script + "_" + phase, value)
     writer.scripts.append(f"{script}::\n\t{body}")
     return hashes

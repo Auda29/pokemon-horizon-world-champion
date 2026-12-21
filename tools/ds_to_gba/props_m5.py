@@ -102,7 +102,7 @@ def kanto_signs(f):
         ("RivalsHouse", (11, 1), "Bookshelf", "DaisyBooks", "Daisy's guide to grooming has a little ribbon marking the page on tails."),
         ("RivalsHouse", (12, 1), "Bookshelf", "BlueBooks", "Blue's battle notebooks fill the shelf. Every loss has a rematch date."),
         ("RivalsHouse", (9, 1), "Picture", "FamilyPhoto", "A family photo of Daisy and Blue. Grandpa Oak blinked!"),
-        ("RivalsHouse", (6, 4), "TownMap", "TownMap", "Town Map. Take Route 1 to Viridian, then Route 22 west to the League."),
+        ("RivalsHouse", (6, 4), "TownMap", "TownMap", "Daisy's Town Map. Press START and choose WORLD MAP to see your route."),
         ("ProfessorOaksLab", (6, 1), "LeftSign", "OakLeft", "OAK LAB FIELD GUIDE\nRecord the habitat with each sighting."),
         ("ProfessorOaksLab", (7, 1), "RightSign", "OakRight", "OAK LAB FIELD GUIDE\nCheck the time of day on a return visit."),
     ):

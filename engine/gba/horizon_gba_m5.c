@@ -1275,8 +1275,12 @@ void HorizonM5_ResumeCareer(void)
         SetDefaultFlashLevel();
     if (!FlagGet(FLAG_SYS_CLOCK_SET))
         InitTimeBasedEvents();
-    if (HorizonSave_GetStartRegion() == HORIZON_REGION_JOHTO
-     && HorizonSave_GetFlag(HORIZON_REGION_JOHTO, HORIZON_ENTRY_STARTER))
+    // Oak completes the prologue on delivery. Only unmarked legacy careers
+    // qualify for repair, even if a new trainer skips the handoff for years.
+    u8 home = HorizonSave_GetStartRegion();
+    if (!VarGet(VAR_HORIZON_SHOES_HANDOFF) && !FlagGet(FLAG_SYS_B_DASH)
+     && (HorizonSave_GetFlag(home, HORIZON_ENTRY_STARTER)
+      || HorizonSave_GetFlag(home, HORIZON_ENTRY_PROLOGUE) || HorizonSave_GetTotalBadges()))
         FlagSet(FLAG_SYS_B_DASH);
     HorizonM5_DiscoverFlyLocations(TRUE);
     HorizonM5_RepairEscapeWarp();

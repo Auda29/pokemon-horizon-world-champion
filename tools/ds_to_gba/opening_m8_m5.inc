@@ -8,7 +8,11 @@ HorizonM8_\name\()Ball:
 	specialvar VAR_RESULT, HorizonM3_StarterState
 	goto_if_eq VAR_RESULT, TRUE, \remaining
 	call HorizonM8_\professor\()Ceremony
+	bufferspeciesname STR_VAR_1, \species
+	showmonpic \species, 10, 3
+	playmoncry \species, CRY_MODE_NORMAL
 	msgbox HorizonM8_Text_\name, MSGBOX_YESNO
+	hidemonpic
 	goto_if_ne VAR_RESULT, YES, HorizonM3_EndInteraction
 	setvar VAR_RESULT, \choice
 	goto \deliver
@@ -29,17 +33,17 @@ horizon_starter_ball Cyndaquil, 2, HorizonM2b_ElmDeliver, HorizonM8_ElmRemaining
 horizon_starter_ball Totodile, 3, HorizonM2b_ElmDeliver, HorizonM8_ElmRemaining, LOCALID_HORIZON_TOTODILE, FLAG_HIDE_HORIZON_TOTODILE, Elm, SPECIES_TOTODILE
 
 HorizonM8_Text_Bulbasaur::
-	.string "BULBASAUR, Grass and Poison type.\nChoose this POKéMON?$"
+	.string "{STR_VAR_1}, Grass/Poison type.\nChoose this POKéMON?$"
 HorizonM8_Text_Charmander::
-	.string "CHARMANDER, Fire type.\nChoose this POKéMON?$"
+	.string "{STR_VAR_1}, Fire type.\nChoose this POKéMON?$"
 HorizonM8_Text_Squirtle::
-	.string "SQUIRTLE, Water type.\nChoose this POKéMON?$"
+	.string "{STR_VAR_1}, Water type.\nChoose this POKéMON?$"
 HorizonM8_Text_Chikorita::
-	.string "CHIKORITA, Grass type.\nChoose this POKéMON?$"
+	.string "{STR_VAR_1}, Grass type.\nChoose this POKéMON?$"
 HorizonM8_Text_Cyndaquil::
-	.string "CYNDAQUIL, Fire type.\nChoose this POKéMON?$"
+	.string "{STR_VAR_1}, Fire type.\nChoose this POKéMON?$"
 HorizonM8_Text_Totodile::
-	.string "TOTODILE, Water type.\nChoose this POKéMON?$"
+	.string "{STR_VAR_1}, Water type.\nChoose this POKéMON?$"
 
 HorizonM8_OakRemaining:
 	msgbox HorizonM8_Text_OakRemaining, MSGBOX_DEFAULT
@@ -123,7 +127,11 @@ PalletTown_ProfessorOaksLab_EventScript_Aide\number:
 	goto_if_eq VAR_RESULT, FALSE, HorizonM104_Aide\number\()Before
 	setvar VAR_0x8004, HORIZON_KANTO_SILVER_THEFT
 	specialvar VAR_RESULT, HorizonKanto_GetStoryFlag
+	.if \number == 1
+	goto_if_eq VAR_RESULT, TRUE, HorizonM8_AideCheck
+	.else
 	goto_if_eq VAR_RESULT, TRUE, HorizonM104_Aide\number\()Theft
+	.endif
 	goto HorizonM104_Aide\number\()Partner
 .endm
 
@@ -181,6 +189,9 @@ HorizonM8_OakWelcomeGuest:
 	msgbox HorizonM8_Text_OakWelcomeGuest, MSGBOX_DEFAULT
 	call HorizonM172_OakShare
 HorizonM8_OakPartners:
+	bufferspeciesname STR_VAR_1, SPECIES_BULBASAUR
+	bufferspeciesname STR_VAR_2, SPECIES_SQUIRTLE
+	bufferspeciesname STR_VAR_3, SPECIES_CHARMANDER
 	msgbox HorizonM8_Text_OakPartners, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_1B
 	return
@@ -216,11 +227,11 @@ HorizonM8_Text_OakWelcomeGuest::
 	.string "Take seven KANTO Badges to\n"
 	.string "VIRIDIAN to challenge him.$"
 HorizonM8_Text_OakPartners::
-	.string "OAK: BULBASAUR is a Grass and\n"
+	.string "OAK: {STR_VAR_1} is a Grass and\n"
 	.string "Poison type. A patient sunbather!\p"
-	.string "CHARMANDER is a bold Fire type.\n"
+	.string "{STR_VAR_3} is a bold Fire type.\n"
 	.string "Watch its tail flare when it runs.\p"
-	.string "SQUIRTLE is a playful Water type.\n"
+	.string "{STR_VAR_2} is a playful Water type.\n"
 	.string "Mind your shoes when it grins!$"
 
 HorizonM8_ElmCeremony::
@@ -233,6 +244,9 @@ HorizonM8_ElmWelcomeGuest:
 	msgbox HorizonM8_Text_ElmWelcomeGuest, MSGBOX_DEFAULT
 	call HorizonM172_ElmShare
 HorizonM8_ElmPartners:
+	bufferspeciesname STR_VAR_1, SPECIES_CHIKORITA
+	bufferspeciesname STR_VAR_2, SPECIES_CYNDAQUIL
+	bufferspeciesname STR_VAR_3, SPECIES_TOTODILE
 	msgbox HorizonM8_Text_ElmPartners, MSGBOX_DEFAULT
 	setflag FLAG_TEMP_1B
 	return
@@ -259,35 +273,12 @@ HorizonM8_Text_ElmWelcomeGuest::
 	.string "I study how POKéMON grow. Could\n"
 	.string "you raise one alongside your team?$"
 HorizonM8_Text_ElmPartners::
-	.string "ELM: CHIKORITA, our Grass type,\n"
+	.string "ELM: {STR_VAR_1}, our Grass type,\n"
 	.string "calms the lab with its sweet leaf.\p"
-	.string "CYNDAQUIL is a shy Fire type.\n"
+	.string "{STR_VAR_2} is a shy Fire type.\n"
 	.string "It sparks when it gets excited!\p"
-	.string "TOTODILE is a lively Water type.\n"
+	.string "{STR_VAR_3} is a lively Water type.\n"
 	.string "It tried to eat my pencil twice.$"
-
-HorizonM8_OakOfferMenu::
-	call HorizonM8_OakCeremony
-	specialvar VAR_RESULT, HorizonM3_IsGuestHere
-	goto_if_eq VAR_RESULT, TRUE, HorizonM8_OakGuestMenu
-	message HorizonM3_Text_OakChoose
-	return
-HorizonM8_OakGuestMenu:
-	message HorizonM8_Text_OakGuestChoose
-	return
-HorizonM8_ElmOfferMenu::
-	call HorizonM8_ElmCeremony
-	specialvar VAR_RESULT, HorizonM3_IsGuestHere
-	goto_if_eq VAR_RESULT, TRUE, HorizonM8_ElmGuestMenu
-	message HorizonM2b_Text_Choose
-	return
-HorizonM8_ElmGuestMenu:
-	message HorizonM8_Text_ElmGuestChoose
-	return
-HorizonM8_Text_OakGuestChoose::
-	.string "OAK: A KANTO partner for your\nWorld Championship journey?$"
-HorizonM8_Text_ElmGuestChoose::
-	.string "ELM: A JOHTO partner for your\nWorld Championship journey?$"
 
 HorizonM8_OakHandoff::
 	specialvar VAR_RESULT, HorizonM3_GetStarterChoice
@@ -297,6 +288,7 @@ HorizonM8_OakHandoff::
 	playfanfare MUS_OBTAIN_ITEM
 	msgbox HorizonM3_Text_OakReceived, MSGBOX_DEFAULT
 	waitfanfare
+	call HorizonM8_CheckStorage
 	specialvar VAR_RESULT, HorizonM3_IsGuestHere
 	goto_if_eq VAR_RESULT, TRUE, HorizonM8_OakGuestHandoff
 	msgbox HorizonM8_Text_OakHomeHandoff, MSGBOX_DEFAULT
@@ -312,6 +304,7 @@ HorizonM8_Text_OakGuestHandoff::
 	.string "Eight KANTO Badges lie ahead.\nSee what your new partner can do!$"
 
 HorizonM8_ElmHandoff::
+	setvar VAR_TEMP_F, 1
 	specialvar VAR_RESULT, HorizonM2b_GetStarterChoice
 	call_if_eq VAR_RESULT, 1, HorizonM8_TakeChikorita
 	call_if_eq VAR_RESULT, 2, HorizonM8_TakeCyndaquil
@@ -319,6 +312,7 @@ HorizonM8_ElmHandoff::
 	playfanfare MUS_OBTAIN_ITEM
 	msgbox HorizonM2b_Text_ReceivedStarter, MSGBOX_DEFAULT
 	waitfanfare
+	call HorizonM8_CheckStorage
 	specialvar VAR_RESULT, HorizonM3_IsGuestHere
 	call_if_eq VAR_RESULT, TRUE, HorizonM8_ElmGuestHandoff
 	return
@@ -423,6 +417,7 @@ HorizonM8_SilverDepart:
 	waitmovement LOCALID_OAKS_LAB_PROF_OAK
 	turnobject LOCALID_PLAYER, DIR_NORTH
 	msgbox HorizonKanto_Text_OakAfterSilver, MSGBOX_DEFAULT
+	call HorizonM8_OakSupplies
 	goto HorizonM3_EndInteraction
 HorizonKanto_Text_OakSilver::
 	.string "SILVER: You picked that one?\n"
@@ -466,6 +461,98 @@ HorizonM8_MentorAway:
 	removeobject LOCALID_HORIZON_MENTOR
 	end
 
+HorizonM8_CheckStorage::
+	goto_if_ne VAR_0x8006, MON_GIVEN_TO_PC, HorizonM8_Return
+HorizonM8_Stored::
+	msgbox HorizonM8_Text_Stored, MSGBOX_DEFAULT
+	return
+HorizonM8_Text_Stored::
+	.string "{STR_VAR_1} was sent to the PC.$"
+
+HorizonM8_GuideGent::
+	lock
+	faceplayer
+	specialvar VAR_RESULT, HorizonM3_IsGuestHere
+	goto_if_eq VAR_RESULT, TRUE, HorizonM8_GuideDirections
+	specialvar VAR_RESULT, HorizonM3_StarterState
+	goto_if_eq VAR_RESULT, FALSE, HorizonM8_GuideDirections
+	goto_if_set FLAG_SYS_B_DASH, HorizonM8_GuideDirections
+	msgbox HorizonM8_Text_GuideShoes, MSGBOX_DEFAULT
+	call HorizonM8_Shoes
+HorizonM8_GuideDirections:
+	msgbox HorizonM84_JOHTO_CHERRYGROVE_CITY_Resident1_Text, MSGBOX_DEFAULT
+	goto HorizonM3_EndInteraction
+HorizonM8_MomShoes:
+	msgbox HorizonM8_Text_MomShoes, MSGBOX_DEFAULT
+HorizonM8_Shoes:
+	setflag FLAG_SYS_B_DASH
+	playfanfare MUS_OBTAIN_ITEM
+	msgbox HorizonM8_Text_Shoes, MSGBOX_DEFAULT
+	waitfanfare
+	return
+HorizonM8_Text_GuideShoes::
+	.string "GUIDE GENT: All the way from New\nBark in those shoes? Try these!$"
+HorizonM8_Text_MomShoes::
+	.string "MOM: I saved these for your first\ntrip with your new partner.$"
+HorizonM8_Text_Shoes::
+	.string "You received the Running Shoes!\nHold B to run while moving.$"
+
+HorizonM8_AideCheck:
+	goto_if_eq VAR_HORIZON_OAK_BALLS, TRUE, HorizonM104_Aide1Theft
+	lock
+	faceplayer
+	call HorizonM8_OakSupplies
+	goto HorizonM3_EndInteraction
+HorizonM8_OakSupplies:
+	goto_if_eq VAR_HORIZON_OAK_BALLS, TRUE, HorizonM8_Return
+	msgbox HorizonM8_Text_OakSupplies, MSGBOX_DEFAULT
+	giveitem ITEM_POKE_BALL, 5
+	goto_if_eq VAR_RESULT, FALSE, HorizonM8_OakFull
+	setvar VAR_TEMP_F, 0
+	setvar VAR_HORIZON_OAK_BALLS, TRUE
+	return
+HorizonM8_OakFull:
+	setvar VAR_TEMP_F, 1
+	msgbox HorizonM8_Text_OakFull, MSGBOX_DEFAULT
+	return
+HorizonM8_Text_OakSupplies::
+	.string "AIDE: Here are five Poké Balls.\nWeaken a wild Pokémon first!$"
+HorizonM8_Text_OakFull::
+	.string "AIDE: Make room in your Bag and\nsee me by the door on the left.$"
+
+@ Arm these doorway triggers only during a visit with supplies outstanding.
+@ Clear the trigger before displaying a reminder so the exit stays walkable.
+HorizonM8_OakExit::
+	setvar VAR_TEMP_F, 0
+	msgbox HorizonM8_Text_OakReminder, MSGBOX_SIGN
+	end
+HorizonM8_ElmExit::
+	setvar VAR_TEMP_F, 0
+	johto_if_flag HORIZON_M2B_FLAG_SUPPLIES_BALLS, HorizonM8_PotionsExit
+	msgbox HorizonM8_Text_ElmReminder, MSGBOX_SIGN
+	end
+HorizonM8_PotionsExit:
+	msgbox HorizonM8_Text_PotionsReminder, MSGBOX_SIGN
+	end
+HorizonM8_Text_OakReminder::
+	.string "OAK: My aide on the left still\nhas five Poké Balls for you!$"
+HorizonM8_Text_ElmReminder::
+	.string "ELM: My aide on the left has\nPoké Balls and Potions for you!$"
+HorizonM8_Text_PotionsReminder::
+	.string "ELM: My aide still has three\nPotions for you!$"
+
+HorizonM8_BirchRetry::
+	giveitem ITEM_POKE_BALL, 5
+	goto_if_eq VAR_RESULT, FALSE, HorizonM2b_BagFull
+	setvar VAR_HORIZON_BIRCH_PENDING, FALSE
+	goto HorizonM3_EndInteraction
+HorizonM8_Text_BirchPending::
+	.string "Your Bag is full. Ask Prof. Birch\nfor your five Poké Balls later.$"
+HorizonM8_Text_Rest::
+	.string "MR. POKéMON: It's a long way back.\nWould you like to rest here?$"
+HorizonM8_Text_LakeConfirm::
+	.string "Choose {STR_VAR_1} as your partner?$"
+
 HorizonM8_KantoHost::
 	lock
 	faceplayer
@@ -474,6 +561,7 @@ HorizonM8_KantoHost::
 	specialvar VAR_RESULT, HorizonM3_StarterState
 	goto_if_eq VAR_RESULT, FALSE, HorizonM8_KantoMomOpening
 	call HorizonM8_HomeRecognition
+	call_if_unset FLAG_SYS_B_DASH, HorizonM8_MomShoes
 	msgbox HorizonM8_Text_KantoMomRest, MSGBOX_DEFAULT
 	goto HorizonM8_HomeHeal
 HorizonM8_KantoMomOpening:

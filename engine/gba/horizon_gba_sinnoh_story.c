@@ -694,8 +694,12 @@ u16 HorizonSinnoh_StoryComplete(void)
     if(e->receipt==142) RemoveBagItem(ITEM_HORIZON_SINNOH_SECRET_POTION,1);
     if(e->receipt==146) RemoveBagItem(ITEM_HORIZON_SINNOH_OLD_CHARM,1);
 #ifdef HORIZON_M5_WORLD
-    if (e->receipt == 137 && !HorizonM5_BikeOwnership() && !HorizonM5_ExchangeBike())
-        return 3;
+    if (e->receipt == 137 && !HorizonM5_BikeOwnership())
+    {
+        if (!HorizonM5_ExchangeBike())
+            return 3;
+        gSpecialVar_0x8005 = ITEM_MACH_BIKE;
+    }
 #else
     if(e->receipt==137 && !CheckBagHasItem(ITEM_MACH_BIKE,1))
         if(!CheckBagHasSpace(ITEM_MACH_BIKE,1) || !AddBagItem(ITEM_MACH_BIKE,1)) return 3;

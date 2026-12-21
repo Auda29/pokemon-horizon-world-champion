@@ -158,7 +158,9 @@ class StarterTableTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, r"slot at \(9, 4\) has moved"):
                         opening.validate_elm_table(tree, {"layout": layout})
 
-    def test_selection_order_and_field_handoff_match_both_professor_menus(self):
+    def test_physical_ball_positions_preserve_saved_choice_ids(self):
+        self.assertEqual(opening.OAK_TABLE, (("Bulbasaur", 8), ("Charmander", 10), ("Squirtle", 9)))
+        self.assertEqual(opening.ELM_TABLE, (("Chikorita", 8), ("Cyndaquil", 9), ("Totodile", 10)))
         source = Path(opening.__file__).with_suffix(".inc").read_text()
         for region, deliver, table in (
             ("Oak", "HorizonM3_DeliverOakStarter", opening.OAK_TABLE),

@@ -765,7 +765,10 @@ def live(rom, ids, maps, world, out, reference):
                              ("MAP_PALLET_TOWN", 352), ("MAP_LITTLEROOT_TOWN", 352)):
             reset()
             g.place(town, *open_floor(maps, town))
-            g.run_fixture(struct.pack("<BHH", ids["SCR_OP_ADDITEM"], 4, 1))  # One Master Ball.
+            # The capture driver selects the first Ball. Clear Oak's supplies
+            # so these music probes always throw the intended Master Ball.
+            g.run_fixture(struct.pack("<BHH", ids["SCR_OP_REMOVEITEM"], ids["ITEM_POKE_BALL"], 5))
+            g.run_fixture(struct.pack("<BHH", ids["SCR_OP_ADDITEM"], ids["ITEM_MASTER_BALL"], 1))
             g.start_fixture(wild)
             g.wait(lambda: g.callback("CB2_InitBattle"), town+" wild", 2400, A)
             g.wait(lambda: g.read("gBattle_BG0_Y", 16) == 160, town+" action menu", 4800, A)

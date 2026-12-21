@@ -641,5 +641,5 @@ HorizonM5_PalletHomeWallSign::
 	msgbox HorizonM5_Text_PalletHomeWallSign, MSGBOX_SIGN
 	end
 HorizonM5_Text_PalletHomeWallSign:
-	.string "Places to go: KANTO, JOHTO,\n"
-	.string "HOENN, and SINNOH. Pack a map!$"
+	.string "Planning a trip? Press START\n"
+	.string "and choose WORLD MAP.$"

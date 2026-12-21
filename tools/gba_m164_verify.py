@@ -13,7 +13,7 @@ from gba_m2b_verify import unpack_mon
 from gba_m3_verify import A, B, DOWN, HOENN, JOHTO, KANTO, LEFT, PROFESSORS, RIGHT, SINNOH, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
-from gba_m5_verify import live_object
+from gba_m5_verify import dialogue_bytes, live_object
 from gba_m8_verify import picture
 from gba_m9_verify import (CAUGHT, HOENN_ENCOUNTERS, RAN, escape_or_catch, event_flag,
                            linked_header_names, load_bundle, read, require)
@@ -392,6 +392,7 @@ def gifts(g, reset):
         storage(g, True)
         speak(g, key)
         message(g, key)
+        require((g.task("Task_PokemonPicWindow") is not None) == bool(level), key+" preview or hidden Egg")
         require(not event_flag(g, FLAGS[key]), key+" premature receipt")
         g.yes(key, advance=True)
         message(g, "Full" if level else "EggFull")
@@ -406,6 +407,10 @@ def gifts(g, reset):
             g.yes(key, accept=option != "Hitmonchan", advance=True)
             if option == "Hitmonchan":
                 g.yes("Punch", advance=True)
+            if level:
+                party_receipt(g, option)
+            else:
+                message(g, "EggReceipt")
             g.settle(key, 3000)
             require(event_flag(g, FLAGS[key]) and g.money() == money - (500 if key == "Seller" else 0), key)
             check_mon(g, g.party(2 if option == "Hitmonchan" else 1), option, level)
@@ -420,11 +425,26 @@ def gifts(g, reset):
     g.write(g.read("gPokemonStoragePtr")+4, bytes(80))
     speak(g, "Lapras")
     g.yes("Lapras to PC", advance=True)
-    message(g, "Stored")
+    pc_receipt(g, "Lapras")
     g.settle("Lapras to PC")
     stored = g.gba.read(g.read("gPokemonStoragePtr")+4, 80)
     require(unpack_mon(stored+bytes(20))[5] == 131 and event_flag(g, FLAGS["Lapras"]), "PC delivery")
     passed("Lapras sent to the last free PC slot")
+
+    reset()
+    kiyo = g.world["johto_m92"]["gifts"]["Tyrogue"]
+    g.at((kiyo["map"], kiyo["x"], kiyo["y"] + 1, UP))
+    g.run_fixture(struct.pack("<BH", g.symbols["SCR_OP_SETTRAINERFLAG"], kiyo["id"]))
+    storage(g, True)
+    pc = g.read("gPokemonStoragePtr") + 4
+    g.write(pc, bytes(80))
+    g.gba.press(A)
+    pc_receipt(g, "Tyrogue")
+    g.settle("Kiyo's first receipt")
+    stored = g.gba.read(pc, 80)
+    require(unpack_mon(stored + bytes(20))[5] == 236 and event_flag(g, kiyo["flag_id"]), "Kiyo PC gift")
+    g.talk("HorizonM92_Kiyo_AfterText", forbidden="HorizonM92_Kiyo_Intro")
+    passed("Kiyo sent Tyrogue to the PC and reserved his repeat dialogue for the next visit")
 
 
 def items(g, reset):
@@ -472,14 +492,31 @@ def museums(g, reset):
             speak(g, museum)
             message(g, "Revive"+key)
             g.yes(key, advance=True)
+            party_receipt(g, species)
             g.settle("revival "+key)
             require(not count(g, "ITEM_"+item), key+" retained")
             check_mon(g, g.party(1), species, 20)
             passed(museum, key, "full PC retry", species)
 
 
+def party_receipt(g, species):
+    line = dialogue_bytes(species + " joined your team!")
+    g.wait(lambda: g.gba.read(g.symbols["gStringVar4"], len(line)) == line,
+           species + " party receipt", 3000, A)
+    require(g.task("Task_PokemonPicWindow") is None, "Preview survived delivery")
+
+
+def pc_receipt(g, species):
+    line = dialogue_bytes(species + " was sent to the PC.")
+    g.wait(lambda: g.gba.read(g.symbols["gStringVar4"], len(line)) == line,
+           species + " PC receipt", 3000, A)
+    require(g.task("Task_PokemonPicWindow") is None, "Preview survived delivery")
+
+
 def guests(rom, ids, maps, out):
     """Take the first starter via each guest opening, including Birch's rescue."""
+    from gba_m161_verify import SHOES
+
     for home in (KANTO, JOHTO):
         with cartridge(rom, ids, out, f"guests-{home}", Game) as (g, shot, _):
             g.maps = maps
@@ -505,18 +542,51 @@ def guests(rom, ids, maps, out):
                     g.place("MAP_SINNOH_LAKE_VERITY", 38, 38, UP)
                     step(g, UP, (38, 37))
                     g.gba.step(18)
+                    retry = checkpoint(g, slot=2)
+                    storage(g, True)
+                    g.choose(2, "Lake Verity with full storage")
+                    g.yes("try Piplup")
+                    g.settle("full storage refusal")
+                    require(not g.flag(region, 227) and g.task("Task_PokemonPicWindow") is None,
+                            "Full storage consumed the case or left a preview")
+                    pc = g.read("gPokemonStoragePtr") + 4
+                    g.write(pc, bytes(80))
+                    g.choose(1, "Lake Verity after freeing a PC slot")
+                    g.yes("send Chimchar to PC")
+                    pc_receipt(g, "Chimchar")
+                    require(unpack_mon(g.gba.read(pc, 80) + bytes(20))[5] == ids["SPECIES_CHIMCHAR"],
+                            "Wrong starter in storage before Barry")
+                    g.wait(lambda: g.callback("CB2_InitBattle"), "Barry after PC receipt", 2000, A)
+                    retry()
                     g.choose(0, "Lake Verity case", opened=lambda: picture(shot, out, "lake-verity"))
+                    g.yes("confirm Turtwig")
                     g.wait(lambda: g.callback("CB2_InitBattle"), "Barry challenge", 2000, A)
                     species, level = "Turtwig", 30
                 elif region == HOENN:
                     g.visit_hoenn()
                     species, level = "Torchic", 27
                 else:
+                    from gba_m8_verify import BALLS
+                    from gba_m83_verify import native_flag
+                    name, x, _, dex = BALLS[region][0]
+                    g.at((PROFESSORS[region][0], x, 5, UP))
+                    retry = checkpoint(g, slot=2)
+                    storage(g, True)
+                    g.write(g.read("gPokemonStoragePtr") + 4, bytes(80))
+                    g.gba.press(A)
+                    g.yes("guest starter to PC", advance=True)
+                    pc_receipt(g, name)
+                    g.settle("guest storage")
+                    stored = g.gba.read(g.read("gPokemonStoragePtr") + 4, 80)
+                    require(unpack_mon(stored + bytes(20))[5] == dex and not native_flag(g, SHOES),
+                            "Guest starter storage or shoe bypass")
+                    retry()
                     g.at(PROFESSORS[region])
                     g.starter_menu(region, 0)
                     species, level = LABS[region][2][0], 17
                 check_mon(g, g.party(1), species, level)
                 require(g.flag(region, 227), species + " starter receipt")
+                require(not event_flag(g, SHOES), species + " guest starter granted shoes")
                 passed("Home starter Lv. 5, first guest handoff", species, level)
 
 
@@ -549,6 +619,7 @@ def starters(g, reset):
                 message(g, name)
                 require(not event_flag(g, FLAGS[name]), name+" intro")
                 g.yes(name, advance=True)
+                party_receipt(g, name)
                 g.settle("adoption")
                 check_mon(g, g.party(i), name, 5 if region == g.record()[12] else 17)
                 require(event_flag(g, FLAGS[name]) and not event_flag(g, FLAGS[names[choice]]), name)
@@ -664,6 +735,8 @@ def statics(g, reset):
         train(g)
         g.place("MAP_SINNOH_SANDGEM_TOWN_ROWANS_LAB", 6, 5, UP)
         clear_sinnoh(g)
+        # Put the guaranteed capture in the first slot used by escape_or_catch.
+        g.run_fixture(struct.pack("<BHH", g.symbols["SCR_OP_REMOVEITEM"], g.symbols["ITEM_POKE_BALL"], 5))
         add_item(g, "MASTER_BALL", 3)
         if name == "Spiritomb":
             speak(g, "Keystone")

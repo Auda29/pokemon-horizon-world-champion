@@ -220,7 +220,8 @@ def install(tree, budget):
          message("Egg", "A Ranger found this blue Egg adrift in a warm current. Please look after it!"),
          "giveegg SPECIES_MANAPHY", "goto_if_eq VAR_RESULT, MON_CANT_GIVE, HorizonM186_Full")
     set_bit("Manaphy")
-    emit(message("Gift", "You received the Manaphy Egg!"), "goto HorizonM186_End", PREFIX+"Received:",
+    emit("playfanfare MUS_OBTAIN_ITEM", message("Gift", "You received the Manaphy Egg!"), "waitfanfare",
+         "goto HorizonM186_End", PREFIX+"Received:",
          message("Received", "Leave Manaphy with Ditto at Day Care. Their little Phione loves warm water."),
          "goto HorizonM186_End", PREFIX+"Full:", message("Full", "Make room in your party. I'll keep the Egg warm."),
          "goto HorizonM186_End")

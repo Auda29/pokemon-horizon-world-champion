@@ -1850,7 +1850,7 @@ HOENN_COHESION_TEXT = {
     },
     "LittlerootTown_ProfessorBirchsLab": {
         "LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon":
-            r"BIRCH: That {STR_VAR_1} trusted you.\nWill you keep it as your partner?\p"
+            r"BIRCH: That {STR_VAR_1} trusted you.\nIt's your partner now!\p"
             r"Take it on your HOENN Badge run.\nYou can carry it to the World\l"
             r"Championship when you're ready.",
     },

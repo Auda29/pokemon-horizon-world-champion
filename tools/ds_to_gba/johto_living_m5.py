@@ -464,7 +464,13 @@ def install(tree, palette_budget):
                 continue
             text = content.LEGACY_RESIDENTS.get((name, script.removeprefix("HorizonM2b_")))
             if text:
-                actor["script"] = dialogue.message(f"{tag}_Resident{lid}", text, "NPC")
+                label = f"{tag}_Resident{lid}"
+                if name == "CherrygroveCity" and script == "HorizonM2b_GuideGent":
+                    dialogue.text(label + "_Text", text)
+                    dialogue.scripts.append(f"{label}::\n\tgoto HorizonM8_GuideGent")
+                    actor["script"] = label
+                else:
+                    actor["script"] = dialogue.message(label, text, "NPC")
                 result["actors"].append(dict(map=room["id"], local_id=lid, **actor))
                 edited = True
 

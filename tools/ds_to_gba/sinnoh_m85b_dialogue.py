@@ -361,13 +361,13 @@ SUPPORT = {
     "JubilifeGrunt": "GRUNT: The professor brought help, did he? We'll take his research as soon as we're through here.",
     "JubilifeGruntDefeat": "There goes our chance at his notes!",
     "EternaBikeNote": "A note from the cycle shop owner reads, Thanks for the rescue! Cycling Road is open. "
-    "I've left a bike for you if you need one.",
+    "Enjoy the ride south!",
     "RowanRevisit": "ROWAN: How is your research going? Keep recording where you meet each Pokémon. "
     "Even a familiar species can surprise us.",
     "LibraryBarryProgress": "BARRY: I lost to Jupiter at Acuity. This time I'll listen to my team before I rush ahead.",
     "LibraryAssistantProgress": "ASSISTANT: We drove Mars away from Verity. I'm comparing our notes on the lake trio.",
     "EternaBikeOwner": "CYCLE SHOP OWNER: I thought nobody would look on the top floor. I'll open Cycling Road for you. "
-    "If you need a Bicycle, take mine. The ride south is the best part of my day.",
+    "The ride south is the best part of my day.",
     "VeilstoneLooker": "LOOKER: Call me Looker. I'm with the International Police. I'm investigating Team Galactic.\n"
     "While you kept them busy, I unlocked the warehouse. You'll find a Fly guide inside.",
     "VeilstoneGruntDefeat": "The Boss will want a better excuse.",

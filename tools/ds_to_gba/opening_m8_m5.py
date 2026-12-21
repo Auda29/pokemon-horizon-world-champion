@@ -66,7 +66,17 @@ def validate_elm_table(tree, room):
 
 
 def install_maps(tree):
+    variables = tree / "include/constants/vars.h"
+    for slot, receipt in (("4083", "SHOES_HANDOFF"), ("408B", "OAK_BALLS"), ("4091", "BIRCH_PENDING")):
+        replace_text(variables, f"VAR_UNUSED_0x{slot}", f"VAR_HORIZON_{receipt}")
+
+    def departure(room, professor):
+        for warp in room["warp_events"]:
+            room["coord_events"].append(dict(type="trigger", x=warp["x"], y=warp["y"] - 1, elevation=0,
+                                             var="VAR_TEMP_F", var_value="1", script=f"HorizonM8_{professor}Exit"))
+
     def oak_lab(room):
+        departure(room, "Oak")
         for species, x in OAK_TABLE:
             ball = next(obj for obj in room["object_events"] if obj.get("local_id") == f"LOCALID_{species.upper()}_BALL")
             if (ball["x"], ball["y"]) != (x, 4):
@@ -82,6 +92,7 @@ def install_maps(tree):
         blue["local_id"] = "LOCALID_HORIZON_MENTOR"
 
     def elm_lab(room):
+        departure(room, "Elm")
         validate_elm_table(tree, room)
         for species, x in ELM_TABLE:
             name = species.upper()
@@ -167,15 +178,30 @@ def install_maps(tree):
     replace_text(path, "\t.byte 0", "\tmap_script MAP_SCRIPT_ON_TRANSITION, HorizonM8_ElmTableOnTransition\n\t.byte 0")
 
 
+def replace_selection(path, start, end, commands):
+    source = path.read_text()
+    first = source.index(start)
+    last = source.index(end, first)
+    if source[first:last].count("multichoice ") != 1:
+        raise ValueError(f"Unexpected starter selection in {path.name}")
+    path.write_text(source[:first] + commands + source[last:])
+
+
 def install_indigo_dialogue(tree, path):
-    replace_text(path, "\tmessage HorizonM3_Text_OakChoose\n", "\tcall HorizonM8_OakOfferMenu\n")
+    replace_selection(path, "\tmessage HorizonM3_Text_OakChoose", "HorizonM3_DeliverOakStarter:",
+                      "\tcall HorizonM8_OakCeremony\n\tmsgbox HorizonM3_Text_OakChoose, MSGBOX_DEFAULT\n"
+                      "\tgoto HorizonM3_EndInteraction\n")
+    award = "\tmsgbox HorizonM3_Text_ReceivedPass, MSGBOX_DEFAULT\n"
+    replace_text(path, award, "\tplayfanfare MUS_OBTAIN_ITEM\n" + award + "\twaitfanfare\n")
+    set_dialogue(path, "HorizonM3_Text_ReceivedPass",
+                 r"Your Travel Pass is registered!\n", "All four ferry ports recognize it.$")
     replace_text(path, "\tmsgbox HorizonM3_Text_OakReceived, MSGBOX_DEFAULT\n\tgoto HorizonKanto_OakSilver",
                  "\tgoto HorizonM8_OakHandoff")
     replace_text(path, "\tmsgbox HorizonM3_Text_ReturnOffer, MSGBOX_YESNO",
                  "HorizonM8_GuestReturnOffer::\n\tmsgbox HorizonM3_Text_ReturnOffer, MSGBOX_YESNO")
     set_dialogue(path, "HorizonM3_Text_OakChoose",
-                 r"OAK: Three balls, three partners.\n",
-                 "Who'll take the first step with you?$")
+                 r"OAK: See those three Poké Balls?\n",
+                 "Choose one from the table.$")
     set_dialogue(path, "HorizonM3_Text_OakReceived",
                  r"The POKé BALL clicked open.\n",
                  "You received {STR_VAR_1}!$")
@@ -194,13 +220,26 @@ def install_indigo_dialogue(tree, path):
 
     johto = tree / "data/scripts/horizon_johto_alpha.inc"
     replace_text(johto, "HorizonM2b_Mom::\n", "HorizonM2b_Mom::\n\tgoto HorizonM8_JohtoHost\n")
-    replace_text(johto, "\tmessage HorizonM2b_Text_Choose\n", "\tcall HorizonM8_ElmOfferMenu\n")
+    replace_selection(johto, "\tmessage HorizonM2b_Text_Choose", "HorizonM2b_ElmDeliver:",
+                      "\tcall HorizonM8_ElmCeremony\n\tmsgbox HorizonM2b_Text_Choose, MSGBOX_DEFAULT\n"
+                      "\tgoto HorizonM2b_Release\n")
+    for gift in ("MysteryEgg", "Pokedex", "AssistantEgg"):
+        award = f"\tmsgbox HorizonM2b_Text_{gift}, MSGBOX_DEFAULT\n"
+        replace_text(johto, award, "\tplayfanfare MUS_OBTAIN_ITEM\n" + award + "\twaitfanfare\n")
+    replace_text(johto, "HorizonM2b_MrPokemonOak:\n",
+                 "\tapplymovement 2, Common_Movement_FacePlayer\n\twaitmovement 2\n"
+                 "\tcall HorizonM2b_AwardPokedex\n\tmsgbox HorizonM8_Text_Rest, MSGBOX_YESNO\n"
+                 "\tcall_if_eq VAR_RESULT, YES, HorizonM8_HealParty\n\tgoto HorizonM2b_Release\n"
+                 "HorizonM2b_MrPokemonOak:\n")
     replace_text(johto, "\tmsgbox HorizonM2b_Text_ReceivedStarter, MSGBOX_DEFAULT\n",
                  "\tcall HorizonM8_ElmHandoff\n")
     replace_text(johto, "HorizonM2b_Silver::\n",
                  f".set HORIZON_M8_JOHTO_SILVER_THEFT, {JOHTO_THEFT}\nHorizonM2b_Silver::\n")
     replace_text(johto, "\tgiveitem ITEM_POKE_BALL, 5\n",
                  "\tmsgbox HorizonM8_Text_AidePack, MSGBOX_DEFAULT\n\tgiveitem ITEM_POKE_BALL, 5\n")
+    for label, pending in (("AideBalls", 1), ("AideDirections", 0)):
+        anchor = f"HorizonM2b_{label}:\n"
+        replace_text(johto, anchor, anchor + f"\tsetvar VAR_TEMP_F, {pending}\n")
     # Fall through to the Potions check on the first handoff. Only a
     # partial pickup should play the reminder on the next visit.
     replace_text(johto, "\tjohto_if_flag HORIZON_M2B_FLAG_SUPPLIES_BALLS, HorizonM2b_AidePotions\n",
@@ -210,10 +249,10 @@ def install_indigo_dialogue(tree, path):
         replace_text(johto, grant + "\tgoto_if_eq VAR_RESULT, FALSE, HorizonM2b_Release\n",
                      grant + "\tgoto_if_eq VAR_RESULT, FALSE, HorizonM2b_BagFull\n")
     set_dialogue(johto, "HorizonM2b_Text_Choose",
-                 r"ELM: They're all ready to travel.\n",
-                 "Which one would you like to meet?$")
+                 r"ELM: See those three Poké Balls?\n",
+                 "Choose one from the table.$")
     set_dialogue(johto, "HorizonM2b_Text_ReceivedStarter",
-                 r"You received your JOHTO partner!\p",
+                 r"You received {STR_VAR_1}!\p",
                  r"ELM: Look at that! Already eager\n",
                  "to get out of the lab together.$")
     set_dialogue(johto, "HorizonM2b_Text_Errand",
@@ -279,14 +318,32 @@ def install_guest_dialogue(tree, path):
                  r"Go back to Twinleaf Town.\p",
                  r"Watch the TV upstairs in the\n",
                  "guest house. I'll race you back!$")
+    # The existing choice can also be present on a legacy interrupted delivery.
+    replace_text(path, "HorizonM3_DeliverLakeStarter:\n", """HorizonM3_DeliverLakeStarter:
+	copyvar VAR_0x8007, VAR_RESULT
+	setvar VAR_0x8008, SPECIES_TURTWIG
+	goto_if_eq VAR_0x8007, 1, HorizonM8_LakePreview
+	setvar VAR_0x8008, SPECIES_CHIMCHAR
+	goto_if_eq VAR_0x8007, 2, HorizonM8_LakePreview
+	setvar VAR_0x8008, SPECIES_PIPLUP
+HorizonM8_LakePreview:
+	bufferspeciesname STR_VAR_1, VAR_0x8008
+	showmonpic VAR_0x8008, 10, 3
+	playmoncry VAR_0x8008, CRY_MODE_NORMAL
+	msgbox HorizonM8_Text_LakeConfirm, MSGBOX_YESNO
+	hidemonpic
+	goto_if_ne VAR_RESULT, YES, HorizonM3_EndInteraction
+	copyvar VAR_RESULT, VAR_0x8007
+""")
+    receipt = "\tmsgbox HorizonM3_Text_LakeReceived, MSGBOX_DEFAULT\n"
+    replace_text(path, receipt, "\tbufferspeciesname STR_VAR_1, VAR_0x8008\n\tplayfanfare MUS_OBTAIN_ITEM\n"
+                 + receipt + "\twaitfanfare\n\tcall HorizonM8_CheckStorage\n")
     set_dialogue(path, "HorizonM3_Text_LakeChoose",
                  r"Rowan's case holds three balls.\n",
                  "Which partner will you choose?$")
     set_dialogue(path, "HorizonM3_Text_LakeReceived",
                  r"The ball rocks in your hand.\n",
-                 r"You received a Sinnoh partner!\p",
-                 r"BARRY: Now you've got one too!\n",
-                 "Let's see what they can do.$")
+                 "You received {STR_VAR_1}!$")
     set_dialogue(path, "HorizonM3_Text_BarryChallenge",
                  r"BARRY: You came all this way.\n",
                  r"Show me how you battle!\p",
@@ -334,7 +391,7 @@ def install_guest_dialogue(tree, path):
     replace_text(birch, advice, advice + "\tcall HorizonM172_BirchShare\n")
     set_dialogue(birch, "LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon",
                  r"BIRCH: That {STR_VAR_1} trusted you.\n",
-                 r"Will you keep it as your partner?\p",
+                 r"It's your partner now!\p",
                  r"Take it on your HOENN Badge run.\n",
                  "I'd love to hear what you find!$")
 

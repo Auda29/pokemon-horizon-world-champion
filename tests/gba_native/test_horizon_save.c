@@ -497,6 +497,9 @@ TEST("HZSV v3 starter delivery retries when both party and PC are full")
     available = GetBoxedMonPtr(0, 0);
     memset(available, 0, sizeof(*available));
     CHECK(HorizonEntry_GiveStarter(HORIZON_REGION_HOENN, 5));
+#ifdef HORIZON_M5_WORLD
+    CHECK(gSpecialVar_0x8006 == MON_GIVEN_TO_PC);
+#endif
     CHECK(GetBoxMonData(available, MON_DATA_SPECIES) == SPECIES_TORCHIC);
     CHECK(HorizonSave_GetFlag(HORIZON_REGION_HOENN, HORIZON_ENTRY_STARTER));
     CHECK(!HorizonEntry_GiveStarter(HORIZON_REGION_HOENN, 5));

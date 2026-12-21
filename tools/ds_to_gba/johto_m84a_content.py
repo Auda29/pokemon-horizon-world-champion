@@ -64,12 +64,12 @@ SIGNS = {
         (42, 42, 0x200, "BLACKTHORN CITY\nIce Path above town. Route 45 south."),
     ),
     "Route29": (
-        (64, 15, 0x003, "ROUTE 29\nNew Bark Town east. Cherrygrove City west."),
+        (64, 15, 0x003, "ROUTE 29\nNew Bark east. Cherrygrove west."),
         (2, 13, 0x003, "ROUTE 29\nEastbound trail to New Bark Town."),
     ),
     "Route30": (
-        (31, 29, 0x002, "ROUTE 30\nRoute 31 north. Cherrygrove City south."),
-        (20, 19, 0x003, "TRAINER TIPS\nA weakened wild Pokémon is easier to catch."),
+        (31, 29, 0x002, "ROUTE 30\nRoute 31 north. Cherrygrove south."),
+        (20, 19, 0x003, "TRAINER TIPS\nWeaken wild Pokémon to catch them."),
         (32, 4, 0x169, "MR. POKéMON\nParcels at the front door."),
     ),
     "Route31": (

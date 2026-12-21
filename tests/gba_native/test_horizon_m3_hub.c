@@ -471,6 +471,20 @@ static void TryStarterHandoff(u8 region, u8 selection, bool8 expected)
     }
     else
     {
+#ifdef HORIZON_M5_WORLD
+        if (region == JOHTO || region == KANTO)
+        {
+            // Oak's physical order is Bulbasaur, Squirtle, Charmander.
+            static const u8 oakX[] = {8, 10, 9};
+            struct FieldSpot ball = sProfessors[region];
+            ball.x = region == JOHTO ? 8 + selection : oakX[selection];
+            ball.y = 5;
+            Load(ball);
+            StartInteraction();
+            Finish();
+            return;
+        }
+#endif
         StartInteraction();
         WaitForMenu();
         Select(selection);
@@ -572,6 +586,10 @@ TEST("Horizon M3 hub: full party and PC reject each regional starter atomically,
     }
     else
     {
+#ifdef HORIZON_M5_WORLD
+        if (region == JOHTO || region == KANTO)
+            Load(sProfessors[region]);
+#endif
         StartInteraction();
         Finish();
         CloseField();

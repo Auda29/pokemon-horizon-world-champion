@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 
 from ds_to_gba.regional_dialogue_m5 import HOENN as HOENN_DIALOGUE
-from gba_m3_verify import A, B, HOENN, JOHTO, KANTO, PROFESSORS, RIGHT, SINNOH, UP
+from gba_m3_verify import A, B, DOWN, HOENN, JOHTO, KANTO, LEFT, PROFESSORS, RIGHT, SINNOH, UP
 from gba_m4_kanto_verify import symbols
 from gba_m5_verify import (BIRCH_LAB, GUEST_HOUSES, ROWAN_LAB, dialogue_bytes, dialogue_lines,
                            live_object, require, train, trainer_table_count)
@@ -26,7 +26,59 @@ RIVALS = {
 }
 
 
+def check_opening_scripts(data, ids):
+    def plain(label):
+        return b"\0".join(dialogue_lines(script_text(data, ids[label])))
+
+    previews = [(f"HorizonM8_{name}Ball", dex, f"HorizonM8_Text_{name}")
+                for table in BALLS.values() for name, _, _, dex in table]
+    previews.append(("HorizonM8_LakePreview", 0x8008, "HorizonM8_Text_LakeConfirm"))
+    for label, species, prompt in previews:
+        # The picture must close before branching on Yes, No or B.
+        start = ids[label] - ROM
+        commands = struct.pack("<BHBBBHHBBIBBB", ids["SCR_OP_SHOWMONPIC"], species, 10, 3,
+                               ids["SCR_OP_PLAYMONCRY"], species, 0, ids["SCR_OP_LOAD_WORD"], 0,
+                               ids[prompt], ids["SCR_OP_CALL_STD"], ids["MSGBOX_YESNO"], ids["SCR_OP_HIDEMONPIC"])
+        require(commands in data[start:start + 64], label + " preview, cry, confirmation or cleanup")
+
+    for label, phrase in (
+        ("HorizonM3_Text_ReceivedPass", "ferry ports"),
+        ("HorizonM5_Text_PalletHomeWallSign", "WORLD MAP"),
+        ("HorizonM102_TownMap_Text", "WORLD MAP"),
+        ("HorizonM14_ROUTE2_VIRIDIAN_FOREST_NORTH_ENTRANCE_2_Text", "Cascade Badge"),
+        ("HorizonM97_ElmRoostText", "Roost TM"),
+        ("HorizonSinnoh_GateBikeText", "reopen the road"),
+        ("HorizonSinnoh_BikeReceiptText", "Mach Bike"),
+        ("HorizonM14_SINNOH_ROUTE_206_9_Intro", "quick battle"),
+    ):
+        require(dialogue_bytes(phrase) in plain(label), f"Missing {phrase} in {label}")
+    for label in ("PickupCall", "AssistantWait"):
+        require(dialogue_bytes("Pokégear") not in plain("HorizonM2b_Text_" + label), "Unintroduced phone")
+
+    signs = [f"HorizonM83_ROUTE{route}_Sign1_Text" for route in (1, 5, 6, 11, 13, 19, 22)]
+    signs += ["HorizonM83_PEWTER_CITY_Resident3_Text", "HorizonM84_JOHTO_ROUTE29_Sign1_Text",
+              "HorizonM84_JOHTO_ROUTE30_Sign1_Text", "HorizonM84_JOHTO_ROUTE30_Sign2_Text"]
+    for label in signs:
+        text = script_text(data, ids[label])
+        require(b"\xfb" not in text or b"\0" in text.rsplit(b"\xfb", 1)[1], label + " orphan page")
+
+    # Each first award plays MUS_OBTAIN_ITEM directly before its own message.
+    for label in ("HorizonM3_Text_ReceivedPass", "HorizonM3_Text_LakeReceived", "HorizonM2b_Text_MysteryEgg",
+                  "HorizonM2b_Text_Pokedex", "HorizonM2b_Text_AssistantEgg", "HorizonM186_GiftText"):
+        receipt = struct.pack("<BHBBI", ids["SCR_OP_PLAYFANFARE"], 370, ids["SCR_OP_LOAD_WORD"], 0, ids[label])
+        require(receipt in data, label + " lacks its fanfare")
+    start = ids["HorizonM84b_Route30"] - ROM
+    end = ids["HorizonM84b_Route30Elm"] - ROM
+    route = data[start:end]
+    require(struct.pack("<H", ids["SPECIAL_HorizonM3_IsGuestHere"]) in route
+            and route.count(struct.pack("<I", ids["HorizonM84b_Route30Elm"])) == 2,
+            "Route 30 must send guests and Silver victors back to Elm")
+    require("LittlerootTown_ProfessorBirchsLab_EventScript_DeclineSeeingRival" not in ids,
+            "Birch's mandatory survey loop remains")
+
+
 def audit(data, ids, world):
+    check_opening_scripts(data, ids)
     labels = M82_TEXT | {"HorizonM3_Text_ReceivedPass"}
     for region in ("kanto_story", "johto_story"):
         labels.update(world[region]["text_labels"])
@@ -41,7 +93,8 @@ def audit(data, ids, world):
         if b"\xfd\x02" in text:
             names = ("TREECKO", "TORCHIC", "MUDKIP") if "Birch" in label else ("BULBASAUR", "CHARMANDER", "SQUIRTLE")
             name = max(map(dialogue_bytes, names), key=lambda word: sum(widths[c] for c in word))
-            text = text.replace(b"\xfd\x02", name)
+            for control in (2, 3, 4):
+                text = text.replace(bytes([0xFD, control]), name)
         require(not any(c in text for c in (0xFC, 0xFD)), f"{label}: unmeasured control code")
         rows = dialogue_lines(text)
         lines += len(rows)
@@ -81,20 +134,70 @@ def first_touch(game, home):
     professor = "Oak" if home == KANTO else "Elm"
     welcome = game.symbols[f"HorizonM8_Text_{professor}Welcome"]
     prefix = game.gba.read(welcome, 16).split(b"\xfd", 1)[0]
-    for name, x, _, _ in BALLS[home]:
+    for name, x, _, species in BALLS[home]:
         game.at((PROFESSORS[home][0], x, 5, UP))
         game.gba.press(A)
         game.wait(lambda: game.task("Task_DrawFieldMessage") is not None
                   and game.gba.read(game.symbols["gStringVar4"], len(prefix)) == prefix,
                   name + " welcome", 600)
-        game.wait(lambda: game.message_is(f"HorizonM8_Text_{professor}Partners"), name + " profiles", 3600, A)
+        speaker = dialogue_bytes(professor.upper() + ": ")
+        game.wait(lambda: game.gba.read(game.symbols["gStringVar4"], len(speaker)) == speaker
+                  and dialogue_bytes(BALLS[home][0][0]) in game.gba.read(game.symbols["gStringVar4"], 40),
+                  name + " profiles", 3600, A)
         game.wait(lambda: game.task("Task_HandleYesNoInput") is not None, name + " confirmation", 1800, A)
-        require(game.message_is("HorizonM8_Text_" + name), "Ball offered the wrong partner")
-        game.yes("decline " + name, accept=False)
+        preview = game.task("Task_PokemonPicWindow")
+        require(preview is not None and game.read("gTasks", 16, preview + 10) == species and
+                game.gba.read(game.symbols["gStringVar4"], len(name)) == dialogue_bytes(name),
+                "Ball offered the wrong partner")
+        if x == 9:
+            game.gba.step(20)
+            game.gba.press(DOWN)
+            game.gba.press(A)
+        else:
+            game.yes("decline " + name, accept=False)
         game.settle("cancel " + name)
+        require(game.task("Task_PokemonPicWindow") is None, "Preview survived cancellation")
         assert_table(game, home)
         require(not game.flag(home, 227) and not game.flag(home, 208 if home == KANTO else 219),
                 "A declined offer granted a starter or triggered a theft")
+
+
+def supplies(game, shot, out):
+    from gba_m15_verify import count, fill
+
+    game.new_game(KANTO)
+    game.at(PROFESSORS[KANTO])
+    _, original = fill(game, "POKE_BALLS", "ITEM_GREAT_BALL")
+    game.starter_menu(KANTO, 2)
+    require(not game.save_variable(0x408B) and not count(game, "ITEM_POKE_BALL", "POKE_BALLS"),
+            "Full Bag marked Oak's supplies as delivered")
+    game.walk_to((6, 10))
+    game.gba.step(18, DOWN)
+    capture_field_dialogue(game, shot, out, "oak-reminder", "HorizonM8_Text_OakReminder", key=0)
+    # The door stays passable. Retry at the original aide after another visit.
+    game.at((PROFESSORS[KANTO][0], 4, 11, LEFT))
+    slots, _ = fill(game, "POKE_BALLS", "ITEM_GREAT_BALL")
+    game.write(slots, original)
+    for _ in range(2):
+        game.gba.press(A)
+        game.settle("Oak aide retry")
+        require(game.save_variable(0x408B) and count(game, "ITEM_POKE_BALL", "POKE_BALLS") == 5,
+                "Oak aide failed to grant five Balls exactly once")
+
+
+def mystery_egg(game, shot, out):
+    game.new_game(JOHTO)
+    game.at(PROFESSORS[JOHTO])
+    game.starter_menu(JOHTO, 0)
+    game.at(("MAP_JOHTO_ROUTE30_MR_POKEMONS_HOUSE", 5, 5, UP))
+    game.write(game.symbols["gParties"] + 86, bytes([1, 0]))
+    game.gba.press(A)
+    capture_pages(game, shot, out, "mystery-egg", "HorizonM2b_Text_MysteryEgg")
+    capture_pages(game, shot, out, "oak-dex", "HorizonM2b_Text_Pokedex", key=A)
+    game.yes("rest before Silver", advance=True)
+    game.settle("rest after Oak's award")
+    require(struct.unpack_from("<H", game.party(), 86)[0] > 1, "First-visit heal failed")
+    game.talk("HorizonM2b_Text_OakReturn", forbidden="HorizonM8_Text_Rest")
 
 
 def kanto(game, shot, out):
@@ -107,10 +210,8 @@ def kanto(game, shot, out):
     game.at(PROFESSORS[KANTO])
     game.gba.press(A)
     ceremony(game, shot, out, KANTO, "professor")
-    game.wait(lambda: game.task("Task_HandleMultichoiceInput") is not None, "Oak menu", 900)
-    game.gba.step(20)
-    game.gba.press(B)
-    game.settle("cancel starter menu")
+    game.settle("Oak directs the player to the table")
+    require(game.task("Task_HandleMultichoiceInput") is None, "Oak still offers a menu")
     assert_table(game, KANTO)
     require(not game.flag(KANTO, 227) and not game.flag(KANTO, 208), "Cancellation committed story flags")
     name, x, _, _ = BALLS[KANTO][1]
@@ -165,7 +266,14 @@ def sinnoh(game, shot, out):
     capture_field_dialogue(game, shot, out, "barry-after-tv", "HorizonM3_Text_BarryWaiting")
     train(game)
     game.at(case)
+    for row in (0, 2):
+        game.choose(row, "open the field case")
+        game.yes("cancel Lake Verity choice", accept=False)
+        game.settle("close field case")
+        require(not game.flag(SINNOH, 227) and game.task("Task_PokemonPicWindow") is None,
+                "Lake Verity cancellation left a starter or preview")
     game.choose(1, "open the field case")
+    game.yes("confirm Chimchar")
     game.wait(lambda: game.callback("CB2_InitBattle"), "Barry challenge", 1800, A)
     game.settle("first battle", 8000)
     require(game.flag(SINNOH, 235) and not game.flag(SINNOH, 228), "Debrief skipped")
@@ -187,6 +295,33 @@ def sinnoh(game, shot, out):
     require(game.flag(SINNOH, 228), "Rowan did not release the north road")
     game.warp(SANDGEM, 24, 0)
     game.wait(lambda: game.map_is("MAP_SINNOH_ROUTE_202"), "Route 202 after Rowan", 120, UP)
+
+
+def eterna(game, shot, out):
+    from gba_m15_verify import count
+    from gba_m162_verify import checkpoint
+
+    game.new_game(KANTO)
+    game.at(PROFESSORS[KANTO])
+    game.starter_menu(KANTO, 0)
+    game.grant_campaign_badges(SINNOH, 2)
+    game.campaign_flag(SINNOH, 204, True)
+    game.at(("MAP_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_4F", 7, 8, UP))
+    ids = game.symbols
+    game.run_fixture(struct.pack("<BH", ids["SCR_OP_SETTRAINERFLAG"], 1924))
+    reset = checkpoint(game)
+    for bike in (None, "ITEM_MACH_BIKE", "ITEM_ACRO_BIKE"):
+        reset()
+        if bike:
+            game.run_fixture(struct.pack("<BHH", ids["SCR_OP_ADDITEM"], ids[bike], 1))
+            game.talk("HorizonSinnoh_EternaJupiterResultText", forbidden="HorizonSinnoh_BikeReceiptText")
+        else:
+            capture_pages(game, shot, out, "mach-bike", "HorizonSinnoh_BikeReceiptText", key=A)
+            game.settle("bike shop owner reopens the road", 2400)
+        require(game.flag(SINNOH, 137), "Jupiter did not reopen Cycling Road")
+        for item in ("ITEM_MACH_BIKE", "ITEM_ACRO_BIKE"):
+            require(count(game, item, "KEY_ITEMS") == int(item == (bike or "ITEM_MACH_BIKE")),
+                    f"Eterna changed bike ownership for {bike}")
 
 
 def hoenn_checkpoint(game):
@@ -220,6 +355,30 @@ def route103(game, shot, out, *, gender=0, rustboro=False):
     game.wait(lambda: game.callback("CB2_InitBattle"), "Route 103 battle", 2400, A)
     game.settle("Route 103 return", 12000)
     require(game.read("gBattleOutcome", 8) == 1, "Route 103 victory missing")
+
+
+def birch_supplies(game, shot, out):
+    from gba_m15_verify import count, fill
+
+    hoenn_checkpoint(game)
+    ids = game.symbols
+    for rival in ("May", "Brendan"):
+        game.at(BIRCH_LAB, setup(game, {0x4084: 5}, [0x2D1]))
+        slots, original = fill(game, "POKE_BALLS", "ITEM_GREAT_BALL")
+        script = "LittlerootTown_ProfessorBirchsLab_EventScript_" + rival + "GivePokeBalls"
+        game.start_fixture(struct.pack("<BBIB", ids["SCR_OP_LOCKALL"], ids["SCR_OP_CALL"],
+                                       ids[script], ids["SCR_OP_RELEASEALL"]))
+        capture_field_dialogue(game, shot, out, rival + "-pending", "HorizonM8_Text_BirchPending")
+        require(game.save_variable(0x4091), "Full Bag lost the pending Ball gift")
+        game.gba.press(A)
+        game.settle("retry while full")
+        require(game.save_variable(0x4091), "Failed retry consumed Birch's gift")
+        game.write(slots, original)
+        before = count(game, "ITEM_POKE_BALL", "POKE_BALLS")
+        game.gba.press(A)
+        game.settle("retry after making room")
+        require(not game.save_variable(0x4091) and count(game, "ITEM_POKE_BALL", "POKE_BALLS") == before + 5,
+                "Birch did not deliver the five pending Balls")
 
 
 def reminders(game, shot, out):
@@ -259,10 +418,10 @@ def norman(game, shot, out):
     capture_field_dialogue(game, shot, out, "norman-reminder", "PetalburgCity_Gym_Text_NormanGoToRustboro")
 
 
-CASES = {"kanto": kanto, "sinnoh": sinnoh,
+CASES = {"kanto": kanto, "sinnoh": sinnoh, "supplies": supplies, "egg": mystery_egg,
          "oak-balls": lambda game, *_: first_touch(game, KANTO),
          "elm-balls": lambda game, *_: first_touch(game, JOHTO),
-         "may": route103,
+         "eterna": eterna, "birch-supplies": birch_supplies, "may": route103,
          "brendan": lambda *args: route103(*args, gender=1),
          "rustboro": lambda *args: route103(*args, rustboro=True), "reminders": reminders, "norman": norman}
 

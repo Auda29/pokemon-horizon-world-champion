@@ -210,12 +210,15 @@ class Dialogue:
         self.max_width = 0
 
     def width(self, line):
+        # Elm's receipt goes through this pass before the linked-ROM audit.
+        line = line.replace("{STR_VAR_1}", "W" * 10)
         return sum(self.widths[self.glyph[c]] for c in line)
 
     def text(self, label, value, *, scroll=False):
         reject_text(label, value)
         rows = []
         for paragraph in value.split("\n"):
+            start = len(rows)
             line = ""
             for word in paragraph.split():
                 candidate = f"{line} {word}" if line else word
@@ -224,6 +227,15 @@ class Dialogue:
                     candidate = word
                 line = candidate
             rows.append(line)
+        # Reflow only automatically wrapped tails. Leave explicit pauses intact.
+        if (value and not scroll and len(rows) % 2 and len(rows) - start >= 2
+                and " " not in rows[-1] and len(rows[-1]) <= 10):
+            words = rows[-2].split()
+            splits = [(" ".join(words[:i]), " ".join(words[i:] + [rows[-1]]))
+                      for i in range(1, len(words)) if not words[i - 1].endswith(("Mt.", "MT."))]
+            fits = [(a, b) for a, b in splits if self.width(b) <= 208]
+            if fits:
+                rows[-2:] = min(fits, key=lambda pair: abs(self.width(pair[0]) - self.width(pair[1])))
         if not value or any(not row or self.width(row) > 208 for row in rows):
             raise ValueError(f"{label}: text cannot fit the dialogue box")
         rendered = rows[0]

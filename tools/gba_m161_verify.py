@@ -90,6 +90,39 @@ def clock_day(game):
     return day
 
 
+def shoe_handoffs(rom, ids, out):
+    from gba_m5_verify import GUEST_HOUSES
+    from gba_m8_verify import capture_pages
+
+    for home, donor, slug in ((JOHTO, ("MAP_JOHTO_CHERRYGROVE_CITY", 57, 9, UP), "cherrygrove"),
+                              (KANTO, GUEST_HOUSES[KANTO], "pallet")):
+        with cartridge(rom, ids, out, slug) as (game, _, private):
+            game.new_game(home)
+            game.at(PROFESSORS[home])
+            game.starter_menu(home, 0)
+            require(not native_flag(game, SHOES), "Starter granted shoes")
+            flash = save(game, private)
+        with cartridge(rom, ids, out, slug + "-pending", flash=flash) as (game, shot, private):
+            Game.continue_game(game)
+            game.gba.step(60)
+            require(not native_flag(game, SHOES), "Continue bypassed handoff")
+            game.at(donor)
+            game.gba.press(A)
+            capture_pages(game, shot, out, slug + "-shoes", "HorizonM8_Text_Shoes", key=A)
+            game.settle("directions or healing")
+            require(native_flag(game, SHOES), "Shoes missing after gift")
+            flash = save(game, private)
+        with cartridge(rom, ids, out, slug + "-owned", flash=flash) as (game, _, _):
+            Game.continue_game(game)
+            game.gba.step(60)
+            require(native_flag(game, SHOES), "Continue lost shoes")
+            game.at(donor)
+            repeat = ("HorizonM84_JOHTO_CHERRYGROVE_CITY_Resident1_Text" if home == JOHTO
+                      else "HorizonM8_Text_KantoMomRest")
+            game.talk(repeat, forbidden="HorizonM8_Text_Shoes")
+        print("PASS", slug, "one-time Running Shoes and cold Continue before and after the handoff")
+
+
 def calendar(rom, ids, maps, out):
     with cartridge(rom, ids, out, "clock") as (game, _, _):
         game.new_game(JOHTO)
@@ -97,7 +130,7 @@ def calendar(rom, ids, maps, out):
         clock_day(game)
         game.at(PROFESSORS[JOHTO])
         game.starter_menu(JOHTO, 0)
-        require(native_flag(game, SHOES), "Johto starter shoes")
+        require(not native_flag(game, SHOES), "Johto starter bypassed the Guide Gent")
         today = clock_day(game)
         offset = game.blocks()[1] + 0x30
         original, = struct.unpack("<h", game.gba.read(offset, 2))
@@ -131,6 +164,21 @@ def expected_warp_prefix(name, exits, ids):
     return [*exits[:6], (*exits[6][:4], 0x38, 0x54), *exits[7:]]
 
 
+# M18.6 repurposed these existing object slots. Pin the complete replacement
+# templates (excluding the relocatable script pointer), just like the originals.
+M186_OBJECTS = {
+    ("MAP_BIRTH_ISLAND_EXTERIOR", 1): (1, 233, 15, 12, 3, 8, 17, 0, 0, 15),
+    ("MAP_BIRTH_ISLAND_EXTERIOR", 2): (2, 16770, 15, 12, 0, 8, 0, 0, 0, 31),
+    ("MAP_BIRTH_ISLAND_HARBOR", 1): (1, 49, 8, 5, 0, 8, 0, 0, 0, 0),
+    ("MAP_FARAWAY_ISLAND_ENTRANCE", 1): (1, 49, 13, 39, 3, 8, 0, 0, 0, 0),
+    ("MAP_FARAWAY_ISLAND_INTERIOR", 1): (1, 16535, 14, 17, 3, 8, 0, 0, 1, 31),
+    ("MAP_JOHTO_AZALEA_TOWN_KURTS_HOUSE", 2): (2, 29, 3, 6, 3, 8, 0, 0, 0, 0),
+    ("MAP_LILYCOVE_CITY_HARBOR", 3): (3, 49, 3, 13, 3, 8, 0, 0, 0, 0),
+    ("MAP_MOSSDEEP_CITY_SPACE_CENTER_1F", 2): (2, 46, 2, 2, 3, 8, 0, 0, 0, 0),
+    ("MAP_SINNOH_SNOWPOINT_CITY", 5): (5, 55, 18, 8, 3, 9, 0, 0, 0, 0),
+}
+
+
 def released_prefixes(maps, old, ids):
     headers = linked_header_names(maps)
     from ds_to_gba.department_stores_m5 import NEW, header
@@ -141,6 +189,12 @@ def released_prefixes(maps, old, ids):
     if "HorizonM166_Kurt" in ids:
         interiors.update({0x4E4D+i: "Johto_"+n for i, n in enumerate(JOHTO)})
         interiors.update({0x5438+i: "Sinnoh_"+n for i, n in enumerate(SINNOH)})
+    replacements = {}
+    if "HorizonM186_Kurt" in ids:
+        from ds_to_gba.mythicals_m186 import MANSION, NEW as mythical_rooms
+        interiors[0x4F05] = MANSION
+        interiors.update({0x543B+i: "Sinnoh_"+n for i, n in enumerate(mythical_rooms)})
+        replacements = M186_OBJECTS
     require(headers == released | stores | interiors, "Released map headers")
     extra = {"MAP_JOHTO_GOLDENROD_CITY_MART": 2, "MAP_JOHTO_GOLDENROD_CITY_UNDERGROUND_STORAGE": 1} if stores else {}
     if interiors:
@@ -163,7 +217,8 @@ def released_prefixes(maps, old, ids):
         require(read(maps.rom, "<H", maps.header(name) + 18) == read(old.rom, "<H", old.header(name) + 18),
                 name + " layout ID")
         for a, b in zip(prior, objects):
-            require(a[:-2] == b[:-2] and a[-1] == b[-1], name + " object prefix")
+            expected = replacements.get((name, a[0]), a[:-2] + a[-1:])
+            require(b[:-2] + b[-1:] == expected, name + " object prefix")
         additions += len(objects) - len(prior)
         prefix += len(prior)
     suffix = 4 if "HorizonM164_Wayward" in ids else 0
@@ -174,6 +229,8 @@ def released_prefixes(maps, old, ids):
     if "HorizonWorld_OakTribute" in ids:
         suffix += 4
         require(prefix == 6427, "Released alpha-1.5.0 object slots")
+    if replacements:
+        suffix += 3
     require(additions == (14 if stores else 8) + suffix, "Unexpected gift or clerk appends")
     print("PASS alpha-1.5.0 map IDs, sections, warps,", prefix, "object slots and", additions, "appends")
 
@@ -480,6 +537,7 @@ def main():
         parser.error("--previous alpha-1.5.0 and --out are required for live tests")
     args.out.mkdir(parents=True, exist_ok=True)
     world = receipt["conversion"]["m5_world"]
+    shoe_handoffs(rom, ids, args.out)
     calendar(rom, ids, maps, args.out)
     legacy(rom, ids, maps, args.out, args.previous)
     gifts(rom, ids, maps, args.out, world)

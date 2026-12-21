@@ -175,7 +175,8 @@ u16 HorizonM2b_GiveStarter(void)
     // starter as seen and caught by National Dex number even before Oak's gift.
     FlagSet(FLAG_SYS_POKEMON_GET);
 #ifdef HORIZON_M5_WORLD
-    FlagSet(FLAG_SYS_B_DASH);
+    if (HorizonSave_GetStartRegion() == JOHTO)
+        VarSet(VAR_HORIZON_SHOES_HANDOFF, TRUE);
 #endif
     FlagSet(FLAG_ADVENTURE_STARTED);
     UpdateFollowingPokemon();

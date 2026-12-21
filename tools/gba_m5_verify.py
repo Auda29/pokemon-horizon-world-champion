@@ -379,9 +379,31 @@ class WorldGame(SinnohRuntimeGame):
                 self.piers = (JOHTO_PIER, ("MAP_SSANNE_EXTERIOR", 32, 9, LEFT), *self.piers[2:])
 
     def starter_menu(self, region, row, opened=None):
-        self.choose(row, f"{REGIONS[region]} starter menu", opened, advance=True)
+        from ds_to_gba.opening_m8_m5 import ELM_TABLE, OAK_TABLE
+
+        self.gba.press(A)
+        menu = "Task_HandleMultichoiceInput"
+        self.wait(lambda: self.task(menu) is not None or self.field_control(), "professor introduction", 4800, A)
+        if self.task(menu) is not None:
+            # Historical cartridges still use the professor's menu.
+            self.gba.step(24)
+            if opened:
+                opened()
+            for _ in range(row):
+                self.gba.press(DOWN)
+        else:
+            require(not self.flag(region, 227), "Professor committed a choice before the table")
+            self.gba.step(24)
+            _, x = (ELM_TABLE if region == JOHTO else OAK_TABLE)[row]
+            self.face_actor(x, 4)
+            self.gba.press(A)
+            self.wait(lambda: self.task("Task_HandleYesNoInput") is not None, "table confirmation", 900)
+            self.gba.step(20)
+            if opened:
+                opened()
+        self.gba.press(A)
         # M5's opening can include the full starter ceremony and Silver scene.
-        self.settle(f"{REGIONS[region]} starter handoff", frames=2400)
+        self.settle(f"{REGIONS[region]} starter handoff", frames=4800)
         require(self.flag(region, 227), f"{REGIONS[region]} did not deliver its starter")
 
     def return_from_twinleaf(self, home):
@@ -424,6 +446,7 @@ class WorldGame(SinnohRuntimeGame):
         self.talk("HorizonM3_Text_BarryVisit")
         self.at(("MAP_SINNOH_LAKE_VERITY", 38, 37, UP))
         self.choose(2, "Lake Verity starter menu")
+        self.yes("confirm Piplup")
         self.wait(lambda: self.callback("CB2_InitBattle"), "Barry's production battle", 1700, A)
         self.wait(self.field_control, "Barry battle finish", 7000, A)
         require(self.flag(SINNOH, 235), "Barry's battle did not complete")

@@ -103,17 +103,17 @@ TOWN_SIGNS = {
 }
 
 ROUTE_NOTICES = (
-    "PALLET TOWN south. VIRIDIAN CITY north.", "The woodland path runs through VIRIDIAN FOREST.",
+    "Pallet south. Viridian north.", "The woodland path runs through VIRIDIAN FOREST.",
     "PEWTER CITY west. MT. MOON east.", "MT. MOON west. CERULEAN CITY east.",
-    "CERULEAN CITY north. SAFFRON CITY south.", "SAFFRON CITY north. VERMILION CITY south.",
+    "Cerulean north. Saffron south.", "Saffron north. Vermilion south.",
     "CELADON CITY west. SAFFRON CITY east.", "SAFFRON CITY west. LAVENDER TOWN east.",
     "Cliff path to ROCK TUNNEL.", "ROCK TUNNEL and POWER PLANT trailhead.",
-    "VERMILION CITY west. Coastal trail east.", "Raised walkway. Give anglers room to cast.",
-    "Coastal footpath. The hedge trail turns south.", "FUCHSIA CITY is west along ROUTE 15.",
+    "Vermilion west. Coast east.", "Raised walkway. Give anglers room to cast.",
+    "Hedge trail turns south.", "FUCHSIA CITY is west along ROUTE 15.",
     "FUCHSIA CITY west. ROUTE 14 east.", "CELADON CITY east. Cycle path south.",
     "CYCLING ROAD. Leave room to pass on the slope.", "FUCHSIA CITY east. Cycle path north.",
-    "FUCHSIA CITY north. SEAFOAM ISLANDS west.", "Watch the current around SEAFOAM ISLANDS.",
-    "PALLET TOWN north. CINNABAR ISLAND south.", "VIRIDIAN CITY east. League approach west.",
+    "Fuchsia north. Seafoam west.", "Watch the current around SEAFOAM ISLANDS.",
+    "PALLET TOWN north. CINNABAR ISLAND south.", "Viridian east. League west.",
     "INDIGO LEAGUE APPROACH. Have your badges ready.", "CERULEAN CITY south. Cape trail east.",
     "CERULEAN CAPE. The path ends at the sea cottage.",
 )
@@ -129,7 +129,7 @@ TOWN_RESIDENTS = {
     "PewterCity": (
         "A museum volunteer taught me to look for shell marks in the stones by the road.",
         "Our exhibit cases are on rubber feet. Brock's challengers rattle the whole block.",
-        "The east trail is steep. I always take my break here before heading for MT. MOON.",
+        "The east trail is steep. I rest here before climbing Mt. Moon.",
         "I thought the forest would have the best bugs. Then I turned over a rock up here.",
         "On the east road, you can see the lights at MT. MOON before you can see the cave.",
         "I log every tremor. If it's the same hour on a Tuesday, it's usually Gym practice.",

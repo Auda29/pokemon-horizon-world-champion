@@ -285,7 +285,12 @@ static bool8 DeliverStarter(u16 species, void *context)
 {
     struct Pokemon mon;
     CreateRandomMon(&mon, species, *(const u8 *)context);
-    return GiveScriptedMonToPlayer(&mon, PARTY_SIZE) != MON_CANT_GIVE;
+    u32 destination = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+#ifdef HORIZON_M5_WORLD
+    // Keep the receipt Boolean separate from the native party/PC result.
+    VarSet(VAR_0x8006, destination);
+#endif
+    return destination != MON_CANT_GIVE;
 }
 
 bool8 HorizonEntry_GiveStarter(u8 region, u8 level)

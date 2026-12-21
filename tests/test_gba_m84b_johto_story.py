@@ -25,7 +25,7 @@ class JohtoStoryTests(unittest.TestCase):
     def test_prologue_and_endings_keep_local_story_context(self):
         self.assertIn("Elm", OPENING["SilverChallenge"])
         self.assertIn("Pokédex", OPENING["Pokedex"])
-        self.assertIn("Pokégear", OPENING["PickupCall"])
+        self.assertNotIn("Pokégear", " ".join(OPENING.values()))
         for stop in ("Route 32", "Union Cave", "Azalea Town"):
             self.assertIn(stop, OPENING["Complete"])
         self.assertIn("Janine", ELITE_DIALOGUE["Koga"][0])

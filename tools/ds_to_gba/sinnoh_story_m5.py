@@ -351,7 +351,9 @@ class Story:
             self.text(name, content.SUPPORT[name])
         for row in EVENTS:
             self.event(row)
-        self.block("KeyFanfare", "\tplayfanfare MUS_OBTAIN_ITEM\n\twaitfanfare\n\treturn\n")
+        self.block("KeyFanfare", "\tplayfanfare MUS_OBTAIN_ITEM\n"
+                   + f"\tcall_if_eq VAR_0x8005, ITEM_MACH_BIKE, {PREFIX}BikeReceipt\n\twaitfanfare\n\treturn\n")
+        self.block("BikeReceipt", self.say("BikeReceipt", "You received a Mach Bike!") + "\treturn\n")
         self.support_actors()
         self.league()
         self.block("RowanRevisit", "\tcall HorizonM5_ProfessorGreeting\n"
@@ -524,7 +526,7 @@ GATE_NOTICES = {
     "Surf": "You need Surf and the Fen Badge to cross Route 218.",
     "Strength": "You need Strength and the Mine Badge to move the boulders below.",
     "Champion": "Only the Sinnoh Champion may pass. Defeat Cynthia at the Pokémon League first.",
-    "Bike": "CYCLING ROAD\nRescue the bike shop owner from Jupiter on the top floor of Eterna's Galactic building to get a bike.",
+    "Bike": "CYCLING ROAD\nThe bike shop owner must reopen the road. Rescue him from Jupiter atop Eterna's Galactic building.",
     "Charm": "Help the Psyduck on Route 210, then collect the Old Charm from Cynthia for the elder in Celestic Town.",
     "Depot": "The basement needs a Depot Key. Meet Looker in the Galactic warehouse in Veilstone after Lake Acuity.",
     "Galactic": "A Galactic Key fits this lock. Search B2F beneath the Veilstone warehouse.",

@@ -33,8 +33,8 @@ GIFTS = {
              "BEBE: Even a strong friendship won't change how Eevee evolves in Eterna Forest or on Route 217. "
              "Want to raise this one?"),
     "Porygon": ("Sinnoh_VEILSTONE_CITY_NORTHEAST_HOUSE", 1, "Porygon", 25, "Porygon is ready to leave my computer. Want to take it along?"),
-    "Riley": ("Sinnoh_IRON_ISLAND", 2, "Riolu", 0, "RILEY: I can feel a pulse of aura. Will you carry this Riolu Egg?"),
-    "Cynthia": ("Sinnoh_ETERNA_CITY", 13, "Togepi", 0, "CYNTHIA: Eterna is safe again. Will you care for this Togepi Egg?"),
+    "Riley": ("Sinnoh_IRON_ISLAND", 2, "Riolu", 0, "RILEY: I can feel a pulse of aura. Will you carry this Egg?"),
+    "Cynthia": ("Sinnoh_ETERNA_CITY", 13, "Togepi", 0, "CYNTHIA: Eterna is safe again. Will you care for this Egg?"),
 }
 FOSSILS = {
     "Helix": ("HELIX_FOSSIL", "Omanyte"), "Dome": ("DOME_FOSSIL", "Kabuto"),
@@ -243,8 +243,7 @@ def install(tree, budget):
         "EggFull": "Keep one space in your party for the Egg and come back.",
         "BagFull": "Make room in your Bag and try again.",
         "Poor": "You need ¥500. Come back anytime!",
-        "Received": "Your new partner joined your team!",
-        "Stored": "Your new partner was sent to the PC.",
+        "EggReceipt": "You received an Egg! Keep it with your team until it hatches.",
         "Wrong": "That's a different Pokémon. Let's try again another time.",
         "Empty": "Bring me a fossil. I can bring its Pokémon back to life!",
         "Quiet": "The hollow is silent now.",
@@ -253,12 +252,29 @@ def install(tree, budget):
         emit(f"HorizonM164_{key}::", f"msgbox {text(key, message)}, MSGBOX_DEFAULT", "goto HorizonM164_End")
     emit("HorizonM164_End::", "releaseall", "end")
 
+    emit("HorizonM164_GiftReceipt::", "playfanfare MUS_OBTAIN_ITEM",
+         "goto_if_eq VAR_RESULT, MON_GIVEN_TO_PC, HorizonM164_Stored",
+         "msgbox HorizonM164_PartyText, MSGBOX_DEFAULT", "goto HorizonM164_ReceiptEnd",
+         "HorizonM164_Stored:", "call HorizonM8_Stored", "HorizonM164_ReceiptEnd:",
+         "waitfanfare", "goto HorizonM164_End", "HorizonM164_PartyText::",
+         '.string "{STR_VAR_1} joined your team!$"')
+
+    def preview(species, prompt):
+        emit(f"showmonpic SPECIES_{species.upper()}, 10, 3",
+             f"playmoncry SPECIES_{species.upper()}, CRY_MODE_NORMAL",
+             f"msgbox {prompt}, MSGBOX_YESNO", "hidemonpic")
+
     def deliver(key, species, level, prompt, decline="End", *, adoption=None):
-        emit(f"msgbox {text(key, prompt)}, MSGBOX_YESNO")
+        egg = level == 0
+        if egg:
+            emit(f"msgbox {text(key, prompt)}, MSGBOX_YESNO")
+        else:
+            preview(species, text(key, prompt))
         if key == "Dojo":
-            emit("goto_if_eq VAR_RESULT, YES, HorizonM164_Kick",
-                 f'msgbox {text("Punch", "How about Hitmonchan, the boxing expert?")}, MSGBOX_YESNO',
-                 "goto_if_ne VAR_RESULT, YES, HorizonM164_End", "givemon SPECIES_HITMONCHAN, 25",
+            emit("goto_if_eq VAR_RESULT, YES, HorizonM164_Kick")
+            preview("Hitmonchan", text("Punch", "How about Hitmonchan, the boxing expert?"))
+            emit("goto_if_ne VAR_RESULT, YES, HorizonM164_End", "givemon SPECIES_HITMONCHAN, 25",
+                 "bufferspeciesname STR_VAR_1, SPECIES_HITMONCHAN",
                  "goto HorizonM164_DojoResult", "HorizonM164_Kick:")
         else:
             emit(f"goto_if_ne VAR_RESULT, YES, HorizonM164_{decline}")
@@ -275,6 +291,8 @@ def install(tree, budget):
         else:
             moves = ", move1=MOVE_EXTREME_SPEED, move2=MOVE_WRAP, move3=MOVE_THUNDER_WAVE" if key == "Dratini" else ""
             emit(f"givemon SPECIES_{species.upper()}, {level}{moves}")
+        if not egg:
+            emit(f"bufferspeciesname STR_VAR_1, SPECIES_{species.upper()}")
         if key == "Dojo":
             emit("HorizonM164_DojoResult:")
         emit("goto_if_eq VAR_RESULT, MON_CANT_GIVE, HorizonM164_Full")
@@ -285,7 +303,10 @@ def install(tree, budget):
                  "copyvar VAR_RESULT, VAR_0x8008")
         else:
             emit(f"setflag {FLAGS[key]}")
-        emit("goto_if_eq VAR_RESULT, MON_GIVEN_TO_PC, HorizonM164_Stored", "goto HorizonM164_Received")
+        if egg:
+            emit("playfanfare MUS_OBTAIN_ITEM", "waitfanfare", "goto HorizonM164_EggReceipt")
+        else:
+            emit("goto HorizonM164_GiftReceipt")
 
     for key, (name, lid, species, level, prompt) in GIFTS.items():
         # Leave Cut, Strength and the Shrine trial in front of the new gifts.

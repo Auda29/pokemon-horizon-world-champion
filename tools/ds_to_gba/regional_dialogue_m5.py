@@ -40,7 +40,7 @@ HOENN = {
         "MightBeGoodIdeaToGoSeeRival": "BIRCH: Will you join our survey on Route 103, just north of Oldale Town?",
         "DontBeThatWay": "BIRCH: You can take your time getting there. Can we count on you for the survey?",
         "BirchRivalGoneHome": "BIRCH: Head north through Oldale Town to Route 103. My kid is counting wild Pokémon there.",
-        "GetRivalToTeachYou": "BIRCH: Great! Compare notes on the Pokémon you find along the way.",
+        "GetRivalToTeachYou": "BIRCH: Head north through Oldale Town to Route 103 and compare notes with my team.",
         "HeardYouBeatRivalTakePokedex": "BIRCH: I heard about your battle on Route 103! May I link your Pokédex to our Hoenn survey?",
         "ReceivedPokedex": "Hoenn field research registered in your Pokédex!",
         "ExplainPokedex": "BIRCH: Your entries tell us where each Pokémon lives. A single sighting can change our whole map of a habitat.",
@@ -98,10 +98,21 @@ def install_hoenn(tree, replace_dialogue):
     maps = tree / "data/maps"
     lab = maps / BIRCH / "scripts.inc"
     survey = "\tmsgbox LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival, MSGBOX_YESNO\n"
-    replace(lab, survey, "\tcheckplayergender\n\tcall_if_eq VAR_RESULT, MALE, HorizonM8_BirchMay\n"
-            "\tcall_if_eq VAR_RESULT, FEMALE, HorizonM8_BirchBrendan\n" + survey)
+    source = lab.read_text()
+    event = BIRCH + "_EventScript_"
+    # Go straight from the optional nickname to the survey assignment.
+    replace(lab, source[source.index(survey):source.index(event + "AgreeToSeeRival::")],
+            "\tcheckplayergender\n\tcall_if_eq VAR_RESULT, MALE, HorizonM8_BirchMay\n"
+            "\tcall_if_eq VAR_RESULT, FEMALE, HorizonM8_BirchBrendan\n")
+    replace(lab, source[source.index(event + "DeclineSeeingRival::"):source.index(event + "GivePokedexEvent::")], "")
+    slot = "\tspecialvar VAR_0x8004, HorizonEntry_FindHoennStarterPartySlot\n"
+    replace(lab, slot, "\tcall_if_eq VAR_HORIZON_HOENN_STARTER_STATUS, 2, HorizonM8_Stored\n" + slot)
+    for rival, full in (("May", "OhYourBagsFull"), ("Brendan", "HeyYourBagsFull")):
+        replace(lab, f"\tmsgbox {BIRCH}_Text_{full}, MSGBOX_DEFAULT\n",
+                "\tsetvar VAR_HORIZON_BIRCH_PENDING, TRUE\n\tmsgbox HorizonM8_Text_BirchPending, MSGBOX_DEFAULT\n")
     greeting = "\tcall HorizonM5_ProfessorGreeting\n"
-    replace(lab, greeting, greeting + """	goto_if_eq VAR_BIRCH_LAB_STATE, 3, HorizonM8_BirchSurvey
+    replace(lab, greeting, greeting + """	goto_if_eq VAR_HORIZON_BIRCH_PENDING, TRUE, HorizonM8_BirchRetry
+	goto_if_eq VAR_BIRCH_LAB_STATE, 3, HorizonM8_BirchSurvey
 	goto_if_set FLAG_BADGE01_GET, HorizonM8_BirchContinue
 	call_if_eq VAR_BIRCH_LAB_STATE, 5, HorizonM8_BirchRoad
 HorizonM8_BirchContinue:
@@ -191,8 +202,10 @@ def install(tree):
     leave = "goto HorizonM2b_Release"
     before("johto_alpha", "\tmsgbox HorizonM2b_Text_ElmViolet, MSGBOX_DEFAULT\n",
            "\tjohto_if_flag HORIZON_M2B_FLAG_TOGEPI_EGG, HorizonM97_ElmTogepi\n"
+           "\tjohto_if_flag HORIZON_M2B_FLAG_PICKUP_CALL, HorizonM97_ElmBadge\n"
            "\tspecialvar VAR_RESULT, HorizonM2b_HasZephyrBadge\n"
-           "\tgoto_if_eq VAR_RESULT, TRUE, HorizonM97_ElmBadge\n")
+           "\tgoto_if_eq VAR_RESULT, TRUE, HorizonM97_ElmRoost\n")
+    branch("ElmRoost", "ELM: Make room in your Bag and see Falkner for the Roost TM.", leave, "DEFAULT")
     branch("ElmTogepi", "ELM: How is the Egg my aide gave you? Togepi will know your voice by the time it hatches!", leave, "DEFAULT")
     branch("ElmBadge", "ELM: A Zephyr Badge already! My aide has an Egg for you at Violet City's Poké Mart.", leave, "DEFAULT")
     before("johto_alpha", "\tsetvar VAR_0x8004, HORIZON_M2B_FLAG_MYSTERY_EGG\n"

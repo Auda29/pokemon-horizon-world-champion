@@ -517,6 +517,7 @@ def gates(c):
     alpha = c.paths[0]
     c.dispatch(alpha, ALPHA + "ReturnToElm", "Route30")
     c.block("Route30", story_flag("HORIZON_M2B_FLAG_MYSTERY_EGG", "Route30Egg", missing=True)
+            + GUEST + result("TRUE", "Route30Elm")
             + defeated("TRAINER_SILVER", "Route30Elm") + goto("Route30Silver"))
     c.block("Route30Elm", message(ALPHA + "Text_ReturnToElm", "MSGBOX_SIGN") + "\tend\n")
 

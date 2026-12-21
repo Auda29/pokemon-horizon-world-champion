@@ -34,6 +34,16 @@ def plain_text_assets(tree):
 
 
 class KantoLivingWorld(unittest.TestCase):
+    def test_short_final_page_rebalances_only_automatic_breaks(self):
+        with tempfile.TemporaryDirectory() as work:
+            tree = Path(work)
+            plain_text_assets(tree)
+            dialogue = living.Dialogue(tree)
+            dialogue.text("route", "ROUTE 1\nPallet south. Viridian north.")
+            dialogue.text("pause", "First.\nSecond.\nWait!")
+            self.assertEqual(dialogue.texts["route"], r"ROUTE 1\nPallet south.\pViridian north.")
+            self.assertEqual(dialogue.texts["pause"], r"First.\nSecond.\pWait!")
+
     def test_permanent_ids_and_flags_are_explicit_and_unique(self):
         ids = [row[0] for row in content.TRAINERS]
         flags = [row[0] for row in content.PICKUPS]

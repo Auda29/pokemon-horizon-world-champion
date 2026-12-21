@@ -72,7 +72,9 @@ M82_TEXT = {
     *(f"HorizonM8_Text_{name}" for table in BALLS.values() for name, *_ in table),
     *("HorizonM8_Text_" + name for name in (
         "KantoMomOpening", "JohtoMomOpening", "KantoMomRest", "JohtoMomRest", "KantoGuest", "KantoHarbor",
-        "MomChampion", "MomWorldChampion", "OakRemaining", "ElmRemaining", "OakGuestChoose", "ElmGuestChoose",
+        "MomChampion", "MomWorldChampion", "OakRemaining", "ElmRemaining", "LakeConfirm", "Stored", "Shoes",
+        "GuideShoes", "MomShoes", "OakSupplies", "OakFull", "OakReminder", "ElmReminder", "PotionsReminder",
+        "Rest", "BirchPending",
         "OakWelcome", "OakPartners", "ElmWelcome", "ElmPartners", "OakWelcomeGuest", "ElmWelcomeGuest",
         "PalletGuard", "SilverChallenge", "JohtoGuest", "TwinleafTV", "BarryRetry", "RowanRedirect",
         "BirchMay", "BirchBrendan", "BirchRoad", "HoennHostLab", "HoennHostRoad",
@@ -95,7 +97,7 @@ M82_TEXT = {
     "Route101_Text_YouSavedMe", "LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon",
 }
 M82_SYMBOLS = M82_TEXT | {
-    "OBJ_EVENT_GFX_ITEM_BALL", "OBJ_EVENT_GFX_HORIZON_SILVER", "OBJ_EVENT_GFX_HORIZON_BARRY",
+    "Task_PokemonPicWindow", "OBJ_EVENT_GFX_ITEM_BALL", "OBJ_EVENT_GFX_HORIZON_SILVER", "OBJ_EVENT_GFX_HORIZON_BARRY",
     "OBJ_EVENT_GFX_CAMPER", "OBJ_EVENT_GFX_WOMAN_3", "OBJ_EVENT_GFX_OLD_MAN",
     TWINLEAF, ROUTE_201, VERITY_LAKEFRONT, LAKE_VERITY, SANDGEM, LITTLEROOT, ROUTE_101,
     BIRCH_LAB[0], ROWAN_LAB[0], "gStringVar1", "gActionSelectionCursor",
@@ -349,7 +351,11 @@ def verify_bedroom(game, rom_bytes, shot, out, home, checks):
 
 def walk_to(game, rom_bytes, name, goal, *, warp=False, encounters=False):
     require(game.map_is(name), f"Expected to walk from {name}, got {game.map_id:#06x}")
-    if encounters:
+    if name in LABS.values() and "HorizonM8_Text_ElmReminder" in game.symbols:
+        # The generic route planner excludes coordinate triggers, including
+        # the new reminders across every lab doorway. Walk through them.
+        game.walk_to(goal)
+    elif encounters:
         grid = grid_for(game, rom_bytes, name)
         path = bfs_grid_path(grid, game.tile(), goal, allow_goal_warp=warp)
         require(path is not None, f"{name}: no path from {game.tile()} to {goal}")
@@ -434,12 +440,16 @@ def starter_and_city(game, rom_bytes, shot, out, home, checks):
     if f"HorizonM8_Text_{professor}Welcome" in game.symbols:
         game.gba.press(A)
         ceremony(game, shot, out, home, "professor")
-        game.wait(lambda: game.task("Task_HandleMultichoiceInput") is not None, "professor menu", 900)
+        game.settle("professor points to the table")
+        require(not game.flag(home, 227), "Professor committed a choice")
+        walk_to(game, rom_bytes, lab, (BALLS[home][1][1], 5))
+        game.face_for_step(UP)
+        game.gba.press(A)
+        game.wait(lambda: game.task("Task_HandleYesNoInput") is not None, "table selection", 900)
         game.gba.step(20)
         picture(shot, out, f"{label}-starter-selection")
-        game.gba.press(DOWN)
-        game.gba.press(A)
-        game.settle("professor handoff", 2400)
+        game.yes("confirm starter")
+        game.settle("professor handoff", 4800)
         require(game.flag(home, 227), "Professor did not deliver the starter")
     else:
         game.starter_menu(home, 1, opened=lambda: picture(shot, out, f"{label}-starter-selection"))
@@ -448,6 +458,10 @@ def starter_and_city(game, rom_bytes, shot, out, home, checks):
     # The bottommost warp is the front door on each lab's native layout.
     warps = grid_for(game, rom_bytes, lab)[7]
     lab_exit = max(warps, key=lambda point: (point[1], -abs(point[0] - x)))
+    if home == JOHTO and "HorizonM8_Text_ElmReminder" in game.symbols:
+        walk_to(game, rom_bytes, lab, (6, 10))
+        game.gba.step(18, DOWN)
+        capture_field_dialogue(game, shot, out, "elm-supply-reminder", "HorizonM8_Text_ElmReminder", key=0)
     walk_to(game, rom_bytes, lab, lab_exit, warp=True)
     if game.map_is(lab):
         game.gba.press(DOWN)
@@ -719,10 +733,12 @@ def inspect_starters(game, data, shot, out, home, chosen):
         if name == chosen:
             game.wait(lambda: game.task("Task_HandleYesNoInput") is not None, "ball confirmation menu", 600)
             game.gba.step(20)
-            picture(shot, out, f"{label}-confirm-{name.lower()}")
+            require(game.task("Task_PokemonPicWindow") is not None, "Missing starter preview")
+            picture(shot, out, f"{label}-ball-preview")
         game.yes(f"choose {name}", accept=name == chosen)
         if name != chosen:
             game.settle(f"decline {name}")
+            require(game.task("Task_PokemonPicWindow") is None, "Picture survived cancellation")
             require(assert_table(game, home) == initial and not game.flag(home, 227),
                     f"Declining {name} removed a ball or delivered a starter")
     return dex
@@ -836,6 +852,8 @@ def walk_ceremony(rom, ids, out, home):
                 game.gba.press(A)
                 capture_pages(game, shot, out, "kanto-oak-handoff", "HorizonM8_Text_OakHomeHandoff")
                 stolen, path = silver_scene(game, shot, out, chosen)
+                require(game.item_count(ids["POCKET_POKE_BALLS"], ids["ITEM_POKE_BALL"]) == 5,
+                        "Oak did not give five Poké Balls after Silver left")
                 removed.append(stolen)
                 add(checks, "Kanto Silver approaches, names and takes the counter-starter, then exits", stolen=stolen, path=path)
             else:
@@ -874,6 +892,9 @@ def walk_ceremony(rom, ids, out, home):
             walk_to(game, data, HOUSES[home], (x, y))
             game.face_for_step(facing)
             game.write(ids["gParties"] + 86, b"\x01\x00")
+            if home == KANTO:
+                capture_pages(game, shot, out, "mom-shoes", "HorizonM8_Text_Shoes", key=A)
+                game.gba.press(A)
             capture_field_dialogue(game, shot, out, f"{label}-mom-after", f"HorizonM8_Text_{label.title()}MomRest")
             require(struct.unpack_from("<H", game.party(), 86)[0] > 1, "Mom did not heal the starter")
             add(checks, f"{label} Mom has distinct pre-starter and healing dialogue")
@@ -884,6 +905,9 @@ def walk_ceremony(rom, ids, out, home):
             picture(shot, out, f"{label}-first-route")
             cross_into(game, data, route, city)
             picture(shot, out, f"{label}-first-city")
+            if home == JOHTO:
+                face_target(game, data, city, (57, 8))
+                capture_field_dialogue(game, shot, out, "cherrygrove-shoes", "HorizonM8_Text_Shoes")
             add(checks, f"{label} reached the first route and city with controller input")
         finally:
             game.gba.close()
@@ -898,6 +922,7 @@ def prepare_guest(game, data, home):
     walk_to(game, data, LABS[home], (6, 4))
     game.face_for_step(UP)
     game.starter_menu(home, 1)
+    walk_to(game, data, LABS[home], (6, 4))
     game.qualify(home)
     if home == JOHTO:
         game.qualify_johto_checkpoint()
@@ -983,13 +1008,13 @@ def visit_indigo_guest(game, data, shot, out, guest, checks):
         add(checks, "Full party and PC leave all three Oak balls available for retry")
     walk_to(game, data, LABS[guest], (6, 4))
     game.face_for_step(UP)
-    game.starter_menu(guest, 1, opened=lambda: picture(shot, out, f"{label}-guest-professor-menu"))
+    game.starter_menu(guest, 1, opened=lambda: picture(shot, out, f"{label}-guest-ball-preview"))
     assert_table(game, guest, (BALLS[guest][1][0],))
     theft_bit = 208 if guest == KANTO else JOHTO_THEFT
     require(not game.flag(guest, theft_bit) and (guest != KANTO or not live_object(game, 8)),
             "The guest lab replayed the theft")
     picture(shot, out, f"{label}-guest-table-after")
-    add(checks, f"{label} guest professor menu gives a local starter and leaves both other balls in place")
+    add(checks, f"{label} guest table gives a local starter and leaves both other balls in place")
     if guest == KANTO:
         enter(game, data, LABS[guest], (6, 12), TOWNS[guest], direction=DOWN)
         enter(game, data, TOWNS[guest], HOUSE_DOORS[guest], room)
@@ -1068,6 +1093,10 @@ def visit_sinnoh_opening(game, data, shot, out, checks):
     walk_to(game, data, LAKE_VERITY, (38, 37), encounters=True)
     game.face_for_step(UP)
     game.choose(2, "Lake Verity starter menu", opened=lambda: picture(shot, out, "sinnoh-lake-verity-briefcase"))
+    game.wait(lambda: game.task("Task_HandleYesNoInput") is not None, "Lake Verity confirmation", 900)
+    game.gba.step(20)
+    picture(shot, out, "sinnoh-starter-preview")
+    game.yes("confirm Piplup")
     capture_pages(game, shot, out, "sinnoh-lake-starter-handoff", "HorizonM3_Text_LakeReceived")
     require(game.flag(SINNOH, 227) and not game.flag(SINNOH, 235), "Invalid briefcase handoff state")
     game.gba.press(A)
@@ -1127,7 +1156,11 @@ def visit_hoenn_opening(game, data, shot, out, checks):
                   "LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon", key=A)
     game.yes("skip Hoenn starter nickname", accept=False, advance=True)
     capture_pages(game, shot, out, "hoenn-birch-survey", "HorizonM8_Text_BirchMay", key=A)
-    game.wait(lambda: game.flag(HOENN, 228) and game.field_control(), "Birch completes the prologue", 3600, A)
+    def survey_done():
+        require(game.task("Task_HandleYesNoInput") is None, "Birch still forces a survey choice")
+        return game.flag(HOENN, 228) and game.field_control()
+
+    game.wait(survey_done, "Birch completes the prologue", 3600, A)
     require(game.flag(HOENN, 227) and game.flag(HOENN, 234), "Birch's starter or rescue receipt is missing")
     require(game.map_is(BIRCH_LAB[0]), "Birch's rescue did not bring the player to his lab")
     add(checks, "Controller walk from the Littleroot truck to Route 101 rescue and Birch's native lab handoff")
@@ -1249,7 +1282,8 @@ def audit_opening_text(rom, ids):
         species = ("BULBASAUR", "CHARMANDER", "SQUIRTLE", "CHIKORITA", "CYNDAQUIL", "TOTODILE",
                    "TREECKO", "TORCHIC", "MUDKIP")
         longest = max(map(dialogue_bytes, species), key=lambda word: sum(widths[c] for c in word))
-        text = text.replace(b"\xfd\x02", longest)
+        for control in (2, 3, 4):
+            text = text.replace(bytes([0xFD, control]), longest)
         lines = text.replace(b"\xfb", b"\xfe").replace(b"\xfa", b"\xfe").split(b"\xfe")
         pixels = max(sum(widths[char] for char in line) for line in lines)
         require(b"\xfd" not in text and pixels <= 208, f"{label} has an unresolved placeholder or a {pixels}px line")
@@ -1276,7 +1310,7 @@ def main():
     require(old_receipt["sha256"][ROM_NAME] == LEGACY_SHA, "Expected the published v1.0.0 SHA-256")
     elf = rom.with_suffix(".elf").read_bytes()
     ids = symbols(rom) | elf_symbols(elf, SYMBOLS)
-    if not args.m81:
+    if not args.m81 or b"HorizonM8_Text_ElmReminder" in elf:
         ids |= elf_symbols(elf, EXTRA | M82_SYMBOLS)
     else:
         try:

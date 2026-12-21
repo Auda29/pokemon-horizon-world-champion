@@ -328,7 +328,7 @@ TEST("Horizon M16.2: scaled boss parties retain attacks and signatures at every 
     }
 }
 
-TEST("Horizon M16.1: clock and Johto shoes initialize once and respect the starter boundary")
+TEST("Horizon M16.1: Continue distinguishes a pending shoe handoff from a legacy Johto starter")
 {
     NewGameInitData();
     EXPECT(FlagGet(FLAG_SYS_CLOCK_SET));
@@ -344,8 +344,15 @@ TEST("Horizon M16.1: clock and Johto shoes initialize once and respect the start
     EXPECT(!FlagGet(FLAG_SYS_B_DASH));
     gSpecialVar_0x8004 = 1;
     EXPECT(HorizonM2b_GiveStarter());
-    EXPECT(FlagGet(FLAG_SYS_B_DASH));
-    FlagClear(FLAG_SYS_B_DASH);
+    EXPECT_EQ(gSpecialVar_0x8006, MON_GIVEN_TO_PARTY);
+    EXPECT(!FlagGet(FLAG_SYS_B_DASH));
+    HorizonM5_ResumeCareer();
+    EXPECT(!FlagGet(FLAG_SYS_B_DASH));
+    EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, 0));
+    HorizonM5_ResumeCareer();
+    EXPECT(!FlagGet(FLAG_SYS_B_DASH));
+    EXPECT(HorizonSave_ClearBadge(HORIZON_REGION_JOHTO, 0));
+    VarSet(VAR_HORIZON_SHOES_HANDOFF, FALSE); // A pre-handoff Johto save.
     gSaveBlock2Ptr->lastBerryTreeUpdate.days = 123;
     HorizonM5_ResumeCareer();
     EXPECT(FlagGet(FLAG_SYS_B_DASH));

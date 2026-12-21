@@ -457,7 +457,12 @@ u16 HorizonM3_GiveStarter(void)
 
     FlagSet(FLAG_SYS_POKEMON_GET);
     FlagSet(FLAG_ADVENTURE_STARTED);
+#ifdef HORIZON_M5_WORLD
+    if (region == HORIZON_REGION_KANTO && region == HorizonSave_GetStartRegion())
+        VarSet(VAR_HORIZON_SHOES_HANDOFF, TRUE);
+#else
     FlagSet(FLAG_SYS_B_DASH);
+#endif
     FlagSet(FLAG_SYS_POKEDEX_GET);
     EnableNationalPokedex();
     UpdateFollowingPokemon();
