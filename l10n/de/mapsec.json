@@ -1,0 +1,3513 @@
+{
+  "schema_version": 1,
+  "lang": "de",
+  "bucket": "mapsec",
+  "group": "bucket1",
+  "count": 438,
+  "entries": {
+    "mapsec:MAPSEC_LITTLEROOT_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LITTLEROOT TOWN",
+      "symbol": "MAPSEC_LITTLEROOT_TOWN",
+      "tr": "Wurzelheim"
+    },
+    "mapsec:MAPSEC_OLDALE_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "OLDALE TOWN",
+      "symbol": "MAPSEC_OLDALE_TOWN",
+      "tr": "Rosaltstadt"
+    },
+    "mapsec:MAPSEC_DEWFORD_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "DEWFORD TOWN",
+      "symbol": "MAPSEC_DEWFORD_TOWN",
+      "tr": "Faustauhaven"
+    },
+    "mapsec:MAPSEC_LAVARIDGE_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LAVARIDGE TOWN",
+      "symbol": "MAPSEC_LAVARIDGE_TOWN",
+      "tr": "Bad Lavastadt"
+    },
+    "mapsec:MAPSEC_FALLARBOR_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FALLARBOR TOWN",
+      "symbol": "MAPSEC_FALLARBOR_TOWN",
+      "tr": "Laubwechselfeld"
+    },
+    "mapsec:MAPSEC_VERDANTURF_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VERDANTURF TOWN",
+      "symbol": "MAPSEC_VERDANTURF_TOWN",
+      "tr": "Wiesenflur"
+    },
+    "mapsec:MAPSEC_PACIFIDLOG_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "PACIFIDLOG TOWN",
+      "symbol": "MAPSEC_PACIFIDLOG_TOWN",
+      "tr": "Flossbrunn"
+    },
+    "mapsec:MAPSEC_PETALBURG_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "PETALBURG CITY",
+      "symbol": "MAPSEC_PETALBURG_CITY",
+      "tr": "Blütenburg City"
+    },
+    "mapsec:MAPSEC_SLATEPORT_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SLATEPORT CITY",
+      "symbol": "MAPSEC_SLATEPORT_CITY",
+      "tr": "Graphitport City"
+    },
+    "mapsec:MAPSEC_MAUVILLE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MAUVILLE CITY",
+      "symbol": "MAPSEC_MAUVILLE_CITY",
+      "tr": "Malvenfroh City"
+    },
+    "mapsec:MAPSEC_RUSTBORO_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RUSTBORO CITY",
+      "symbol": "MAPSEC_RUSTBORO_CITY",
+      "tr": "Metarost City"
+    },
+    "mapsec:MAPSEC_FORTREE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FORTREE CITY",
+      "symbol": "MAPSEC_FORTREE_CITY",
+      "tr": "Baumhausen City"
+    },
+    "mapsec:MAPSEC_LILYCOVE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LILYCOVE CITY",
+      "symbol": "MAPSEC_LILYCOVE_CITY",
+      "tr": "Seegrasulb City"
+    },
+    "mapsec:MAPSEC_MOSSDEEP_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MOSSDEEP CITY",
+      "symbol": "MAPSEC_MOSSDEEP_CITY",
+      "tr": "Moosbach City"
+    },
+    "mapsec:MAPSEC_SOOTOPOLIS_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SOOTOPOLIS CITY",
+      "symbol": "MAPSEC_SOOTOPOLIS_CITY",
+      "tr": "Xeneroville"
+    },
+    "mapsec:MAPSEC_EVER_GRANDE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "EVER GRANDE CITY",
+      "symbol": "MAPSEC_EVER_GRANDE_CITY",
+      "tr": "Prachtpolis City"
+    },
+    "mapsec:MAPSEC_ROUTE_101": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 101",
+      "symbol": "MAPSEC_ROUTE_101",
+      "tr": "Route 101"
+    },
+    "mapsec:MAPSEC_ROUTE_102": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 102",
+      "symbol": "MAPSEC_ROUTE_102",
+      "tr": "Route 102"
+    },
+    "mapsec:MAPSEC_ROUTE_103": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 103",
+      "symbol": "MAPSEC_ROUTE_103",
+      "tr": "Route 103"
+    },
+    "mapsec:MAPSEC_ROUTE_104": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 104",
+      "symbol": "MAPSEC_ROUTE_104",
+      "tr": "Route 104"
+    },
+    "mapsec:MAPSEC_ROUTE_105": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 105",
+      "symbol": "MAPSEC_ROUTE_105",
+      "tr": "Route 105"
+    },
+    "mapsec:MAPSEC_ROUTE_106": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 106",
+      "symbol": "MAPSEC_ROUTE_106",
+      "tr": "Route 106"
+    },
+    "mapsec:MAPSEC_ROUTE_107": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 107",
+      "symbol": "MAPSEC_ROUTE_107",
+      "tr": "Route 107"
+    },
+    "mapsec:MAPSEC_ROUTE_108": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 108",
+      "symbol": "MAPSEC_ROUTE_108",
+      "tr": "Route 108"
+    },
+    "mapsec:MAPSEC_ROUTE_109": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 109",
+      "symbol": "MAPSEC_ROUTE_109",
+      "tr": "Route 109"
+    },
+    "mapsec:MAPSEC_ROUTE_110": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 110",
+      "symbol": "MAPSEC_ROUTE_110",
+      "tr": "Route 110"
+    },
+    "mapsec:MAPSEC_ROUTE_111": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 111",
+      "symbol": "MAPSEC_ROUTE_111",
+      "tr": "Route 111"
+    },
+    "mapsec:MAPSEC_ROUTE_112": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 112",
+      "symbol": "MAPSEC_ROUTE_112",
+      "tr": "Route 112"
+    },
+    "mapsec:MAPSEC_ROUTE_113": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 113",
+      "symbol": "MAPSEC_ROUTE_113",
+      "tr": "Route 113"
+    },
+    "mapsec:MAPSEC_ROUTE_114": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 114",
+      "symbol": "MAPSEC_ROUTE_114",
+      "tr": "Route 114"
+    },
+    "mapsec:MAPSEC_ROUTE_115": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 115",
+      "symbol": "MAPSEC_ROUTE_115",
+      "tr": "Route 115"
+    },
+    "mapsec:MAPSEC_ROUTE_116": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 116",
+      "symbol": "MAPSEC_ROUTE_116",
+      "tr": "Route 116"
+    },
+    "mapsec:MAPSEC_ROUTE_117": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 117",
+      "symbol": "MAPSEC_ROUTE_117",
+      "tr": "Route 117"
+    },
+    "mapsec:MAPSEC_ROUTE_118": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 118",
+      "symbol": "MAPSEC_ROUTE_118",
+      "tr": "Route 118"
+    },
+    "mapsec:MAPSEC_ROUTE_119": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 119",
+      "symbol": "MAPSEC_ROUTE_119",
+      "tr": "Route 119"
+    },
+    "mapsec:MAPSEC_ROUTE_120": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 120",
+      "symbol": "MAPSEC_ROUTE_120",
+      "tr": "Route 120"
+    },
+    "mapsec:MAPSEC_ROUTE_121": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 121",
+      "symbol": "MAPSEC_ROUTE_121",
+      "tr": "Route 121"
+    },
+    "mapsec:MAPSEC_ROUTE_122": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 122",
+      "symbol": "MAPSEC_ROUTE_122",
+      "tr": "Route 122"
+    },
+    "mapsec:MAPSEC_ROUTE_123": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 123",
+      "symbol": "MAPSEC_ROUTE_123",
+      "tr": "Route 123"
+    },
+    "mapsec:MAPSEC_ROUTE_124": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 124",
+      "symbol": "MAPSEC_ROUTE_124",
+      "tr": "Route 124"
+    },
+    "mapsec:MAPSEC_ROUTE_125": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 125",
+      "symbol": "MAPSEC_ROUTE_125",
+      "tr": "Route 125"
+    },
+    "mapsec:MAPSEC_ROUTE_126": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 126",
+      "symbol": "MAPSEC_ROUTE_126",
+      "tr": "Route 126"
+    },
+    "mapsec:MAPSEC_ROUTE_127": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 127",
+      "symbol": "MAPSEC_ROUTE_127",
+      "tr": "Route 127"
+    },
+    "mapsec:MAPSEC_ROUTE_128": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 128",
+      "symbol": "MAPSEC_ROUTE_128",
+      "tr": "Route 128"
+    },
+    "mapsec:MAPSEC_ROUTE_129": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 129",
+      "symbol": "MAPSEC_ROUTE_129",
+      "tr": "Route 129"
+    },
+    "mapsec:MAPSEC_ROUTE_130": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 130",
+      "symbol": "MAPSEC_ROUTE_130",
+      "tr": "Route 130"
+    },
+    "mapsec:MAPSEC_ROUTE_131": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 131",
+      "symbol": "MAPSEC_ROUTE_131",
+      "tr": "Route 131"
+    },
+    "mapsec:MAPSEC_ROUTE_132": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 132",
+      "symbol": "MAPSEC_ROUTE_132",
+      "tr": "Route 132"
+    },
+    "mapsec:MAPSEC_ROUTE_133": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 133",
+      "symbol": "MAPSEC_ROUTE_133",
+      "tr": "Route 133"
+    },
+    "mapsec:MAPSEC_ROUTE_134": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 134",
+      "symbol": "MAPSEC_ROUTE_134",
+      "tr": "Route 134"
+    },
+    "mapsec:MAPSEC_UNDERWATER_124": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_124",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_UNDERWATER_126": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_126",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_UNDERWATER_127": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_127",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_UNDERWATER_128": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_128",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_UNDERWATER_SOOTOPOLIS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_SOOTOPOLIS",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_GRANITE_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "GRANITE CAVE",
+      "symbol": "MAPSEC_GRANITE_CAVE",
+      "tr": "Granithöhle"
+    },
+    "mapsec:MAPSEC_MT_CHIMNEY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MT. CHIMNEY",
+      "symbol": "MAPSEC_MT_CHIMNEY",
+      "tr": "Schlotberg"
+    },
+    "mapsec:MAPSEC_SAFARI_ZONE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SAFARI ZONE",
+      "symbol": "MAPSEC_SAFARI_ZONE",
+      "tr": "Safari-Zone"
+    },
+    "mapsec:MAPSEC_BATTLE_FRONTIER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "BATTLE FRONTIER",
+      "symbol": "MAPSEC_BATTLE_FRONTIER",
+      "tr": "Kampfzone"
+    },
+    "mapsec:MAPSEC_PETALBURG_WOODS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "PETALBURG WOODS",
+      "symbol": "MAPSEC_PETALBURG_WOODS",
+      "tr": "Blütenburgwald"
+    },
+    "mapsec:MAPSEC_RUSTURF_TUNNEL": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RUSTURF TUNNEL",
+      "symbol": "MAPSEC_RUSTURF_TUNNEL",
+      "tr": "Metaflurtunnel"
+    },
+    "mapsec:MAPSEC_ABANDONED_SHIP": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ABANDONED SHIP",
+      "symbol": "MAPSEC_ABANDONED_SHIP",
+      "tr": "Schiffswrack"
+    },
+    "mapsec:MAPSEC_NEW_MAUVILLE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "NEW MAUVILLE",
+      "symbol": "MAPSEC_NEW_MAUVILLE",
+      "tr": "Neu Malvenfroh"
+    },
+    "mapsec:MAPSEC_METEOR_FALLS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "METEOR FALLS",
+      "symbol": "MAPSEC_METEOR_FALLS",
+      "tr": "Meteorfälle"
+    },
+    "mapsec:MAPSEC_METEOR_FALLS2": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "METEOR FALLS",
+      "symbol": "MAPSEC_METEOR_FALLS2",
+      "tr": "Meteorfälle"
+    },
+    "mapsec:MAPSEC_MT_PYRE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MT. PYRE",
+      "symbol": "MAPSEC_MT_PYRE",
+      "tr": "Pyroberg"
+    },
+    "mapsec:MAPSEC_AQUA_HIDEOUT_OLD": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "{AQUA} HIDEOUT",
+      "symbol": "MAPSEC_AQUA_HIDEOUT_OLD",
+      "tr": "{AQUA}-Versteck"
+    },
+    "mapsec:MAPSEC_SHOAL_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SHOAL CAVE",
+      "symbol": "MAPSEC_SHOAL_CAVE",
+      "tr": "Küstenhöhle"
+    },
+    "mapsec:MAPSEC_SEAFLOOR_CAVERN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SEAFLOOR CAVERN",
+      "symbol": "MAPSEC_SEAFLOOR_CAVERN",
+      "tr": "Tiefseehöhle"
+    },
+    "mapsec:MAPSEC_UNDERWATER_SEAFLOOR_CAVERN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_SEAFLOOR_CAVERN",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_VICTORY_ROAD": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VICTORY ROAD",
+      "symbol": "MAPSEC_VICTORY_ROAD",
+      "tr": "Siegesstraße"
+    },
+    "mapsec:MAPSEC_MIRAGE_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MIRAGE ISLAND",
+      "symbol": "MAPSEC_MIRAGE_ISLAND",
+      "tr": "Wundereiland"
+    },
+    "mapsec:MAPSEC_CAVE_OF_ORIGIN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CAVE OF ORIGIN",
+      "symbol": "MAPSEC_CAVE_OF_ORIGIN",
+      "tr": "Urzeithöhle"
+    },
+    "mapsec:MAPSEC_SOUTHERN_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SOUTHERN ISLAND",
+      "symbol": "MAPSEC_SOUTHERN_ISLAND",
+      "tr": "Insel im Süden"
+    },
+    "mapsec:MAPSEC_FIERY_PATH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FIERY PATH",
+      "symbol": "MAPSEC_FIERY_PATH",
+      "tr": "Feuriger Pfad"
+    },
+    "mapsec:MAPSEC_FIERY_PATH2": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FIERY PATH",
+      "symbol": "MAPSEC_FIERY_PATH2",
+      "tr": "Feuriger Pfad"
+    },
+    "mapsec:MAPSEC_JAGGED_PASS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "JAGGED PASS",
+      "symbol": "MAPSEC_JAGGED_PASS",
+      "tr": "Steilpass"
+    },
+    "mapsec:MAPSEC_JAGGED_PASS2": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "JAGGED PASS",
+      "symbol": "MAPSEC_JAGGED_PASS2",
+      "tr": "Steilpass"
+    },
+    "mapsec:MAPSEC_SEALED_CHAMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SEALED CHAMBER",
+      "symbol": "MAPSEC_SEALED_CHAMBER",
+      "tr": "Siegelkammer"
+    },
+    "mapsec:MAPSEC_UNDERWATER_SEALED_CHAMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_SEALED_CHAMBER",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_SCORCHED_SLAB": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SCORCHED SLAB",
+      "symbol": "MAPSEC_SCORCHED_SLAB",
+      "tr": "Sonnengrotte"
+    },
+    "mapsec:MAPSEC_ISLAND_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ISLAND CAVE",
+      "symbol": "MAPSEC_ISLAND_CAVE",
+      "tr": "Inselhöhle"
+    },
+    "mapsec:MAPSEC_DESERT_RUINS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "DESERT RUINS",
+      "symbol": "MAPSEC_DESERT_RUINS",
+      "tr": "Wüstenruine"
+    },
+    "mapsec:MAPSEC_ANCIENT_TOMB": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ANCIENT TOMB",
+      "symbol": "MAPSEC_ANCIENT_TOMB",
+      "tr": "Grabmal"
+    },
+    "mapsec:MAPSEC_INSIDE_OF_TRUCK": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "INSIDE OF TRUCK",
+      "symbol": "MAPSEC_INSIDE_OF_TRUCK",
+      "tr": "Im Laster"
+    },
+    "mapsec:MAPSEC_SKY_PILLAR": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SKY PILLAR",
+      "symbol": "MAPSEC_SKY_PILLAR",
+      "tr": "Himmelsturm"
+    },
+    "mapsec:MAPSEC_SECRET_BASE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SECRET BASE",
+      "symbol": "MAPSEC_SECRET_BASE",
+      "tr": "Geheimbasis"
+    },
+    "mapsec:MAPSEC_PALLET_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "PALLET TOWN",
+      "symbol": "MAPSEC_PALLET_TOWN",
+      "tr": "Alabastia"
+    },
+    "mapsec:MAPSEC_VIRIDIAN_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VIRIDIAN CITY",
+      "symbol": "MAPSEC_VIRIDIAN_CITY",
+      "tr": "Vertania City"
+    },
+    "mapsec:MAPSEC_PEWTER_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "PEWTER CITY",
+      "symbol": "MAPSEC_PEWTER_CITY",
+      "tr": "Marmoria City"
+    },
+    "mapsec:MAPSEC_CERULEAN_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CERULEAN CITY",
+      "symbol": "MAPSEC_CERULEAN_CITY",
+      "tr": "Azuria City"
+    },
+    "mapsec:MAPSEC_LAVENDER_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LAVENDER TOWN",
+      "symbol": "MAPSEC_LAVENDER_TOWN",
+      "tr": "Lavandia"
+    },
+    "mapsec:MAPSEC_VERMILION_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VERMILION CITY",
+      "symbol": "MAPSEC_VERMILION_CITY",
+      "tr": "Orania City"
+    },
+    "mapsec:MAPSEC_CELADON_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CELADON CITY",
+      "symbol": "MAPSEC_CELADON_CITY",
+      "tr": "Prismania City"
+    },
+    "mapsec:MAPSEC_FUCHSIA_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FUCHSIA CITY",
+      "symbol": "MAPSEC_FUCHSIA_CITY",
+      "tr": "Fuchsania City"
+    },
+    "mapsec:MAPSEC_CINNABAR_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CINNABAR ISLAND",
+      "symbol": "MAPSEC_CINNABAR_ISLAND",
+      "tr": "Zinnoberinsel"
+    },
+    "mapsec:MAPSEC_INDIGO_PLATEAU": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "INDIGO PLATEAU",
+      "symbol": "MAPSEC_INDIGO_PLATEAU",
+      "tr": "Indigo-Plateau"
+    },
+    "mapsec:MAPSEC_SAFFRON_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SAFFRON CITY",
+      "symbol": "MAPSEC_SAFFRON_CITY",
+      "tr": "Saffronia City"
+    },
+    "mapsec:MAPSEC_ROUTE_4_POKECENTER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 4",
+      "symbol": "MAPSEC_ROUTE_4_POKECENTER",
+      "tr": "Route 4"
+    },
+    "mapsec:MAPSEC_ROUTE_10_POKECENTER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 10",
+      "symbol": "MAPSEC_ROUTE_10_POKECENTER",
+      "tr": "Route 10"
+    },
+    "mapsec:MAPSEC_ROUTE_1": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 1",
+      "symbol": "MAPSEC_ROUTE_1",
+      "tr": "Route 1"
+    },
+    "mapsec:MAPSEC_ROUTE_2": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 2",
+      "symbol": "MAPSEC_ROUTE_2",
+      "tr": "Route 2"
+    },
+    "mapsec:MAPSEC_ROUTE_3": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 3",
+      "symbol": "MAPSEC_ROUTE_3",
+      "tr": "Route 3"
+    },
+    "mapsec:MAPSEC_ROUTE_4": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 4",
+      "symbol": "MAPSEC_ROUTE_4",
+      "tr": "Route 4"
+    },
+    "mapsec:MAPSEC_ROUTE_5": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 5",
+      "symbol": "MAPSEC_ROUTE_5",
+      "tr": "Route 5"
+    },
+    "mapsec:MAPSEC_ROUTE_6": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 6",
+      "symbol": "MAPSEC_ROUTE_6",
+      "tr": "Route 6"
+    },
+    "mapsec:MAPSEC_ROUTE_7": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 7",
+      "symbol": "MAPSEC_ROUTE_7",
+      "tr": "Route 7"
+    },
+    "mapsec:MAPSEC_ROUTE_8": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 8",
+      "symbol": "MAPSEC_ROUTE_8",
+      "tr": "Route 8"
+    },
+    "mapsec:MAPSEC_ROUTE_9": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 9",
+      "symbol": "MAPSEC_ROUTE_9",
+      "tr": "Route 9"
+    },
+    "mapsec:MAPSEC_ROUTE_10": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 10",
+      "symbol": "MAPSEC_ROUTE_10",
+      "tr": "Route 10"
+    },
+    "mapsec:MAPSEC_ROUTE_11": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 11",
+      "symbol": "MAPSEC_ROUTE_11",
+      "tr": "Route 11"
+    },
+    "mapsec:MAPSEC_ROUTE_12": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 12",
+      "symbol": "MAPSEC_ROUTE_12",
+      "tr": "Route 12"
+    },
+    "mapsec:MAPSEC_ROUTE_13": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 13",
+      "symbol": "MAPSEC_ROUTE_13",
+      "tr": "Route 13"
+    },
+    "mapsec:MAPSEC_ROUTE_14": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 14",
+      "symbol": "MAPSEC_ROUTE_14",
+      "tr": "Route 14"
+    },
+    "mapsec:MAPSEC_ROUTE_15": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 15",
+      "symbol": "MAPSEC_ROUTE_15",
+      "tr": "Route 15"
+    },
+    "mapsec:MAPSEC_ROUTE_16": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 16",
+      "symbol": "MAPSEC_ROUTE_16",
+      "tr": "Route 16"
+    },
+    "mapsec:MAPSEC_ROUTE_17": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 17",
+      "symbol": "MAPSEC_ROUTE_17",
+      "tr": "Route 17"
+    },
+    "mapsec:MAPSEC_ROUTE_18": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 18",
+      "symbol": "MAPSEC_ROUTE_18",
+      "tr": "Route 18"
+    },
+    "mapsec:MAPSEC_ROUTE_19": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 19",
+      "symbol": "MAPSEC_ROUTE_19",
+      "tr": "Route 19"
+    },
+    "mapsec:MAPSEC_ROUTE_20": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 20",
+      "symbol": "MAPSEC_ROUTE_20",
+      "tr": "Route 20"
+    },
+    "mapsec:MAPSEC_ROUTE_21": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 21",
+      "symbol": "MAPSEC_ROUTE_21",
+      "tr": "Route 21"
+    },
+    "mapsec:MAPSEC_ROUTE_22": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 22",
+      "symbol": "MAPSEC_ROUTE_22",
+      "tr": "Route 22"
+    },
+    "mapsec:MAPSEC_ROUTE_23": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 23",
+      "symbol": "MAPSEC_ROUTE_23",
+      "tr": "Route 23"
+    },
+    "mapsec:MAPSEC_ROUTE_24": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 24",
+      "symbol": "MAPSEC_ROUTE_24",
+      "tr": "Route 24"
+    },
+    "mapsec:MAPSEC_ROUTE_25": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 25",
+      "symbol": "MAPSEC_ROUTE_25",
+      "tr": "Route 25"
+    },
+    "mapsec:MAPSEC_VIRIDIAN_FOREST": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VIRIDIAN FOREST",
+      "symbol": "MAPSEC_VIRIDIAN_FOREST",
+      "tr": "Vertania-Wald"
+    },
+    "mapsec:MAPSEC_MT_MOON": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MT. MOON",
+      "symbol": "MAPSEC_MT_MOON",
+      "tr": "Mondberg"
+    },
+    "mapsec:MAPSEC_S_S_ANNE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "S.S. AQUA",
+      "symbol": "MAPSEC_S_S_ANNE",
+      "tr": "M.S. Aqua"
+    },
+    "mapsec:MAPSEC_UNDERGROUND_PATH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERGROUND PATH",
+      "symbol": "MAPSEC_UNDERGROUND_PATH",
+      "tr": "Tunnelpfad"
+    },
+    "mapsec:MAPSEC_UNDERGROUND_PATH_2": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERGROUND PATH",
+      "symbol": "MAPSEC_UNDERGROUND_PATH_2",
+      "tr": "Tunnelpfad"
+    },
+    "mapsec:MAPSEC_DIGLETTS_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "DIGLETT'S CAVE",
+      "symbol": "MAPSEC_DIGLETTS_CAVE",
+      "tr": "Digdas Höhle"
+    },
+    "mapsec:MAPSEC_KANTO_VICTORY_ROAD": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VICTORY ROAD",
+      "symbol": "MAPSEC_KANTO_VICTORY_ROAD",
+      "tr": "Siegesstraße"
+    },
+    "mapsec:MAPSEC_ROCKET_HIDEOUT": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROCKET HIDEOUT",
+      "symbol": "MAPSEC_ROCKET_HIDEOUT",
+      "tr": "Rocket-Versteck"
+    },
+    "mapsec:MAPSEC_SILPH_CO": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SILPH CO.",
+      "symbol": "MAPSEC_SILPH_CO",
+      "tr": "Silph Co."
+    },
+    "mapsec:MAPSEC_POKEMON_MANSION": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POKéMON MANSION",
+      "symbol": "MAPSEC_POKEMON_MANSION",
+      "tr": "Pokémon-Haus"
+    },
+    "mapsec:MAPSEC_KANTO_SAFARI_ZONE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SAFARI ZONE",
+      "symbol": "MAPSEC_KANTO_SAFARI_ZONE",
+      "tr": "Safari-Zone"
+    },
+    "mapsec:MAPSEC_POKEMON_LEAGUE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POKéMON LEAGUE",
+      "symbol": "MAPSEC_POKEMON_LEAGUE",
+      "tr": "Pokémon-Liga"
+    },
+    "mapsec:MAPSEC_ROCK_TUNNEL": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROCK TUNNEL",
+      "symbol": "MAPSEC_ROCK_TUNNEL",
+      "tr": "Felstunnel"
+    },
+    "mapsec:MAPSEC_SEAFOAM_ISLANDS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SEAFOAM ISLANDS",
+      "symbol": "MAPSEC_SEAFOAM_ISLANDS",
+      "tr": "Seeschauminseln"
+    },
+    "mapsec:MAPSEC_POKEMON_TOWER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POKéMON TOWER",
+      "symbol": "MAPSEC_POKEMON_TOWER",
+      "tr": "Pokémon-Turm"
+    },
+    "mapsec:MAPSEC_CERULEAN_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CERULEAN CAVE",
+      "symbol": "MAPSEC_CERULEAN_CAVE",
+      "tr": "Azuria-Höhle"
+    },
+    "mapsec:MAPSEC_POWER_PLANT": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POWER PLANT",
+      "symbol": "MAPSEC_POWER_PLANT",
+      "tr": "Kraftwerk"
+    },
+    "mapsec:MAPSEC_ONE_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ONE ISLAND",
+      "symbol": "MAPSEC_ONE_ISLAND",
+      "tr": "Eiland Eins"
+    },
+    "mapsec:MAPSEC_TWO_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TWO ISLAND",
+      "symbol": "MAPSEC_TWO_ISLAND",
+      "tr": "Eiland Zwei"
+    },
+    "mapsec:MAPSEC_THREE_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "THREE ISLAND",
+      "symbol": "MAPSEC_THREE_ISLAND",
+      "tr": "Eiland Drei"
+    },
+    "mapsec:MAPSEC_FOUR_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FOUR ISLAND",
+      "symbol": "MAPSEC_FOUR_ISLAND",
+      "tr": "Eiland Vier"
+    },
+    "mapsec:MAPSEC_FIVE_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FIVE ISLAND",
+      "symbol": "MAPSEC_FIVE_ISLAND",
+      "tr": "Eiland Fünf"
+    },
+    "mapsec:MAPSEC_SEVEN_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SEVEN ISLAND",
+      "symbol": "MAPSEC_SEVEN_ISLAND",
+      "tr": "Eiland Sieben"
+    },
+    "mapsec:MAPSEC_SIX_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SIX ISLAND",
+      "symbol": "MAPSEC_SIX_ISLAND",
+      "tr": "Eiland Sechs"
+    },
+    "mapsec:MAPSEC_KINDLE_ROAD": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "KINDLE ROAD",
+      "symbol": "MAPSEC_KINDLE_ROAD",
+      "tr": "Glühweg"
+    },
+    "mapsec:MAPSEC_TREASURE_BEACH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TREASURE BEACH",
+      "symbol": "MAPSEC_TREASURE_BEACH",
+      "tr": "Schatzgestade"
+    },
+    "mapsec:MAPSEC_CAPE_BRINK": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CAPE BRINK",
+      "symbol": "MAPSEC_CAPE_BRINK",
+      "tr": "Kap Kante"
+    },
+    "mapsec:MAPSEC_BOND_BRIDGE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "BOND BRIDGE",
+      "symbol": "MAPSEC_BOND_BRIDGE",
+      "tr": "Bundbrücke"
+    },
+    "mapsec:MAPSEC_THREE_ISLE_PORT": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "THREE ISLE PORT",
+      "symbol": "MAPSEC_THREE_ISLE_PORT",
+      "tr": "Tri-Eiland-Hafen"
+    },
+    "mapsec:MAPSEC_RESORT_GORGEOUS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RESORT GORGEOUS",
+      "symbol": "MAPSEC_RESORT_GORGEOUS",
+      "tr": "Ferienparadies"
+    },
+    "mapsec:MAPSEC_WATER_LABYRINTH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "WATER LABYRINTH",
+      "symbol": "MAPSEC_WATER_LABYRINTH",
+      "tr": "Wasserirrgarten"
+    },
+    "mapsec:MAPSEC_FIVE_ISLE_MEADOW": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FIVE ISLE MEADOW",
+      "symbol": "MAPSEC_FIVE_ISLE_MEADOW",
+      "tr": "Eiland 5-Weide"
+    },
+    "mapsec:MAPSEC_MEMORIAL_PILLAR": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MEMORIAL PILLAR",
+      "symbol": "MAPSEC_MEMORIAL_PILLAR",
+      "tr": "Gedenksäule"
+    },
+    "mapsec:MAPSEC_OUTCAST_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "OUTCAST ISLAND",
+      "symbol": "MAPSEC_OUTCAST_ISLAND",
+      "tr": "Fern-Eiland"
+    },
+    "mapsec:MAPSEC_GREEN_PATH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "GREEN PATH",
+      "symbol": "MAPSEC_GREEN_PATH",
+      "tr": "Grüner Pfad"
+    },
+    "mapsec:MAPSEC_WATER_PATH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "WATER PATH",
+      "symbol": "MAPSEC_WATER_PATH",
+      "tr": "Wasserweg"
+    },
+    "mapsec:MAPSEC_RUIN_VALLEY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RUIN VALLEY",
+      "symbol": "MAPSEC_RUIN_VALLEY",
+      "tr": "Ruinental"
+    },
+    "mapsec:MAPSEC_TRAINER_TOWER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TRAINER TOWER",
+      "symbol": "MAPSEC_TRAINER_TOWER",
+      "tr": "Trainerturm"
+    },
+    "mapsec:MAPSEC_CANYON_ENTRANCE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CANYON ENTRANCE",
+      "symbol": "MAPSEC_CANYON_ENTRANCE",
+      "tr": "Schluchteingang"
+    },
+    "mapsec:MAPSEC_SEVAULT_CANYON": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SEVAULT CANYON",
+      "symbol": "MAPSEC_SEVAULT_CANYON",
+      "tr": "7-Schatzschlucht"
+    },
+    "mapsec:MAPSEC_TANOBY_RUINS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TANOBY RUINS",
+      "symbol": "MAPSEC_TANOBY_RUINS",
+      "tr": "Tanibo-Ruinen"
+    },
+    "mapsec:MAPSEC_SEVII_ISLE_22": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SEVII ISLE 22",
+      "symbol": "MAPSEC_SEVII_ISLE_22",
+      "tr": "Sevii Eiland 22"
+    },
+    "mapsec:MAPSEC_SEVII_ISLE_23": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SEVII ISLE 23",
+      "symbol": "MAPSEC_SEVII_ISLE_23",
+      "tr": "Sevii Eiland 23"
+    },
+    "mapsec:MAPSEC_SEVII_ISLE_24": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SEVII ISLE 24",
+      "symbol": "MAPSEC_SEVII_ISLE_24",
+      "tr": "Sevii Eiland 24"
+    },
+    "mapsec:MAPSEC_NAVEL_ROCK_FRLG": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "NAVEL ROCK",
+      "symbol": "MAPSEC_NAVEL_ROCK_FRLG",
+      "tr": "Nabelfels"
+    },
+    "mapsec:MAPSEC_MT_EMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MT. EMBER",
+      "symbol": "MAPSEC_MT_EMBER",
+      "tr": "Glutberg"
+    },
+    "mapsec:MAPSEC_BERRY_FOREST": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "BERRY FOREST",
+      "symbol": "MAPSEC_BERRY_FOREST",
+      "tr": "Beerenforst"
+    },
+    "mapsec:MAPSEC_ICEFALL_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ICEFALL CAVE",
+      "symbol": "MAPSEC_ICEFALL_CAVE",
+      "tr": "Eiskaskadenhöhle"
+    },
+    "mapsec:MAPSEC_ROCKET_WAREHOUSE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROCKET WAREHOUSE",
+      "symbol": "MAPSEC_ROCKET_WAREHOUSE",
+      "tr": "Rocket-Lager"
+    },
+    "mapsec:MAPSEC_TRAINER_TOWER_2": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TRAINER TOWER",
+      "symbol": "MAPSEC_TRAINER_TOWER_2",
+      "tr": "Trainerturm"
+    },
+    "mapsec:MAPSEC_DOTTED_HOLE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "DOTTED HOLE",
+      "symbol": "MAPSEC_DOTTED_HOLE",
+      "tr": "Punktloch"
+    },
+    "mapsec:MAPSEC_LOST_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LOST CAVE",
+      "symbol": "MAPSEC_LOST_CAVE",
+      "tr": "Verlorene Höhle"
+    },
+    "mapsec:MAPSEC_PATTERN_BUSH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "PATTERN BUSH",
+      "symbol": "MAPSEC_PATTERN_BUSH",
+      "tr": "Musterbuschwald"
+    },
+    "mapsec:MAPSEC_ALTERING_CAVE_FRLG": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ALTERING CAVE",
+      "symbol": "MAPSEC_ALTERING_CAVE_FRLG",
+      "tr": "Wandelhöhle"
+    },
+    "mapsec:MAPSEC_TANOBY_CHAMBERS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TANOBY CHAMBERS",
+      "symbol": "MAPSEC_TANOBY_CHAMBERS",
+      "tr": "Tanibo-Kammern"
+    },
+    "mapsec:MAPSEC_THREE_ISLE_PATH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "THREE ISLE PATH",
+      "symbol": "MAPSEC_THREE_ISLE_PATH",
+      "tr": "Tri-Eiland-Pfad"
+    },
+    "mapsec:MAPSEC_TANOBY_KEY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TANOBY KEY",
+      "symbol": "MAPSEC_TANOBY_KEY",
+      "tr": "Tanibo-Schlüssel"
+    },
+    "mapsec:MAPSEC_BIRTH_ISLAND_FRLG": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "BIRTH ISLAND",
+      "symbol": "MAPSEC_BIRTH_ISLAND_FRLG",
+      "tr": "Entstehungsinsel"
+    },
+    "mapsec:MAPSEC_MONEAN_CHAMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MONEAN CHAMBER",
+      "symbol": "MAPSEC_MONEAN_CHAMBER",
+      "tr": "Einamon-Kammer"
+    },
+    "mapsec:MAPSEC_LIPTOO_CHAMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LIPTOO CHAMBER",
+      "symbol": "MAPSEC_LIPTOO_CHAMBER",
+      "tr": "Pezwulp-Kammer"
+    },
+    "mapsec:MAPSEC_WEEPTH_CHAMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "WEEPTH CHAMBER",
+      "symbol": "MAPSEC_WEEPTH_CHAMBER",
+      "tr": "Dreicke-Kammer"
+    },
+    "mapsec:MAPSEC_DILFORD_CHAMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "DILFORD CHAMBER",
+      "symbol": "MAPSEC_DILFORD_CHAMBER",
+      "tr": "Vierzisse-Kammer"
+    },
+    "mapsec:MAPSEC_SCUFIB_CHAMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SCUFIB CHAMBER",
+      "symbol": "MAPSEC_SCUFIB_CHAMBER",
+      "tr": "Fünibisku-Kammer"
+    },
+    "mapsec:MAPSEC_RIXY_CHAMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RIXY CHAMBER",
+      "symbol": "MAPSEC_RIXY_CHAMBER",
+      "tr": "Lilechs-Kammer"
+    },
+    "mapsec:MAPSEC_VIAPOIS_CHAMBER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VIAPOIS CHAMBER",
+      "symbol": "MAPSEC_VIAPOIS_CHAMBER",
+      "tr": "Sieborbia-Kammer"
+    },
+    "mapsec:MAPSEC_EMBER_SPA": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "EMBER SPA",
+      "symbol": "MAPSEC_EMBER_SPA",
+      "tr": "Gluttherme"
+    },
+    "mapsec:MAPSEC_SPECIAL_AREA": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SPECIAL AREA",
+      "symbol": "MAPSEC_SPECIAL_AREA",
+      "tr": "Spezialgebiet"
+    },
+    "mapsec:MAPSEC_AQUA_HIDEOUT": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "AQUA HIDEOUT",
+      "symbol": "MAPSEC_AQUA_HIDEOUT",
+      "tr": "Aqua-Versteck"
+    },
+    "mapsec:MAPSEC_MAGMA_HIDEOUT": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MAGMA HIDEOUT",
+      "symbol": "MAPSEC_MAGMA_HIDEOUT",
+      "tr": "Magma-Versteck"
+    },
+    "mapsec:MAPSEC_MIRAGE_TOWER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MIRAGE TOWER",
+      "symbol": "MAPSEC_MIRAGE_TOWER",
+      "tr": "Wunderturm"
+    },
+    "mapsec:MAPSEC_BIRTH_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "BIRTH ISLAND",
+      "symbol": "MAPSEC_BIRTH_ISLAND",
+      "tr": "Entstehungsinsel"
+    },
+    "mapsec:MAPSEC_FARAWAY_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FARAWAY ISLAND",
+      "symbol": "MAPSEC_FARAWAY_ISLAND",
+      "tr": "Ferneiland"
+    },
+    "mapsec:MAPSEC_ARTISAN_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ARTISAN CAVE",
+      "symbol": "MAPSEC_ARTISAN_CAVE",
+      "tr": "Höhlenatelier"
+    },
+    "mapsec:MAPSEC_MARINE_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MARINE CAVE",
+      "symbol": "MAPSEC_MARINE_CAVE",
+      "tr": "Ozeanhöhle"
+    },
+    "mapsec:MAPSEC_UNDERWATER_MARINE_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_MARINE_CAVE",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_TERRA_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TERRA CAVE",
+      "symbol": "MAPSEC_TERRA_CAVE",
+      "tr": "Terrahöhle"
+    },
+    "mapsec:MAPSEC_UNDERWATER_105": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_105",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_UNDERWATER_125": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_125",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_UNDERWATER_129": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNDERWATER",
+      "symbol": "MAPSEC_UNDERWATER_129",
+      "tr": "Unterwasser"
+    },
+    "mapsec:MAPSEC_DESERT_UNDERPASS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "DESERT UNDERPASS",
+      "symbol": "MAPSEC_DESERT_UNDERPASS",
+      "tr": "Wüstentunnel"
+    },
+    "mapsec:MAPSEC_ALTERING_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ALTERING CAVE",
+      "symbol": "MAPSEC_ALTERING_CAVE",
+      "tr": "Wandelhöhle"
+    },
+    "mapsec:MAPSEC_NAVEL_ROCK": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "NAVEL ROCK",
+      "symbol": "MAPSEC_NAVEL_ROCK",
+      "tr": "Nabelfels"
+    },
+    "mapsec:MAPSEC_TRAINER_HILL": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TRAINER HILL",
+      "symbol": "MAPSEC_TRAINER_HILL",
+      "tr": "Trainerturm"
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_209": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_209",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_210": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_210",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_211": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_211",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_212": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_212",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_213": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_213",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_214": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_214",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_215": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_215",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_216": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_216",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_217": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_217",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_218": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_218",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_219": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_219",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_220": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_220",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_221": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_221",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_222": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_222",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_223": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_223",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_224": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_224",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_225": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_225",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_226": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_226",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_227": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_227",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_228": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_228",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_229": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_229",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_230": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_230",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_231": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_231",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_232": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_232",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_233": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_233",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_234": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_234",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_235": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_235",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_236": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_236",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_237": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_237",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_238": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_238",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_239": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_239",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_240": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_240",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_241": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_241",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_242": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_242",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_243": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_243",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_244": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_244",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_245": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_245",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_246": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_246",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_247": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_247",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_248": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_248",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_249": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_249",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_250": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_250",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_251": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_251",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_HORIZON_RESERVED_252": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "",
+      "symbol": "MAPSEC_HORIZON_RESERVED_252",
+      "tr": ""
+    },
+    "mapsec:MAPSEC_JOHTO_NEW_BARK_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "NEW BARK TOWN",
+      "symbol": "MAPSEC_JOHTO_NEW_BARK_TOWN",
+      "tr": "Neuborkia"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_29": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 29",
+      "symbol": "MAPSEC_JOHTO_ROUTE_29",
+      "tr": "Route 29"
+    },
+    "mapsec:MAPSEC_JOHTO_CHERRYGROVE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CHERRYGROVE CITY",
+      "symbol": "MAPSEC_JOHTO_CHERRYGROVE_CITY",
+      "tr": "Rosalia City"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_30": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 30",
+      "symbol": "MAPSEC_JOHTO_ROUTE_30",
+      "tr": "Route 30"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_31": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 31",
+      "symbol": "MAPSEC_JOHTO_ROUTE_31",
+      "tr": "Route 31"
+    },
+    "mapsec:MAPSEC_JOHTO_VIOLET_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VIOLET CITY",
+      "symbol": "MAPSEC_JOHTO_VIOLET_CITY",
+      "tr": "Viola City"
+    },
+    "mapsec:MAPSEC_JOHTO_SPROUT_TOWER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SPROUT TOWER",
+      "symbol": "MAPSEC_JOHTO_SPROUT_TOWER",
+      "tr": "Knofensa-Turm"
+    },
+    "mapsec:MAPSEC_SINNOH_TWINLEAF_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TWINLEAF TOWN",
+      "symbol": "MAPSEC_SINNOH_TWINLEAF_TOWN",
+      "tr": "Zweiblattdorf"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_219": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 219",
+      "symbol": "MAPSEC_SINNOH_ROUTE_219",
+      "tr": "Route 219"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_201": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 201",
+      "symbol": "MAPSEC_SINNOH_ROUTE_201",
+      "tr": "Route 201"
+    },
+    "mapsec:MAPSEC_SINNOH_VERITY_LAKEFRONT": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VERITY LAKEFRONT",
+      "symbol": "MAPSEC_SINNOH_VERITY_LAKEFRONT",
+      "tr": "Wahrheitsufer"
+    },
+    "mapsec:MAPSEC_SINNOH_LAKE_VERITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LAKE VERITY",
+      "symbol": "MAPSEC_SINNOH_LAKE_VERITY",
+      "tr": "See der Wahrheit"
+    },
+    "mapsec:MAPSEC_SINNOH_SANDGEM_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SANDGEM TOWN",
+      "symbol": "MAPSEC_SINNOH_SANDGEM_TOWN",
+      "tr": "Sandgemme"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_32": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 32",
+      "symbol": "MAPSEC_JOHTO_ROUTE_32",
+      "tr": "Route 32"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_33": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 33",
+      "symbol": "MAPSEC_JOHTO_ROUTE_33",
+      "tr": "Route 33"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_34": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 34",
+      "symbol": "MAPSEC_JOHTO_ROUTE_34",
+      "tr": "Route 34"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_35": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 35",
+      "symbol": "MAPSEC_JOHTO_ROUTE_35",
+      "tr": "Route 35"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_36": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 36",
+      "symbol": "MAPSEC_JOHTO_ROUTE_36",
+      "tr": "Route 36"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_37": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 37",
+      "symbol": "MAPSEC_JOHTO_ROUTE_37",
+      "tr": "Route 37"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_38": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 38",
+      "symbol": "MAPSEC_JOHTO_ROUTE_38",
+      "tr": "Route 38"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_39": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 39",
+      "symbol": "MAPSEC_JOHTO_ROUTE_39",
+      "tr": "Route 39"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_40": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 40",
+      "symbol": "MAPSEC_JOHTO_ROUTE_40",
+      "tr": "Route 40"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_41": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 41",
+      "symbol": "MAPSEC_JOHTO_ROUTE_41",
+      "tr": "Route 41"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_42": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 42",
+      "symbol": "MAPSEC_JOHTO_ROUTE_42",
+      "tr": "Route 42"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_43": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 43",
+      "symbol": "MAPSEC_JOHTO_ROUTE_43",
+      "tr": "Route 43"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_44": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 44",
+      "symbol": "MAPSEC_JOHTO_ROUTE_44",
+      "tr": "Route 44"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_45": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 45",
+      "symbol": "MAPSEC_JOHTO_ROUTE_45",
+      "tr": "Route 45"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_46": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 46",
+      "symbol": "MAPSEC_JOHTO_ROUTE_46",
+      "tr": "Route 46"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_27": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 27",
+      "symbol": "MAPSEC_JOHTO_ROUTE_27",
+      "tr": "Route 27"
+    },
+    "mapsec:MAPSEC_JOHTO_ROUTE_26": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 26",
+      "symbol": "MAPSEC_JOHTO_ROUTE_26",
+      "tr": "Route 26"
+    },
+    "mapsec:MAPSEC_JOHTO_AZALEA_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "AZALEA TOWN",
+      "symbol": "MAPSEC_JOHTO_AZALEA_TOWN",
+      "tr": "Azalea City"
+    },
+    "mapsec:MAPSEC_JOHTO_GOLDENROD_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "GOLDENROD CITY",
+      "symbol": "MAPSEC_JOHTO_GOLDENROD_CITY",
+      "tr": "Dukatia City"
+    },
+    "mapsec:MAPSEC_JOHTO_ECRUTEAK_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ECRUTEAK CITY",
+      "symbol": "MAPSEC_JOHTO_ECRUTEAK_CITY",
+      "tr": "Teak City"
+    },
+    "mapsec:MAPSEC_JOHTO_OLIVINE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "OLIVINE CITY",
+      "symbol": "MAPSEC_JOHTO_OLIVINE_CITY",
+      "tr": "Oliviana City"
+    },
+    "mapsec:MAPSEC_JOHTO_CIANWOOD_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CIANWOOD CITY",
+      "symbol": "MAPSEC_JOHTO_CIANWOOD_CITY",
+      "tr": "Anemonia City"
+    },
+    "mapsec:MAPSEC_JOHTO_MAHOGANY_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MAHOGANY TOWN",
+      "symbol": "MAPSEC_JOHTO_MAHOGANY_TOWN",
+      "tr": "Mahagonia City"
+    },
+    "mapsec:MAPSEC_JOHTO_BLACKTHORN_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "BLACKTHORN CITY",
+      "symbol": "MAPSEC_JOHTO_BLACKTHORN_CITY",
+      "tr": "Ebenholz City"
+    },
+    "mapsec:MAPSEC_JOHTO_LAKE_OF_RAGE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LAKE OF RAGE",
+      "symbol": "MAPSEC_JOHTO_LAKE_OF_RAGE",
+      "tr": "See des Zorns"
+    },
+    "mapsec:MAPSEC_JOHTO_INDIGO_PLATEAU": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "INDIGO PLATEAU",
+      "symbol": "MAPSEC_JOHTO_INDIGO_PLATEAU",
+      "tr": "Indigo-Plateau"
+    },
+    "mapsec:MAPSEC_JOHTO_UNION_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "UNION CAVE",
+      "symbol": "MAPSEC_JOHTO_UNION_CAVE",
+      "tr": "Einheitstunnel"
+    },
+    "mapsec:MAPSEC_JOHTO_SLOWPOKE_WELL": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SLOWPOKE WELL",
+      "symbol": "MAPSEC_JOHTO_SLOWPOKE_WELL",
+      "tr": "Flegmon-Brunnen"
+    },
+    "mapsec:MAPSEC_JOHTO_ILEX_FOREST": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ILEX FOREST",
+      "symbol": "MAPSEC_JOHTO_ILEX_FOREST",
+      "tr": "Steineichenwald"
+    },
+    "mapsec:MAPSEC_JOHTO_NATIONAL_PARK": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "NATIONAL PARK",
+      "symbol": "MAPSEC_JOHTO_NATIONAL_PARK",
+      "tr": "Nationalpark"
+    },
+    "mapsec:MAPSEC_JOHTO_BURNED_TOWER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "BURNED TOWER",
+      "symbol": "MAPSEC_JOHTO_BURNED_TOWER",
+      "tr": "Turmruine"
+    },
+    "mapsec:MAPSEC_JOHTO_OLIVINE_LIGHTHOUSE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "OLIVINE LIGHTHOUSE",
+      "symbol": "MAPSEC_JOHTO_OLIVINE_LIGHTHOUSE",
+      "tr": "Leuchtturm"
+    },
+    "mapsec:MAPSEC_JOHTO_OLIVINE_HARBOR": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "OLIVINE HARBOR",
+      "symbol": "MAPSEC_JOHTO_OLIVINE_HARBOR",
+      "tr": "Oliviana-Hafen"
+    },
+    "mapsec:MAPSEC_JOHTO_MT_MORTAR": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MT MORTAR",
+      "symbol": "MAPSEC_JOHTO_MT_MORTAR",
+      "tr": "Kesselberg"
+    },
+    "mapsec:MAPSEC_JOHTO_DRAGONS_DEN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "DRAGONS DEN",
+      "symbol": "MAPSEC_JOHTO_DRAGONS_DEN",
+      "tr": "Drachenhöhle"
+    },
+    "mapsec:MAPSEC_JOHTO_TOHJO_FALLS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TOHJO FALLS",
+      "symbol": "MAPSEC_JOHTO_TOHJO_FALLS",
+      "tr": "Tohjo-Fälle"
+    },
+    "mapsec:MAPSEC_JOHTO_VICTORY_ROAD": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VICTORY ROAD",
+      "symbol": "MAPSEC_JOHTO_VICTORY_ROAD",
+      "tr": "Siegesstraße"
+    },
+    "mapsec:MAPSEC_JOHTO_RADIO_TOWER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RADIO TOWER",
+      "symbol": "MAPSEC_JOHTO_RADIO_TOWER",
+      "tr": "Radioturm"
+    },
+    "mapsec:MAPSEC_JOHTO_ROCKET_HQ": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROCKET HQ",
+      "symbol": "MAPSEC_JOHTO_ROCKET_HQ",
+      "tr": "Rocket-Versteck"
+    },
+    "mapsec:MAPSEC_JOHTO_ICE_PATH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ICE PATH",
+      "symbol": "MAPSEC_JOHTO_ICE_PATH",
+      "tr": "Eispfad"
+    },
+    "mapsec:MAPSEC_SINNOH_JUBILIFE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "JUBILIFE CITY",
+      "symbol": "MAPSEC_SINNOH_JUBILIFE_CITY",
+      "tr": "Jubelstadt"
+    },
+    "mapsec:MAPSEC_SINNOH_POKETCH_CO_1F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POKETCH CO 1F",
+      "symbol": "MAPSEC_SINNOH_POKETCH_CO_1F",
+      "tr": "Pokétch AG EG"
+    },
+    "mapsec:MAPSEC_SINNOH_POKETCH_CO_2F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POKETCH CO 2F",
+      "symbol": "MAPSEC_SINNOH_POKETCH_CO_2F",
+      "tr": "Pokétch AG 1.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_POKETCH_CO_3F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POKETCH CO 3F",
+      "symbol": "MAPSEC_SINNOH_POKETCH_CO_3F",
+      "tr": "Pokétch AG 2.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_JUBILIFE_TV_1F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "JUBILIFE TV 1F",
+      "symbol": "MAPSEC_SINNOH_JUBILIFE_TV_1F",
+      "tr": "Jubelstadt TV EG"
+    },
+    "mapsec:MAPSEC_SINNOH_JUBILIFE_TV_2F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "JUBILIFE TV 2F",
+      "symbol": "MAPSEC_SINNOH_JUBILIFE_TV_2F",
+      "tr": "Jubelstadt TV 1.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_JUBILIFE_TV_3F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "JUBILIFE TV 3F",
+      "symbol": "MAPSEC_SINNOH_JUBILIFE_TV_3F",
+      "tr": "Jubelstadt TV 2.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_JUBILIFE_TV_4F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "JUBILIFE TV 4F",
+      "symbol": "MAPSEC_SINNOH_JUBILIFE_TV_4F",
+      "tr": "Jubelstadt TV 3.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_JUBILIFE_TV_2F_GALLERY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "JUBILIFE TV GALLERY",
+      "symbol": "MAPSEC_SINNOH_JUBILIFE_TV_2F_GALLERY",
+      "tr": "TV-Galerie"
+    },
+    "mapsec:MAPSEC_SINNOH_JUBILIFE_TV_ELEVATOR": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "JUBILIFE TV LIFT",
+      "symbol": "MAPSEC_SINNOH_JUBILIFE_TV_ELEVATOR",
+      "tr": "TV-Aufzug"
+    },
+    "mapsec:MAPSEC_SINNOH_TRAINERS_SCHOOL": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TRAINERS SCHOOL",
+      "symbol": "MAPSEC_SINNOH_TRAINERS_SCHOOL",
+      "tr": "Trainerschule"
+    },
+    "mapsec:MAPSEC_SINNOH_CANALAVE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CANALAVE CITY",
+      "symbol": "MAPSEC_SINNOH_CANALAVE_CITY",
+      "tr": "Fleetburg"
+    },
+    "mapsec:MAPSEC_SINNOH_CANALAVE_LIBRARY_1F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CANALAVE LIBRARY 1F",
+      "symbol": "MAPSEC_SINNOH_CANALAVE_LIBRARY_1F",
+      "tr": "Bibliothek EG"
+    },
+    "mapsec:MAPSEC_SINNOH_CANALAVE_LIBRARY_2F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CANALAVE LIBRARY 2F",
+      "symbol": "MAPSEC_SINNOH_CANALAVE_LIBRARY_2F",
+      "tr": "Bibliothek 1.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_CANALAVE_LIBRARY_3F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CANALAVE LIBRARY 3F",
+      "symbol": "MAPSEC_SINNOH_CANALAVE_LIBRARY_3F",
+      "tr": "Bibliothek 2.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_OREBURGH_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "OREBURGH CITY",
+      "symbol": "MAPSEC_SINNOH_OREBURGH_CITY",
+      "tr": "Erzelingen"
+    },
+    "mapsec:MAPSEC_SINNOH_MINING_MUSEUM": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MINING MUSEUM",
+      "symbol": "MAPSEC_SINNOH_MINING_MUSEUM",
+      "tr": "Bergbaumuseum"
+    },
+    "mapsec:MAPSEC_SINNOH_ETERNA_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ETERNA CITY",
+      "symbol": "MAPSEC_SINNOH_ETERNA_CITY",
+      "tr": "Ewigenau"
+    },
+    "mapsec:MAPSEC_SINNOH_CYCLE_SHOP": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CYCLE SHOP",
+      "symbol": "MAPSEC_SINNOH_CYCLE_SHOP",
+      "tr": "Fahrradladen"
+    },
+    "mapsec:MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_1F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ETERNA GALACTIC 1F",
+      "symbol": "MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_1F",
+      "tr": "Galaktik-Geb. EG"
+    },
+    "mapsec:MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_2F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ETERNA GALACTIC 2F",
+      "symbol": "MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_2F",
+      "tr": "Galaktik-Geb. 1.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_3F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ETERNA GALACTIC 3F",
+      "symbol": "MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_3F",
+      "tr": "Galaktik-Geb. 2.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_4F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ETERNA GALACTIC 4F",
+      "symbol": "MAPSEC_SINNOH_TEAM_GALACTIC_ETERNA_BUILDING_4F",
+      "tr": "Galaktik-Geb. 3.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_206": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 206",
+      "symbol": "MAPSEC_SINNOH_ROUTE_206",
+      "tr": "Route 206"
+    },
+    "mapsec:MAPSEC_SINNOH_HEARTHOME_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "HEARTHOME CITY",
+      "symbol": "MAPSEC_SINNOH_HEARTHOME_CITY",
+      "tr": "Herzhofen"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_208": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 208",
+      "symbol": "MAPSEC_SINNOH_ROUTE_208",
+      "tr": "Route 208"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_209": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 209",
+      "symbol": "MAPSEC_SINNOH_ROUTE_209",
+      "tr": "Route 209"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_212": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 212",
+      "symbol": "MAPSEC_SINNOH_ROUTE_212",
+      "tr": "Route 212"
+    },
+    "mapsec:MAPSEC_SINNOH_CONTEST_HALL_LOBBY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CONTEST HALL LOBBY",
+      "symbol": "MAPSEC_SINNOH_CONTEST_HALL_LOBBY",
+      "tr": "Wettbewerbshalle"
+    },
+    "mapsec:MAPSEC_SINNOH_FOREIGN_BUILDING": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FOREIGN BUILDING",
+      "symbol": "MAPSEC_SINNOH_FOREIGN_BUILDING",
+      "tr": "Fremdengebäude"
+    },
+    "mapsec:MAPSEC_SINNOH_PASTORIA_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "PASTORIA CITY",
+      "symbol": "MAPSEC_SINNOH_PASTORIA_CITY",
+      "tr": "Weideburg"
+    },
+    "mapsec:MAPSEC_SINNOH_VEILSTONE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VEILSTONE CITY",
+      "symbol": "MAPSEC_SINNOH_VEILSTONE_CITY",
+      "tr": "Schleiede"
+    },
+    "mapsec:MAPSEC_SINNOH_VEILSTONE_STORE_1F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VEILSTONE STORE 1F",
+      "symbol": "MAPSEC_SINNOH_VEILSTONE_STORE_1F",
+      "tr": "Kaufhaus EG"
+    },
+    "mapsec:MAPSEC_SINNOH_VEILSTONE_STORE_2F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VEILSTONE STORE 2F",
+      "symbol": "MAPSEC_SINNOH_VEILSTONE_STORE_2F",
+      "tr": "Kaufhaus 1.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_VEILSTONE_STORE_3F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VEILSTONE STORE 3F",
+      "symbol": "MAPSEC_SINNOH_VEILSTONE_STORE_3F",
+      "tr": "Kaufhaus 2.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_VEILSTONE_STORE_4F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VEILSTONE STORE 4F",
+      "symbol": "MAPSEC_SINNOH_VEILSTONE_STORE_4F",
+      "tr": "Kaufhaus 3.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_VEILSTONE_STORE_5F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VEILSTONE STORE 5F",
+      "symbol": "MAPSEC_SINNOH_VEILSTONE_STORE_5F",
+      "tr": "Kaufhaus 4.OG"
+    },
+    "mapsec:MAPSEC_SINNOH_VEILSTONE_STORE_ELEVATOR": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VEILSTONE LIFT",
+      "symbol": "MAPSEC_SINNOH_VEILSTONE_STORE_ELEVATOR",
+      "tr": "Kaufhaus-Aufzug"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_215": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 215",
+      "symbol": "MAPSEC_SINNOH_ROUTE_215",
+      "tr": "Route 215"
+    },
+    "mapsec:MAPSEC_SINNOH_SUNYSHORE_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SUNYSHORE CITY",
+      "symbol": "MAPSEC_SINNOH_SUNYSHORE_CITY",
+      "tr": "Sonnewik"
+    },
+    "mapsec:MAPSEC_SINNOH_SUNYSHORE_MARKET": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SUNYSHORE MARKET",
+      "symbol": "MAPSEC_SINNOH_SUNYSHORE_MARKET",
+      "tr": "Sonnewik-Markt"
+    },
+    "mapsec:MAPSEC_SINNOH_VISTA_LIGHTHOUSE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VISTA LIGHTHOUSE",
+      "symbol": "MAPSEC_SINNOH_VISTA_LIGHTHOUSE",
+      "tr": "Vista-Leuchtturm"
+    },
+    "mapsec:MAPSEC_SINNOH_SNOWPOINT_CITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SNOWPOINT CITY",
+      "symbol": "MAPSEC_SINNOH_SNOWPOINT_CITY",
+      "tr": "Blizzach"
+    },
+    "mapsec:MAPSEC_SINNOH_POKEMON_LEAGUE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POKEMON LEAGUE",
+      "symbol": "MAPSEC_SINNOH_POKEMON_LEAGUE",
+      "tr": "Pokémon-Liga"
+    },
+    "mapsec:MAPSEC_SINNOH_OREBURGH_MINE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "OREBURGH MINE",
+      "symbol": "MAPSEC_SINNOH_OREBURGH_MINE",
+      "tr": "Erzelingen-Mine"
+    },
+    "mapsec:MAPSEC_SINNOH_VALLEY_WINDWORKS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VALLEY WINDWORKS",
+      "symbol": "MAPSEC_SINNOH_VALLEY_WINDWORKS",
+      "tr": "Windkraftwerk"
+    },
+    "mapsec:MAPSEC_SINNOH_ETERNA_FOREST": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ETERNA FOREST",
+      "symbol": "MAPSEC_SINNOH_ETERNA_FOREST",
+      "tr": "Ewigwald"
+    },
+    "mapsec:MAPSEC_SINNOH_FUEGO_IRONWORKS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FUEGO IRONWORKS",
+      "symbol": "MAPSEC_SINNOH_FUEGO_IRONWORKS",
+      "tr": "Feuriohütte"
+    },
+    "mapsec:MAPSEC_SINNOH_MT_CORONET": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MT CORONET",
+      "symbol": "MAPSEC_SINNOH_MT_CORONET",
+      "tr": "Kraterberg"
+    },
+    "mapsec:MAPSEC_SINNOH_SPEAR_PILLAR": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SPEAR PILLAR",
+      "symbol": "MAPSEC_SINNOH_SPEAR_PILLAR",
+      "tr": "Speersäule"
+    },
+    "mapsec:MAPSEC_SINNOH_SOLACEON_RUINS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SOLACEON RUINS",
+      "symbol": "MAPSEC_SINNOH_SOLACEON_RUINS",
+      "tr": "Trostu-Ruinen"
+    },
+    "mapsec:MAPSEC_SINNOH_VICTORY_ROAD": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VICTORY ROAD",
+      "symbol": "MAPSEC_SINNOH_VICTORY_ROAD",
+      "tr": "Siegesstraße"
+    },
+    "mapsec:MAPSEC_SINNOH_RAVAGED_PATH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RAVAGED PATH",
+      "symbol": "MAPSEC_SINNOH_RAVAGED_PATH",
+      "tr": "Verwüsteter Pfad"
+    },
+    "mapsec:MAPSEC_SINNOH_FLOAROMA_MEADOW": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FLOAROMA MEADOW",
+      "symbol": "MAPSEC_SINNOH_FLOAROMA_MEADOW",
+      "tr": "Auen von Flori"
+    },
+    "mapsec:MAPSEC_SINNOH_OREBURGH_GATE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "OREBURGH GATE",
+      "symbol": "MAPSEC_SINNOH_OREBURGH_GATE",
+      "tr": "Erzelingen-Tor"
+    },
+    "mapsec:MAPSEC_SINNOH_SENDOFF_SPRING": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SENDOFF SPRING",
+      "symbol": "MAPSEC_SINNOH_SENDOFF_SPRING",
+      "tr": "Scheidequelle"
+    },
+    "mapsec:MAPSEC_SINNOH_WAYWARD_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "WAYWARD CAVE",
+      "symbol": "MAPSEC_SINNOH_WAYWARD_CAVE",
+      "tr": "Bizarre Höhle"
+    },
+    "mapsec:MAPSEC_SINNOH_TROPHY_GARDEN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TROPHY GARDEN",
+      "symbol": "MAPSEC_SINNOH_TROPHY_GARDEN",
+      "tr": "Trophäengarten"
+    },
+    "mapsec:MAPSEC_SINNOH_IRON_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "IRON ISLAND",
+      "symbol": "MAPSEC_SINNOH_IRON_ISLAND",
+      "tr": "Eiseninsel"
+    },
+    "mapsec:MAPSEC_SINNOH_OLD_CHATEAU": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "OLD CHATEAU",
+      "symbol": "MAPSEC_SINNOH_OLD_CHATEAU",
+      "tr": "Alte Villa"
+    },
+    "mapsec:MAPSEC_SINNOH_GALACTIC_HQ": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "GALACTIC HQ",
+      "symbol": "MAPSEC_SINNOH_GALACTIC_HQ",
+      "tr": "Galaktik-Zentrale"
+    },
+    "mapsec:MAPSEC_SINNOH_LAKE_VERITY_LOW_WATER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LAKE VERITY LOW",
+      "symbol": "MAPSEC_SINNOH_LAKE_VERITY_LOW_WATER",
+      "tr": "See d. Wahrheit"
+    },
+    "mapsec:MAPSEC_SINNOH_VERITY_CAVERN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VERITY CAVERN",
+      "symbol": "MAPSEC_SINNOH_VERITY_CAVERN",
+      "tr": "Wahrheitshöhle"
+    },
+    "mapsec:MAPSEC_SINNOH_LAKE_VALOR_DRAINED": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LAKE VALOR DRAINED",
+      "symbol": "MAPSEC_SINNOH_LAKE_VALOR_DRAINED",
+      "tr": "See d. Kühnheit"
+    },
+    "mapsec:MAPSEC_SINNOH_LAKE_VALOR": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LAKE VALOR",
+      "symbol": "MAPSEC_SINNOH_LAKE_VALOR",
+      "tr": "See der Kühnheit"
+    },
+    "mapsec:MAPSEC_SINNOH_VALOR_CAVERN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VALOR CAVERN",
+      "symbol": "MAPSEC_SINNOH_VALOR_CAVERN",
+      "tr": "Kühnheitshöhle"
+    },
+    "mapsec:MAPSEC_SINNOH_LAKE_ACUITY_LOW_WATER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LAKE ACUITY LOW",
+      "symbol": "MAPSEC_SINNOH_LAKE_ACUITY_LOW_WATER",
+      "tr": "See der Stärke"
+    },
+    "mapsec:MAPSEC_SINNOH_LAKE_ACUITY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LAKE ACUITY",
+      "symbol": "MAPSEC_SINNOH_LAKE_ACUITY",
+      "tr": "See der Stärke"
+    },
+    "mapsec:MAPSEC_SINNOH_ACUITY_CAVERN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ACUITY CAVERN",
+      "symbol": "MAPSEC_SINNOH_ACUITY_CAVERN",
+      "tr": "Stärkehöhle"
+    },
+    "mapsec:MAPSEC_SINNOH_VALOR_LAKEFRONT": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VALOR LAKEFRONT",
+      "symbol": "MAPSEC_SINNOH_VALOR_LAKEFRONT",
+      "tr": "Kühnheitsufer"
+    },
+    "mapsec:MAPSEC_SINNOH_RESTAURANT": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RESTAURANT",
+      "symbol": "MAPSEC_SINNOH_RESTAURANT",
+      "tr": "Restaurant"
+    },
+    "mapsec:MAPSEC_SINNOH_GRAND_LAKE_VALOR_LAKEFRONT_EAST_HOUSE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VALOR EAST HOUSE",
+      "symbol": "MAPSEC_SINNOH_GRAND_LAKE_VALOR_LAKEFRONT_EAST_HOUSE",
+      "tr": "Prachtsee Ost"
+    },
+    "mapsec:MAPSEC_SINNOH_GRAND_LAKE_VALOR_LAKEFRONT_WEST_HOUSE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VALOR WEST HOUSE",
+      "symbol": "MAPSEC_SINNOH_GRAND_LAKE_VALOR_LAKEFRONT_WEST_HOUSE",
+      "tr": "Prachtsee West"
+    },
+    "mapsec:MAPSEC_SINNOH_ACUITY_LAKEFRONT": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ACUITY LAKEFRONT",
+      "symbol": "MAPSEC_SINNOH_ACUITY_LAKEFRONT",
+      "tr": "Stärkeufer"
+    },
+    "mapsec:MAPSEC_SINNOH_SPRING_PATH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SPRING PATH",
+      "symbol": "MAPSEC_SINNOH_SPRING_PATH",
+      "tr": "Frühlingspfad"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_202": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 202",
+      "symbol": "MAPSEC_SINNOH_ROUTE_202",
+      "tr": "Route 202"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_203": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 203",
+      "symbol": "MAPSEC_SINNOH_ROUTE_203",
+      "tr": "Route 203"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_204": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 204",
+      "symbol": "MAPSEC_SINNOH_ROUTE_204",
+      "tr": "Route 204"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_205": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 205",
+      "symbol": "MAPSEC_SINNOH_ROUTE_205",
+      "tr": "Route 205"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_207": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 207",
+      "symbol": "MAPSEC_SINNOH_ROUTE_207",
+      "tr": "Route 207"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_210": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 210",
+      "symbol": "MAPSEC_SINNOH_ROUTE_210",
+      "tr": "Route 210"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_211": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 211",
+      "symbol": "MAPSEC_SINNOH_ROUTE_211",
+      "tr": "Route 211"
+    },
+    "mapsec:MAPSEC_SINNOH_POKEMON_MANSION": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POKEMON MANSION",
+      "symbol": "MAPSEC_SINNOH_POKEMON_MANSION",
+      "tr": "Pokémon-Landgut"
+    },
+    "mapsec:MAPSEC_SINNOH_POKEMON_MANSION_MAIDS_ROOM": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MANSION MAIDS' ROOM",
+      "symbol": "MAPSEC_SINNOH_POKEMON_MANSION_MAIDS_ROOM",
+      "tr": "Landgut-Zimmer"
+    },
+    "mapsec:MAPSEC_SINNOH_POKEMON_MANSION_OFFICE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MANSION OFFICE",
+      "symbol": "MAPSEC_SINNOH_POKEMON_MANSION_OFFICE",
+      "tr": "Landgut-Büro"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_213": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 213",
+      "symbol": "MAPSEC_SINNOH_ROUTE_213",
+      "tr": "Route 213"
+    },
+    "mapsec:MAPSEC_SINNOH_FOOTSTEP_HOUSE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FOOTSTEP HOUSE",
+      "symbol": "MAPSEC_SINNOH_FOOTSTEP_HOUSE",
+      "tr": "Fußabdruckhaus"
+    },
+    "mapsec:MAPSEC_SINNOH_GRAND_LAKE_ROUTE_213_LOBBY": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "GRAND LAKE LOBBY",
+      "symbol": "MAPSEC_SINNOH_GRAND_LAKE_ROUTE_213_LOBBY",
+      "tr": "Hotel Prachtsee"
+    },
+    "mapsec:MAPSEC_SINNOH_GRAND_LAKE_ROUTE_213_EAST_HOUSE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "GRAND LAKE E HOUSE",
+      "symbol": "MAPSEC_SINNOH_GRAND_LAKE_ROUTE_213_EAST_HOUSE",
+      "tr": "Prachtsee Ost"
+    },
+    "mapsec:MAPSEC_SINNOH_GRAND_LAKE_ROUTE_213_NORTHWEST_HOUSE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "GRAND LAKE NW HOUSE",
+      "symbol": "MAPSEC_SINNOH_GRAND_LAKE_ROUTE_213_NORTHWEST_HOUSE",
+      "tr": "Prachtsee NW"
+    },
+    "mapsec:MAPSEC_SINNOH_GRAND_LAKE_ROUTE_213_NORTHEAST_HOUSE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "GRAND LAKE NE HOUSE",
+      "symbol": "MAPSEC_SINNOH_GRAND_LAKE_ROUTE_213_NORTHEAST_HOUSE",
+      "tr": "Prachtsee NO"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_214": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 214",
+      "symbol": "MAPSEC_SINNOH_ROUTE_214",
+      "tr": "Route 214"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_216": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 216",
+      "symbol": "MAPSEC_SINNOH_ROUTE_216",
+      "tr": "Route 216"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_217": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 217",
+      "symbol": "MAPSEC_SINNOH_ROUTE_217",
+      "tr": "Route 217"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_218": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 218",
+      "symbol": "MAPSEC_SINNOH_ROUTE_218",
+      "tr": "Route 218"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_221": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 221",
+      "symbol": "MAPSEC_SINNOH_ROUTE_221",
+      "tr": "Route 221"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_222": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 222",
+      "symbol": "MAPSEC_SINNOH_ROUTE_222",
+      "tr": "Route 222"
+    },
+    "mapsec:MAPSEC_SINNOH_FLOAROMA_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FLOAROMA TOWN",
+      "symbol": "MAPSEC_SINNOH_FLOAROMA_TOWN",
+      "tr": "Flori"
+    },
+    "mapsec:MAPSEC_SINNOH_FLOWER_SHOP": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FLOWER SHOP",
+      "symbol": "MAPSEC_SINNOH_FLOWER_SHOP",
+      "tr": "Blumenladen"
+    },
+    "mapsec:MAPSEC_SINNOH_SOLACEON_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SOLACEON TOWN",
+      "symbol": "MAPSEC_SINNOH_SOLACEON_TOWN",
+      "tr": "Trostu"
+    },
+    "mapsec:MAPSEC_SINNOH_POKEMON_DAY_CARE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "POKEMON DAY CARE",
+      "symbol": "MAPSEC_SINNOH_POKEMON_DAY_CARE",
+      "tr": "Pokémon-Pension"
+    },
+    "mapsec:MAPSEC_SINNOH_CELESTIC_TOWN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CELESTIC TOWN",
+      "symbol": "MAPSEC_SINNOH_CELESTIC_TOWN",
+      "tr": "Elyses"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_220": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 220",
+      "symbol": "MAPSEC_SINNOH_ROUTE_220",
+      "tr": "Route 220"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_223": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 223",
+      "symbol": "MAPSEC_SINNOH_ROUTE_223",
+      "tr": "Route 223"
+    },
+    "mapsec:MAPSEC_SINNOH_CAFE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "CAFE",
+      "symbol": "MAPSEC_SINNOH_CAFE",
+      "tr": "Café"
+    },
+    "mapsec:MAPSEC_SINNOH_VISTA_LIGHTHOUSE_ELEVATOR": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VISTA LIGHT LIFT",
+      "symbol": "MAPSEC_SINNOH_VISTA_LIGHTHOUSE_ELEVATOR",
+      "tr": "Leuchtturm-Lift"
+    },
+    "mapsec:MAPSEC_SINNOH_VEILSTONE_STORE_B1F": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "VEILSTONE STORE B1F",
+      "symbol": "MAPSEC_SINNOH_VEILSTONE_STORE_B1F",
+      "tr": "Kaufhaus UG"
+    },
+    "mapsec:MAPSEC_SINNOH_DISTORTION_WORLD": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "DISTORTION WORLD",
+      "symbol": "MAPSEC_SINNOH_DISTORTION_WORLD",
+      "tr": "Zerrwelt"
+    },
+    "mapsec:MAPSEC_HORIZON_WORLD_STADIUM": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "WORLD STADIUM",
+      "symbol": "MAPSEC_HORIZON_WORLD_STADIUM",
+      "tr": "Weltstadion"
+    },
+    "mapsec:MAPSEC_HORIZON_HALL_OF_CHAMPIONS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "HALL OF CHAMPIONS",
+      "symbol": "MAPSEC_HORIZON_HALL_OF_CHAMPIONS",
+      "tr": "Halle der Champs"
+    },
+    "mapsec:MAPSEC_JOHTO_MT_SILVER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MT. SILVER",
+      "symbol": "MAPSEC_JOHTO_MT_SILVER",
+      "tr": "Silberberg"
+    },
+    "mapsec:MAPSEC_KANTO_ROUTE_28": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 28",
+      "symbol": "MAPSEC_KANTO_ROUTE_28",
+      "tr": "Route 28"
+    },
+    "mapsec:MAPSEC_JOHTO_DARK_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "DARK CAVE",
+      "symbol": "MAPSEC_JOHTO_DARK_CAVE",
+      "tr": "Dunkelhöhle"
+    },
+    "mapsec:MAPSEC_JOHTO_RUINS_OF_ALPH": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RUINS OF ALPH",
+      "symbol": "MAPSEC_JOHTO_RUINS_OF_ALPH",
+      "tr": "Alph-Ruinen"
+    },
+    "mapsec:MAPSEC_JOHTO_TIN_TOWER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TIN TOWER",
+      "symbol": "MAPSEC_JOHTO_TIN_TOWER",
+      "tr": "Zinnturm"
+    },
+    "mapsec:MAPSEC_JOHTO_BELLCHIME_TRAIL": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "BELLCHIME TRAIL",
+      "symbol": "MAPSEC_JOHTO_BELLCHIME_TRAIL",
+      "tr": "Glockenklangpfad"
+    },
+    "mapsec:MAPSEC_JOHTO_WHIRL_ISLANDS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "WHIRL ISLANDS",
+      "symbol": "MAPSEC_JOHTO_WHIRL_ISLANDS",
+      "tr": "Strudelinseln"
+    },
+    "mapsec:MAPSEC_SINNOH_SNOWPOINT_TEMPLE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SNOWPOINT T.",
+      "symbol": "MAPSEC_SINNOH_SNOWPOINT_TEMPLE",
+      "tr": "Blizzach-Tempel"
+    },
+    "mapsec:MAPSEC_SINNOH_TURNBACK_CAVE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "TURNBACK CAVE",
+      "symbol": "MAPSEC_SINNOH_TURNBACK_CAVE",
+      "tr": "Höhle der Umkehr"
+    },
+    "mapsec:MAPSEC_SINNOH_FULLMOON_ISLAND": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FULLMOON IS.",
+      "symbol": "MAPSEC_SINNOH_FULLMOON_ISLAND",
+      "tr": "Vollmond-Insel"
+    },
+    "mapsec:MAPSEC_SINNOH_FIGHT_AREA": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "FIGHT AREA",
+      "symbol": "MAPSEC_SINNOH_FIGHT_AREA",
+      "tr": "Kampfareal"
+    },
+    "mapsec:MAPSEC_SINNOH_SURVIVAL_AREA": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SURVIVAL AREA",
+      "symbol": "MAPSEC_SINNOH_SURVIVAL_AREA",
+      "tr": "Überlebensareal"
+    },
+    "mapsec:MAPSEC_SINNOH_RESORT_AREA": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "RESORT AREA",
+      "symbol": "MAPSEC_SINNOH_RESORT_AREA",
+      "tr": "Erholungsgebiet"
+    },
+    "mapsec:MAPSEC_SINNOH_STARK_MOUNTAIN": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "STARK MT.",
+      "symbol": "MAPSEC_SINNOH_STARK_MOUNTAIN",
+      "tr": "Kahlberg"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_224": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 224",
+      "symbol": "MAPSEC_SINNOH_ROUTE_224",
+      "tr": "Route 224"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_225": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 225",
+      "symbol": "MAPSEC_SINNOH_ROUTE_225",
+      "tr": "Route 225"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_226": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 226",
+      "symbol": "MAPSEC_SINNOH_ROUTE_226",
+      "tr": "Route 226"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_227": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 227",
+      "symbol": "MAPSEC_SINNOH_ROUTE_227",
+      "tr": "Route 227"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_228": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 228",
+      "symbol": "MAPSEC_SINNOH_ROUTE_228",
+      "tr": "Route 228"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_229": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 229",
+      "symbol": "MAPSEC_SINNOH_ROUTE_229",
+      "tr": "Route 229"
+    },
+    "mapsec:MAPSEC_SINNOH_ROUTE_230": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "ROUTE 230",
+      "symbol": "MAPSEC_SINNOH_ROUTE_230",
+      "tr": "Route 230"
+    },
+    "mapsec:MAPSEC_SINNOH_GREAT_MARSH_GATE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "GREAT MARSH GATE",
+      "symbol": "MAPSEC_SINNOH_GREAT_MARSH_GATE",
+      "tr": "Großmoor-Tor"
+    },
+    "mapsec:MAPSEC_SINNOH_LOST_TOWER": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "LOST TOWER",
+      "symbol": "MAPSEC_SINNOH_LOST_TOWER",
+      "tr": "Turm d. Ruhenden"
+    }
+  }
+}

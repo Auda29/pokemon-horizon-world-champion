@@ -1,0 +1,4050 @@
+{
+  "schema_version": 1,
+  "lang": "de",
+  "bucket": "berries_decor",
+  "group": "bucket1",
+  "count": 449,
+  "entries": {
+    "berry:BERRY_ID_NONE:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "?????",
+      "symbol": "BERRY_ID_NONE",
+      "field": "name",
+      "tr": "?????"
+    },
+    "berry:BERRY_ID_NONE:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "????????",
+      "symbol": "BERRY_ID_NONE",
+      "field": "description1",
+      "tr": "????????"
+    },
+    "berry:BERRY_ID_NONE:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "????????",
+      "symbol": "BERRY_ID_NONE",
+      "field": "description2",
+      "tr": "????????"
+    },
+    "berry:BERRY_ID_CHERI:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Cheri",
+      "symbol": "BERRY_ID_CHERI",
+      "field": "name",
+      "tr": "Amrena"
+    },
+    "berry:BERRY_ID_CHERI:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Blooms with delicate pretty flowers.",
+      "symbol": "BERRY_ID_CHERI",
+      "field": "description1",
+      "tr": "Trägt zarte, hübsche Blüten."
+    },
+    "berry:BERRY_ID_CHERI:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The bright red Berry is very spicy.",
+      "symbol": "BERRY_ID_CHERI",
+      "field": "description2",
+      "tr": "Die knallrote Beere ist sehr scharf."
+    },
+    "berry:BERRY_ID_CHESTO:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Chesto",
+      "symbol": "BERRY_ID_CHESTO",
+      "field": "name",
+      "tr": "Maron"
+    },
+    "berry:BERRY_ID_CHESTO:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The Berry's thick skin and fruit are",
+      "symbol": "BERRY_ID_CHESTO",
+      "field": "description1",
+      "tr": "Schale und Fruchtfleisch sind sehr"
+    },
+    "berry:BERRY_ID_CHESTO:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "very tough. It is dry-tasting all over.",
+      "symbol": "BERRY_ID_CHESTO",
+      "field": "description2",
+      "tr": "hart. Sie schmeckt durchweg trocken."
+    },
+    "berry:BERRY_ID_PECHA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Pecha",
+      "symbol": "BERRY_ID_PECHA",
+      "field": "name",
+      "tr": "Pirsif"
+    },
+    "berry:BERRY_ID_PECHA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Very sweet and delicious.",
+      "symbol": "BERRY_ID_PECHA",
+      "field": "description1",
+      "tr": "Sehr süß und unglaublich köstlich."
+    },
+    "berry:BERRY_ID_PECHA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Also very tender - handle with care.",
+      "symbol": "BERRY_ID_PECHA",
+      "field": "description2",
+      "tr": "Auch sehr weich - vorsichtig anpacken!"
+    },
+    "berry:BERRY_ID_RAWST:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Rawst",
+      "symbol": "BERRY_ID_RAWST",
+      "field": "name",
+      "tr": "Fragia"
+    },
+    "berry:BERRY_ID_RAWST:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "If the leaves grow long and curly,",
+      "symbol": "BERRY_ID_RAWST",
+      "field": "description1",
+      "tr": "Wachsen ihre Blätter lang und kraus,"
+    },
+    "berry:BERRY_ID_RAWST:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "the Berry seems to grow very bitter.",
+      "symbol": "BERRY_ID_RAWST",
+      "field": "description2",
+      "tr": "wird diese Beere besonders bitter."
+    },
+    "berry:BERRY_ID_ASPEAR:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Aspear",
+      "symbol": "BERRY_ID_ASPEAR",
+      "field": "name",
+      "tr": "Wilbir"
+    },
+    "berry:BERRY_ID_ASPEAR:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The hard Berry is dense with a rich",
+      "symbol": "BERRY_ID_ASPEAR",
+      "field": "description1",
+      "tr": "Die feste Beere ist reich an Saft."
+    },
+    "berry:BERRY_ID_ASPEAR:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "juice. It is quite sour.",
+      "symbol": "BERRY_ID_ASPEAR",
+      "field": "description2",
+      "tr": "Ihr Geschmack ist ausgesprochen sauer."
+    },
+    "berry:BERRY_ID_LEPPA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Leppa",
+      "symbol": "BERRY_ID_LEPPA",
+      "field": "name",
+      "tr": "Jonago"
+    },
+    "berry:BERRY_ID_LEPPA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Grows slower than Cheri and others.",
+      "symbol": "BERRY_ID_LEPPA",
+      "field": "description1",
+      "tr": "Wächst langsamer als Amrena und Co."
+    },
+    "berry:BERRY_ID_LEPPA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The smaller the Berry, the tastier.",
+      "symbol": "BERRY_ID_LEPPA",
+      "field": "description2",
+      "tr": "Je kleiner die Beere, desto leckerer."
+    },
+    "berry:BERRY_ID_ORAN:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Oran",
+      "symbol": "BERRY_ID_ORAN",
+      "field": "name",
+      "tr": "Sinel"
+    },
+    "berry:BERRY_ID_ORAN:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A peculiar Berry with a mix of flavors.",
+      "symbol": "BERRY_ID_ORAN",
+      "field": "description1",
+      "tr": "Eine kuriose Beere voller Aromen."
+    },
+    "berry:BERRY_ID_ORAN:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Berries grow in half a day.",
+      "symbol": "BERRY_ID_ORAN",
+      "field": "description2",
+      "tr": "Sie reift bereits in einem halben Tag."
+    },
+    "berry:BERRY_ID_PERSIM:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Persim",
+      "symbol": "BERRY_ID_PERSIM",
+      "field": "name",
+      "tr": "Persim"
+    },
+    "berry:BERRY_ID_PERSIM:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Loves sunlight. The Berry's color",
+      "symbol": "BERRY_ID_PERSIM",
+      "field": "description1",
+      "tr": "Liebt das Sonnenlicht. In der Sonne"
+    },
+    "berry:BERRY_ID_PERSIM:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "grows vivid when exposed to the sun.",
+      "symbol": "BERRY_ID_PERSIM",
+      "field": "description2",
+      "tr": "leuchtet ihre Farbe noch intensiver."
+    },
+    "berry:BERRY_ID_LUM:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Lum",
+      "symbol": "BERRY_ID_LUM",
+      "field": "name",
+      "tr": "Prunus"
+    },
+    "berry:BERRY_ID_LUM:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Slow to grow. If raised with loving",
+      "symbol": "BERRY_ID_LUM",
+      "field": "description1",
+      "tr": "Wächst langsam. Bei liebevoller Pflege"
+    },
+    "berry:BERRY_ID_LUM:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "care, it may grow two Berries.",
+      "symbol": "BERRY_ID_LUM",
+      "field": "description2",
+      "tr": "trägt sie mit Glück gleich zwei Beeren."
+    },
+    "berry:BERRY_ID_SITRUS:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Sitrus",
+      "symbol": "BERRY_ID_SITRUS",
+      "field": "name",
+      "tr": "Tsitru"
+    },
+    "berry:BERRY_ID_SITRUS:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Closely related to Oran. The large",
+      "symbol": "BERRY_ID_SITRUS",
+      "field": "description1",
+      "tr": "Eng verwandt mit der Sinelbeere. Die"
+    },
+    "berry:BERRY_ID_SITRUS:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Berry has a well-rounded flavor.",
+      "symbol": "BERRY_ID_SITRUS",
+      "field": "description2",
+      "tr": "große Beere hat ein rundes Aroma."
+    },
+    "berry:BERRY_ID_FIGY:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Figy",
+      "symbol": "BERRY_ID_FIGY",
+      "field": "name",
+      "tr": "Giefe"
+    },
+    "berry:BERRY_ID_FIGY:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The Berry, which looks chewed up,",
+      "symbol": "BERRY_ID_FIGY",
+      "field": "description1",
+      "tr": "Diese Beere wirkt wie angebissen und"
+    },
+    "berry:BERRY_ID_FIGY:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "brims with spicy substances.",
+      "symbol": "BERRY_ID_FIGY",
+      "field": "description2",
+      "tr": "steckt voller scharfer Inhaltsstoffe."
+    },
+    "berry:BERRY_ID_WIKI:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Wiki",
+      "symbol": "BERRY_ID_WIKI",
+      "field": "name",
+      "tr": "Wiki"
+    },
+    "berry:BERRY_ID_WIKI:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The Berry is said to have grown lumpy",
+      "symbol": "BERRY_ID_WIKI",
+      "field": "description1",
+      "tr": "Ihre knubbelige Form hilft Pokémon,"
+    },
+    "berry:BERRY_ID_WIKI:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "to help Pokémon grip it.",
+      "symbol": "BERRY_ID_WIKI",
+      "field": "description2",
+      "tr": "sie beim Fressen besser festzuhalten."
+    },
+    "berry:BERRY_ID_MAGO:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Mago",
+      "symbol": "BERRY_ID_MAGO",
+      "field": "name",
+      "tr": "Mago"
+    },
+    "berry:BERRY_ID_MAGO:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The Berry turns curvy as it grows.",
+      "symbol": "BERRY_ID_MAGO",
+      "field": "description1",
+      "tr": "Krümmt sich im Wachstum immer mehr."
+    },
+    "berry:BERRY_ID_MAGO:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The curvier, the sweeter and tastier.",
+      "symbol": "BERRY_ID_MAGO",
+      "field": "description2",
+      "tr": "Je krummer, desto süßer und feiner."
+    },
+    "berry:BERRY_ID_AGUAV:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Aguav",
+      "symbol": "BERRY_ID_AGUAV",
+      "field": "name",
+      "tr": "Gauve"
+    },
+    "berry:BERRY_ID_AGUAV:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The flower is dainty. It is rare in its",
+      "symbol": "BERRY_ID_AGUAV",
+      "field": "description1",
+      "tr": "Zarte Blüte. Eine seltene Beere, die"
+    },
+    "berry:BERRY_ID_AGUAV:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "ability to grow without light.",
+      "symbol": "BERRY_ID_AGUAV",
+      "field": "description2",
+      "tr": "sogar ganz ohne Licht gedeihen kann."
+    },
+    "berry:BERRY_ID_IAPAPA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Iapapa",
+      "symbol": "BERRY_ID_IAPAPA",
+      "field": "name",
+      "tr": "Yapa"
+    },
+    "berry:BERRY_ID_IAPAPA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The Berry is very big and sour.",
+      "symbol": "BERRY_ID_IAPAPA",
+      "field": "description1",
+      "tr": "Eine sehr große und saure Beere."
+    },
+    "berry:BERRY_ID_IAPAPA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "It takes at least a day to grow.",
+      "symbol": "BERRY_ID_IAPAPA",
+      "field": "description2",
+      "tr": "Sie braucht mindestens einen Tag Zeit."
+    },
+    "berry:BERRY_ID_RAZZ:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Razz",
+      "symbol": "BERRY_ID_RAZZ",
+      "field": "name",
+      "tr": "Himmih"
+    },
+    "berry:BERRY_ID_RAZZ:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The red Berry tastes slightly spicy.",
+      "symbol": "BERRY_ID_RAZZ",
+      "field": "description1",
+      "tr": "Die rote Beere schmeckt leicht scharf."
+    },
+    "berry:BERRY_ID_RAZZ:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "It grows quickly in just four hours.",
+      "symbol": "BERRY_ID_RAZZ",
+      "field": "description2",
+      "tr": "Sie reift rasch in nur vier Stunden."
+    },
+    "berry:BERRY_ID_BLUK:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Bluk",
+      "symbol": "BERRY_ID_BLUK",
+      "field": "name",
+      "tr": "Morb"
+    },
+    "berry:BERRY_ID_BLUK:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The Berry is blue on the outside, but",
+      "symbol": "BERRY_ID_BLUK",
+      "field": "description1",
+      "tr": "Außen blau, doch beim Verspeisen färbt"
+    },
+    "berry:BERRY_ID_BLUK:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "it blackens the mouth when eaten.",
+      "symbol": "BERRY_ID_BLUK",
+      "field": "description2",
+      "tr": "sie den Mund augenblicklich schwarz."
+    },
+    "berry:BERRY_ID_NANAB:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Nanab",
+      "symbol": "BERRY_ID_NANAB",
+      "field": "name",
+      "tr": "Nanab"
+    },
+    "berry:BERRY_ID_NANAB:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "This Berry was the seventh",
+      "symbol": "BERRY_ID_NANAB",
+      "field": "description1",
+      "tr": "Die siebte Beere, die weltweit entdeckt"
+    },
+    "berry:BERRY_ID_NANAB:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "discovered in the world. It is sweet.",
+      "symbol": "BERRY_ID_NANAB",
+      "field": "description2",
+      "tr": "wurde. Sie schmeckt angenehm süß."
+    },
+    "berry:BERRY_ID_WEPEAR:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Wepear",
+      "symbol": "BERRY_ID_WEPEAR",
+      "field": "name",
+      "tr": "Nirbe"
+    },
+    "berry:BERRY_ID_WEPEAR:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The flower is small and white. It has a",
+      "symbol": "BERRY_ID_WEPEAR",
+      "field": "description1",
+      "tr": "Kleine weiße Blüte. Bietet eine feine"
+    },
+    "berry:BERRY_ID_WEPEAR:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "delicate balance of bitter and sour.",
+      "symbol": "BERRY_ID_WEPEAR",
+      "field": "description2",
+      "tr": "Balance aus bitter und sauer."
+    },
+    "berry:BERRY_ID_PINAP:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Pinap",
+      "symbol": "BERRY_ID_PINAP",
+      "field": "name",
+      "tr": "Sanana"
+    },
+    "berry:BERRY_ID_PINAP:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Weak against wind and cold.",
+      "symbol": "BERRY_ID_PINAP",
+      "field": "description1",
+      "tr": "Empfindlich gegen Wind und Kälte."
+    },
+    "berry:BERRY_ID_PINAP:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The fruit is spicy and the skin, sour.",
+      "symbol": "BERRY_ID_PINAP",
+      "field": "description2",
+      "tr": "Scharfes Fruchtfleisch, saure Schale."
+    },
+    "berry:BERRY_ID_POMEG:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Pomeg",
+      "symbol": "BERRY_ID_POMEG",
+      "field": "name",
+      "tr": "Grana"
+    },
+    "berry:BERRY_ID_POMEG:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "However much it is watered,",
+      "symbol": "BERRY_ID_POMEG",
+      "field": "description1",
+      "tr": "Egal wie viel man sie auch gießt,"
+    },
+    "berry:BERRY_ID_POMEG:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "it only grows up to six Berries.",
+      "symbol": "BERRY_ID_POMEG",
+      "field": "description2",
+      "tr": "es wachsen höchstens sechs Beeren."
+    },
+    "berry:BERRY_ID_KELPSY:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Kelpsy",
+      "symbol": "BERRY_ID_KELPSY",
+      "field": "name",
+      "tr": "Setang"
+    },
+    "berry:BERRY_ID_KELPSY:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A rare variety shaped like a root.",
+      "symbol": "BERRY_ID_KELPSY",
+      "field": "description1",
+      "tr": "Eine seltene, wurzelförmige Sorte."
+    },
+    "berry:BERRY_ID_KELPSY:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Grows a very large flower.",
+      "symbol": "BERRY_ID_KELPSY",
+      "field": "description2",
+      "tr": "Sie bildet eine sehr große Blüte aus."
+    },
+    "berry:BERRY_ID_QUALOT:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Qualot",
+      "symbol": "BERRY_ID_QUALOT",
+      "field": "name",
+      "tr": "Qualot"
+    },
+    "berry:BERRY_ID_QUALOT:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Loves water. Grows strong even in",
+      "symbol": "BERRY_ID_QUALOT",
+      "field": "description1",
+      "tr": "Liebt Wasser und gedeiht sogar an"
+    },
+    "berry:BERRY_ID_QUALOT:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "locations with constant rainfall.",
+      "symbol": "BERRY_ID_QUALOT",
+      "field": "description2",
+      "tr": "Orten mit unaufhörlichem Regen."
+    },
+    "berry:BERRY_ID_HONDEW:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Hondew",
+      "symbol": "BERRY_ID_HONDEW",
+      "field": "name",
+      "tr": "Honmel"
+    },
+    "berry:BERRY_ID_HONDEW:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A Berry that is very valuable and",
+      "symbol": "BERRY_ID_HONDEW",
+      "field": "description1",
+      "tr": "Eine kostbare, selten gesehene Beere."
+    },
+    "berry:BERRY_ID_HONDEW:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "rarely seen. It is very delicious.",
+      "symbol": "BERRY_ID_HONDEW",
+      "field": "description2",
+      "tr": "Ihr Geschmack ist wahrhaft köstlich."
+    },
+    "berry:BERRY_ID_GREPA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Grepa",
+      "symbol": "BERRY_ID_GREPA",
+      "field": "name",
+      "tr": "Labrus"
+    },
+    "berry:BERRY_ID_GREPA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Despite its tenderness and round",
+      "symbol": "BERRY_ID_GREPA",
+      "field": "description1",
+      "tr": "Trotz zarter, runder Form ist diese"
+    },
+    "berry:BERRY_ID_GREPA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "shape, the Berry is unimaginably sour.",
+      "symbol": "BERRY_ID_GREPA",
+      "field": "description2",
+      "tr": "Beere unvorstellbar sauer."
+    },
+    "berry:BERRY_ID_TAMATO:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Tamato",
+      "symbol": "BERRY_ID_TAMATO",
+      "field": "name",
+      "tr": "Tamot"
+    },
+    "berry:BERRY_ID_TAMATO:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The Berry is lip-bendingly spicy.",
+      "symbol": "BERRY_ID_TAMATO",
+      "field": "description1",
+      "tr": "So scharf, dass es im Mund brennt."
+    },
+    "berry:BERRY_ID_TAMATO:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "It takes time to grow.",
+      "symbol": "BERRY_ID_TAMATO",
+      "field": "description2",
+      "tr": "Sie braucht viel Zeit zum Wachsen."
+    },
+    "berry:BERRY_ID_CORNN:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Cornn",
+      "symbol": "BERRY_ID_CORNN",
+      "field": "name",
+      "tr": "Saim"
+    },
+    "berry:BERRY_ID_CORNN:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A Berry from an ancient era. May not",
+      "symbol": "BERRY_ID_CORNN",
+      "field": "description1",
+      "tr": "Eine uralte Sorte. Gedeiht oft nur,"
+    },
+    "berry:BERRY_ID_CORNN:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "grow unless planted in quantity.",
+      "symbol": "BERRY_ID_CORNN",
+      "field": "description2",
+      "tr": "wenn man sie in großer Zahl pflanzt."
+    },
+    "berry:BERRY_ID_MAGOST:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Magost",
+      "symbol": "BERRY_ID_MAGOST",
+      "field": "name",
+      "tr": "Magost"
+    },
+    "berry:BERRY_ID_MAGOST:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A Berry that is widely said to have",
+      "symbol": "BERRY_ID_MAGOST",
+      "field": "description1",
+      "tr": "Eine Beere, die überall für ihr fein"
+    },
+    "berry:BERRY_ID_MAGOST:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "a finely balanced flavor.",
+      "symbol": "BERRY_ID_MAGOST",
+      "field": "description2",
+      "tr": "abgestimmtes Aroma geschätzt wird."
+    },
+    "berry:BERRY_ID_RABUTA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Rabuta",
+      "symbol": "BERRY_ID_RABUTA",
+      "field": "name",
+      "tr": "Rabuta"
+    },
+    "berry:BERRY_ID_RABUTA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A rare variety that is overgrown with",
+      "symbol": "BERRY_ID_RABUTA",
+      "field": "description1",
+      "tr": "Eine seltene Sorte mit dichtem Flaum."
+    },
+    "berry:BERRY_ID_RABUTA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "hair. It is quite bitter.",
+      "symbol": "BERRY_ID_RABUTA",
+      "field": "description2",
+      "tr": "Sie schmeckt ausgesprochen bitter."
+    },
+    "berry:BERRY_ID_NOMEL:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Nomel",
+      "symbol": "BERRY_ID_NOMEL",
+      "field": "name",
+      "tr": "Tronzi"
+    },
+    "berry:BERRY_ID_NOMEL:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Quite sour. Just one bite makes it",
+      "symbol": "BERRY_ID_NOMEL",
+      "field": "description1",
+      "tr": "Extrem sauer. Schon ein Bissen raubt"
+    },
+    "berry:BERRY_ID_NOMEL:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "impossible to taste for three days.",
+      "symbol": "BERRY_ID_NOMEL",
+      "field": "description2",
+      "tr": "drei Tage lang jeden Geschmackssinn."
+    },
+    "berry:BERRY_ID_SPELON:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Spelon",
+      "symbol": "BERRY_ID_SPELON",
+      "field": "name",
+      "tr": "Kiwan"
+    },
+    "berry:BERRY_ID_SPELON:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The vividly red Berry is very spicy.",
+      "symbol": "BERRY_ID_SPELON",
+      "field": "description1",
+      "tr": "Die leuchtend rote Beere ist feurig."
+    },
+    "berry:BERRY_ID_SPELON:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Its warts secrete a spicy substance.",
+      "symbol": "BERRY_ID_SPELON",
+      "field": "description2",
+      "tr": "Ihre Noppen enthalten scharfen Saft."
+    },
+    "berry:BERRY_ID_PAMTRE:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Pamtre",
+      "symbol": "BERRY_ID_PAMTRE",
+      "field": "name",
+      "tr": "Pallm"
+    },
+    "berry:BERRY_ID_PAMTRE:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Drifts on the sea from somewhere.",
+      "symbol": "BERRY_ID_PAMTRE",
+      "field": "description1",
+      "tr": "Treibt übers Meer von weit her an."
+    },
+    "berry:BERRY_ID_PAMTRE:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "It is thought to grow elsewhere.",
+      "symbol": "BERRY_ID_PAMTRE",
+      "field": "description2",
+      "tr": "Man vermutet sie an fernen Küsten."
+    },
+    "berry:BERRY_ID_WATMEL:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Watmel",
+      "symbol": "BERRY_ID_WATMEL",
+      "field": "name",
+      "tr": "Wasmel"
+    },
+    "berry:BERRY_ID_WATMEL:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A huge Berry, with some over 20",
+      "symbol": "BERRY_ID_WATMEL",
+      "field": "description1",
+      "tr": "Riesige Beere, oft über 50 cm groß."
+    },
+    "berry:BERRY_ID_WATMEL:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "inches discovered. Exceedingly sweet.",
+      "symbol": "BERRY_ID_WATMEL",
+      "field": "description2",
+      "tr": "Sie schmeckt außergewöhnlich süß."
+    },
+    "berry:BERRY_ID_DURIN:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Durin",
+      "symbol": "BERRY_ID_DURIN",
+      "field": "name",
+      "tr": "Durin"
+    },
+    "berry:BERRY_ID_DURIN:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Bitter to even look at. It is so",
+      "symbol": "BERRY_ID_DURIN",
+      "field": "description1",
+      "tr": "Schon der Anblick wirkt bitter. Roh"
+    },
+    "berry:BERRY_ID_DURIN:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "bitter, no one has ever eaten it as is.",
+      "symbol": "BERRY_ID_DURIN",
+      "field": "description2",
+      "tr": "hat sie wohl noch niemand gegessen."
+    },
+    "berry:BERRY_ID_BELUE:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Belue",
+      "symbol": "BERRY_ID_BELUE",
+      "field": "name",
+      "tr": "Myrtil"
+    },
+    "berry:BERRY_ID_BELUE:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "It is glossy and looks delicious, but",
+      "symbol": "BERRY_ID_BELUE",
+      "field": "description1",
+      "tr": "Glänzt verlockend, schmeckt aber"
+    },
+    "berry:BERRY_ID_BELUE:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "it is awfully sour. Takes time to grow.",
+      "symbol": "BERRY_ID_BELUE",
+      "field": "description2",
+      "tr": "grässlich sauer. Reift sehr langsam."
+    },
+    "berry:BERRY_ID_OCCA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Occa",
+      "symbol": "BERRY_ID_OCCA",
+      "field": "name",
+      "tr": "Koako"
+    },
+    "berry:BERRY_ID_OCCA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Said to grow in the tropics once,",
+      "symbol": "BERRY_ID_OCCA",
+      "field": "description1",
+      "tr": "Einst in den Tropen heimisch, bietet"
+    },
+    "berry:BERRY_ID_OCCA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "it boasts an intensely hot spiciness.",
+      "symbol": "BERRY_ID_OCCA",
+      "field": "description2",
+      "tr": "sie eine glühend heiße Schärfe."
+    },
+    "berry:BERRY_ID_PASSHO:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Passho",
+      "symbol": "BERRY_ID_PASSHO",
+      "field": "name",
+      "tr": "Foepas"
+    },
+    "berry:BERRY_ID_PASSHO:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Its flesh is dotted with many tiny",
+      "symbol": "BERRY_ID_PASSHO",
+      "field": "description1",
+      "tr": "Winzige Bläschen im Fruchtfleisch"
+    },
+    "berry:BERRY_ID_PASSHO:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "bubbles that keep it afloat in water.",
+      "symbol": "BERRY_ID_PASSHO",
+      "field": "description2",
+      "tr": "lassen sie auf dem Wasser treiben."
+    },
+    "berry:BERRY_ID_WACAN:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Wacan",
+      "symbol": "BERRY_ID_WACAN",
+      "field": "name",
+      "tr": "Kerzal"
+    },
+    "berry:BERRY_ID_WACAN:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Energy drawn from lightning strikes",
+      "symbol": "BERRY_ID_WACAN",
+      "field": "description1",
+      "tr": "Die Energie von Blitzeinschlägen lässt"
+    },
+    "berry:BERRY_ID_WACAN:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "makes this Berry grow big and rich.",
+      "symbol": "BERRY_ID_WACAN",
+      "field": "description2",
+      "tr": "diese Beere groß und üppig werden."
+    },
+    "berry:BERRY_ID_RINDO:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Rindo",
+      "symbol": "BERRY_ID_RINDO",
+      "field": "name",
+      "tr": "Grindo"
+    },
+    "berry:BERRY_ID_RINDO:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "This berry has a vegetable-like flavor,",
+      "symbol": "BERRY_ID_RINDO",
+      "field": "description1",
+      "tr": "Schmeckt leicht gemüseartig, ist aber"
+    },
+    "berry:BERRY_ID_RINDO:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "but is rich in health-promoting fiber.",
+      "symbol": "BERRY_ID_RINDO",
+      "field": "description2",
+      "tr": "reich an gesunden Ballaststoffen."
+    },
+    "berry:BERRY_ID_YACHE:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Yache",
+      "symbol": "BERRY_ID_YACHE",
+      "field": "name",
+      "tr": "Kiroya"
+    },
+    "berry:BERRY_ID_YACHE:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "This Berry has a refreshing dry and",
+      "symbol": "BERRY_ID_YACHE",
+      "field": "description1",
+      "tr": "Erfrischend trocken und sauer im"
+    },
+    "berry:BERRY_ID_YACHE:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "sour flavor. Tastes better chilled.",
+      "symbol": "BERRY_ID_YACHE",
+      "field": "description2",
+      "tr": "Aroma. Gekühlt schmeckt sie am besten."
+    },
+    "berry:BERRY_ID_CHOPLE:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Chople",
+      "symbol": "BERRY_ID_CHOPLE",
+      "field": "name",
+      "tr": "Rospel"
+    },
+    "berry:BERRY_ID_CHOPLE:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Contains a substance that generates",
+      "symbol": "BERRY_ID_CHOPLE",
+      "field": "description1",
+      "tr": "Enthält einen Stoff, der Wärme erzeugt"
+    },
+    "berry:BERRY_ID_CHOPLE:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "heat. Can even fire up a chilly heart.",
+      "symbol": "BERRY_ID_CHOPLE",
+      "field": "description2",
+      "tr": "und selbst kalte Herzen entflammt."
+    },
+    "berry:BERRY_ID_KEBIA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Kebia",
+      "symbol": "BERRY_ID_KEBIA",
+      "field": "name",
+      "tr": "Grarz"
+    },
+    "berry:BERRY_ID_KEBIA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Brilliant green on the outside, inside",
+      "symbol": "BERRY_ID_KEBIA",
+      "field": "description1",
+      "tr": "Außen leuchtend grün, doch im Inneren"
+    },
+    "berry:BERRY_ID_KEBIA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "it is packed with black-colored flesh.",
+      "symbol": "BERRY_ID_KEBIA",
+      "field": "description2",
+      "tr": "verbirgt sich tiefschwarzes Fleisch."
+    },
+    "berry:BERRY_ID_SHUCA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Shuca",
+      "symbol": "BERRY_ID_SHUCA",
+      "field": "name",
+      "tr": "Schuke"
+    },
+    "berry:BERRY_ID_SHUCA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The sweet pulp has just the hint of a",
+      "symbol": "BERRY_ID_SHUCA",
+      "field": "description1",
+      "tr": "Das süße Fruchtfleisch überrascht mit"
+    },
+    "berry:BERRY_ID_SHUCA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "a hard-edged and fragrant bite to it.",
+      "symbol": "BERRY_ID_SHUCA",
+      "field": "description2",
+      "tr": "einer kräftigen, aromatischen Note."
+    },
+    "berry:BERRY_ID_COBA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Coba",
+      "symbol": "BERRY_ID_COBA",
+      "field": "name",
+      "tr": "Koba"
+    },
+    "berry:BERRY_ID_COBA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "This Berry is said to be a cross of",
+      "symbol": "BERRY_ID_COBA",
+      "field": "description1",
+      "tr": "Soll eine Kreuzung zweier Beeren sein,"
+    },
+    "berry:BERRY_ID_COBA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "two Berries blown in from far away.",
+      "symbol": "BERRY_ID_COBA",
+      "field": "description2",
+      "tr": "die der Wind aus der Ferne hertrug."
+    },
+    "berry:BERRY_ID_PAYAPA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Payapa",
+      "symbol": "BERRY_ID_PAYAPA",
+      "field": "name",
+      "tr": "Pyapa"
+    },
+    "berry:BERRY_ID_PAYAPA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Said to sense human emotions, it swells",
+      "symbol": "BERRY_ID_PAYAPA",
+      "field": "description1",
+      "tr": "Spürt angeblich Gefühle und schwillt"
+    },
+    "berry:BERRY_ID_PAYAPA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "roundly when a person approaches.",
+      "symbol": "BERRY_ID_PAYAPA",
+      "field": "description2",
+      "tr": "rundlich an, wenn sich jemand nähert."
+    },
+    "berry:BERRY_ID_TANGA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Tanga",
+      "symbol": "BERRY_ID_TANGA",
+      "field": "name",
+      "tr": "Taniga"
+    },
+    "berry:BERRY_ID_TANGA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "It grows a flower at the tip that lures",
+      "symbol": "BERRY_ID_TANGA",
+      "field": "description1",
+      "tr": "Ihre feinen Blütenfäden an der Spitze"
+    },
+    "berry:BERRY_ID_TANGA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Bug Pokémon with its stringy petals.",
+      "symbol": "BERRY_ID_TANGA",
+      "field": "description2",
+      "tr": "locken Käfer-Pokémon magisch an."
+    },
+    "berry:BERRY_ID_CHARTI:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Charti",
+      "symbol": "BERRY_ID_CHARTI",
+      "field": "name",
+      "tr": "Chiari"
+    },
+    "berry:BERRY_ID_CHARTI:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Often used for pickles because of its",
+      "symbol": "BERRY_ID_CHARTI",
+      "field": "description1",
+      "tr": "Wird wegen ihres trockenen Aromas oft"
+    },
+    "berry:BERRY_ID_CHARTI:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "dry flavor. Sometimes eaten raw.",
+      "symbol": "BERRY_ID_CHARTI",
+      "field": "description2",
+      "tr": "eingelegt, teils auch roh gegessen."
+    },
+    "berry:BERRY_ID_KASIB:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Kasib",
+      "symbol": "BERRY_ID_KASIB",
+      "field": "name",
+      "tr": "Zitarz"
+    },
+    "berry:BERRY_ID_KASIB:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Old superstitions say it has an odd",
+      "symbol": "BERRY_ID_KASIB",
+      "field": "description1",
+      "tr": "Alten Sagen nach birgt sie seltsame"
+    },
+    "berry:BERRY_ID_KASIB:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "power. A popular good-luck charm.",
+      "symbol": "BERRY_ID_KASIB",
+      "field": "description2",
+      "tr": "Kraft. Ein beliebter Glücksbringer."
+    },
+    "berry:BERRY_ID_HABAN:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Haban",
+      "symbol": "BERRY_ID_HABAN",
+      "field": "name",
+      "tr": "Teriro"
+    },
+    "berry:BERRY_ID_HABAN:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Less bitter if enough of this Berry",
+      "symbol": "BERRY_ID_HABAN",
+      "field": "description1",
+      "tr": "Lässt man viele davon einkochen, wird"
+    },
+    "berry:BERRY_ID_HABAN:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "is boiled down. Makes a good jam.",
+      "symbol": "BERRY_ID_HABAN",
+      "field": "description2",
+      "tr": "sie milder. Ergibt gute Marmelade."
+    },
+    "berry:BERRY_ID_COLBUR:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Colbur",
+      "symbol": "BERRY_ID_COLBUR",
+      "field": "name",
+      "tr": "Burleo"
+    },
+    "berry:BERRY_ID_COLBUR:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Tiny hooks on the surface latch onto",
+      "symbol": "BERRY_ID_COLBUR",
+      "field": "description1",
+      "tr": "Winzige Häkchen heften sich an Pokémon"
+    },
+    "berry:BERRY_ID_COLBUR:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Pokémon to reach far-off places.",
+      "symbol": "BERRY_ID_COLBUR",
+      "field": "description2",
+      "tr": "und tragen sie in ferne Gegenden."
+    },
+    "berry:BERRY_ID_BABIRI:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Babiri",
+      "symbol": "BERRY_ID_BABIRI",
+      "field": "name",
+      "tr": "Babiri"
+    },
+    "berry:BERRY_ID_BABIRI:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Very tough with a strong flavor. It",
+      "symbol": "BERRY_ID_BABIRI",
+      "field": "description1",
+      "tr": "Sehr zäh und kräftig im Geschmack."
+    },
+    "berry:BERRY_ID_BABIRI:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "was used to make medicine in the past.",
+      "symbol": "BERRY_ID_BABIRI",
+      "field": "description2",
+      "tr": "Früher stellte man Medizin daraus her."
+    },
+    "berry:BERRY_ID_CHILAN:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Chilan",
+      "symbol": "BERRY_ID_CHILAN",
+      "field": "name",
+      "tr": "Latchi"
+    },
+    "berry:BERRY_ID_CHILAN:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "It can be made into a whistle that",
+      "symbol": "BERRY_ID_CHILAN",
+      "field": "description1",
+      "tr": "Lässt sich zu einer Pfeife aushöhlen,"
+    },
+    "berry:BERRY_ID_CHILAN:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "produces an indescribable sound.",
+      "symbol": "BERRY_ID_CHILAN",
+      "field": "description2",
+      "tr": "die unbeschreibliche Töne erzeugt."
+    },
+    "berry:BERRY_ID_LIECHI:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Liechi",
+      "symbol": "BERRY_ID_LIECHI",
+      "field": "name",
+      "tr": "Lydzi"
+    },
+    "berry:BERRY_ID_LIECHI:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A mysterious Berry. It is rumored to",
+      "symbol": "BERRY_ID_LIECHI",
+      "field": "description1",
+      "tr": "Eine geheimnisvolle Beere. Angeblich"
+    },
+    "berry:BERRY_ID_LIECHI:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "contain the power of the sea.",
+      "symbol": "BERRY_ID_LIECHI",
+      "field": "description2",
+      "tr": "ruht in ihr die Kraft des Meeres."
+    },
+    "berry:BERRY_ID_GANLON:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Ganlon",
+      "symbol": "BERRY_ID_GANLON",
+      "field": "name",
+      "tr": "Lingan"
+    },
+    "berry:BERRY_ID_GANLON:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A mysterious Berry. It is rumored to",
+      "symbol": "BERRY_ID_GANLON",
+      "field": "description1",
+      "tr": "Eine geheimnisvolle Beere. Angeblich"
+    },
+    "berry:BERRY_ID_GANLON:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "contain the power of the land.",
+      "symbol": "BERRY_ID_GANLON",
+      "field": "description2",
+      "tr": "ruht in ihr die Kraft des Landes."
+    },
+    "berry:BERRY_ID_SALAC:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Salac",
+      "symbol": "BERRY_ID_SALAC",
+      "field": "name",
+      "tr": "Salka"
+    },
+    "berry:BERRY_ID_SALAC:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A mysterious Berry. It is rumored to",
+      "symbol": "BERRY_ID_SALAC",
+      "field": "description1",
+      "tr": "Eine geheimnisvolle Beere. Angeblich"
+    },
+    "berry:BERRY_ID_SALAC:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "contain the power of the sky.",
+      "symbol": "BERRY_ID_SALAC",
+      "field": "description2",
+      "tr": "ruht in ihr die Kraft des Himmels."
+    },
+    "berry:BERRY_ID_PETAYA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Petaya",
+      "symbol": "BERRY_ID_PETAYA",
+      "field": "name",
+      "tr": "Tahay"
+    },
+    "berry:BERRY_ID_PETAYA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A mysterious Berry. It is rumored to",
+      "symbol": "BERRY_ID_PETAYA",
+      "field": "description1",
+      "tr": "Eine geheimnisvolle Beere. Angeblich"
+    },
+    "berry:BERRY_ID_PETAYA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "contain the power of all living things.",
+      "symbol": "BERRY_ID_PETAYA",
+      "field": "description2",
+      "tr": "birgt sie die Kraft allen Lebens."
+    },
+    "berry:BERRY_ID_APICOT:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Apicot",
+      "symbol": "BERRY_ID_APICOT",
+      "field": "name",
+      "tr": "Apiko"
+    },
+    "berry:BERRY_ID_APICOT:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A very mystifying Berry. No telling",
+      "symbol": "BERRY_ID_APICOT",
+      "field": "description1",
+      "tr": "Eine rätselhafte Beere. Niemand weiß,"
+    },
+    "berry:BERRY_ID_APICOT:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "what may happen or how it can be used.",
+      "symbol": "BERRY_ID_APICOT",
+      "field": "description2",
+      "tr": "was sie bewirkt oder wozu sie dient."
+    },
+    "berry:BERRY_ID_LANSAT:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Lansat",
+      "symbol": "BERRY_ID_LANSAT",
+      "field": "name",
+      "tr": "Lansat"
+    },
+    "berry:BERRY_ID_LANSAT:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Said to be a legendary Berry.",
+      "symbol": "BERRY_ID_LANSAT",
+      "field": "description1",
+      "tr": "Gilt als wahrhaft legendäre Beere."
+    },
+    "berry:BERRY_ID_LANSAT:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Holding it supposedly brings joy.",
+      "symbol": "BERRY_ID_LANSAT",
+      "field": "description2",
+      "tr": "Wer sie besitzt, soll Freude finden."
+    },
+    "berry:BERRY_ID_STARF:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Starf",
+      "symbol": "BERRY_ID_STARF",
+      "field": "name",
+      "tr": "Krambo"
+    },
+    "berry:BERRY_ID_STARF:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "So strong, it was abandoned at the",
+      "symbol": "BERRY_ID_STARF",
+      "field": "description1",
+      "tr": "So mächtig, dass sie ans Ende der Welt"
+    },
+    "berry:BERRY_ID_STARF:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "world's edge. Considered a mirage.",
+      "symbol": "BERRY_ID_STARF",
+      "field": "description2",
+      "tr": "verbannt wurde. Gilt als Trugbild."
+    },
+    "berry:BERRY_ID_ENIGMA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Enigma",
+      "symbol": "BERRY_ID_ENIGMA",
+      "field": "name",
+      "tr": "Enigma"
+    },
+    "berry:BERRY_ID_ENIGMA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A completely enigmatic Berry.",
+      "symbol": "BERRY_ID_ENIGMA",
+      "field": "description1",
+      "tr": "Eine vollkommen rätselhafte Beere."
+    },
+    "berry:BERRY_ID_ENIGMA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Appears to have the power of stars.",
+      "symbol": "BERRY_ID_ENIGMA",
+      "field": "description2",
+      "tr": "Scheint die Macht der Sterne zu bergen."
+    },
+    "berry:BERRY_ID_MICLE:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Micle",
+      "symbol": "BERRY_ID_MICLE",
+      "field": "name",
+      "tr": "Wunfru"
+    },
+    "berry:BERRY_ID_MICLE:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "It makes other food eaten at the",
+      "symbol": "BERRY_ID_MICLE",
+      "field": "description1",
+      "tr": "Lässt jede andere Speise, die man"
+    },
+    "berry:BERRY_ID_MICLE:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "same time taste sweet.",
+      "symbol": "BERRY_ID_MICLE",
+      "field": "description2",
+      "tr": "zusammen mit ihr isst, süß schmecken."
+    },
+    "berry:BERRY_ID_CUSTAP:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Custap",
+      "symbol": "BERRY_ID_CUSTAP",
+      "field": "name",
+      "tr": "Eipfel"
+    },
+    "berry:BERRY_ID_CUSTAP:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The flesh underneath the Custap",
+      "symbol": "BERRY_ID_CUSTAP",
+      "field": "description1",
+      "tr": "Unter der Schale der Eipfelbeere"
+    },
+    "berry:BERRY_ID_CUSTAP:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Berry's skin is sweet and creamy soft.",
+      "symbol": "BERRY_ID_CUSTAP",
+      "field": "description2",
+      "tr": "steckt süßes, cremig zartes Fleisch."
+    },
+    "berry:BERRY_ID_JABOCA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Jaboca",
+      "symbol": "BERRY_ID_JABOCA",
+      "field": "name",
+      "tr": "Jaboca"
+    },
+    "berry:BERRY_ID_JABOCA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "The drupelets that make up this berry",
+      "symbol": "BERRY_ID_JABOCA",
+      "field": "description1",
+      "tr": "Geht man grob mit ihr um, platzen die"
+    },
+    "berry:BERRY_ID_JABOCA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "pop rythmically if handled roughly.",
+      "symbol": "BERRY_ID_JABOCA",
+      "field": "description2",
+      "tr": "kleinen Fruchtperlen im Takt auf."
+    },
+    "berry:BERRY_ID_ROWAP:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Rowap",
+      "symbol": "BERRY_ID_ROWAP",
+      "field": "name",
+      "tr": "Esch"
+    },
+    "berry:BERRY_ID_ROWAP:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "People once worked top-shaped pieces",
+      "symbol": "BERRY_ID_ROWAP",
+      "field": "description1",
+      "tr": "Früher löste man kreiselförmige Stücke"
+    },
+    "berry:BERRY_ID_ROWAP:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "of this berry free to use as toys.",
+      "symbol": "BERRY_ID_ROWAP",
+      "field": "description2",
+      "tr": "aus dieser Beere als Spielzeug heraus."
+    },
+    "berry:BERRY_ID_ROSELI:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Roseli",
+      "symbol": "BERRY_ID_ROSELI",
+      "field": "name",
+      "tr": "Hibis"
+    },
+    "berry:BERRY_ID_ROSELI:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "In nature, they grow in wide rings",
+      "symbol": "BERRY_ID_ROSELI",
+      "field": "description1",
+      "tr": "In der Natur wächst sie aus noch"
+    },
+    "berry:BERRY_ID_ROSELI:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "for reasons that are still unknown.",
+      "symbol": "BERRY_ID_ROSELI",
+      "field": "description2",
+      "tr": "unbekanntem Grund in weiten Ringen."
+    },
+    "berry:BERRY_ID_KEE:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Kee",
+      "symbol": "BERRY_ID_KEE",
+      "field": "name",
+      "tr": "Akia"
+    },
+    "berry:BERRY_ID_KEE:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A berry that is incredibly spicy at",
+      "symbol": "BERRY_ID_KEE",
+      "field": "description1",
+      "tr": "Diese Beere ist zuerst extrem scharf"
+    },
+    "berry:BERRY_ID_KEE:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "first, then extremely bitter.",
+      "symbol": "BERRY_ID_KEE",
+      "field": "description2",
+      "tr": "und danach ausgesprochen bitter."
+    },
+    "berry:BERRY_ID_MARANGA:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Marnga",
+      "symbol": "BERRY_ID_MARANGA",
+      "field": "name",
+      "tr": "Tara"
+    },
+    "berry:BERRY_ID_MARANGA:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Its outside is very bitter, but its",
+      "symbol": "BERRY_ID_MARANGA",
+      "field": "description1",
+      "tr": "Außen sehr bitter, doch ihr Inneres"
+    },
+    "berry:BERRY_ID_MARANGA:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "inside tastes like a sweet drink.",
+      "symbol": "BERRY_ID_MARANGA",
+      "field": "description2",
+      "tr": "schmeckt wie ein süßes Getränk."
+    },
+    "berry:BERRY_ID_ENGIMA_E_READER:name": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "berry_name",
+      "en": "Enigma",
+      "symbol": "BERRY_ID_ENGIMA_E_READER",
+      "field": "name",
+      "tr": "Enigma"
+    },
+    "berry:BERRY_ID_ENGIMA_E_READER:description1": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "A completely enigmatic Berry.",
+      "symbol": "BERRY_ID_ENGIMA_E_READER",
+      "field": "description1",
+      "tr": "Eine vollkommen rätselhafte Beere."
+    },
+    "berry:BERRY_ID_ENGIMA_E_READER:description2": {
+      "file": "src/berry.c",
+      "kind": "c_field",
+      "container": "dialogue",
+      "en": "Appears to have the power of stars.",
+      "symbol": "BERRY_ID_ENGIMA_E_READER",
+      "field": "description2",
+      "tr": "Scheint die Macht der Sterne zu bergen."
+    },
+    "decor:DECOR_NONE:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SMALL DESK",
+      "symbol": "DECOR_NONE",
+      "field": "name",
+      "tr": "Kleiner Tisch"
+    },
+    "decor:DECOR_NONE:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small desk built\\nfor one.",
+      "symbol": "DECOR_NONE",
+      "field": "description",
+      "tr": "Ein kleiner Tisch\\nfür eine Person."
+    },
+    "decor:DECOR_SMALL_DESK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SMALL DESK",
+      "symbol": "DECOR_SMALL_DESK",
+      "field": "name",
+      "tr": "Kleiner Tisch"
+    },
+    "decor:DECOR_SMALL_DESK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small desk built\\nfor one.",
+      "symbol": "DECOR_SMALL_DESK",
+      "field": "description",
+      "tr": "Ein kleiner Tisch\\nfür eine Person."
+    },
+    "decor:DECOR_POKEMON_DESK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "POKéMON DESK",
+      "symbol": "DECOR_POKEMON_DESK",
+      "field": "name",
+      "tr": "Pokémon-Tisch"
+    },
+    "decor:DECOR_POKEMON_DESK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small desk built in\\nthe shape of a POKé\\nBALL.",
+      "symbol": "DECOR_POKEMON_DESK",
+      "field": "description",
+      "tr": "Ein kleiner Tisch\\nin Form eines\\nPokéballs."
+    },
+    "decor:DECOR_HEAVY_DESK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "HEAVY DESK",
+      "symbol": "DECOR_HEAVY_DESK",
+      "field": "name",
+      "tr": "Schwerer Tisch"
+    },
+    "decor:DECOR_HEAVY_DESK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large desk made\\nof steel. Put some\\ndecorations on it.",
+      "symbol": "DECOR_HEAVY_DESK",
+      "field": "description",
+      "tr": "Großer Tisch aus\\nStahl. Bietet Platz\\nfür Dekoration."
+    },
+    "decor:DECOR_RAGGED_DESK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "RAGGED DESK",
+      "symbol": "DECOR_RAGGED_DESK",
+      "field": "name",
+      "tr": "Holztisch"
+    },
+    "decor:DECOR_RAGGED_DESK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large desk made\\nof wood. Put some\\ndecorations on it.",
+      "symbol": "DECOR_RAGGED_DESK",
+      "field": "description",
+      "tr": "Großer Tisch aus\\nHolz. Bietet Platz\\nfür Dekoration."
+    },
+    "decor:DECOR_COMFORT_DESK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "COMFORT DESK",
+      "symbol": "DECOR_COMFORT_DESK",
+      "field": "name",
+      "tr": "Blättertisch"
+    },
+    "decor:DECOR_COMFORT_DESK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large desk made\\nof leaves. Put some\\ndecorations on it.",
+      "symbol": "DECOR_COMFORT_DESK",
+      "field": "description",
+      "tr": "Großer Tisch aus\\nBlättern. Platz\\nfür Dekoration."
+    },
+    "decor:DECOR_PRETTY_DESK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "PRETTY DESK",
+      "symbol": "DECOR_PRETTY_DESK",
+      "field": "name",
+      "tr": "Edler Tisch"
+    },
+    "decor:DECOR_PRETTY_DESK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A huge desk made\\nof glass. Holds lots\\nof decorations.",
+      "symbol": "DECOR_PRETTY_DESK",
+      "field": "description",
+      "tr": "Riesiger Tisch aus\\nGlas. Hält viel\\nDekoration aus."
+    },
+    "decor:DECOR_BRICK_DESK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BRICK DESK",
+      "symbol": "DECOR_BRICK_DESK",
+      "field": "name",
+      "tr": "Ziegeltisch"
+    },
+    "decor:DECOR_BRICK_DESK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A huge desk made\\nof brick. Holds lots\\nof decorations.",
+      "symbol": "DECOR_BRICK_DESK",
+      "field": "description",
+      "tr": "Riesiger Tisch aus\\nZiegeln. Hält viel\\nDekoration aus."
+    },
+    "decor:DECOR_CAMP_DESK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "CAMP DESK",
+      "symbol": "DECOR_CAMP_DESK",
+      "field": "name",
+      "tr": "Camptisch"
+    },
+    "decor:DECOR_CAMP_DESK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A huge desk made\\nof logs. Put lots of\\ndecorations on it.",
+      "symbol": "DECOR_CAMP_DESK",
+      "field": "description",
+      "tr": "Riesiger Tisch aus\\nStämmen. Platz für\\nviel Dekoration."
+    },
+    "decor:DECOR_HARD_DESK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "HARD DESK",
+      "symbol": "DECOR_HARD_DESK",
+      "field": "name",
+      "tr": "Steintisch"
+    },
+    "decor:DECOR_HARD_DESK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A huge desk made\\nof rocks. Holds\\nmany decorations.",
+      "symbol": "DECOR_HARD_DESK",
+      "field": "description",
+      "tr": "Riesiger Tisch aus\\nFels. Bietet Platz\\nfür Dekoration."
+    },
+    "decor:DECOR_SMALL_CHAIR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SMALL CHAIR",
+      "symbol": "DECOR_SMALL_CHAIR",
+      "field": "name",
+      "tr": "Kleiner Stuhl"
+    },
+    "decor:DECOR_SMALL_CHAIR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small chair made\\nfor one.",
+      "symbol": "DECOR_SMALL_CHAIR",
+      "field": "description",
+      "tr": "Ein kleiner Stuhl\\nfür eine Person."
+    },
+    "decor:DECOR_POKEMON_CHAIR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "POKéMON CHAIR",
+      "symbol": "DECOR_POKEMON_CHAIR",
+      "field": "name",
+      "tr": "Pokémon-Stuhl"
+    },
+    "decor:DECOR_POKEMON_CHAIR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small chair built\\nin the shape of a\\nPOKé BALL.",
+      "symbol": "DECOR_POKEMON_CHAIR",
+      "field": "description",
+      "tr": "Ein kleiner Stuhl\\nin Form eines\\nPokéballs."
+    },
+    "decor:DECOR_HEAVY_CHAIR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "HEAVY CHAIR",
+      "symbol": "DECOR_HEAVY_CHAIR",
+      "field": "name",
+      "tr": "Schwerer Stuhl"
+    },
+    "decor:DECOR_HEAVY_CHAIR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small chair made\\nof steel.",
+      "symbol": "DECOR_HEAVY_CHAIR",
+      "field": "description",
+      "tr": "Ein kleiner Stuhl\\naus Stahl."
+    },
+    "decor:DECOR_PRETTY_CHAIR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "PRETTY CHAIR",
+      "symbol": "DECOR_PRETTY_CHAIR",
+      "field": "name",
+      "tr": "Edler Stuhl"
+    },
+    "decor:DECOR_PRETTY_CHAIR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small chair made\\nof glass.",
+      "symbol": "DECOR_PRETTY_CHAIR",
+      "field": "description",
+      "tr": "Ein kleiner Stuhl\\naus Glas."
+    },
+    "decor:DECOR_COMFORT_CHAIR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "COMFORT CHAIR",
+      "symbol": "DECOR_COMFORT_CHAIR",
+      "field": "name",
+      "tr": "Blätterstuhl"
+    },
+    "decor:DECOR_COMFORT_CHAIR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small chair made\\nof leaves.",
+      "symbol": "DECOR_COMFORT_CHAIR",
+      "field": "description",
+      "tr": "Ein kleiner Stuhl\\naus Blättern."
+    },
+    "decor:DECOR_RAGGED_CHAIR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "RAGGED CHAIR",
+      "symbol": "DECOR_RAGGED_CHAIR",
+      "field": "name",
+      "tr": "Holzstuhl"
+    },
+    "decor:DECOR_RAGGED_CHAIR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small chair made\\nof wood.",
+      "symbol": "DECOR_RAGGED_CHAIR",
+      "field": "description",
+      "tr": "Ein kleiner Stuhl\\naus Holz."
+    },
+    "decor:DECOR_BRICK_CHAIR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BRICK CHAIR",
+      "symbol": "DECOR_BRICK_CHAIR",
+      "field": "name",
+      "tr": "Ziegelstuhl"
+    },
+    "decor:DECOR_BRICK_CHAIR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small chair made\\nof brick.",
+      "symbol": "DECOR_BRICK_CHAIR",
+      "field": "description",
+      "tr": "Ein kleiner Stuhl\\naus Ziegeln."
+    },
+    "decor:DECOR_CAMP_CHAIR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "CAMP CHAIR",
+      "symbol": "DECOR_CAMP_CHAIR",
+      "field": "name",
+      "tr": "Campstuhl"
+    },
+    "decor:DECOR_CAMP_CHAIR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small chair made\\nof logs.",
+      "symbol": "DECOR_CAMP_CHAIR",
+      "field": "description",
+      "tr": "Ein kleiner Stuhl\\naus Baumstämmen."
+    },
+    "decor:DECOR_HARD_CHAIR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "HARD CHAIR",
+      "symbol": "DECOR_HARD_CHAIR",
+      "field": "name",
+      "tr": "Steinstuhl"
+    },
+    "decor:DECOR_HARD_CHAIR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small chair made\\nof rock.",
+      "symbol": "DECOR_HARD_CHAIR",
+      "field": "description",
+      "tr": "Ein kleiner Stuhl\\naus Felsgestein."
+    },
+    "decor:DECOR_RED_PLANT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "RED PLANT",
+      "symbol": "DECOR_RED_PLANT",
+      "field": "name",
+      "tr": "Rote Pflanze"
+    },
+    "decor:DECOR_RED_PLANT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A vivid red potted\\nplant.",
+      "symbol": "DECOR_RED_PLANT",
+      "field": "description",
+      "tr": "Eine leuchtend rote\\nTopfpflanze."
+    },
+    "decor:DECOR_TROPICAL_PLANT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "TROPICAL PLANT",
+      "symbol": "DECOR_TROPICAL_PLANT",
+      "field": "name",
+      "tr": "Tropenpflanze"
+    },
+    "decor:DECOR_TROPICAL_PLANT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A flowering tropical\\nplant in a pot.",
+      "symbol": "DECOR_TROPICAL_PLANT",
+      "field": "description",
+      "tr": "Blühende Tropen-\\npflanze im Topf."
+    },
+    "decor:DECOR_PRETTY_FLOWERS:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "PRETTY FLOWERS",
+      "symbol": "DECOR_PRETTY_FLOWERS",
+      "field": "name",
+      "tr": "Hübsche Blumen"
+    },
+    "decor:DECOR_PRETTY_FLOWERS:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A pot of cute\\nflowers.",
+      "symbol": "DECOR_PRETTY_FLOWERS",
+      "field": "description",
+      "tr": "Ein Topf voller\\nhübscher Blumen."
+    },
+    "decor:DECOR_COLORFUL_PLANT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "COLORFUL PLANT",
+      "symbol": "DECOR_COLORFUL_PLANT",
+      "field": "name",
+      "tr": "Bunte Pflanze"
+    },
+    "decor:DECOR_COLORFUL_PLANT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large pot with\\nmany colorful\\nflowers.",
+      "symbol": "DECOR_COLORFUL_PLANT",
+      "field": "description",
+      "tr": "Ein großer Topf mit\\nvielen bunten\\nBlumen."
+    },
+    "decor:DECOR_BIG_PLANT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BIG PLANT",
+      "symbol": "DECOR_BIG_PLANT",
+      "field": "name",
+      "tr": "Große Pflanze"
+    },
+    "decor:DECOR_BIG_PLANT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large, umbrella-\\nshaped plant in a\\nbig pot.",
+      "symbol": "DECOR_BIG_PLANT",
+      "field": "description",
+      "tr": "Große, schirmartige\\nPflanze in einem\\ngroßen Topf."
+    },
+    "decor:DECOR_GORGEOUS_PLANT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "GORGEOUS PLANT",
+      "symbol": "DECOR_GORGEOUS_PLANT",
+      "field": "name",
+      "tr": "Prachtpflanze"
+    },
+    "decor:DECOR_GORGEOUS_PLANT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large, impressive\\nplant in a big pot.",
+      "symbol": "DECOR_GORGEOUS_PLANT",
+      "field": "description",
+      "tr": "Große, prachtvolle\\nPflanze in einem\\ngroßen Topf."
+    },
+    "decor:DECOR_RED_BRICK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "RED BRICK",
+      "symbol": "DECOR_RED_BRICK",
+      "field": "name",
+      "tr": "Roter Ziegel"
+    },
+    "decor:DECOR_RED_BRICK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A red-colored brick.\\nDecorations can be\\nplaced on top.",
+      "symbol": "DECOR_RED_BRICK",
+      "field": "description",
+      "tr": "Ein roter Ziegel.\\nDarauf lässt sich\\nDeko platzieren."
+    },
+    "decor:DECOR_YELLOW_BRICK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "YELLOW BRICK",
+      "symbol": "DECOR_YELLOW_BRICK",
+      "field": "name",
+      "tr": "Gelber Ziegel"
+    },
+    "decor:DECOR_YELLOW_BRICK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A yellow-colored\\nbrick. Put some\\ndecorations on top.",
+      "symbol": "DECOR_YELLOW_BRICK",
+      "field": "description",
+      "tr": "Ein gelber Ziegel.\\nDarauf lässt sich\\nDeko platzieren."
+    },
+    "decor:DECOR_BLUE_BRICK:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BLUE BRICK",
+      "symbol": "DECOR_BLUE_BRICK",
+      "field": "name",
+      "tr": "Blauer Ziegel"
+    },
+    "decor:DECOR_BLUE_BRICK:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A blue-colored\\nbrick. Put some\\ndecorations on top.",
+      "symbol": "DECOR_BLUE_BRICK",
+      "field": "description",
+      "tr": "Ein blauer Ziegel.\\nDarauf lässt sich\\nDeko platzieren."
+    },
+    "decor:DECOR_RED_BALLOON:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "RED BALLOON",
+      "symbol": "DECOR_RED_BALLOON",
+      "field": "name",
+      "tr": "Roter Ballon"
+    },
+    "decor:DECOR_RED_BALLOON:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A red balloon filled\\nwith water. Bursts\\nif stepped on.",
+      "symbol": "DECOR_RED_BALLOON",
+      "field": "description",
+      "tr": "Roter Ballon mit\\nWasser. Platzt,\\nwenn man drauftritt."
+    },
+    "decor:DECOR_BLUE_BALLOON:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BLUE BALLOON",
+      "symbol": "DECOR_BLUE_BALLOON",
+      "field": "name",
+      "tr": "Blauer Ballon"
+    },
+    "decor:DECOR_BLUE_BALLOON:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A blue balloon filled\\nwith water. Bursts\\nif stepped on.",
+      "symbol": "DECOR_BLUE_BALLOON",
+      "field": "description",
+      "tr": "Blauer Ballon mit\\nWasser. Platzt,\\nwenn man drauftritt."
+    },
+    "decor:DECOR_YELLOW_BALLOON:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "YELLOW BALLOON",
+      "symbol": "DECOR_YELLOW_BALLOON",
+      "field": "name",
+      "tr": "Gelber Ballon"
+    },
+    "decor:DECOR_YELLOW_BALLOON:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A yellow balloon\\nfilled with water.\\nPops if stepped on.",
+      "symbol": "DECOR_YELLOW_BALLOON",
+      "field": "description",
+      "tr": "Gelber Ballon mit\\nWasser. Platzt,\\nwenn man drauftritt."
+    },
+    "decor:DECOR_RED_TENT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "RED TENT",
+      "symbol": "DECOR_RED_TENT",
+      "field": "name",
+      "tr": "Rotes Zelt"
+    },
+    "decor:DECOR_RED_TENT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large red tent.\\nYou can hide inside\\nit.",
+      "symbol": "DECOR_RED_TENT",
+      "field": "description",
+      "tr": "Ein großes rotes\\nZelt. Du kannst dich\\ndarin verstecken."
+    },
+    "decor:DECOR_BLUE_TENT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BLUE TENT",
+      "symbol": "DECOR_BLUE_TENT",
+      "field": "name",
+      "tr": "Blaues Zelt"
+    },
+    "decor:DECOR_BLUE_TENT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large blue tent.\\nYou can hide inside\\nit.",
+      "symbol": "DECOR_BLUE_TENT",
+      "field": "description",
+      "tr": "Ein großes blaues\\nZelt. Du kannst dich\\ndarin verstecken."
+    },
+    "decor:DECOR_SOLID_BOARD:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SOLID BOARD",
+      "symbol": "DECOR_SOLID_BOARD",
+      "field": "name",
+      "tr": "Stabiles Brett"
+    },
+    "decor:DECOR_SOLID_BOARD:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "Place over a hole to\\ncross to the other\\nside.",
+      "symbol": "DECOR_SOLID_BOARD",
+      "field": "description",
+      "tr": "Über ein Loch legen,\\num sicher hinüber-\\nzugehen."
+    },
+    "decor:DECOR_SLIDE:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SLIDE",
+      "symbol": "DECOR_SLIDE",
+      "field": "name",
+      "tr": "Rutsche"
+    },
+    "decor:DECOR_SLIDE:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "Use to slide down\\nfrom the platform.",
+      "symbol": "DECOR_SLIDE",
+      "field": "description",
+      "tr": "Damit kannst du vom\\nPodest herunter-\\nrutschen."
+    },
+    "decor:DECOR_FENCE_LENGTH:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "FENCE LENGTH",
+      "symbol": "DECOR_FENCE_LENGTH",
+      "field": "name",
+      "tr": "Längszaun"
+    },
+    "decor:DECOR_FENCE_LENGTH:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small fence that\\nblocks passage.",
+      "symbol": "DECOR_FENCE_LENGTH",
+      "field": "description",
+      "tr": "Ein kleiner Zaun,\\nder den Durchgang\\nversperrt."
+    },
+    "decor:DECOR_FENCE_WIDTH:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "FENCE WIDTH",
+      "symbol": "DECOR_FENCE_WIDTH",
+      "field": "name",
+      "tr": "Querzaun"
+    },
+    "decor:DECOR_FENCE_WIDTH:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small fence that\\nblocks passage.",
+      "symbol": "DECOR_FENCE_WIDTH",
+      "field": "description",
+      "tr": "Ein kleiner Zaun,\\nder den Durchgang\\nversperrt."
+    },
+    "decor:DECOR_TIRE:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "TIRE",
+      "symbol": "DECOR_TIRE",
+      "field": "name",
+      "tr": "Reifen"
+    },
+    "decor:DECOR_TIRE:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "An old large tire.\\nDecorations can be\\nplaced on top.",
+      "symbol": "DECOR_TIRE",
+      "field": "description",
+      "tr": "Ein alter, großer\\nReifen. Darauf passt\\nDekoration."
+    },
+    "decor:DECOR_STAND:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "STAND",
+      "symbol": "DECOR_STAND",
+      "field": "name",
+      "tr": "Podest"
+    },
+    "decor:DECOR_STAND:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large pedestal\\nwith steps.",
+      "symbol": "DECOR_STAND",
+      "field": "description",
+      "tr": "Ein großes Podest\\nmit Treppenstufen."
+    },
+    "decor:DECOR_MUD_BALL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "MUD BALL",
+      "symbol": "DECOR_MUD_BALL",
+      "field": "name",
+      "tr": "Lehmball"
+    },
+    "decor:DECOR_MUD_BALL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large ball of mud.\\nCrumbles if stepped\\non.",
+      "symbol": "DECOR_MUD_BALL",
+      "field": "description",
+      "tr": "Großer Ball aus\\nLehm. Zerbröselt\\nbeim Betreten."
+    },
+    "decor:DECOR_BREAKABLE_DOOR:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BREAKABLE DOOR",
+      "symbol": "DECOR_BREAKABLE_DOOR",
+      "field": "name",
+      "tr": "Klapptür"
+    },
+    "decor:DECOR_BREAKABLE_DOOR:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A weird door that\\npeople can walk\\nright through.",
+      "symbol": "DECOR_BREAKABLE_DOOR",
+      "field": "description",
+      "tr": "Seltsame Tür, durch\\ndie man einfach\\nhindurchgehen kann."
+    },
+    "decor:DECOR_SAND_ORNAMENT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SAND ORNAMENT",
+      "symbol": "DECOR_SAND_ORNAMENT",
+      "field": "name",
+      "tr": "Sandornament"
+    },
+    "decor:DECOR_SAND_ORNAMENT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "An ornament made\\nof sand. Crumbles if\\ntouched.",
+      "symbol": "DECOR_SAND_ORNAMENT",
+      "field": "description",
+      "tr": "Figur aus Sand.\\nZerfällt bei der\\nkleinsten Berührung."
+    },
+    "decor:DECOR_SILVER_SHIELD:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SILVER SHIELD",
+      "symbol": "DECOR_SILVER_SHIELD",
+      "field": "name",
+      "tr": "Silberschild"
+    },
+    "decor:DECOR_SILVER_SHIELD:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "Awarded for 50\\nstraight wins at\\nthe BATTLE TOWER.",
+      "symbol": "DECOR_SILVER_SHIELD",
+      "field": "description",
+      "tr": "Preis für 50 Siege\\nin Folge im\\nDuellturm."
+    },
+    "decor:DECOR_GOLD_SHIELD:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "GOLD SHIELD",
+      "symbol": "DECOR_GOLD_SHIELD",
+      "field": "name",
+      "tr": "Goldschild"
+    },
+    "decor:DECOR_GOLD_SHIELD:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "Awarded for 100\\nstraight wins at\\nthe BATTLE TOWER.",
+      "symbol": "DECOR_GOLD_SHIELD",
+      "field": "description",
+      "tr": "Preis für 100 Siege\\nin Folge im\\nDuellturm."
+    },
+    "decor:DECOR_GLASS_ORNAMENT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "GLASS ORNAMENT",
+      "symbol": "DECOR_GLASS_ORNAMENT",
+      "field": "name",
+      "tr": "Glasornament"
+    },
+    "decor:DECOR_GLASS_ORNAMENT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A glass replica of\\na famous sculpture\\nat the ART MUSEUM.",
+      "symbol": "DECOR_GLASS_ORNAMENT",
+      "field": "description",
+      "tr": "Glas-Nachbildung\\neiner Skulptur aus\\ndem Kunstmuseum."
+    },
+    "decor:DECOR_TV:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "TV",
+      "symbol": "DECOR_TV",
+      "field": "name",
+      "tr": "Fernseher"
+    },
+    "decor:DECOR_TV:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small, gray-\\ncolored toy TV.",
+      "symbol": "DECOR_TV",
+      "field": "description",
+      "tr": "Kleiner, grauer\\nSpielzeugfernseher."
+    },
+    "decor:DECOR_ROUND_TV:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "ROUND TV",
+      "symbol": "DECOR_ROUND_TV",
+      "field": "name",
+      "tr": "Runder TV"
+    },
+    "decor:DECOR_ROUND_TV:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A toy TV modeled\\nin the image of a\\nSEEDOT.",
+      "symbol": "DECOR_ROUND_TV",
+      "field": "description",
+      "tr": "Spielzeugfernseher\\nin Form eines\\nSamurzels."
+    },
+    "decor:DECOR_CUTE_TV:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "CUTE TV",
+      "symbol": "DECOR_CUTE_TV",
+      "field": "name",
+      "tr": "Niedlicher TV"
+    },
+    "decor:DECOR_CUTE_TV:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A toy TV modeled\\nin the image of a\\nSKITTY.",
+      "symbol": "DECOR_CUTE_TV",
+      "field": "description",
+      "tr": "Spielzeugfernseher\\nin Form eines\\nEnecos."
+    },
+    "decor:DECOR_GLITTER_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "GLITTER MAT",
+      "symbol": "DECOR_GLITTER_MAT",
+      "field": "name",
+      "tr": "Glitzermatte"
+    },
+    "decor:DECOR_GLITTER_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "An odd mat that\\nglitters if stepped\\non.",
+      "symbol": "DECOR_GLITTER_MAT",
+      "field": "description",
+      "tr": "Seltsame Matte, die\\nbeim Betreten\\naufglitzert."
+    },
+    "decor:DECOR_JUMP_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "JUMP MAT",
+      "symbol": "DECOR_JUMP_MAT",
+      "field": "name",
+      "tr": "Sprungmatte"
+    },
+    "decor:DECOR_JUMP_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A trick mat that\\njumps when it is\\nstepped on.",
+      "symbol": "DECOR_JUMP_MAT",
+      "field": "description",
+      "tr": "Trickmatte, die\\nhochspringt, sobald\\nman darauftritt."
+    },
+    "decor:DECOR_SPIN_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SPIN MAT",
+      "symbol": "DECOR_SPIN_MAT",
+      "field": "name",
+      "tr": "Drehmatte"
+    },
+    "decor:DECOR_SPIN_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A trick mat that\\nspins around when\\nstepped on.",
+      "symbol": "DECOR_SPIN_MAT",
+      "field": "description",
+      "tr": "Trickmatte, die\\nsich beim Betreten\\nim Kreis dreht."
+    },
+    "decor:DECOR_C_LOW_NOTE_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "C Low NOTE MAT",
+      "symbol": "DECOR_C_LOW_NOTE_MAT",
+      "field": "name",
+      "tr": "Tiefe C-Matte"
+    },
+    "decor:DECOR_C_LOW_NOTE_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat that plays\\na low C note when\\nstepped on.",
+      "symbol": "DECOR_C_LOW_NOTE_MAT",
+      "field": "description",
+      "tr": "Matte, die beim\\nBetreten ein tiefes\\nC erklingen lässt."
+    },
+    "decor:DECOR_D_NOTE_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "D NOTE MAT",
+      "symbol": "DECOR_D_NOTE_MAT",
+      "field": "name",
+      "tr": "D-Notenmatte"
+    },
+    "decor:DECOR_D_NOTE_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat that plays\\na D note when\\nstepped on.",
+      "symbol": "DECOR_D_NOTE_MAT",
+      "field": "description",
+      "tr": "Matte, die beim\\nBetreten ein D\\nerklingen lässt."
+    },
+    "decor:DECOR_E_NOTE_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "E NOTE MAT",
+      "symbol": "DECOR_E_NOTE_MAT",
+      "field": "name",
+      "tr": "E-Notenmatte"
+    },
+    "decor:DECOR_E_NOTE_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat that plays\\nan E note when\\nstepped on.",
+      "symbol": "DECOR_E_NOTE_MAT",
+      "field": "description",
+      "tr": "Matte, die beim\\nBetreten ein E\\nerklingen lässt."
+    },
+    "decor:DECOR_F_NOTE_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "F NOTE MAT",
+      "symbol": "DECOR_F_NOTE_MAT",
+      "field": "name",
+      "tr": "F-Notenmatte"
+    },
+    "decor:DECOR_F_NOTE_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat that plays\\nan F note when\\nstepped on.",
+      "symbol": "DECOR_F_NOTE_MAT",
+      "field": "description",
+      "tr": "Matte, die beim\\nBetreten ein F\\nerklingen lässt."
+    },
+    "decor:DECOR_G_NOTE_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "G NOTE MAT",
+      "symbol": "DECOR_G_NOTE_MAT",
+      "field": "name",
+      "tr": "G-Notenmatte"
+    },
+    "decor:DECOR_G_NOTE_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat that plays\\na G note when\\nstepped on.",
+      "symbol": "DECOR_G_NOTE_MAT",
+      "field": "description",
+      "tr": "Matte, die beim\\nBetreten ein G\\nerklingen lässt."
+    },
+    "decor:DECOR_A_NOTE_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "A NOTE MAT",
+      "symbol": "DECOR_A_NOTE_MAT",
+      "field": "name",
+      "tr": "A-Notenmatte"
+    },
+    "decor:DECOR_A_NOTE_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat that plays\\nan A note when\\nstepped on.",
+      "symbol": "DECOR_A_NOTE_MAT",
+      "field": "description",
+      "tr": "Matte, die beim\\nBetreten ein A\\nerklingen lässt."
+    },
+    "decor:DECOR_B_NOTE_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "B NOTE MAT",
+      "symbol": "DECOR_B_NOTE_MAT",
+      "field": "name",
+      "tr": "H-Notenmatte"
+    },
+    "decor:DECOR_B_NOTE_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat that plays\\na B note when\\nstepped on.",
+      "symbol": "DECOR_B_NOTE_MAT",
+      "field": "description",
+      "tr": "Matte, die beim\\nBetreten ein H\\nerklingen lässt."
+    },
+    "decor:DECOR_C_HIGH_NOTE_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "C High NOTE MAT",
+      "symbol": "DECOR_C_HIGH_NOTE_MAT",
+      "field": "name",
+      "tr": "Hohe C-Matte"
+    },
+    "decor:DECOR_C_HIGH_NOTE_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat that plays\\na high C note when\\nstepped on.",
+      "symbol": "DECOR_C_HIGH_NOTE_MAT",
+      "field": "description",
+      "tr": "Matte, die beim\\nBetreten ein hohes\\nC erklingen lässt."
+    },
+    "decor:DECOR_SURF_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SURF MAT",
+      "symbol": "DECOR_SURF_MAT",
+      "field": "name",
+      "tr": "Surfer-Matte"
+    },
+    "decor:DECOR_SURF_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat designed with\\na SURF image.\\nPut items on top.",
+      "symbol": "DECOR_SURF_MAT",
+      "field": "description",
+      "tr": "Matte mit Surfer-\\nMotiv. Darauf passt\\nDekoration."
+    },
+    "decor:DECOR_THUNDER_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "THUNDER MAT",
+      "symbol": "DECOR_THUNDER_MAT",
+      "field": "name",
+      "tr": "Donner-Matte"
+    },
+    "decor:DECOR_THUNDER_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat designed with\\na THUNDER image.\\nPut items on top.",
+      "symbol": "DECOR_THUNDER_MAT",
+      "field": "description",
+      "tr": "Matte mit Donner-\\nMotiv. Darauf passt\\nDekoration."
+    },
+    "decor:DECOR_FIRE_BLAST_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "FIRE BLAST MAT",
+      "symbol": "DECOR_FIRE_BLAST_MAT",
+      "field": "name",
+      "tr": "Feuersturmmatte"
+    },
+    "decor:DECOR_FIRE_BLAST_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat designed with\\na FIRE BLAST image.\\nPut items on top.",
+      "symbol": "DECOR_FIRE_BLAST_MAT",
+      "field": "description",
+      "tr": "Matte mit Feuer-\\nsturm-Motiv. Platz\\nfür Dekoration."
+    },
+    "decor:DECOR_POWDER_SNOW_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "POWDER SNOW MAT",
+      "symbol": "DECOR_POWDER_SNOW_MAT",
+      "field": "name",
+      "tr": "Pulvers.-Matte"
+    },
+    "decor:DECOR_POWDER_SNOW_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat with a POWDER\\nSNOW image design.\\nPut items on top.",
+      "symbol": "DECOR_POWDER_SNOW_MAT",
+      "field": "description",
+      "tr": "Matte mit Pulver-\\nschnee-Motiv. Platz\\nfür Dekoration."
+    },
+    "decor:DECOR_ATTRACT_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "ATTRACT MAT",
+      "symbol": "DECOR_ATTRACT_MAT",
+      "field": "name",
+      "tr": "Anziehung-Matte"
+    },
+    "decor:DECOR_ATTRACT_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat designed with\\nan ATTRACT image.\\nPut items on top.",
+      "symbol": "DECOR_ATTRACT_MAT",
+      "field": "description",
+      "tr": "Matte mit Anziehung-\\nMotiv. Darauf passt\\nDekoration."
+    },
+    "decor:DECOR_FISSURE_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "FISSURE MAT",
+      "symbol": "DECOR_FISSURE_MAT",
+      "field": "name",
+      "tr": "Geofissur-Matte"
+    },
+    "decor:DECOR_FISSURE_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat designed with\\na FISSURE image.\\nPut items on top.",
+      "symbol": "DECOR_FISSURE_MAT",
+      "field": "description",
+      "tr": "Matte mit Geofissur-\\nMotiv. Darauf passt\\nDekoration."
+    },
+    "decor:DECOR_SPIKES_MAT:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SPIKES MAT",
+      "symbol": "DECOR_SPIKES_MAT",
+      "field": "name",
+      "tr": "Stachler-Matte"
+    },
+    "decor:DECOR_SPIKES_MAT:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A mat designed with\\na SPIKES image.\\nPut items on top.",
+      "symbol": "DECOR_SPIKES_MAT",
+      "field": "description",
+      "tr": "Matte mit Stachler-\\nMotiv. Darauf passt\\nDekoration."
+    },
+    "decor:DECOR_BALL_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BALL POSTER",
+      "symbol": "DECOR_BALL_POSTER",
+      "field": "name",
+      "tr": "Ball-Poster"
+    },
+    "decor:DECOR_BALL_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small poster\\nprinted with POKé\\nBALLS.",
+      "symbol": "DECOR_BALL_POSTER",
+      "field": "description",
+      "tr": "Kleines Poster mit\\nPokéball-Aufdruck."
+    },
+    "decor:DECOR_GREEN_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "GREEN POSTER",
+      "symbol": "DECOR_GREEN_POSTER",
+      "field": "name",
+      "tr": "Grünes Poster"
+    },
+    "decor:DECOR_GREEN_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small poster with\\na TREECKO print.",
+      "symbol": "DECOR_GREEN_POSTER",
+      "field": "description",
+      "tr": "Kleines Poster mit\\nGeckarbor-Motiv."
+    },
+    "decor:DECOR_RED_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "RED POSTER",
+      "symbol": "DECOR_RED_POSTER",
+      "field": "name",
+      "tr": "Rotes Poster"
+    },
+    "decor:DECOR_RED_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small poster with\\na TORCHIC print.",
+      "symbol": "DECOR_RED_POSTER",
+      "field": "description",
+      "tr": "Kleines Poster mit\\nFlemmli-Motiv."
+    },
+    "decor:DECOR_BLUE_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BLUE POSTER",
+      "symbol": "DECOR_BLUE_POSTER",
+      "field": "name",
+      "tr": "Blaues Poster"
+    },
+    "decor:DECOR_BLUE_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small poster with\\na MUDKIP print.",
+      "symbol": "DECOR_BLUE_POSTER",
+      "field": "description",
+      "tr": "Kleines Poster mit\\nHydropi-Motiv."
+    },
+    "decor:DECOR_CUTE_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "CUTE POSTER",
+      "symbol": "DECOR_CUTE_POSTER",
+      "field": "name",
+      "tr": "Niedl. Poster"
+    },
+    "decor:DECOR_CUTE_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A small poster with\\nan AZURILL print.",
+      "symbol": "DECOR_CUTE_POSTER",
+      "field": "description",
+      "tr": "Kleines Poster mit\\nAzurill-Motiv."
+    },
+    "decor:DECOR_PIKA_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "PIKA POSTER",
+      "symbol": "DECOR_PIKA_POSTER",
+      "field": "name",
+      "tr": "Pika-Poster"
+    },
+    "decor:DECOR_PIKA_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large poster with\\na PIKACHU and\\nPICHU print.",
+      "symbol": "DECOR_PIKA_POSTER",
+      "field": "description",
+      "tr": "Großes Poster mit\\nPikachu- und Pichu-\\nMotiv."
+    },
+    "decor:DECOR_LONG_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "LONG POSTER",
+      "symbol": "DECOR_LONG_POSTER",
+      "field": "name",
+      "tr": "Langes Poster"
+    },
+    "decor:DECOR_LONG_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large poster with\\na SEVIPER print.",
+      "symbol": "DECOR_LONG_POSTER",
+      "field": "description",
+      "tr": "Großes Poster mit\\nVipitis-Motiv."
+    },
+    "decor:DECOR_SEA_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SEA POSTER",
+      "symbol": "DECOR_SEA_POSTER",
+      "field": "name",
+      "tr": "Meer-Poster"
+    },
+    "decor:DECOR_SEA_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large poster with\\na RELICANTH print.",
+      "symbol": "DECOR_SEA_POSTER",
+      "field": "description",
+      "tr": "Großes Poster mit\\nRelicanth-Motiv."
+    },
+    "decor:DECOR_SKY_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SKY POSTER",
+      "symbol": "DECOR_SKY_POSTER",
+      "field": "name",
+      "tr": "Himmel-Poster"
+    },
+    "decor:DECOR_SKY_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large poster with\\na WINGULL print.",
+      "symbol": "DECOR_SKY_POSTER",
+      "field": "description",
+      "tr": "Großes Poster mit\\nWingull-Motiv."
+    },
+    "decor:DECOR_KISS_POSTER:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "KISS POSTER",
+      "symbol": "DECOR_KISS_POSTER",
+      "field": "name",
+      "tr": "Kuss-Poster"
+    },
+    "decor:DECOR_KISS_POSTER:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large poster with\\na SMOOCHUM print.",
+      "symbol": "DECOR_KISS_POSTER",
+      "field": "description",
+      "tr": "Großes Poster mit\\nKussilla-Motiv."
+    },
+    "decor:DECOR_PICHU_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "PICHU DOLL",
+      "symbol": "DECOR_PICHU_DOLL",
+      "field": "name",
+      "tr": "Pichu-Puppe"
+    },
+    "decor:DECOR_PICHU_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A PICHU doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_PICHU_DOLL",
+      "field": "description",
+      "tr": "Eine Pichu-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_PIKACHU_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "PIKACHU DOLL",
+      "symbol": "DECOR_PIKACHU_DOLL",
+      "field": "name",
+      "tr": "Pikachu-Puppe"
+    },
+    "decor:DECOR_PIKACHU_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A PIKACHU doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_PIKACHU_DOLL",
+      "field": "description",
+      "tr": "Eine Pikachu-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_MARILL_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "MARILL DOLL",
+      "symbol": "DECOR_MARILL_DOLL",
+      "field": "name",
+      "tr": "Marill-Puppe"
+    },
+    "decor:DECOR_MARILL_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A MARILL doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_MARILL_DOLL",
+      "field": "description",
+      "tr": "Eine Marill-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_TOGEPI_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "TOGEPI DOLL",
+      "symbol": "DECOR_TOGEPI_DOLL",
+      "field": "name",
+      "tr": "Togepi-Puppe"
+    },
+    "decor:DECOR_TOGEPI_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A TOGEPI doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_TOGEPI_DOLL",
+      "field": "description",
+      "tr": "Eine Togepi-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_CYNDAQUIL_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "CYNDAQUIL DOLL",
+      "symbol": "DECOR_CYNDAQUIL_DOLL",
+      "field": "name",
+      "tr": "Feurigel-Puppe"
+    },
+    "decor:DECOR_CYNDAQUIL_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A CYNDAQUIL doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_CYNDAQUIL_DOLL",
+      "field": "description",
+      "tr": "Eine Feurigel-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_CHIKORITA_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "CHIKORITA DOLL",
+      "symbol": "DECOR_CHIKORITA_DOLL",
+      "field": "name",
+      "tr": "Endivie-Puppe"
+    },
+    "decor:DECOR_CHIKORITA_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A CHIKORITA doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_CHIKORITA_DOLL",
+      "field": "description",
+      "tr": "Eine Endivie-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_TOTODILE_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "TOTODILE DOLL",
+      "symbol": "DECOR_TOTODILE_DOLL",
+      "field": "name",
+      "tr": "Karnimani-Puppe"
+    },
+    "decor:DECOR_TOTODILE_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A TOTODILE doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_TOTODILE_DOLL",
+      "field": "description",
+      "tr": "Karnimani-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_JIGGLYPUFF_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "JIGGLYPUFF DOLL",
+      "symbol": "DECOR_JIGGLYPUFF_DOLL",
+      "field": "name",
+      "tr": "Pummeluff-Puppe"
+    },
+    "decor:DECOR_JIGGLYPUFF_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A JIGGLYPUFF doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_JIGGLYPUFF_DOLL",
+      "field": "description",
+      "tr": "Pummeluff-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_MEOWTH_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "MEOWTH DOLL",
+      "symbol": "DECOR_MEOWTH_DOLL",
+      "field": "name",
+      "tr": "Mauzi-Puppe"
+    },
+    "decor:DECOR_MEOWTH_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A MEOWTH doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_MEOWTH_DOLL",
+      "field": "description",
+      "tr": "Eine Mauzi-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_CLEFAIRY_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "CLEFAIRY DOLL",
+      "symbol": "DECOR_CLEFAIRY_DOLL",
+      "field": "name",
+      "tr": "Piepi-Puppe"
+    },
+    "decor:DECOR_CLEFAIRY_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A CLEFAIRY doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_CLEFAIRY_DOLL",
+      "field": "description",
+      "tr": "Eine Piepi-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_DITTO_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "DITTO DOLL",
+      "symbol": "DECOR_DITTO_DOLL",
+      "field": "name",
+      "tr": "Ditto-Puppe"
+    },
+    "decor:DECOR_DITTO_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A DITTO doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_DITTO_DOLL",
+      "field": "description",
+      "tr": "Eine Ditto-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_SMOOCHUM_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SMOOCHUM DOLL",
+      "symbol": "DECOR_SMOOCHUM_DOLL",
+      "field": "name",
+      "tr": "Kussilla-Puppe"
+    },
+    "decor:DECOR_SMOOCHUM_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A SMOOCHUM doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_SMOOCHUM_DOLL",
+      "field": "description",
+      "tr": "Eine Kussilla-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_TREECKO_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "TREECKO DOLL",
+      "symbol": "DECOR_TREECKO_DOLL",
+      "field": "name",
+      "tr": "Geckarbor-Puppe"
+    },
+    "decor:DECOR_TREECKO_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A TREECKO doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_TREECKO_DOLL",
+      "field": "description",
+      "tr": "Geckarbor-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_TORCHIC_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "TORCHIC DOLL",
+      "symbol": "DECOR_TORCHIC_DOLL",
+      "field": "name",
+      "tr": "Flemmli-Puppe"
+    },
+    "decor:DECOR_TORCHIC_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A TORCHIC doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_TORCHIC_DOLL",
+      "field": "description",
+      "tr": "Eine Flemmli-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_MUDKIP_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "MUDKIP DOLL",
+      "symbol": "DECOR_MUDKIP_DOLL",
+      "field": "name",
+      "tr": "Hydropi-Puppe"
+    },
+    "decor:DECOR_MUDKIP_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A MUDKIP doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_MUDKIP_DOLL",
+      "field": "description",
+      "tr": "Eine Hydropi-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_DUSKULL_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "DUSKULL DOLL",
+      "symbol": "DECOR_DUSKULL_DOLL",
+      "field": "name",
+      "tr": "Zwirrlichtpuppe"
+    },
+    "decor:DECOR_DUSKULL_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A DUSKULL doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_DUSKULL_DOLL",
+      "field": "description",
+      "tr": "Zwirrlicht-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_WYNAUT_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "WYNAUT DOLL",
+      "symbol": "DECOR_WYNAUT_DOLL",
+      "field": "name",
+      "tr": "Isso-Puppe"
+    },
+    "decor:DECOR_WYNAUT_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A WYNAUT doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_WYNAUT_DOLL",
+      "field": "description",
+      "tr": "Eine Isso-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_BALTOY_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BALTOY DOLL",
+      "symbol": "DECOR_BALTOY_DOLL",
+      "field": "name",
+      "tr": "Puppance-Puppe"
+    },
+    "decor:DECOR_BALTOY_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A BALTOY doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_BALTOY_DOLL",
+      "field": "description",
+      "tr": "Puppance-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_KECLEON_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "KECLEON DOLL",
+      "symbol": "DECOR_KECLEON_DOLL",
+      "field": "name",
+      "tr": "Kecleon-Puppe"
+    },
+    "decor:DECOR_KECLEON_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A KECLEON doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_KECLEON_DOLL",
+      "field": "description",
+      "tr": "Eine Kecleon-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_AZURILL_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "AZURILL DOLL",
+      "symbol": "DECOR_AZURILL_DOLL",
+      "field": "name",
+      "tr": "Azurill-Puppe"
+    },
+    "decor:DECOR_AZURILL_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "An AZURILL doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_AZURILL_DOLL",
+      "field": "description",
+      "tr": "Eine Azurill-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_SKITTY_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SKITTY DOLL",
+      "symbol": "DECOR_SKITTY_DOLL",
+      "field": "name",
+      "tr": "Eneco-Puppe"
+    },
+    "decor:DECOR_SKITTY_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A SKITTY doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_SKITTY_DOLL",
+      "field": "description",
+      "tr": "Eine Eneco-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_SWABLU_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SWABLU DOLL",
+      "symbol": "DECOR_SWABLU_DOLL",
+      "field": "name",
+      "tr": "Wablu-Puppe"
+    },
+    "decor:DECOR_SWABLU_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A SWABLU doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_SWABLU_DOLL",
+      "field": "description",
+      "tr": "Eine Wablu-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_GULPIN_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "GULPIN DOLL",
+      "symbol": "DECOR_GULPIN_DOLL",
+      "field": "name",
+      "tr": "Schluppuckpuppe"
+    },
+    "decor:DECOR_GULPIN_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A GULPIN doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_GULPIN_DOLL",
+      "field": "description",
+      "tr": "Schluppuck-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_LOTAD_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "LOTAD DOLL",
+      "symbol": "DECOR_LOTAD_DOLL",
+      "field": "name",
+      "tr": "Loturzel-Puppe"
+    },
+    "decor:DECOR_LOTAD_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A LOTAD doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_LOTAD_DOLL",
+      "field": "description",
+      "tr": "Eine Loturzel-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_SEEDOT_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SEEDOT DOLL",
+      "symbol": "DECOR_SEEDOT_DOLL",
+      "field": "name",
+      "tr": "Samurzel-Puppe"
+    },
+    "decor:DECOR_SEEDOT_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A SEEDOT doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_SEEDOT_DOLL",
+      "field": "description",
+      "tr": "Eine Samurzel-Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_PIKA_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "PIKA CUSHION",
+      "symbol": "DECOR_PIKA_CUSHION",
+      "field": "name",
+      "tr": "Pika-Kissen"
+    },
+    "decor:DECOR_PIKA_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A PIKACHU cushion.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_PIKA_CUSHION",
+      "field": "description",
+      "tr": "Ein Pikachu-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_ROUND_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "ROUND CUSHION",
+      "symbol": "DECOR_ROUND_CUSHION",
+      "field": "name",
+      "tr": "Rundes Kissen"
+    },
+    "decor:DECOR_ROUND_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A MARILL cushion.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_ROUND_CUSHION",
+      "field": "description",
+      "tr": "Ein Marill-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_KISS_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "KISS CUSHION",
+      "symbol": "DECOR_KISS_CUSHION",
+      "field": "name",
+      "tr": "Kuss-Kissen"
+    },
+    "decor:DECOR_KISS_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A SMOOCHUM\\ncushion. Place it on\\na mat or a desk.",
+      "symbol": "DECOR_KISS_CUSHION",
+      "field": "description",
+      "tr": "Ein Kussilla-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_ZIGZAG_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "ZIGZAG CUSHION",
+      "symbol": "DECOR_ZIGZAG_CUSHION",
+      "field": "name",
+      "tr": "Zickzack-Kissen"
+    },
+    "decor:DECOR_ZIGZAG_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A ZIGZAGOON\\ncushion. Place it on\\na mat or a desk.",
+      "symbol": "DECOR_ZIGZAG_CUSHION",
+      "field": "description",
+      "tr": "Ein Zigzachs-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_SPIN_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SPIN CUSHION",
+      "symbol": "DECOR_SPIN_CUSHION",
+      "field": "name",
+      "tr": "Taumel-Kissen"
+    },
+    "decor:DECOR_SPIN_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A SPINDA cushion.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_SPIN_CUSHION",
+      "field": "description",
+      "tr": "Ein Pandir-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_DIAMOND_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "DIAMOND CUSHION",
+      "symbol": "DECOR_DIAMOND_CUSHION",
+      "field": "name",
+      "tr": "Diamant-Kissen"
+    },
+    "decor:DECOR_DIAMOND_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A SABLEYE cushion.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_DIAMOND_CUSHION",
+      "field": "description",
+      "tr": "Ein Zobiris-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_BALL_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BALL CUSHION",
+      "symbol": "DECOR_BALL_CUSHION",
+      "field": "name",
+      "tr": "Ball-Kissen"
+    },
+    "decor:DECOR_BALL_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A BALL cushion.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_BALL_CUSHION",
+      "field": "description",
+      "tr": "Ein Ball-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_GRASS_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "GRASS CUSHION",
+      "symbol": "DECOR_GRASS_CUSHION",
+      "field": "name",
+      "tr": "Pflanzen-Kissen"
+    },
+    "decor:DECOR_GRASS_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A grass-mark\\ncushion. Place it on\\na mat or a desk.",
+      "symbol": "DECOR_GRASS_CUSHION",
+      "field": "description",
+      "tr": "Pflanzen-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_FIRE_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "FIRE CUSHION",
+      "symbol": "DECOR_FIRE_CUSHION",
+      "field": "name",
+      "tr": "Feuer-Kissen"
+    },
+    "decor:DECOR_FIRE_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A fire-mark\\ncushion. Place it on\\na mat or a desk.",
+      "symbol": "DECOR_FIRE_CUSHION",
+      "field": "description",
+      "tr": "Ein Feuer-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_WATER_CUSHION:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "WATER CUSHION",
+      "symbol": "DECOR_WATER_CUSHION",
+      "field": "name",
+      "tr": "Wasser-Kissen"
+    },
+    "decor:DECOR_WATER_CUSHION:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A water-mark\\ncushion. Place it on\\na mat or a desk.",
+      "symbol": "DECOR_WATER_CUSHION",
+      "field": "description",
+      "tr": "Ein Wasser-Kissen.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_SNORLAX_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "SNORLAX DOLL",
+      "symbol": "DECOR_SNORLAX_DOLL",
+      "field": "name",
+      "tr": "Relaxo-Puppe"
+    },
+    "decor:DECOR_SNORLAX_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_SNORLAX_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_RHYDON_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "RHYDON DOLL",
+      "symbol": "DECOR_RHYDON_DOLL",
+      "field": "name",
+      "tr": "Rizeros-Puppe"
+    },
+    "decor:DECOR_RHYDON_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_RHYDON_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_LAPRAS_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "LAPRAS DOLL",
+      "symbol": "DECOR_LAPRAS_DOLL",
+      "field": "name",
+      "tr": "Lapras-Puppe"
+    },
+    "decor:DECOR_LAPRAS_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_LAPRAS_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_VENUSAUR_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "VENUSAUR DOLL",
+      "symbol": "DECOR_VENUSAUR_DOLL",
+      "field": "name",
+      "tr": "Bisaflor-Puppe"
+    },
+    "decor:DECOR_VENUSAUR_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_VENUSAUR_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_CHARIZARD_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "CHARIZARD DOLL",
+      "symbol": "DECOR_CHARIZARD_DOLL",
+      "field": "name",
+      "tr": "Glurak-Puppe"
+    },
+    "decor:DECOR_CHARIZARD_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_CHARIZARD_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_BLASTOISE_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "BLASTOISE DOLL",
+      "symbol": "DECOR_BLASTOISE_DOLL",
+      "field": "name",
+      "tr": "Turtok-Puppe"
+    },
+    "decor:DECOR_BLASTOISE_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_BLASTOISE_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_WAILMER_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "WAILMER DOLL",
+      "symbol": "DECOR_WAILMER_DOLL",
+      "field": "name",
+      "tr": "Wailmer-Puppe"
+    },
+    "decor:DECOR_WAILMER_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_WAILMER_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_REGIROCK_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "REGIROCK DOLL",
+      "symbol": "DECOR_REGIROCK_DOLL",
+      "field": "name",
+      "tr": "Regirock-Puppe"
+    },
+    "decor:DECOR_REGIROCK_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_REGIROCK_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_REGICE_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "REGICE DOLL",
+      "symbol": "DECOR_REGICE_DOLL",
+      "field": "name",
+      "tr": "Regice-Puppe"
+    },
+    "decor:DECOR_REGICE_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_REGICE_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    },
+    "decor:DECOR_REGISTEEL_DOLL:name": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "decor_name",
+      "en": "REGISTEEL DOLL",
+      "symbol": "DECOR_REGISTEEL_DOLL",
+      "field": "name",
+      "tr": "Registeel-Puppe"
+    },
+    "decor:DECOR_REGISTEEL_DOLL:description": {
+      "file": "src/data/decoration/header.h",
+      "kind": "c_field",
+      "container": "item_desc",
+      "en": "A large doll.\\nPlace it on a mat\\nor a desk.",
+      "symbol": "DECOR_REGISTEEL_DOLL",
+      "field": "description",
+      "tr": "Eine große Puppe.\\nFür eine Matte oder\\neinen Tisch."
+    }
+  }
+}
