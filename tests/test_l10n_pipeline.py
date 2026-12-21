@@ -911,6 +911,19 @@ class L10nLinterTests(unittest.TestCase):
             self.env,
         )
         self.assertTrue(any(i.code == "pixel_overflow" for i in probe_trainer))
+        # R3 Minor: 12-char Pokémon nickname (72 px unprefixed, 144 px prefixed)
+        probe_nick = l10n_lint.lint_entry(
+            "bm_nick_12",
+            {"container": "battle_message", "tr": "Zeig ihnen, was du kannst, {B_PLAYER_MON1_NAME}!"},
+            self.env,
+        )
+        self.assertTrue(any(i.code == "pixel_overflow" for i in probe_nick), f"Expected 12-char nickname overflow: {probe_nick}")
+        probe_prefixed_nick = l10n_lint.lint_entry(
+            "bm_prefixed_nick_12",
+            {"container": "battle_message", "tr": "{B_ATK_NAME_WITH_PREFIX} " + "A" * 12},
+            self.env,
+        )
+        self.assertTrue(any(i.code == "pixel_overflow" for i in probe_prefixed_nick))
 
         # Dialogue <= 208 px
         self.assertEqual(l10n_lint.lint_entry("d1", {"container": "dialogue", "tr": "Willkommen in Alabastia!"}, self.env), [])
