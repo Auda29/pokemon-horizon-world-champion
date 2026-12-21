@@ -4,6 +4,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        Keep the title spoiler-free. For security issues, follow the [private reporting instructions](https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/SECURITY.md).
+
         **Do not upload copyrighted ROMs or personal saves.** This report is public.
         Remove personal information and local paths from error messages.
   - type: input

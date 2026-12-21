@@ -64,16 +64,16 @@ Your home starter joins at Lv. 5. A guest starter uses `min(30, max(5, base T �
 
 ## Mythical encounters
 
-The [seven wild quests](player-guide.md#mythical-quests) scale with your career. Start with the Normal target including qualifications, add the bonus, clamp to the tier, then apply the difficulty modifier once (Story −3, Normal 0, Hard +4, Expert +8). The final level cannot exceed 100.
+The [seven wild quests](player-guide.md#mythical-quests) scale with your career. Add the bonus to base T including qualifications, then clamp to the tier. Difficulty changes have no effect on the preview or battle level.
 
-| Encounter | Minimum | Bonus | Normal cap |
+| Encounter | Minimum | Bonus | Cap |
 | --- | ---: | ---: | ---: |
 | Mew, Celebi, Jirachi, Shaymin | 50 | +3 | 82 |
 | Darkrai | 60 | +5 | 84 |
-| Deoxys | 70 | +6 | 85 |
+| Deoxys | 52 | +6 | 70 |
 | Arceus | 80 | +10 | 90 |
 
-With three qualifications on Normal, T is 78. Arceus therefore appears at Lv. 88 on Normal and Lv. 96 on Expert, below its adjusted cap of 98. Only a catch retires a wild encounter. The Manaphy gift records receipt once the Egg enters the party. Breeding with Ditto gives Phione. All 493 species count for full recognition, while the National diploma requires the 484 non-Mythicals.
+At 12 badges with one seal, base T is 46 and Deoxys appears at Lv. 52. With three qualifications, base T is 78 and Arceus appears at Lv. 88 on every difficulty. Only a catch retires a wild encounter. The Manaphy gift records receipt once the Egg enters the party. Breeding with Ditto gives Phione. All 493 species count for full recognition, while the National diploma requires the 484 non-Mythicals.
 
 ## Teams at Battle Setup
 
@@ -134,7 +134,7 @@ the Silver Wing once the player has won the Indigo League. Lugia in the Whirl
 Islands uses `min(70, max(45, base T + 5))`. The Wings are permanent event flags.
 The chamber checks the Silver Wing directly, including on earlier saves.
 
-In Kanto, Mewtwo uses `min(70, max(52, base T + 6))`. The 16-badge gate makes Lv. 53 the earliest encounter without seals. Both Mewtwo and Lugia ignore difficulty modifiers, including on retries.
+The Johto Beasts use `min(50, max(28, base T + 5))` regardless of difficulty. In Kanto, Mewtwo uses `min(70, max(53, base T + 6))`. The 16-badge gate makes Lv. 53 the earliest encounter without seals. Both Mewtwo and Lugia ignore difficulty modifiers, including on retries.
 
 ## Battle EXP
 
@@ -191,7 +191,7 @@ The global progression fields use zero-based offsets from the start of HZSV.
 
 Guest professors explain the Bag switch and point trainers without the gift to
 Route 15's west gate upstairs, Mr. Pokémon on Route 30 after the Lake of Rage
-event or four Johto badges, Devon Corp. 3F, or Route 206's south gate.
+event or four Johto badges, Mr. Stone on Devon Corp. 3F after delivering the letter to Steven, or Route 206's south gate.
 
 ## Daycare and Move Protection
 

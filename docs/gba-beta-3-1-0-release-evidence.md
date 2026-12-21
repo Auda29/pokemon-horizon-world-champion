@@ -4,7 +4,7 @@
 
 Git tag [beta-3.1.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.1.0) points to published commit `14ea07655a68c1abd6fae307f536d6da681dd167` (21 December 2026). The checks below used game sources at `2c75e9940400c03298905dfc4db84db34a90edc5`. Packaging, release pins and documentation followed that source revision. The ROM and patch hashes below match the [published manifest](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.1.0/config/release-beta-3.1.0.json). A continuous human playthrough across all four regions remains pending.
 
-[Release manifest](../config/release-beta-3.1.0.json) · [Retail input pins](../config/multirom-inputs.json) · [Previous verification](gba-beta-3-0-0-release-evidence.md) · [Offline build instructions](build-and-release.md#build-offline-with-docker)
+[Release manifest](../config/release-beta-3.1.0.json) · [Retail input pins](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.1.0/config/multirom-inputs.json) · [Previous verification](gba-beta-3-0-0-release-evidence.md) · [Offline build instructions](build-and-release.md#build-offline-with-docker)
 
 ## Changes since beta-3.0.0
 

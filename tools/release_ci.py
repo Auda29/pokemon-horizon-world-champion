@@ -312,20 +312,20 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 - **New partners** · Your first partner starts at Lv. 5. Starters you meet in other regions can join at up to Lv. 30, depending on your badges and seals. Changing difficulty leaves their levels alone.
 - **League battles** · Expect more varied moves and held items. Two returning opponents change tactics when you defend your title.
 - **On screen** · Oak’s greeting clears the region menu. The World Map, Trainer Card and battle prompts are easier to read. Look for new scenery in Sinnoh and at the Stadium.
-- **Sound** · Some busy arrangements now play fewer backing notes at once to give the melody and bass room.
+- **Sound** · Busy arrangements give melody, bass and rhythm priority across six sample channels.
 - **Save recovery** · Both inspectors tell you when they had to fall back to an older save. Compare the counters and check your backup before playing on.
 
 ## Public Beta features
 
 - **Regional music** · Hear 168 authentic tracks across all 634 maps in Johto and Sinnoh. Johto has 63 tracks and Sinnoh has 105. Listen for the Sinnoh Gym Leader theme and Platinum’s daytime music in Sandgem and Pastoria. Occupied towns change music as the story progresses.
-- **The final stretch** · First-clear Gym levels rise more gradually at 20–24 badges. A late-game island encounter now shows the exact level for your difficulty.
+- **The final stretch** · First-clear Gym levels rise more gradually at 20–24 badges. The island sailor previews the exact encounter level. Wild Mythicals and the three Johto Beasts scale with base progress on every difficulty.
 - **Continue** · The game and both save inspectors check the map and layout together, your position, four warp destinations and party size. An invalid music override reverts to the map theme in memory.
 - **Bilingual offline patcher** · Switch between English and German for controls, diagnostics and the save inspector. Both patchers read cartridge files one at a time.
 - **Complete the Pokédex solo** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find all nine Mythicals at your own pace. The [quest tracker]({site}/guide.html#mythicals) lets you check off each species and reveal just its hint.
 - **Career Options** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Saves through alpha-2.2.0 start on Normal with the follower on. Saves from beta-3.0.0 and beta-3.1.0 retain your choices.
 - **Shopping and storage** · There are 36 adjusted prices (45 audited total). The nine Incenses still cost ₽9,600 each. The PC checks 27 families before release. Aerodactyl is a family of one, so you can release your only one after reviving it.
 - **Championship** · A full Bag no longer holds up your victory.
-- **Patch and save checks** · Both patchers verify the official bundle and the output ROM. Inspect your battery save without uploading it or selecting a ROM.
+- **Patch and save checks** · Both patchers verify the official bundle and the output ROM by default. The offline patcher marks custom patches that skip the bundle check. Inspect your battery save without uploading it or selecting a ROM.
 
 ## Verification and audit
 
@@ -413,9 +413,13 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
               "stack_probes", "stack_top_offset_bytes", "maximum_stack_depth_bytes",
               "stack_guard_bytes", "minimum_stack_margin_bytes",
               "battery_images", "map_layout_probes", "saved_music_ids", "music_tracks",
-              "literal_minimum_bytes")
+              "resolved_sample_peak", "music_loops", "literal_minimum_bytes")
     gba_release.require(all(type(native[key]) is int and native[key] > 0 for key in counts)
                         and type(native["literal_matches"]) is int and native["literal_matches"] == 0
+                        and native["native_arm_tests"] >= 252 and native["stack_probes"] >= 23
+                        and native["reconstructions"] >= 8 and native["tamper_rejections"] >= 32
+                        and native["cold_continues"] >= 5 and native["music_tracks"] == 168
+                        and native["resolved_sample_peak"] <= 6 and native["music_loops"] >= 2
                         and native["minimum_stack_margin_bytes"] >= native["stack_guard_bytes"] >= 1024
                         and native["stack_top_offset_bytes"] == gba_release.SP_INITIAL
                         and manifest["measured"]["iwram_used_bytes"] + native["maximum_stack_depth_bytes"]

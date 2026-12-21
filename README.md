@@ -44,9 +44,9 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 
 Inspect the Poké Balls on the lab table to see and hear each Pokémon before you choose. Once you have a partner, get your Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City. Hold **B** while moving to run.
 
-Your first partner still arrives at Lv. 5. Starters in other regions can now join at up to Lv. 30 as you earn badges and seals. League opponents bring new moves and held items, and two opponents change tactics when you defend your title.
+Your first partner still arrives at Lv. 5. Starters in other regions can now join at up to Lv. 30 as you earn badges and seals. The three Johto Beasts and wild Mythicals now scale with your progress regardless of difficulty. League opponents bring new moves and held items, and two opponents change tactics when you defend your title.
 
-Oak’s greeting now clears the region menu. The World Map, Trainer Card and battle prompts are easier to read. Busy music passages use fewer backing notes, and both save inspectors warn you when they recover an older save.
+Oak’s greeting now clears the region menu. System Options, the World Map, Trainer Card and battle prompts are easier to read. Busy music passages use fewer backing notes, and both save inspectors warn you when they recover an older save.
 
 ### Gym levels
 
@@ -142,10 +142,10 @@ For vulnerabilities, follow the [security policy](SECURITY.md).
 - Run `make check` for documentation, data and host-code checks.
   [Contributing](CONTRIBUTING.md) · [![Public Checks](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml/badge.svg)](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml)
 
-The [beta-3.1.1 release manifest](config/release-beta-3.1.1.json) records **23,143,016 bytes**
-of linked space. The 9,802,076-byte patch has SHA-256
-`f14d15d0fe67748b03d8c137bbc17507139d6365358b561c821da4c8fc9e77c3`. The padded ROM’s SHA-256 is
-`cf9fdbd6ec4278265b723b1a1406cfc1f1828f327c399017f7a0ecc7f534649f`.
+The [beta-3.1.1 release manifest](config/release-beta-3.1.1.json) records **23,111,396 bytes**
+of linked space. The 9,794,938-byte patch has SHA-256
+`1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030`. The padded ROM’s SHA-256 is
+`4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1`.
 
 The [four-ROM audit (gameplay spoilers)](docs/gba-beta-3-1-1-release-evidence.md#four-rom-hzmp1)
 found zero retail matches of 16 bytes or more within individual inserts.

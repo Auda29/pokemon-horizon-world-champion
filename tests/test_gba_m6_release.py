@@ -149,12 +149,12 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(self.manifest["release_date"], "2026-12-21")
         self.assertEqual(len(self.manifest["donor_commits"]), 5)
         self.assertEqual(self.manifest["rom"]["sha256"],
-                         "cf9fdbd6ec4278265b723b1a1406cfc1f1828f327c399017f7a0ecc7f534649f")
+                         "4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1")
         self.assertEqual(self.manifest["elf"]["sha256"],
-                         "113b7fe75eedfbfc7d698024b56e4bb994f2d6832b81c8c38b875b814639cd0a")
-        self.assertEqual(self.manifest["patch"]["size_bytes"], 9802076)
+                         "4eb75e9ad6f88d9ea49c8b095ca4cca6f859849372b3daadf909c4812aa4828f")
+        self.assertEqual(self.manifest["patch"]["size_bytes"], 9794938)
         self.assertEqual(self.manifest["patch"]["sha256"],
-                         "f14d15d0fe67748b03d8c137bbc17507139d6365358b561c821da4c8fc9e77c3")
+                         "1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030")
         self.assertEqual(self.manifest["docker_image"]["id"],
                          "sha256:6ac8513845e053b622a455ad9287cafae2b3b4ec0f25678019e8338e585e1c52")
         self.assertEqual(self.manifest["frozen_m4"]["rom_sha256"],
@@ -162,7 +162,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(self.manifest["frozen_m4"]["rom_used_bytes"], 20597820)
         self.assertEqual(self.manifest["retail_base_rom"]["sha1"], "f3ae088181bf583e55daf962a92bb46f4f1d07b7")
         measured = self.manifest["measured"]
-        self.assertEqual((measured["rom_used_bytes"], measured["rom_file_bytes"]), (23143016, 33554432))
+        self.assertEqual((measured["rom_used_bytes"], measured["rom_file_bytes"]), (23111396, 33554432))
         self.assertEqual((measured["ewram_used_bytes"], measured["iwram_used_bytes"]), (223774, 27996))
         self.assertEqual((measured["save_block1_bytes"], measured["save_block2_bytes"],
                           measured["save_block3_bytes"], measured["pokemon_storage_bytes"]),
@@ -251,7 +251,9 @@ gh() {
                    "path": ".github/workflows/check.yml", "head_repository": {"full_name": "test/project"},
                    "status": "completed", "conclusion": "success"}
 
-            protected = {"name": "release", "protection_rules": [{"type": "required_reviewers", "id": 17}]}
+            reviewer = {"type": "User", "reviewer": {"id": 71}}
+            rule = {"type": "required_reviewers", "id": 17, "reviewers": [reviewer]}
+            protected = {"name": "release", "protection_rules": [rule]}
 
             def run(rows, *, tag="beta-1.0.0", commit=sha, status=0, environment=protected,
                     env_status=0, success=False):
@@ -273,6 +275,12 @@ gh() {
 
             run([row], success=True)
             run([row], env_status=1)
+            branch = {"type": "branch_policy", "id": 18}
+            team = dict(rule, reviewers=[dict(reviewer, type="Team")])
+            run([row], environment=dict(protected, protection_rules=[branch, team]), success=True)
+            for rules in ([branch], [dict(rule, reviewers=[])], [dict(rule, reviewers=[{}])],
+                          [dict(rule, reviewers=None)], [branch, dict(rule, reviewers=[{"type": "User"}])]):
+                run([row], environment=dict(protected, protection_rules=rules))
             for environment in (None, {}, dict(protected, name="other"),
                                 dict(protected, protection_rules=[]), dict(protected, protection_rules=[{}])):
                 with self.subTest(environment=environment):
@@ -303,7 +311,7 @@ gh() {
             self.assertNotIn(str(path).encode(), raw)
             summary = json.loads(raw)
             self.assertEqual(summary["public_tests"], {"total": 73, "passed": 68, "skipped": 5})
-            self.assertEqual(summary["native_checks"]["native_arm_tests"], 252)
+            self.assertEqual(summary["native_checks"]["native_arm_tests"], 253)
             self.assertEqual(summary["native_checks"]["reconstructions"], 8)
             self.assertEqual(summary["native_checks"]["tamper_rejections"], 32)
             self.assertEqual(summary["native_checks"]["cold_continues"], 5)
@@ -324,7 +332,8 @@ gh() {
             self.assertEqual(release_ci.public_test_counts(path), {"total": 1, "passed": 1, "skipped": 0})
 
         for key, value in (("elf_sha256", "0" * 64), ("rom_sha256", "1" * 64), ("patch_sha256", "2" * 64),
-                           ("native_arm_tests", 0), ("reconstructions", False),
+                           ("native_arm_tests", 251), ("reconstructions", False),
+                           ("resolved_sample_peak", 7), ("music_loops", 1), ("music_tracks", 167),
                            ("tamper_rejections", -1), ("cold_continues", 0),
                            ("minimum_stack_margin_bytes", 1023), ("battery_images", False),
                            ("stack_guard_bytes", 1), ("literal_minimum_bytes", 64),

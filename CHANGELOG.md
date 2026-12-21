@@ -3,11 +3,11 @@
 ## beta-3.1.1 (2026-12-21) · Public Beta
 
 - **First steps** · Preview your partner and confirm your choice at Oak’s lab, Elm’s lab or Lake Verity. Pick up Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City. Older saves keep their shoes.
-- **Supplies and gifts** · Oak’s aide offers five Poké Balls. Lab staff hold missed supplies if your Bag is full. Mr. Pokémon offers a rest, and the Eterna gate explains when the road reopens. Gifts and guest starters now tell you when a Pokémon goes to the PC.
-- **Partners and battles** · Starters outside your home region join at Lv. 5–30 based on badges and seals. Two early Legendary encounters now cap at Lv. 70 regardless of difficulty. League opponents use tailored moves and held items. Two finalists change tactics during title defenses.
-- **Scenes and sound** · Oak’s greeting clears the entire region menu. New details distinguish Sinnoh landmarks and the Stadium. Career Options, battle prompts and map controls are easier to read. Lighter backing parts give the melody and bass more room.
+- **Supplies and gifts** · Oak’s aide offers five Poké Balls. Lab staff hold missed supplies if your Bag is full. Doorway reminders survive Continue. Birch explains when to return for Exp. Share. Mr. Pokémon offers a rest, and the Eterna gate explains when the road reopens. Gifts and guest starters now tell you when a Pokémon goes to the PC.
+- **Partners and battles** · Starters outside your home region join at Lv. 5–30 based on badges and seals. The three Johto Beasts scale from Lv. 28 to 50. Early Legendary catches and wild Mythicals use your base progress on every difficulty. League opponents use tailored moves and held items. Two finalists change tactics during title defenses.
+- **Scenes and sound** · Oak’s greeting clears the entire region menu. New details distinguish Sinnoh landmarks and the Stadium. System and Career Options, battle prompts and map controls are easier to read. Busy passages prioritize melody, bass and rhythm across six sample channels.
 - **Save upgrades** · Both inspectors identify recovered saves and show both counters. Keep a backup of your original battery save. Continue still uses HZSV v3.
-- **Patching and guides** · The English and German patchers protect loaded files during language changes. The guides include emulator steps and individual quest hints. The gallery has 12 new captures.
+- **Patching and guides** · The English and German patchers protect loaded files during language changes. The offline patcher flags custom patches and both save pickers wait until the inspector is ready. The guides include emulator steps and individual quest hints. The gallery has 12 new captures.
 - **Verification** · Release builds reserve 4 KiB below the initial stack pointer. Both tools archives carry the verification summary. [Technical verification (late-game spoilers)](docs/gba-beta-3-1-1-release-evidence.md)
 
 ## beta-3.1.0 (2026-12-21) · Public Beta

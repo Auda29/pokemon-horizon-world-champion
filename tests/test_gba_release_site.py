@@ -208,7 +208,7 @@ def check_project_links(test, text):
                 if relative == f"docs/patches/{pin['filename']}":
                     # Shallow CI checkouts and the tools archive contain only the current bundle.
                     continue
-                test.assertEqual(relative, f"config/release-{ref}.json")
+                test.assertIn(relative, {f"config/release-{ref}.json", "config/multirom-inputs.json"})
             else:
                 test.assertIn(ref, {"main", TAG}, url)
         else:
@@ -701,6 +701,8 @@ class SiteTests(unittest.TestCase):
                             for tag, attrs in page.tags if tag == "a" and "data-language-link" in attrs}
                 self.assertEqual(switches, {code: (path, "page" if code == lang else None)
                                             for code, path in zip(("en", "de"), PATCHER_PAGES)})
+                self.assertEqual([a["href"] for tag, a in page.tags if tag == "a"
+                                  and a.get("class") == "patch-link"], ["#main"])
                 self.assertIn("hzmp-panel", page.ids)
                 self.assertIn("hosted-patch-card", page.ids)
                 self.assertNotIn("bps-panel", page.ids)
@@ -872,6 +874,7 @@ class SiteTests(unittest.TestCase):
         for path in (DOCS / "patcher.html", DOCS / "patcher-de.html", ROOT / release_ci.PATCHER):
             page = Page(path)
             tags = {attrs["id"]: (tag, attrs) for tag, attrs in page.tags if "id" in attrs}
+            self.assertIn("disabled", tags["save-file"][1])
             self.assertEqual(tags["save-file"][1]["accept"], ".sav,.srm")
             self.assertEqual(tags["save-report"][1]["role"], "status")
             self.assertEqual(tags["save-download"][0], "a")
@@ -1290,7 +1293,7 @@ class ReleaseKitTests(unittest.TestCase):
     def test_prepare_pins_and_tag_validation(self):
         manifest = json.loads((ROOT / "config/release-beta-3.1.1.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["rom"]["sha256"],
-                         "cf9fdbd6ec4278265b723b1a1406cfc1f1828f327c399017f7a0ecc7f534649f")
+                         "4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1")
         data = json.loads(self.release("prepare", "--tag", TAG).stdout)
         self.assertEqual(data["release_tag"], TAG)
         self.assertEqual(data["rom_version"], manifest["version"].removeprefix("v"))

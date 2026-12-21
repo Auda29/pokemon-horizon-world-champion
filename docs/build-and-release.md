@@ -37,11 +37,11 @@ The local build package contains the ROM, `SHA256SUMS.txt` and `release-receipt.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| ROM | `cf9fdbd6ec4278265b723b1a1406cfc1f1828f327c399017f7a0ecc7f534649f` |
-| ELF | `113b7fe75eedfbfc7d698024b56e4bb994f2d6832b81c8c38b875b814639cd0a` |
-| HZMP1 (9,802,076 bytes) | `f14d15d0fe67748b03d8c137bbc17507139d6365358b561c821da4c8fc9e77c3` |
+| ROM | `4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1` |
+| ELF | `4eb75e9ad6f88d9ea49c8b095ca4cca6f859849372b3daadf909c4812aa4828f` |
+| HZMP1 (9,794,938 bytes) | `1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030` |
 
-The linked ROM occupies 23,143,016 bytes. Padding brings the playable file to
+The linked ROM occupies 23,111,396 bytes. Padding brings the playable file to
 33,554,432 bytes. SaveBlock1 retains 1,728 bytes after HZSV v3.
 
 ## Build offline with Docker
@@ -141,7 +141,7 @@ The pinned GitHub Actions use Node 24. Project tests run on Node 22. Both workfl
 
 Before creating a draft, a read-only job verifies that the remote tag still points to the packaged commit, that the commit is an ancestor of `main` and that [check.yml](../.github/workflows/check.yml) succeeded on a push of that exact commit to `main`. Wait for that check to finish before publishing. Dry runs skip publication.
 
-Before the first publication, create the `release` environment in GitHub and [configure deployment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments). The read-only job checks for at least one protection rule before the write job requests that environment. A missing or unprotected environment stops publication. Configure the appropriate reviewers, and restrict who can create release tags in repository settings.
+Before the first publication, create the `release` environment in GitHub and [configure deployment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments). The read-only job requires a `required_reviewers` rule with at least one user or team before the write job requests that environment. A deployment branch policy alone fails this check. Restrict who can create release tags in repository settings.
 
 The publish job keeps the ID returned when it creates the draft and attaches
 all eight assets to that draft. It compares
@@ -151,6 +151,10 @@ digest for `SHA256SUMS.txt`. The publish job rechecks the tag and draft inventor
 immediately before publication.
 
 If a pre-publication check fails, the workflow stops before sending the publish request. If the request or the final response check fails, the release may already be public. Check the release by its original ID, the tag and all eight assets before retrying.
+
+## Regional music checks
+
+Run `python3 tools/gba_m189_music_verify.py --bundle PATH` on the same M5 build directory. The decoder resolves key splits and drum kits before counting Direct Sound attacks with nonzero velocity and track volume. The limit is six per tick. The full run checks two playback loops for each of the 168 tracks in libmGBA. Use `--audit-only` for the linked score checks alone.
 
 ## Continue and stack checks for beta-3.1.1
 

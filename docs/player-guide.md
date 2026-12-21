@@ -131,10 +131,10 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 - **Trainer Hill.** The challenge on Hoenn Route 111 is closed. If you load an older save upstairs, you return to the lobby and can exit to the route.
 - **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. On Normal, the first-clear ceiling rises in steps to Lv. 63, 66, 69 and 72 at 20, 21, 22 and 23 badges. The actual level still depends on T. With two seals and 20–24 badges, the next Normal ace is Lv. 63, 65, 66, 67 or 68 respectively. On Normal, all 32 Leaders offer rematches at T + 3 up to Lv. 76, regional Champions top out at Lv. 85 and Stadium teams range from Lv. 80 to 90.
 - **Day Care.** Day Care uses the base career target T on every difficulty. After a League win or later badge milestones, Pokémon below `T` can earn a full level on a walking interval, up to the target. At or above `T`, they earn one experience point per step. If a level-up move was held back to protect the current moveset, check the Move Reminder after withdrawing the Pokémon.
-- **Exp. Share.** When you visit another region, the professor points you to the local source if you still need it. Turn it on in your Bag and check the setting on your Trainer Card. Keep new recruits healthy in the party while stronger teammates battle trainers. A Pokémon at least 15 levels below `T` gets triple catch-up experience on its share.
+- **Exp. Share.** When you visit another region, the professor points you to the local source if you still need it. Once you have it, turn it on in your Bag and check the setting on your Trainer Card. Keep new recruits healthy in the party while stronger teammates battle trainers. A Pokémon at least 15 levels below `T` gets triple catch-up experience on its share.
   - **Kanto** · Go upstairs in Route 15's west gate.
   - **Johto** · Visit Mr. Pokémon on Route 30 after the Lake of Rage event or once you have four Johto badges.
-  - **Hoenn** · Visit Devon Corp. 3F in Rustboro City.
+  - **Hoenn** · After delivering the letter to Steven, return to Mr. Stone at Devon Corp. 3F in Rustboro City.
   - **Sinnoh** · Talk to the scientist at Route 206's south gate.
 - **Move Reminder and Tutors.** Speak to a Move Reminder to recover eligible level-up or egg moves for free. Tutors teach eligible moves from their own lists. The World Stadium lobby offers a free Move Reminder and tutors that charge ₽4,000 per move.
 - **Regional services.** Take the Goldenrod Department Store elevator to 2F–6F or B1F. Look for Move Deleters and tutors with 42 distinct moves across the regions. Bring Apricorns to Kurt in Azalea Town for seven kinds of Poké Balls.
@@ -182,7 +182,7 @@ All nine Mythicals are available solo. You can start most of them after winning 
 | Mew | Eight Kanto badges and an Indigo victory | Inspect the ash west of Cinnabar’s Pokémon Center. Ask the researcher in the ruins of Pokémon Mansion 1F about a journal. Take the chart to the Vermilion Harbor gate and explore Faraway Island. |
 | Celebi | Eight Johto badges and an Indigo victory | Visit Kurt in Azalea Town. Bring the GS Ball to the Ilex Forest shrine. |
 | Jirachi | Defeat Wallace | Ask the scientist in the northwest corner of Mossdeep Space Center 1F about the comet. Make a wish at the white rock outside. |
-| Deoxys | Defeat Wallace | Find the sailor on the left side of Lilycove Harbor and sail to Birth Island. The warning shows the encounter level for your current difficulty. |
+| Deoxys | Defeat Wallace | Find the sailor on the left side of Lilycove Harbor and sail to Birth Island. The sailor previews the exact level. All wild Mythicals use the base target regardless of difficulty. Deoxys adds 6 levels, with a minimum of 52 and a maximum of 70. |
 | Manaphy and Phione | Defeat Cynthia | Leave one party slot free for the courier at Canalave Harbor. Hatch the blue Egg, then leave Manaphy with Ditto at Day Care. Hatch their Egg to register Phione. The PC protects your sole Manaphy until you register Phione as caught. Only another Manaphy counts as a spare. A Phione Egg alone does not count. |
 | Darkrai | Defeat Cynthia and cure Eldritch’s son with the Lunar Wing | Rest in the bed at Canalave Harbor Inn. Follow the dream to Newmoon Island. |
 | Shaymin | Defeat Cynthia | Examine the white rock at the north end of Route 224. Give thanks and follow the flowers to Flower Paradise. |
@@ -212,9 +212,9 @@ The three imports account for 492 visible and 386 hidden items. With Hoenn, ther
 <details>
 <summary>Show encounter levels and locations by region (spoilers)</summary>
 
-Your badges and qualifications set your base target level T for these encounters. Add the tier bonus, raise to the encounter minimum if needed, then apply the cap. Special encounters use T up to 65, with floors such as 20 for Rotom and 25 for Lapras. Birds, Beasts, lake guardians, the Regis, Latias, Latios and Cresselia use T + 3 up to 82. The Regis and roaming Lati start at 40, the others at 50.
+Badges and qualifications set your base target. Most encounters use the difficulty-adjusted target T. Add the tier bonus, raise to the encounter minimum if needed, then apply the cap. Special encounters use T up to 65, with floors such as 20 for Rotom and 25 for Lapras. Birds, lake guardians, the Regis, Latias, Latios and Cresselia use T + 3 up to 82. The Regis and roaming Lati start at 40, the others at 50.
 
-Ho-Oh uses T + 6 with a minimum of 45 and a maximum of 80. Giratina starts at 47. The Hoenn weather trio, Dialga, Palkia, Regigigas and Heatran start at 70. Giratina and the Lv. 70 group use T + 6. On Normal, T reaches 78, so the highest encounter level is 84. On Hard and Expert the Lv. 85 cap applies. Lugia and Mewtwo use your base target on every difficulty. Lugia adds 5 levels and appears at Lv. 45–70. Mewtwo adds 6 and appears at Lv. 53–70 once you have 16 badges.
+Ho-Oh uses T + 6 with a minimum of 45 and a maximum of 80. Giratina starts at 47. The Hoenn weather trio, Dialga, Palkia, Regigigas and Heatran start at 70. Giratina and the Lv. 70 group use T + 6. On Normal, T reaches 78, so the highest encounter level is 84. On Hard and Expert the Lv. 85 cap applies. The Johto Beasts, Lugia and Mewtwo use your base target on every difficulty. The Beasts add 5 levels and appear at Lv. 28–50. Lugia adds 5 levels and appears at Lv. 45–70. Mewtwo adds 6 and appears at Lv. 53–70 once you have 16 badges.
 
 Only a catch retires a Legendary. After a KO, escape or Teleport, leave the encounter map and re-enter it. Story events may still advance and clear a road. Some older saves already recorded cleared story encounters.
 
