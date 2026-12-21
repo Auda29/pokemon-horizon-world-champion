@@ -662,6 +662,15 @@ const HorizonCodecs = (() => {
         "Patch-Download unterbrochen. Prüfe deine Verbindung und versuche es erneut."],
       patchSize: ["Patch exceeds the 64 MiB stored size limit.", "Der Patch ist größer als 64 MiB."],
       patchCount: ["Drop one patch at a time.", "Lege nur einen Patch ab."],
+      romCount: ["Drop one file per slot.", "Lege eine Datei pro Feld ab."],
+      invalidHzmp: ["The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.0.0.",
+        "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.0.0."],
+      invalidBps: ["The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.0.0.",
+        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.0.0."],
+      target: ["The patch target does not match beta-3.0.0. Select the patch for this release.",
+        "Das Patch-Ziel stimmt nicht mit beta-3.0.0 überein. Wähle den Patch für diese Version."],
+      decompression: ["Update your browser to open compressed HZMP1 bundles.",
+        "Aktualisiere deinen Browser, um komprimierte HZMP1-Pakete zu öffnen."],
       oversized: ["The download exceeds the official patch size.", "Der Download ist größer als der offizielle Patch."],
       patchHash: ["Official bundle SHA-256 mismatch.", "Die SHA-256-Prüfsumme des offiziellen Pakets stimmt nicht."],
       crypto: ["Web Crypto is unavailable in this browser.", "Web Crypto ist in diesem Browser nicht verfügbar."],
@@ -744,7 +753,12 @@ const HorizonCodecs = (() => {
         await validateRomFile(file, pin, current);
       } catch (error) {
         if (!current()) return;
-        if (typeof error.code === "string" && error.code.startsWith("rom")) error.diagnostic = await diagnoseFile(file, pin, de, current);
+        if (typeof error.code === "string" && error.code.startsWith("rom")) {
+          error.romDiagnosis = await fileDiagnosis(file, pin, current);
+          if (current()) error.diagnostic = renderDiagnosis(error.romDiagnosis, pin, de);
+        } else {
+          error.romDiagnosis = {code: resourceFailure(error) ? "resource" : error.code || "readError", filename: file.name};
+        }
         throw error;
       }
     });
@@ -866,22 +880,40 @@ const HorizonCodecs = (() => {
     return {sha1: Array.from(state, n => n.toString(16).padStart(8, "0")).join(""), crc: (crc ^ uint32) >>> 0};
   }
 
-  async function diagnoseFile(file, pin, de, current = () => true) {
+  // Retain only the short header and display values, never the full ROM buffer.
+  async function fileDiagnosis(file, pin, current) {
     try {
       const header = await fileBytes(file, 0xbd);
       if (!current()) return;
-      const hint = zipMessage(header, de) ?? slotHint(header, pin, de);
-      if (hint) return hint;
+      if (zipMessage(header)) return {code: "romZip", header};
+      if (slotHint(header, pin)) return {code: "romSlot", header};
+      let hashes;
       if (file.size > pin.size_bytes) {
-        const hashes = await overdumpHashes(file, current);
-        if (current()) return formatDiagnosis(header, pin, de, file.size, hashes);
+        hashes = await overdumpHashes(file, current);
       } else {
         const bytes = await fileBytes(file);
-        if (current()) return await diagnoseRom(bytes, pin, de, current);
+        if (!current()) return;
+        const sha1 = await digest("SHA-1", bytes);
+        if (!current()) return;
+        hashes = {sha1, crc: crc32(bytes)};
       }
+      if (current()) return {code: "romDetails", header, size: file.size, hashes};
     } catch (error) {
-      return patchDiagnostic(error, de) ?? patchDiagnostic({code: "readError"}, de);
+      return {code: resourceFailure(error) ? "resource" : error.code || "readError"};
     }
+  }
+
+  function renderDiagnosis(record, pin, de) {
+    if (record.code === "romZip") return zipMessage(record.header, de);
+    if (record.code === "romSlot") return slotHint(record.header, pin, de);
+    if (record.code === "romDetails") return formatDiagnosis(record.header, pin, de, record.size, record.hashes);
+    const message = patchDiagnostic(record, de) ?? patchDiagnostic({code: "readError"}, de);
+    return record.filename ? record.filename + " — " + message : message;
+  }
+
+  async function diagnoseFile(file, pin, de, current = () => true) {
+    const record = await fileDiagnosis(file, pin, current);
+    if (current()) return renderDiagnosis(record, pin, de);
   }
 
   // FLASH1M sectors rotate inside each 14-sector slot. Only the used portion
@@ -1280,7 +1312,7 @@ const HorizonCodecs = (() => {
     return render;
   }
 
-  return {validateSelection, validateRomFile, dumpSpec, diagnoseRom, diagnoseFile, inspectSave, saveReport, bindInspector, applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, validateRetailRom};
+  return {validateSelection, validateRomFile, dumpSpec, diagnoseRom, diagnoseFile, renderDiagnosis, inspectSave, saveReport, bindInspector, applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, validateRetailRom};
 })();
   </script>
   <script>
@@ -1303,11 +1335,6 @@ function updateLanguage() {
   for (const pin of pins.sources) {
     const entry = roms.get(pin.id);
     entry.row.querySelector("input").setAttribute("aria-label", translate("Choose ROM for ", "ROM wählen für ") + pin.title);
-    if (entry.verified) {
-      status(entry.row.querySelector(".verification"), translate("Verified · ", "Geprüft · ") + entry.file.name, "ok");
-    } else if (entry.file && visiblePins().includes(pin)) {
-      entry.check(entry.file);
-    }
   }
 }
 
@@ -1341,6 +1368,7 @@ customPatch.addEventListener("change", changed);
 function diagnostic(error) {
   return HorizonCodecs.patchDiagnostic(error, language.value === "de") ?? error.message;
 }
+
 let embeddedError;
 try {
   loadEmbeddedBundle(document.querySelector("#horizon-bundle"));
@@ -1432,34 +1460,45 @@ for (const pin of pins.sources) {
   verification.id = pin.id + "-status";
   input.setAttribute("aria-describedby", pin.id + "-spec " + verification.id);
   slotList.append(row);
-  const entry = {row, file: null, verified: false, selection: 0};
+  const entry = {row, file: null, verified: false, selection: 0, diagnosis: null};
   roms.set(pin.id, entry);
+  entry.render = () => {
+    if (entry.diagnosis) {
+      const message = HorizonCodecs.renderDiagnosis(entry.diagnosis, pin, language.value === "de");
+      status(verification, message, "error");
+    } else if (entry.verified) {
+      status(verification, translate("Verified · ", "Geprüft · ") + entry.file.name, "ok");
+    } else if (entry.file) {
+      status(verification, translate("Checking ", "Prüfe ") + entry.file.name + "…");
+    }
+  };
   entry.check = async file => {
     const selection = ++entry.selection;
     entry.file = file;
     entry.verified = false;
+    entry.diagnosis = file ? null : {code: "romCount"};
+    entry.render();
     changed();
-    if (!file) {
-      status(verification, translate("Drop one file per slot.", "Lege eine Datei pro Feld ab."), "error");
-      return;
-    }
-    status(verification, (language.value === "de" ? "Prüfe " : "Checking ") + file.name + "…");
+    if (!file) return;
     try {
       await HorizonCodecs.validateSelection(file, pin, language.value === "de", () => selection === entry.selection);
       if (selection !== entry.selection) return;
       entry.verified = true;
-      status(verification, (language.value === "de" ? "Geprüft · " : "Verified · ") + file.name, "ok");
     } catch (error) {
       if (selection !== entry.selection) return;
-      status(verification, error.diagnostic ?? (file.name + " — " + diagnostic(error)), "error");
+      entry.diagnosis = error.romDiagnosis;
     }
+    entry.render();
     if (visiblePins().includes(pin)) changed();
   };
   bindPicker(row, input, entry.check);
 }
 
 function updateMode(keepDownload = false) {
-  for (const [id, entry] of roms) entry.row.hidden = mode === "bps" && id !== "emerald";
+  for (const [id, entry] of roms) {
+    entry.row.hidden = mode === "bps" && id !== "emerald";
+    entry.render();
+  }
   document.querySelector("#multi-hint").hidden = mode !== "hzmp";
   document.querySelector("#bps-hint").hidden = mode !== "bps";
   document.querySelector("#patch-details").hidden = mode !== "hzmp";
@@ -1522,7 +1561,12 @@ assemble.addEventListener("click", async () => {
     const sources = visiblePins().map(pin => roms.get(pin.id).file);
     const patch = await HorizonCodecs.fileBytes(file);
     const apply = mode === "hzmp" && customPatch.checked ? HorizonCodecs.applyCustom : HorizonCodecs.applyOfficial;
-    const output = await apply(mode, sources, patch, pins, filename);
+    const output = await apply(mode, sources, patch, pins, filename).catch(error => {
+      // Only uncoded decoder failures need a format-specific recovery hint.
+      if (error.pin || error.code === "romZip" || HorizonCodecs.patchDiagnostic(error, false)) throw error;
+      const code = mode === "hzmp" ? "invalidHzmp" : "invalidBps";
+      throw Object.assign(new Error(error.message, {cause: error}), {code});
+    });
     downloadUrl = URL.createObjectURL(new Blob([output], {type: "application/octet-stream"}));
     download.href = downloadUrl;
     download.download = filename;

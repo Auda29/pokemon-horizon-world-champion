@@ -1174,7 +1174,7 @@ for (const [index, raw] of fixtures.entries()) {
 }
 """, [p.read_bytes().hex() for p in paths])
 
-    def test_browser_rejects_oversized_files_before_array_buffer(self):
+    def run_standalone_dom(self, checks, fixtures=None):
         html = HTML.read_text(encoding="utf-8")
         self.assertRegex(html, r'<p id="result"[^>]*tabindex="-1"')
         codecs = re.search(r'<script id="horizon-codecs">(.*?)</script>', html, re.S)[1]
@@ -1206,16 +1206,150 @@ const document = {
 };
 document.querySelector("#horizon-pins").textContent = PINS_JSON;
 const {File} = require("node:buffer");
+globalThis.crypto ??= require("node:crypto").webcrypto;
 document.querySelector("#horizon-bundle").textContent = "SFpNUDE=";
-"""
-        checks = r"""
-const limit = 64 * 2 ** 20;
-const noRead = () => { throw new Error("arrayBuffer() was called"); };
-const sizeError = /Patch exceeds the 64 MiB stored size limit/;
 function choose(input, file) {
     input.files = [file];
     input.handlers.change();
 }
+function switchLanguage(lang) {
+    language.value = lang;
+    language.handlers.change();
+}
+async function verifyFixtures() {
+    for (const [i, pin] of pins.sources.entries()) {
+        const data = Buffer.from(fixtures.sources[i], "hex");
+        pin.size_bytes = data.length;
+        pin.sha1 = require("node:crypto").createHash("sha1").update(data).digest("hex");
+        await roms.get(pin.id).check(new File([data], pin.id + "." + pin.platform));
+    }
+    assert.equal(assemble.disabled, false);
+}
+"""
+        fixtures = {"sources": [data.hex() for data in SOURCES], **(fixtures or {})}
+        script = "\n".join((codecs, f"const PINS_JSON = {json.dumps(json.dumps(PINS))};", dom, ui,
+                            f"const fixtures = {json.dumps(fixtures)};", "(async () => {", checks,
+                            "})().catch(error => { console.error(error); process.exitCode = 1; });"))
+        result = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_standalone_rom_errors_follow_language_and_mode(self):
+        self.run_standalone_dom(r"""
+    const emerald = roms.get("emerald");
+    const fire = roms.get("firered");
+    const verification = entry => entry.row.querySelector(".verification");
+    switchLanguage("de");
+    assert.equal(verification(emerald).textContent ?? "", "");
+    assert.equal(verification(fire).dataset.state ?? "", "");
+    switchLanguage("en");
+    await verifyFixtures();
+    function checkError(entry, pattern) {
+        assert.match(verification(entry).textContent, pattern);
+        assert.equal(verification(entry).dataset.state, "error");
+        assert.equal(assemble.disabled, true);
+    }
+    async function replace(entry, valid) {
+        await entry.check(valid);
+        for (const lang of ["en", "de", "en"]) {
+            switchLanguage(lang);
+            assert.equal(verification(entry).textContent, (lang === "de" ? "Geprüft · " : "Verified · ") + valid.name);
+            assert.equal(verification(entry).dataset.state, "ok");
+            assert.equal(assemble.disabled, false);
+        }
+    }
+    for (const files of [[emerald.file, fire.file], []]) {
+        const valid = emerald.file;
+        const pending = emerald.check(valid);
+        emerald.row.handlers.drop({preventDefault() {}, dataTransfer: {files}});
+        await pending;
+        assert.equal(emerald.file, null);
+        checkError(emerald, /Drop one file per slot/);
+        switchLanguage("de");
+        checkError(emerald, /Lege eine Datei pro Feld ab/);
+        switchLanguage("en");
+        checkError(emerald, /Drop one file per slot/);
+        await replace(emerald, valid);
+    }
+    for (const [invalid, en, de] of [
+        [new File([Buffer.from("504b0304", "hex")], "archive.zip"), /Extract the ZIP first/, /Entpacke zuerst die ZIP-Datei/],
+        [new File(["x"], "short.gba"), /Too small.*trimmed[\s\S]*1 bytes/, /Zu klein.*gekürzt[\s\S]*1 Byte/],
+        [{name: "lost.gba", slice() { throw new Error("offline"); }}, /lost.gba — Could not read/, /lost.gba — Lesefehler/],
+    ]) {
+        const valid = fire.file;
+        await fire.check(invalid);
+        checkError(fire, en);
+        const selection = fire.selection;
+        for (const [lang, pattern] of [["de", de], ["en", en]]) {
+            radios[1].handlers.change();
+            assert.equal(fire.row.hidden, true);
+            switchLanguage(lang);
+            assert.match(verification(fire).textContent, pattern);
+            radios[0].handlers.change();
+            assert.equal(fire.row.hidden, false);
+            checkError(fire, pattern);
+            assert.equal(fire.selection, selection);
+        }
+        await replace(fire, valid);
+    }
+    const pending = fire.check(new File(["x"], "pending.gba"));
+    switchLanguage("de");
+    assert.match(verification(fire).textContent, /Prüfe pending.gba/);
+    await pending;
+    checkError(fire, /Zu klein/);
+""")
+
+    def test_standalone_malformed_patches_follow_language(self):
+        manifest, actions = parts(create(hzmp.RAW, custom=False))
+        manifest["target"]["filename"] = gba_release.ROM_FILENAME
+        self.run_standalone_dom(r"""
+    await verifyFixtures();
+    pins.target_rom_size_bytes = fixtures.size;
+    pins.target_rom_sha256 = fixtures.sha256;
+    async function checkFailure(radio, data, en, de) {
+        radio.handlers.change();
+        customPatch.checked = mode === "hzmp";
+        choose(patchInput, new File([data], "broken." + mode));
+        function check(message) {
+            assert.equal(result.textContent, message);
+            assert.equal(result.dataset.state, "error");
+            assert.equal(document.activeElement, result);
+            assert.equal(download.hidden, true);
+        }
+        for (const initial of ["en", "de"]) {
+            switchLanguage(initial);
+            assemble.focus();
+            await assemble.handlers.click();
+            check(initial === "en" ? en : de);
+            switchLanguage(initial === "en" ? "de" : "en");
+            check(initial === "en" ? de : en);
+            switchLanguage(initial);
+            check(initial === "en" ? en : de);
+        }
+    }
+    for (const data of ["junk", Buffer.alloc(52), Buffer.from(fixtures.badStream, "hex")]) {
+        await checkFailure(radios[0], data,
+            "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.0.0.",
+            "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.0.0.");
+    }
+    await checkFailure(radios[1], "junk",
+        "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.0.0.",
+        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.0.0.");
+    pins.target_rom_sha256 = "0".repeat(64);
+    await checkFailure(radios[1], Buffer.from(fixtures.bps, "hex"),
+        "The patch target does not match beta-3.0.0. Select the patch for this release.",
+        "Das Patch-Ziel stimmt nicht mit beta-3.0.0 überein. Wähle den Patch für diese Version.");
+""", {
+            "size": len(TARGET),
+            "sha256": hashlib.sha256(TARGET).hexdigest(),
+            "badStream": wire(manifest, zlib.compress(actions)[:-1], hzmp.ZLIB).hex(),
+            "bps": bps.create_bps(SOURCES[0], TARGET).hex(),
+        })
+
+    def test_browser_rejects_oversized_files_before_array_buffer(self):
+        self.run_standalone_dom(r"""
+const limit = 64 * 2 ** 20;
+const noRead = () => { throw new Error("arrayBuffer() was called"); };
+const sizeError = /Patch exceeds the 64 MiB stored size limit/;
 function checkSelectionError(en, de) {
     for (const lang of ["en", "de", "en"]) {
         language.value = lang;
@@ -1225,7 +1359,6 @@ function checkSelectionError(en, de) {
         assert.equal(assemble.disabled, true);
     }
 }
-(async () => {
     assert.equal(patches.get("hzmp").name, HOSTED_HZMP_PATCH.filename);
     assert.equal(await patches.get("hzmp").text(), "HZMP1");
     assert.equal(document.querySelector("#horizon-bundle").textContent, "");
@@ -1321,14 +1454,7 @@ function checkSelectionError(en, de) {
     await rom.check(zip);
     assert.match(rom.row.querySelector(".verification").textContent, /Extract the ZIP first/);
     assert.equal(rom.verified, false);
-})().catch(error => {
-    console.error(error);
-    process.exitCode = 1;
-});
-"""
-        script = "\n".join((codecs, f"const PINS_JSON = {json.dumps(json.dumps(PINS))};", dom, ui, checks))
-        result = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True, timeout=30)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+""")
 
     def test_extracted_browser_codecs_match_python_and_reject_wrong_inputs(self):
         html = HTML.read_text(encoding="utf-8")
