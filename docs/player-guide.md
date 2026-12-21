@@ -1,15 +1,13 @@
 # Player guide
 
-Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.0.0 Public Beta** spans 1,358 maps and 32 Gyms. The game is in English. Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
+Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.1.0 Public Beta** spans 1,358 maps and 32 Gyms. The game is in English. Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
 
 Select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
 
 - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html),
   choose **Build my GBA game**, then **Download verified .gba** (32 MiB).
-  The development branch’s updated standalone template uses the same buttons.
-- In the [beta-3.0.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html),
-  the patch is included. Choose **Assemble ROM**, then **Download pokemon-horizon-world-champion-beta-3.0.0.gba**.
-  The German setting translates diagnostics only.
+- In the [beta-3.1.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.1.0/horizon-patcher.html),
+  the patch is included. Choose **Build my GBA game**, then **Download verified .gba**.
 
 [File requirements and troubleshooting](multirom-patcher.md)
 
@@ -19,11 +17,11 @@ Open the `.gba` in standalone mGBA (tested) and choose **New Game** for a fresh 
 
 In mGBA, let the emulator detect the save hardware and use the host's local clock for day and night. VBA-M is another option with GBA RTC and Flash size overrides. If your emulator or flashcart needs manual settings, choose **Flash 128 KiB (1 Mbit)** and enable RTC. Use the in-game Save command for portable progress.
 
-Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0. Close the emulator and back up your .sav or .srm.
+Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 or beta-3.0.0. Close the emulator and back up your .sav or .srm.
 
-For the latest safety checks, use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
-even if you patched offline. It checks your 128 KiB save locally and accepts an optional 16-byte RTC footer.
-Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.0.0.sav`.
+Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
+or the offline inspector. It checks your 128 KiB save locally and accepts an optional 16-byte RTC footer.
+Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.1.0.sav`.
 Place it beside the matching .gba or import it and choose **Continue**.
 Confirm your party and badges before saving again.
 
@@ -38,9 +36,7 @@ Both starts lead to the same four-region career.
 
 ## Regional music
 
-The published beta-3.0.0 brings **31 authentic Johto and Sinnoh signature tracks** to the native GBA soundfont. They play automatically and use no extra RAM or save space.
-
-The development build covers all **634 maps** with **168 authentic regional tracks**. Johto has 63 tracks across 217 maps and Sinnoh has 105 across 417. Stay in Jubilife City past dusk to hear the night arrangement. Sinnoh Gym Leaders have their own battle theme. Surfing, cycling, trainer encounters and successful catches also follow the region.
+The native GBA soundtrack covers all **634 maps** with **168 authentic regional tracks**. Johto has 63 tracks across 217 maps and Sinnoh has 105 across 417. Stay in Jubilife City past dusk to hear the night arrangement. Sinnoh Gym Leaders have their own battle theme. Sandgem and Pastoria use Platinum’s daytime music. In occupied towns the music changes with the story. Surfing, cycling, trainer encounters and successful catches also follow the region.
 
 - **Johto** · Step outside in New Bark Town, visit Goldenrod and Ecruteak, then challenge a Gym Leader. Listen for Team Rocket’s battle theme.
 - **Sinnoh** · Hear Twinleaf, Jubilife, Hearthome and Snowpoint, then climb Mt. Coronet. Listen for Team Galactic’s battle theme.
@@ -50,7 +46,7 @@ The development build covers all **634 maps** with **168 authentic regional trac
 
 Listen for Lance, Red, Ho-Oh and Lugia in Johto. In Sinnoh, climb to Spear Pillar
 and listen for Cyrus, Cynthia and Dialga or Palkia. In the Hall of Origin, the music
-changes when you face Arceus. In the development build, Giratina and the
+changes when you face Arceus. Giratina and the
 Distortion World each have a separate theme.
 
 </details>
@@ -66,7 +62,7 @@ take effect immediately. Save in-game to keep them.
 - **Exp. Share All** shows LOCKED until you obtain the item. Switching it here or using it in the Bag changes the same setting.
 - **Follower** hides or shows your lead Pokémon. When you switch it back on, take a step in an open area to see it follow you.
 
-Older saves start on Normal with the follower on. Your Exp. Share setting
+Saves through alpha-2.2.0 start on Normal with the follower on. Your Exp. Share setting
 carries over. Flip the Trainer Card with A, then press SELECT for a guide to
 T, the three Stadium seals and harbor discovery. Press START on the World
 Map to see what the markers mean.
@@ -121,7 +117,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 - **Target Level (`T`).** At 8, 16, 24 and 32 badges, the base target is 37, 47, 56 and 66. Your first two qualifications each add four levels. On Normal with 32 badges, the last qualification takes you from 74 to 78. Your team keeps its levels when traveling. [Full target table](progression-rules.md#target-and-story-state) (contains late-game spoilers)
 - **Trainer Hill.** The challenge on Hoenn Route 111 is closed. If you load an older save upstairs, you return to the lobby and can exit to the route.
-- **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. On Normal, the public beta raises the first-clear ceiling to Lv. 72 at 24 badges. In the development build, the ceiling rises in steps to Lv. 63, 66, 69 and 72 at 20, 21, 22 and 23 badges. The actual level still depends on T. With two seals and 20–24 badges, the next Normal ace is Lv. 63, 65, 66, 67 or 68 respectively. On Normal, all 32 Leaders offer rematches at T + 3 up to Lv. 76, regional Champions top out at Lv. 85 and Stadium teams range from Lv. 80 to 90.
+- **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. On Normal, the first-clear ceiling rises in steps to Lv. 63, 66, 69 and 72 at 20, 21, 22 and 23 badges. The actual level still depends on T. With two seals and 20–24 badges, the next Normal ace is Lv. 63, 65, 66, 67 or 68 respectively. On Normal, all 32 Leaders offer rematches at T + 3 up to Lv. 76, regional Champions top out at Lv. 85 and Stadium teams range from Lv. 80 to 90.
 - **Day Care.** Walking accrues Day Care experience. After a League win or later badge milestones, Pokémon below `T` can earn a full level on a walking interval, up to the target. At or above `T`, they earn one experience point per step. If a level-up move was held back to protect the current moveset, check the Move Reminder after withdrawing the Pokémon.
 - **Exp. Share.** When you visit another region, the professor points you to the local source if you still need it. Turn it on in your Bag and check the setting on your Trainer Card. Keep new recruits healthy in the party while stronger teammates battle trainers. A Pokémon at least 15 levels below `T` gets triple catch-up experience on its share.
   - **Kanto** · Go upstairs in Route 15's west gate.
@@ -134,7 +130,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Completing the Pokédex
 
-**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [linked Pokédex audit](gba-beta-3-0-0-release-evidence.md#single-save-completion) checks all 81 starter combinations with both Dojo choices.
+**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [linked Pokédex audit](gba-beta-3-1-0-release-evidence.md#single-save-completion) checks all 81 starter combinations with both Dojo choices.
 
 - Talk to Bill and Bebe about Eevee, and leave room for the Riolu and Togepi Eggs. Revisit the labs later to adopt the other starters.
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
@@ -172,7 +168,7 @@ All nine Mythicals are available solo. You can start most of them after winning 
 | Mew | Eight Kanto badges and an Indigo victory | Inspect the ash west of Cinnabar’s Pokémon Center. Ask the researcher in the ruins of Pokémon Mansion 1F about a journal. Take the chart to the Vermilion Harbor gate and explore Faraway Island. |
 | Celebi | Eight Johto badges and an Indigo victory | Visit Kurt in Azalea Town. Bring the GS Ball to the Ilex Forest shrine. |
 | Jirachi | Defeat Wallace | Ask the scientist in the northwest corner of Mossdeep Space Center 1F about the comet. Make a wish at the white rock outside. |
-| Deoxys | Defeat Wallace | Find the sailor on the left side of Lilycove Harbor and sail to Birth Island. |
+| Deoxys | Defeat Wallace | Find the sailor on the left side of Lilycove Harbor and sail to Birth Island. The warning shows the encounter level for your current difficulty. |
 | Manaphy and Phione | Defeat Cynthia | Leave one party slot free for the courier at Canalave Harbor. Hatch the blue Egg, then leave Manaphy with Ditto at Day Care. Hatch their Egg to register Phione. The PC protects your sole Manaphy until you register Phione as caught. Only another Manaphy counts as a spare. A Phione Egg alone does not count. |
 | Darkrai | Defeat Cynthia and cure Eldritch’s son with the Lunar Wing | Rest in the bed at Canalave Harbor Inn. Follow the dream to Newmoon Island. |
 | Shaymin | Defeat Cynthia | Examine the white rock at the north end of Route 224. Give thanks and follow the flowers to Flower Paradise. |
@@ -268,7 +264,7 @@ Check the game code, US Rev 0, byte count and SHA-1 in the slot. Extract archive
 
 ### Why does the patch fail?
 
-Check that the patcher and HZMP1 both say beta-3.0.0. Use the paired files from the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
+Check that the patcher and HZMP1 both say beta-3.1.0. Use the paired files from the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.1.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
 
 ### Why is Continue missing?
 

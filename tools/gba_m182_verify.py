@@ -196,15 +196,18 @@ def exhaustive(maps, ids, size, out):
     script = r"""
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const {counts, size, expected, calls, dimensions} = JSON.parse(readFileSync(0, "utf8"));
+const {counts, size, expected, calls, dimensions, songs} = JSON.parse(readFileSync(0, "utf8"));
 const js = readFileSync("docs/patcher-app.js", "utf8");
 const html = readFileSync("patcher/horizon-patcher.html", "utf8");
 const offline = html.match(/<script id="horizon-codecs">([\s\S]*?)<\/script>/)[1];
-for (const validate of [
-    Function(js.replace(/^export \{.*?\};/gm, "").replace(/^export /gm, "") + "\nreturn validContinue;")(),
-    Function(offline.replace("return {validateSelection,", "return {validContinue, validateSelection,")
-             + "\nreturn HorizonCodecs.validContinue;")()
+for (const [validate, validMusic] of [
+    Function(js.replace(/^export \{.*?\};/gm, "").replace(/^export /gm, "") + "\nreturn [validContinue, validSavedMusic];")(),
+    Function(offline.replace("return {validateSelection,", "return {validContinue, validSavedMusic, validateSelection,")
+             + "\nreturn [HorizonCodecs.validContinue, HorizonCodecs.validSavedMusic];")()
 ]) {
+    const kept = [];
+    for (let i = 0; i <= 0xffff; i++) if (validMusic(i)) kept.push(i);
+    assert.deepEqual(kept, [0, ...songs]);
     const block = new Uint8Array(0x238), data = new DataView(block.buffer);
     let checked = 0;
     const accepted = [];
@@ -234,8 +237,9 @@ for (const validate of [
 }
 """
     subprocess.run(["node", "--input-type=module", "--eval", script], cwd=ROOT, check=True, text=True,
-                   input=json.dumps(dict(counts=counts, size=size, expected=expected, calls=calls, dimensions=dimensions)))
-    print("PASS exhaustive linked ARM and both JS validators,", calls, "pairs each,", len(expected),
+                   input=json.dumps(dict(counts=counts, size=size, expected=expected, calls=calls,
+                                         dimensions=dimensions, songs=songs)))
+    print("PASS exhaustive linked ARM and both JS validators, 65536 music IDs and", calls, "pairs each,", len(expected),
           "accepted with all four corners and six out-of-bounds positions checked")
 
 
@@ -299,18 +303,14 @@ def check_tables(maps, ids, receipt, write):
     alternate = {layout: list(read(maps.rom, "<II", layouts[layout-1]))
                  for group in tables for row in group if row for layout in row[4:]
                  if list(read(maps.rom, "<II", layouts[layout-1])) != row[2:4]}
-    # beta-3.0.0 shares the live layouts and the first 641 song entries.
-    # Check its pinned ranges independently of the stricter pairing rule.
-    beta_layouts = {i for i, pointer in enumerate(layouts, 1) if pointer}
-    beta_music = {i for i in (*range(350, 559), *range(610, 641))
-                  if read(maps.rom, "<H", ids["gSongTable"] + i*8 + 4)[0] == 0}
-    require(len(beta_layouts) == 1232, "Published layout roster changed")
+    require(sum(bool(pointer) for pointer in layouts) == 1232, "Linked layout roster changed")
+    music = {i for i in (*range(350, 559), *range(610, 778))
+             if read(maps.rom, "<H", ids["gSongTable"] + i*8 + 4)[0] == 0}
     for path in (ROOT / "docs/patcher-app.js", ROOT / "patcher/horizon-patcher.html"):
         source = path.read_text()
-        for key, expected in (("betaLayouts", beta_layouts), ("betaBgm", beta_music)):
-            literal, = re.findall(rf"const {key} = (\[.*?\]);", source, re.DOTALL)
-            present = {i for low, high in json.loads(literal) for i in range(low, high+1)}
-            require(present == expected, f"Unexpected published {key} in {path}")
+        literal, = re.findall(r"const savedBgm = (\[.*?\]);", source)
+        present = {i for low, high in json.loads(literal) for i in range(low, high+1)}
+        require(present == music, f"Unexpected saved music roster in {path}")
         indent = "  " if path.suffix == ".html" else ""
         groups = [json.dumps(group, separators=(",", ":")) for group in tables]
         literal = "const continueMaps = [\n" + ",\n".join(indent + "  " + g for g in groups) + "\n" + indent + "];"
@@ -567,14 +567,12 @@ import {runInThisContext} from "node:vm";
 import * as hosted from "./docs/patcher-app.js";
 const html = readFileSync("patcher/horizon-patcher.html", "utf8");
 const offline = runInThisContext(html.match(/<script id="horizon-codecs">([\s\S]*?)<\/script>/)[1] + "\nHorizonCodecs");
-for (const [label, hex, status, counter, beta] of JSON.parse(readFileSync(0, "utf8"))) {
+for (const [label, hex, status, counter, repair] of JSON.parse(readFileSync(0, "utf8"))) {
     for (const api of [hosted, offline]) {
         const result = api.inspectSave(Buffer.from(hex, "hex"));
         assert.equal(result.status, status, label);
         if (status !== "invalid") assert.equal(result.counter, counter, label);
-        if (beta !== undefined) {
-            assert.deepEqual(result.conflict, beta === counter ? undefined : {beta, development: counter}, label);
-        }
+        assert.equal(result.musicRepair, repair, label);
     }
 }
 """
@@ -672,11 +670,11 @@ def published_beta(beta_rom, rom, ids, out, flash):
                     chosen.append(n)
                 start = ram.find(header, start+1)
         require(chosen == [beta] and battery.read_bytes()[:FLASH_BYTES] == image, ("beta selection", edit, chosen))
-        with cartridge(rom, ids, out, "development", WorldMapGame, image) as (g, _, dev_rom):
-            require(menu_status(g) == (1 if dev == 2 else 255, dev), ("development selection", edit))
-            require(dev_rom.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == image, "Development rewrote Flash")
-        cases.append((str(edit), image.hex(), "horizon", dev, beta))
-        print("PASS beta and development counters", edit, beta, dev)
+        with cartridge(rom, ids, out, "candidate", WorldMapGame, image) as (g, _, dev_rom):
+            require(menu_status(g) == (1 if dev == 2 else 255, dev), ("candidate selection", edit))
+            require(dev_rom.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == image, "Candidate rewrote Flash")
+        cases.append((str(edit), image.hex(), "horizon", dev))
+        print("PASS beta-3.0.0 and beta-3.1.0 counters", edit, beta, dev)
     check_inspectors(cases)
 
 
@@ -727,7 +725,7 @@ def hoenn_continue(rom, ids, maps, out, beta_rom=None):
             require(g.map_is(room) and g.tile() == point and g.read("gSaveCounter") == 2, room)
             require(private.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == image, "Music repair wrote Flash")
             print("PASS restored savedMusic", saved, "->", value, "playing", expected)
-            cases.append((f"savedMusic {saved}", image.hex(), "horizon", 2))
+            cases.append((f"savedMusic {saved}", image.hex(), "horizon", 2, *([saved] if saved != value else [])))
     check_inspectors(cases)
 
 

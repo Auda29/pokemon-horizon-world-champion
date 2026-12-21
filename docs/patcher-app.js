@@ -1,7 +1,7 @@
-// Release pins mirror config/multirom-inputs.json and config/release-beta-3.0.0.json.
+// Release pins mirror config/multirom-inputs.json and config/release-beta-3.1.0.json.
 export const PINS = {
-  "release_version": "beta-3.0.0",
-  "target_rom_sha256": "ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a",
+  "release_version": "beta-3.1.0",
+  "target_rom_sha256": "2e8c965a72841bf952c024942f3f85c884e196ae3f7bdd1e0f062311097942d1",
   "target_rom_size_bytes": 33554432,
   "sources": [
     {
@@ -48,12 +48,12 @@ export const PINS = {
     }
   ]
 };
-export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.0.0.gba";
+export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.1.0.gba";
 export const HOSTED_HZMP_PATCH = {
-  "url": "./patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp",
-  "filename": "pokemon-horizon-world-champion-beta-3.0.0.hzmp",
-  "size_bytes": 9438252,
-  "sha256": "30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9",
+  "url": "./patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp",
+  "filename": "pokemon-horizon-world-champion-beta-3.1.0.hzmp",
+  "size_bytes": 9775330,
+  "sha256": "13b51f94538730ff37327e6e66db32804b22cee2773fa357c03e7a91598cf171",
 };
 
 // HZMP1 and BPS1 decoding follows the release's standalone patcher.
@@ -275,7 +275,7 @@ function verifyOfficialHzmp(manifest, pins, filename) {
       .every(field => manifest.sources[slot][field] === pin[field]), "Bundle input pin mismatch for " + pin.title + ".");
   }
   require(manifest.target.filename === filename && manifest.target.sha256 === pins.target_rom_sha256 &&
-    manifest.target.size_bytes === pins.target_rom_size_bytes, "The bundle target differs from the beta-3.0.0 release pins.", "target");
+    manifest.target.size_bytes === pins.target_rom_size_bytes, "The bundle target differs from the beta-3.1.0 release pins.", "target");
 }
 
 // Both passes use the same decoder. Validate every operand before opening
@@ -505,7 +505,7 @@ async function applyCustom(mode, sources, patch, pins, filename) {
   await validateRetailRom(source, pins.sources[0]);
   const output = applyBps(source, patch);
   require(output.length === pins.target_rom_size_bytes &&
-    await digest("SHA-256", output) === pins.target_rom_sha256, "Patched ROM does not match the beta-3.0.0 SHA-256.", "target");
+    await digest("SHA-256", output) === pins.target_rom_sha256, "Patched ROM does not match the beta-3.1.0 SHA-256.", "target");
   return output;
 }
 
@@ -893,15 +893,13 @@ const hoennGroups = continueMaps.slice(0, 34).map(group => group.length);
 const offMapWarpEvents = [[0,1,9],[9,9,2],[9,9,3],[26,19,0],[26,19,1],[26,20,0],[26,20,1]];
 const alternateSizes = {"827":[20,20],"828":[20,20]};
 
-// The published beta has the same live maps, but accepts any live layout
-// on any map and does not check the position or secondary warps.
-const betaLayouts = [[1,450],[452,454],[457,462],[465,465],[467,467],[473,473],[481,489],[491,523],
-  [527,527],[531,545],[554,563],[571,572],[574,578],[581,590],[592,599],[602,604],[609,613],[621,623],
-  [625,631],[665,665],[668,668],[675,678],[680,681],[710,710],[786,1435]];
+// HorizonM5_ValidateSavedMusic repairs unsupported overrides after slot selection.
+// Zero selects the map cue, 0x7fff selects Route 118 and 0xffff requests silence.
+const savedBgm = [[350,366],[373,375],[377,377],[379,386],[392,458],[461,465],[467,487],[489,528],[533,549],[551,558],[610,777]];
 
-// Shared BGM entries plus the 31 regional cues in the published cartridge.
-// MUS_ROUTE118 is a field selector. Only development resolves it when restored.
-const betaBgm = [[350,366],[373,375],[377,377],[379,386],[392,458],[461,465],[467,487],[489,528],[533,549],[551,558],[610,640]];
+function validSavedMusic(music) {
+  return music === 0 || music === 0x7fff || music === 0xffff || inRanges(music, savedBgm);
+}
 
 function validContinue(block) {
   const data = view(block);
@@ -989,16 +987,13 @@ function inspectSave(flash) {
   const newest = predicate => slots.filter(predicate).reduce((a, b) => !a || newer(b, a) ? b : a, null);
   const eligible = save => save.status === "horizon" || save.status === "unsupported";
   const selected = newest(eligible);
-  const beta = newest(save => eligible(save) || save.betaEligible);
   const warning = newest(save => save.nativeInvalid);
-  if (!beta && !selected) return newest(save => save.status === "emerald") ?? warning ?? {status: "invalid"};
-  const result = {...(selected ?? beta)};
-  if (selected?.status === "horizon" && warning && newer(warning, selected)) result.recovered = warning;
-  if (selected !== beta) result.conflict = {beta: beta?.counter ?? null, development: selected?.counter ?? null};
-  else if (result.status === "horizon") {
-    const music = result.savedMusic;
-    if (music !== 0 && music !== 0xffff && !inRanges(music, betaBgm)) result.musicWarning = music;
-  }
+  if (!selected) return newest(save => save.status === "emerald") ?? warning ?? {status: "invalid"};
+  if (selected.status !== "horizon") return selected;
+  const result = {...selected};
+  if (warning && newer(warning, selected)) result.recovered = warning;
+  const music = selected.savedMusic;
+  if (!validSavedMusic(music)) result.musicRepair = music;
   return result;
 }
 
@@ -1037,8 +1032,7 @@ function inspectSlot({counter, block, candidates}) {
   }
   const group = block[4], number = block[5], layout = view(block).getUint16(0x32, true);
   if (!validContinue(block)) {
-    const betaEligible = Boolean(continueMaps[group]?.[number]) && inRanges(layout, betaLayouts) && block[0x234] <= 6;
-    return {...invalid, nativeInvalid: true, betaEligible, counter, group, number, layout, party: block[0x234]};
+    return {...invalid, nativeInvalid: true, counter, group, number, layout, party: block[0x234]};
   }
   const extended = Boolean(record[406] || record.subarray(479, 483).some(Boolean));
   const flags = 16 + 2 * 96 + 4; // Hoenn story flags 200 and 208..215.
@@ -1048,24 +1042,6 @@ function inspectSlot({counter, block, candidates}) {
 }
 
 function saveReport(save, de = false) {
-  if (save.conflict) {
-    const {beta, development} = save.conflict;
-    const choice = value => value === null ? (de ? "keinen gültigen Speicherstand" : "no eligible save") :
-      (de ? "Speicherzähler " : "save counter ") + value;
-    const choices = de ?
-      `beta-3.0.0 wählt ${choice(beta)}. Die Entwicklungsversion wählt ${choice(development)}.` :
-      `beta-3.0.0 selects ${choice(beta)}. The development build selects ${choice(development)}.`;
-    const caution = de ?
-      "Umbenennen kann die Wiederherstellung in beta-3.0.0 nicht erzwingen. Sichere das Original. Der Download bleibt unverändert." :
-      "Renaming cannot force recovery on beta-3.0.0. Back up the original. The download keeps every byte unchanged.";
-    return [choices, caution, saveReport({...save, conflict: null, unconfirmed: true}, de)].join("\n");
-  }
-  if (save.musicWarning) {
-    const warning = de ?
-      `Die Musik-ID ${save.musicWarning} ist in beta-3.0.0 keine unterstützte Hintergrundmusik. Continue ist nicht bestätigt. Der Download bleibt unverändert.` :
-      `Saved music ID ${save.musicWarning} is unsupported as background music in beta-3.0.0. Continue is unverified. The download keeps every byte unchanged.`;
-    return warning + "\n" + saveReport({...save, musicWarning: null, unconfirmed: true}, de);
-  }
   if (save.size !== undefined) {
     const size = save.size.toLocaleString(de ? "de-DE" : "en-US");
     return de ? `${size} Byte. Erwartet werden 131.072 oder 131.088 Byte. Exportiere den im Spiel gespeicherten Spielstand (.sav/.srm) aus mGBA, Delta oder RetroArch. Emulator-Savestates sind ungeeignet.` :
@@ -1076,7 +1052,8 @@ function saveReport(save, de = false) {
     return saveReport(save.recovered, de) + "\n" + prefix + "\n" + saveReport({...save, recovered: null}, de);
   }
   if (save.nativeInvalid) {
-    const details = `${save.group}:${save.number} · Layout ${save.layout} · Team ${save.party}`;
+    const details = (de ? "Speicherzähler " : "Save counter ") +
+      `${save.counter} · ${save.group}:${save.number} · Layout ${save.layout} · Team ${save.party}`;
     return (de ? "HZSV v3 intakt. Continue nicht bestätigt. Ungültige Karte, Layout-ID, Spielerposition, Zielposition oder Teamgröße. " :
       "HZSV v3 integrity passed. Continue unverified. Invalid map, layout ID, player position, warp destination or party size. ") + details;
   }
@@ -1100,7 +1077,10 @@ function saveReport(save, de = false) {
     (de ? "Weltmeisterschaft · " : "World Championship · ") + progress + (de ? " · Titel " : " · Titles ") + save.titles,
     de ? "Karte, Layout, Positionsgrenzen, Warp-Ziele und Teamgröße geprüft." :
       "Checked map, layout, position bounds, warp destinations and party size.",
-    ...(save.unconfirmed ? [] : [de ? "Kompatibel mit beta-3.0.0 über Continue" : "Compatible with beta-3.0.0 via Continue"]),
+    ...(save.musicRepair ? [de ?
+      `Continue ersetzt die Musik-ID ${save.musicRepair} im Arbeitsspeicher durch die Kartenmusik. Die Kopie bleibt unverändert.` :
+      `Continue replaces saved music ID ${save.musicRepair} with the map theme in memory. The copy stays unchanged.`] : []),
+    de ? "Kompatibel mit beta-3.1.0 über Continue" : "Compatible with beta-3.1.0 via Continue",
     ...(save.extended ? [de ? "Enthält Beta-Daten. Bewahre die Sicherung für ältere Versionen auf." :
       "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
 }
@@ -1137,8 +1117,8 @@ function bindInspector(root, filename, isGerman) {
       if (index !== selection) return;
       const save = bytes ? inspectSave(bytes) : {status: "invalid", size: file.size};
       lastSave = save;
-      report.dataset.state = save.status === "horizon" && !save.conflict && !save.musicWarning ? "ok" : "error";
-      if (save.status === "horizon" || save.conflict) {
+      report.dataset.state = save.status === "horizon" ? "ok" : "error";
+      if (save.status === "horizon") {
         link.href = URL.createObjectURL(new Blob([bytes], {type: "application/octet-stream"}));
         link.download = filename.replace(/\.gba$/, ".sav");
         link.hidden = false;
@@ -1175,14 +1155,14 @@ const messages = {
     romRevision: pin => `Falsche Revision. Erwartet: Rev. ${pin.revision}.`,
     romSha1: "SHA-1 stimmt nicht mit dem Originalmodul überein.",
     readError: "Die Datei konnte nicht gelesen werden.",
-    hostedPatchError: "Der offizielle beta-3.0.0-Patch konnte nicht geladen oder verifiziert werden. Lade die Seite neu und versuche es erneut.",
-    patchError: "Die ROM konnte nicht erstellt werden. Prüfe, ob dein Patch zu beta-3.0.0 gehört und unbeschädigt ist.",
+    hostedPatchError: "Der offizielle beta-3.1.0-Patch konnte nicht geladen oder verifiziert werden. Lade die Seite neu und versuche es erneut.",
+    patchError: "Die ROM konnte nicht erstellt werden. Prüfe, ob dein Patch zu beta-3.1.0 gehört und unbeschädigt ist.",
     target: "Das Ergebnis stimmt nicht mit der Prüfsumme der veröffentlichten ROM überein.",
     decompression: "Aktualisiere deinen Browser, um komprimierte HZMP-Pakete zu öffnen.",
     count: (verified, total) => `${verified} von ${total} bestätigt`,
     needFiles: "Wähle alle vier benötigten Original-ROMs (US, Rev. 0).",
     ready: "Alle 4 Original-ROMs bestätigt — bereit zum Erstellen.",
-    loadHostedPatch: "Offizieller beta-3.0.0-Multi-ROM-Patch wird geladen und geprüft …",
+    loadHostedPatch: "Offizieller beta-3.1.0-Multi-ROM-Patch wird geladen und geprüft …",
     readFiles: "ROMs werden gelesen …",
     assemble: "ROM wird erstellt und per SHA-256 geprüft …",
     done: "SHA-256 bestätigt. Deine ROM ist bereit.",
@@ -1206,14 +1186,14 @@ const messages = {
     romRevision: pin => `Wrong revision. Expected Rev ${pin.revision}.`,
     romSha1: "SHA-1 does not match the original cartridge.",
     readError: "The file could not be read.",
-    hostedPatchError: "Could not load or verify the official beta-3.0.0 patch. Reload the page and try again.",
-    patchError: "The ROM could not be built. Check that the patch is for beta-3.0.0 and is intact.",
+    hostedPatchError: "Could not load or verify the official beta-3.1.0 patch. Reload the page and try again.",
+    patchError: "The ROM could not be built. Check that the patch is for beta-3.1.0 and is intact.",
     target: "The output does not match the published ROM checksum.",
     decompression: "Update your browser to open compressed HZMP bundles.",
     count: (verified, total) => `${verified} of ${total} verified`,
     needFiles: "Choose all four required original ROMs (US, Rev 0).",
     ready: "All 4 original ROMs verified — ready to build.",
-    loadHostedPatch: "Loading and verifying official beta-3.0.0 Multi-ROM patch…",
+    loadHostedPatch: "Loading and verifying official beta-3.1.0 Multi-ROM patch…",
     readFiles: "Reading ROMs…",
     assemble: "Building the ROM and verifying SHA-256…",
     done: "SHA-256 verified. Your ROM is ready.",

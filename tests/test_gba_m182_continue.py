@@ -35,11 +35,11 @@ class ContinueProbeTests(unittest.TestCase):
             self.assertEqual(tuple(map(tuple, json.loads(off_map))), self.probe.OFF_MAP_EVENTS)
             sizes, = re.findall(r"const alternateSizes = (\{.*?\});", src)
             self.assertEqual(json.loads(sizes), {"827": [20, 20], "828": [20, 20]})
-            ranges, = re.findall(r"const betaLayouts = (\[.*?\]);", src, re.DOTALL)
-            layouts = {layout for start, end in json.loads(ranges) for layout in range(start, end+1)}
-            self.assertEqual(len(layouts), 1232)
-            self.assertNotIn(451, layouts)
-            self.assertIn(1435, layouts)
+            ranges, = re.findall(r"const savedBgm = (\[.*?\]);", src)
+            cues = {song for start, end in json.loads(ranges) for song in range(start, end+1)}
+            self.assertEqual({i for i in cues if i >= 610}, set(range(610, 778)))
+            self.assertFalse(cues.intersection(range(559, 610)))
+            self.assertNotIn("betaLayouts", src)
             return json.loads(literal)
 
         maps = table("docs/patcher-app.js")

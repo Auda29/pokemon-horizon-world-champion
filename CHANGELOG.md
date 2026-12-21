@@ -1,5 +1,12 @@
 # Changelog
 
+## beta-3.1.0 (2026-12-21) · Public Beta candidate
+
+- **Music** · 168 authentic tracks cover all 634 Johto and Sinnoh maps. Listen for Sinnoh Gym Leaders, Giratina, the Distortion World, daytime themes in Sandgem and Pastoria, and music that changes during the occupation. The arrangements use existing GBA instruments with no new WAV files.
+- **Progression** · First-clear Gym levels rise more gradually at 20–24 badges. The Birth Island warning gives the exact Deoxys level for your difficulty. Career Options still offers Story, Normal, Hard and Expert. All 493 National and 211 Hoenn entries remain obtainable solo, with 27 protected PC families and 45 rebalanced special prices.
+- **Continue** · The game and both save inspectors check the map and layout together, player position, four warp destinations and party size. Continue restores the map theme in memory for invalid music IDs. Back up your in-game save before upgrading from beta-3.0.0 or earlier.
+- **Release** · The bilingual offline patcher includes the four-ROM bundle. Static IWRAM falls by 392 bytes. CI uses Node 24 actions and follows the original draft ID through release verification. [Candidate evidence](docs/gba-beta-3-1-0-release-evidence.md)
+
 ## beta-3.0.0 (2026-12-18) · Public Beta candidate
 
 - **M18.1–M18.2** · Updated onboarding, CI, patch verification and bounded downloads. Continue checks save locations and party sizes before restoring a career.

@@ -3,7 +3,7 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
-## Development build
+## beta-3.1.0 showcase
 
 These four frames from 20 December 2026 replace the v1.0.0 map and card
 and the beta-3.0.0 scenes at Flower Paradise and Newmoon Island. The M18.3

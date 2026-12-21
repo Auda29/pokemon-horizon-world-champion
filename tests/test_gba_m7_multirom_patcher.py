@@ -909,7 +909,7 @@ for (const [group, number, layout, x, y, valid] of [
     bytes.set(Buffer.from(fixtures.older, "hex"), 14*4096);
     const both = api.inspectSave(bytes);
     assert.equal(both.counter, valid ? 8 : 7);
-    assert.equal(Boolean(both.conflict), !valid);
+    assert.equal(Boolean(both.recovered), !valid);
 }
 for (const offset of [0, 4084, 4086, 4088, 4092]) {
     const damaged = Buffer.from(original);
@@ -965,8 +965,8 @@ for (const length of [131072, 131088]) {
         assert.equal(result.counter, valid ? 8 : 7, length + "/" + offset + "/" + mask);
         if (valid && (offset === 406 || (offset >= 479 && offset < 483))) {
             assert.equal(result.extended, true);
-            assert.match(api.saveReport(result), /Compatible with beta-3\.0\.0 via Continue\nContains beta data/);
-            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.0\.0 über Continue\nEnthält Beta-Daten/);
+            assert.match(api.saveReport(result), /Compatible with beta-3\.1\.0 via Continue\nContains beta data/);
+            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.1\.0 über Continue\nEnthält Beta-Daten/);
         }
         record[offset] = 0;
     }
@@ -1021,38 +1021,37 @@ for (const edit of [
     for (const fallback of [false, true]) {
         if (fallback) bytes.set(Buffer.from(fixtures.older, "hex"), 14*4096);
         const save = api.inspectSave(bytes);
-        assert.deepEqual(save.conflict, {beta:8, development:fallback ? 7 : null});
+        assert.equal(save.status, fallback ? "horizon" : "invalid");
+        assert.equal(save.counter, fallback ? 7 : 8);
+        assert.equal((save.recovered ?? save).nativeInvalid, true);
         for (const de of [true, false]) {
             const text = api.saveReport(save, de);
-            assert.doesNotMatch(text, /Compatible with beta|Kompatibel mit beta/);
-            assert.match(text, de ? /beta-3\.0\.0 wählt Speicherzähler 8/ : /beta-3\.0\.0 selects save counter 8/);
-            assert.match(text, de ? /Umbenennen kann.*nicht erzwingen/ : /Renaming cannot force recovery/);
-            if (fallback) assert.match(text, de ? /Entwicklungsversion wählt Speicherzähler 7/ :
-                /development build selects save counter 7/);
-            else assert.match(text, de ? /keinen gültigen Speicherstand/ : /no eligible save/);
+            assert.match(text, de ? /Continue nicht bestätigt/ : /Continue unverified/);
+            assert.equal(/Compatible with beta|Kompatibel mit beta/.test(text), fallback);
+            if (fallback) assert.match(text, de ? /Älterer gültiger Speicherstand/ : /Older valid save/);
         }
         input.files = [new Blob([bytes])];
         await change();
-        assert.equal(report.dataset.state, "error");
-        assert.equal(link.hidden, false);
-        assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
+        assert.equal(report.dataset.state, fallback ? "ok" : "error");
+        assert.equal(link.hidden, !fallback);
+        if (fallback) assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
     }
 }
 for (const music of [0, 1, 367, 403, 420, 558, 559, 609, 610, 640, 641, 777, 778, 0x7fff, 0xbeef, 0xffff]) {
     const bytes = editContinue(fixtures.newer, sector => sector.writeUInt16LE(music, 0x2c));
-    const safe = [0, 403, 420, 558, 610, 640, 0xffff].includes(music);
+    const safe = [0, 403, 420, 558, 610, 640, 641, 777, 0x7fff, 0xffff].includes(music);
     const save = api.inspectSave(bytes);
     assert.equal(save.status, "horizon");
     assert.equal(save.counter, 8);
-    assert.equal(save.musicWarning, safe ? undefined : music);
+    assert.equal(save.musicRepair, safe ? undefined : music);
     for (const de of [true, false]) {
         const text = api.saveReport(save, de);
-        assert.equal(/Compatible with beta|Kompatibel mit beta/.test(text), safe);
-        if (!safe) assert.ok(text.includes((de ? "Musik-ID " : "Saved music ID ") + music));
+        assert.match(text, /Compatible with beta|Kompatibel mit beta/);
+        if (!safe) assert.ok(text.includes((de ? "Musik-ID " : "saved music ID ") + music));
     }
     input.files = [new Blob([bytes])];
     await change();
-    assert.equal(report.dataset.state, safe ? "ok" : "error");
+    assert.equal(report.dataset.state, "ok");
     assert.equal(link.hidden, false);
     assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
 }
@@ -1069,7 +1068,7 @@ for (const bytes of [original, Buffer.concat([original, Buffer.alloc(16, 0xa5)])
         }
     }
     assert.equal(link.hidden, false);
-    assert.equal(link.download, "pokemon-horizon-world-champion-beta-3.0.0.sav");
+    assert.equal(link.download, "pokemon-horizon-world-champion-beta-3.1.0.sav");
     assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
     input.files = [{size: 923456, name: "emulator.state", arrayBuffer: () => assert.fail("read state")}];
     await change();
@@ -1169,8 +1168,8 @@ for (const [index, raw] of fixtures.entries()) {
     assert.equal(save.total, bank + 1);
     assert.equal(save.qualifications, 1 << (bank % 3));
     assert.deepEqual(api.inspectSave(Buffer.concat([bytes, Buffer.alloc(16, 0x77)])), save);
-    assert.match(api.saveReport(save), /Compatible with beta-3.0.0 via Continue/);
-    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.0.0 über Continue/);
+    assert.match(api.saveReport(save), /Compatible with beta-3.1.0 via Continue/);
+    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.1.0 über Continue/);
 }
 """, [p.read_bytes().hex() for p in paths])
 
@@ -1328,16 +1327,16 @@ async function verifyFixtures() {
     }
     for (const data of ["junk", Buffer.alloc(52), Buffer.from(fixtures.badStream, "hex")]) {
         await checkFailure(radios[0], data,
-            "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.0.0.",
-            "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.0.0.");
+            "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.1.0.",
+            "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.1.0.");
     }
     await checkFailure(radios[1], "junk",
-        "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.0.0.",
-        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.0.0.");
+        "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.1.0.",
+        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.1.0.");
     pins.target_rom_sha256 = "0".repeat(64);
     await checkFailure(radios[1], Buffer.from(fixtures.bps, "hex"),
-        "The patch target does not match beta-3.0.0. Select the patch for this release.",
-        "Das Patch-Ziel stimmt nicht mit beta-3.0.0 überein. Wähle den Patch für diese Version.");
+        "The patch target does not match beta-3.1.0. Select the patch for this release.",
+        "Das Patch-Ziel stimmt nicht mit beta-3.1.0 überein. Wähle den Patch für diese Version.");
 """, {
             "size": len(TARGET),
             "sha256": hashlib.sha256(TARGET).hexdigest(),
@@ -1529,7 +1528,7 @@ const { applyHzmp, applyBps, applyCustom } = HorizonCodecs;
     await assert.rejects(applyCustom("hzmp", inputs, bytes(fixtures.retail_branch), testPins, "fixture.gba"),
         /target differs/);
     await assert.rejects(applyCustom("bps", [inputs[0]], bytes(fixtures.bps), testPins, "fixture.gba"),
-        /does not match the beta-3.0.0 SHA-256/);
+        /does not match the beta-3.1.0 SHA-256/);
 })().catch(error => {
     console.error(error);
     process.exitCode = 1;

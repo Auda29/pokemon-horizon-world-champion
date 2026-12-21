@@ -1,6 +1,6 @@
 # Progression and Battle Rules, Version 1
 
-The beta-3.0.0 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
+The beta-3.1.0 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
 The [trainer data](../content/rules/trainers.json) records the current values under
 `m5`. The top-level interpolation anchors and two-level step belong to the frozen
 M2a–M4 profiles.
@@ -30,14 +30,14 @@ Use the normal in-game Save command to keep it. The base curve above and
 the examples below describe **Normal**, including saves from alpha-2.2.0
 and earlier.
 
-| Mode | Effective T | New Gym cap in beta-3.0.0 at 0–23 / 24+ badges | Rematch cap | Champion cap | Red cap | World Stadium |
+| Mode | Effective T | First-clear Gym cap at 0–19 / 23+ badges | Rematch cap | Champion cap | Red cap | World Stadium |
 | --- | --- | --- | --- | --- | --- | --- |
 | Story | base − 3 | 60 / 72 | 76 | 85 | 80 | 77–87 |
 | Normal | base | 60 / 72 | 76 | 85 | 80 | 80–90 |
 | Hard | base + 4 | 64 / 76 | 80 | 89 | 84 | 84–94 |
 | Expert | base + 8 | 68 / 80 | 84 | 93 | 88 | 88–98 |
 
-In the **development build**, count badges already held before previewing the next Gym. At 20–24 badges, the first-clear cap rises by three levels per badge until it reaches the upper limit at 23. The next ace can be below that limit. With two seals on Normal, for example, the ace rises from Lv. 60 at 19 badges to Lv. 68 at 24.
+Count badges already held before previewing the next Gym. At 20–24 badges, the first-clear cap rises by three levels per badge until it reaches the upper limit at 23. The next ace can be below that limit. With two seals on Normal, for example, the ace rises from Lv. 60 at 19 badges to Lv. 68 at 24.
 
 | Badges held | 19 | 20 | 21 | 22 | 23 | 24 |
 | --- | --- | --- | --- | --- | --- | --- |

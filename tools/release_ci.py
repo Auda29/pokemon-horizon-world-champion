@@ -27,7 +27,7 @@ else:
 
 ROOT = gba_release.ROOT
 # Update only when the hand-written release notes below have been reviewed.
-RELEASE_NOTES_TAG = "beta-3.0.0"
+RELEASE_NOTES_TAG = "beta-3.1.0"
 PATCHER = "patcher/horizon-patcher.html"
 HOSTED_PATCH = gba_release.HOSTED_PATCH
 RELEASE_MANIFEST = gba_release.MANIFEST_PATH.relative_to(ROOT).as_posix()
@@ -53,6 +53,7 @@ ARCHIVE_FILES = (
     "config/release-alpha-2.0.0.json",
     "config/release-alpha-2.1.0.json",
     "config/release-alpha-2.2.0.json",
+    "config/release-beta-3.0.0.json",
     RELEASE_MANIFEST,
     "content/rules/hoenn_trainers.json",
     "content/rules/trainers.json",
@@ -102,6 +103,7 @@ ARCHIVE_FILES = (
     "docs/gba-alpha-2-1-0-release-evidence.md",
     "docs/gba-alpha-2-2-0-release-evidence.md",
     "docs/gba-beta-3-0-0-release-evidence.md",
+    "docs/gba-beta-3-1-0-release-evidence.md",
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
     "docs/gba-m12-playtest-polish-evidence.md",
@@ -289,26 +291,32 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 
 1. **Prepare four US Rev 0 ROMs.** Unzip your own Emerald and FireRed (`.gba`) dumps plus full, untrimmed HeartGold and Platinum (`.nds`) dumps. All four stay on your device.
 2. **Build in your browser.** Select all four files in a desktop browser and download the verified 32 MiB `.gba`.
-   - In the [Web Patcher]({WEB_PATCHER_URL}) ([Deutsch]({site}/patcher-de.html)), choose **Build my GBA game**, then **Download verified .gba**. The updated standalone template on the development branch uses the same controls.
-   - In the published [{tag} offline download]({OFFLINE_PATCHER_URL}), choose **Assemble ROM**, then **Download {metadata['rom_filename']}**. The patch is included. The German setting translates diagnostics only.
+   - In the [Web Patcher]({WEB_PATCHER_URL}) ([Deutsch]({site}/patcher-de.html)), choose **Build my GBA game**, then **Download verified .gba**.
+   - In the [{tag} offline download]({OFFLINE_PATCHER_URL}), choose **Build my GBA game**, then **Download verified .gba**. The patch is included.
 3. **Play in your emulator.** Open `{metadata['rom_filename']}` in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
 
-**Already playing Horizon?** Save in-game, close the emulator and back up your `.sav` or `.srm`. For the latest safety checks, use the [Web Patcher’s save inspector]({WEB_PATCHER_URL}#saves) even if you patched offline. Import the unchanged copy, choose **Continue** and check your party and badges before saving again.
+**Already playing Horizon?** Save in-game, close the emulator and back up your `.sav` or `.srm`. Use the [Web Patcher’s save inspector]({WEB_PATCHER_URL}#saves) or the offline inspector. Import the unchanged copy, choose **Continue** and check your party and badges before saving again.
 
 [Report a bug]({REPOSITORY}/issues/new?template=bug_report.yml) · [Player guide]({site}/guide.html)
 
-## What’s new
+## What’s new in {tag}
+
+- **Regional music** · Hear 168 authentic Johto and Sinnoh tracks across all 634 regional maps. Johto has 63 tracks and Sinnoh has 105. Listen for the Sinnoh Gym Leader theme and Platinum’s daytime music in Sandgem and Pastoria. Occupied towns change music as the story progresses.
+- **The final stretch** · First-clear Gym levels rise more gradually at 20–24 badges. A late-game island encounter now shows the exact level for your difficulty.
+- **Continue** · The game and both save inspectors check the map and layout together, your position, four warp destinations and party size. An invalid music override reverts to the map theme in memory.
+- **Bilingual offline patcher** · Switch between English and German for controls, diagnostics and the save inspector. Both patchers read cartridge files one at a time.
+
+## Public Beta features
 
 - **Complete the Pokédex solo (M18.6)** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find all nine Mythicals at your own pace. The [quest tracker]({site}/guide.html#mythicals) keeps clues hidden until you open it.
-- **Regional music (M18.9)** · Hear 31 authentic Johto and Sinnoh signature tracks arranged for the native GBA soundfont. Listen as you step outside in New Bark Town, explore Jubilife and climb Mt. Coronet.
-- **Career Options (M18.3)** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Older saves through alpha-2.2.0 start on Normal with the follower on. Keep a backup before saving in the beta.
-- **Shopping and storage (M18.4)** · Evolution items and TMs have new prices. The PC protects 27 families from accidental release, including a special safeguard for one Mythical quest.
-- **The final stretch (M18.5)** · After 24 badges, first-clear Gym aces can reach Lv. 72 on Normal. Look for new battle backgrounds on the road to the title. A full Bag no longer holds up your victory.
-- **Save and patch checks (M18.1–M18.2)** · Continue validates maps and party sizes. Browser patchers read cartridge files one at a time.
+- **Career Options (M18.3)** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Saves through alpha-2.2.0 start on Normal with the follower on. Saves from beta-3.0.0 retain your choices.
+- **Shopping and storage (M18.4)** · The beta adjusts 45 prices for special items and TMs. The PC protects 27 families from accidental release, including a special safeguard for one Mythical quest.
+- **Championship (M18.5)** · A full Bag no longer holds up your victory.
+- **Patch and save checks (M18.1–M18.2)** · Both patchers verify the official bundle and the output ROM. Inspect your battery save without uploading it or selecting a ROM.
 
 ## Verification and audit
 
-ROM version `{tag}`. [Pinned release manifest]({source}/{RELEASE_MANIFEST}) · [Verification evidence]({source}/docs/gba-beta-3-0-0-release-evidence.md)
+ROM version `{tag}`. [Pinned release manifest]({source}/{RELEASE_MANIFEST}) · [Verification evidence]({source}/docs/gba-beta-3-1-0-release-evidence.md)
 
 M17.4 uses more HZMP1 `SourceCopy` references to your cartridges. The audit found
 zero matches of 16 bytes or longer inside individual `TargetInsert` literals
@@ -327,7 +335,7 @@ The Web Patcher fetches the patch for you. For offline use, download just the fi
 
 | File | Who needs it |
 | --- | --- |
-| [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) | Offline players. The published download includes the patch and uses **Assemble ROM**. |
+| [`horizon-patcher.html`]({OFFLINE_PATCHER_URL}) | Offline players. The bilingual download includes the patch. |
 | `{archive}.zip` | CLI users who prefer ZIP. Includes the tools, guides and separate patch. |
 | `{archive}.tar.gz` | Same kit for tar users. Pick one archive. |
 | `{metadata['patch_filename']}` | Users of the checkout patcher or CLI who need just the patch. |

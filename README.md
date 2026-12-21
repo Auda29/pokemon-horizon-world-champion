@@ -1,7 +1,7 @@
 # Pokémon Horizon: World Champion
 
 **Four regions. One team. 32 badges.** Start in Kanto or Johto and sail to Hoenn and Sinnoh with your first partner.<br>
-Chase the world title and catch all **493 Pokémon** in one save in this English-language [GBA Public Beta](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.0.0).
+Chase the world title and catch all **493 Pokémon** in one save in this English-language [GBA Public Beta](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.1.0).
 
 ## Play in 3 Steps
 
@@ -10,9 +10,8 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 2. **Patch on your device.** Select all four files in a desktop browser and download the verified 32 MiB `.gba`.
    - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
      ([Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)), choose **Build my GBA game**, then **Download verified .gba**.
-   - Offline, open [horizon-patcher.html for beta-3.0.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.0.0/horizon-patcher.html)
-     with the patch included. Choose **Assemble ROM**, then **Download pokemon-horizon-world-champion-beta-3.0.0.gba**.
-     The German setting translates diagnostics only.
+   - Offline, open [horizon-patcher.html for beta-3.1.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.1.0/horizon-patcher.html)
+     with the patch included. Choose **Build my GBA game**, then **Download verified .gba**.
 3. **Play in your emulator.** Open the `.gba` in **mGBA** (tested), **Delta** on iOS or
    **RetroArch** with the mGBA core. Choose **New Game** and save in-game.
    Returning to Horizon? [Back up and copy your save](#save-compatibility) before choosing **Continue**.
@@ -21,30 +20,26 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 
 ## Highlights
 
-| The title screen at dusk | Your route across four regions (development build) |
+| The title screen at dusk | Your route across four regions |
 | --- | --- |
 | ![The Horizon logo over a coastline at sunset](docs/images/screenshots/00-horizon-title.png) | ![The World Map with Kanto, Johto, Hoenn and Sinnoh](docs/images/screenshots/01-world-map.png) |
 
 - **Pick your next port.** After four badges, ask your home professor for the Travel Pass.
   Sail from Vermilion, Olivine, Slateport or Canalave with your party, Bag and PC boxes intact.
 - **Train at your pace.** Opponents scale with your career. Catch-up experience helps
-  new recruits, and 11 field actions leave move slots free. In beta-3.0.0, first-clear
-  Gym aces can reach Lv. 72 on Normal after 24 badges.
+  new recruits, and 11 field actions leave move slots free. Press SELECT in START → OPTION
+  to open Career Options and choose Story, Normal, Hard or Expert.
 - **Complete both Pokédexes solo.** Reach **493/493 Gen I–IV** and **211/211 Hoenn**
   with any starters and either Dojo choice. All nine Mythicals have solo quests.
   [Track your progress](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#mythicals) with clues hidden until you ask.
-- **Hear 31 regional tracks in beta-3.0.0.** Listen as you step outside
-  in New Bark Town, board the train in Goldenrod or explore Jubilife.
-  [Regional music](docs/player-guide.md#regional-music)
-- **Plan a team across generations.** Standard stones cost ₽3,000 and a Linking Cord
+- **Hear 168 authentic regional tracks.** Across all 634 maps in Johto and Sinnoh,
+  listen for 63 tracks in Johto and 105 in Sinnoh. Stay in Jubilife past dusk
+  for the night arrangement. [Regional music](docs/player-guide.md#regional-music)
+- **Plan a team across generations.** Among 45 rebalanced prices, standard stones cost ₽3,000 and a Linking Cord
   costs ₽6,000. The PC protects 27 families from accidental release.
   [Check the rules and prices](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#pokedex)
 
-### In development
-
-The development build brings **168 authentic regional tracks** to all **634 maps**
-in Johto and Sinnoh, with 63 tracks for Johto and 105 for Sinnoh. Stay in
-Jubilife past dusk to hear the night arrangement.
+### Gym levels in beta-3.1.0
 
 First-clear Gyms scale more gradually at **20–24 badges**. On Normal with two
 seals, the next Leader’s strongest Pokémon reaches Lv. 63, 65, 66, 67 and 68
@@ -53,7 +48,7 @@ as you earn each badge. [Level caps by difficulty](docs/progression-rules.md#dif
 ## In-game screenshots
 
 [Browse all 38 screenshots](https://auda29.github.io/pokemon-horizon-world-champion/#showcase) at 3× native resolution.
-The World Map, Trainer Card and two encounters show the development build.
+The beta-3.1.0 showcase updates the World Map, Trainer Card and two encounters.
 Story scenes, Legendary locations and the finale stay hidden until you expand the gallery.
 
 | Snow on Route 217 | Steelix follows you underground |
@@ -74,7 +69,7 @@ Toggle Exp. Share All after obtaining the item, or let your follower rest.
 | --- | --- |
 | ![Giratina and Cynthia at the summit](docs/images/screenshots/11-sinnoh-spear-pillar.png) | ![Lucario faces Giratina against the indigo rift](docs/images/screenshots/29-battle-distortion-world.png) |
 
-| Flower Paradise (development build) | Newmoon Island (development build) |
+| Flower Paradise | Newmoon Island |
 | --- | --- |
 | ![Shaymin on a round stone clearing among the flowers](docs/images/screenshots/36-flower-paradise-shaymin.png) | ![Darkrai at the lake](docs/images/screenshots/37-newmoon-island-darkrai.png) |
 
@@ -83,7 +78,7 @@ Leave Manaphy with Ditto at Day Care and hatch their Egg to register Phione.
 Until then the PC protects your only Manaphy, even if you have a Phione Egg.
 [All nine Mythical quests](docs/player-guide.md#mythical-quests)
 
-[The Expert Trainer Card](docs/images/screenshots/13-trainer-card-32-badges.png) (development build) shows all 32 badges and three seals.
+[The Expert Trainer Card](docs/images/screenshots/13-trainer-card-32-badges.png) shows all 32 badges and three seals.
 Defeat Red at Mt. Silver, Wallace in Hoenn and Cynthia in Sinnoh in any order
 to qualify for the Stadium. Red returns for the Grand Final.
 
@@ -103,13 +98,13 @@ If your Bag is full, collect both gifts from the Lobby registrar later.
 
 ## Save compatibility
 
-Upgrading from **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0 or alpha-2.2.0**?
+Upgrading from **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 or beta-3.0.0**?
 Use **START → SAVE**, close the emulator and keep a separate backup of your `.sav` or `.srm`.
-For the latest safety checks, use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
-even if you patched offline. It checks a 128 KiB FLASH1M battery save with or
+Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
+or the offline inspector. It checks a 128 KiB FLASH1M battery save with or
 without a 16-byte RTC footer locally on your device.
 
-Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.0.0.sav`.
+Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.1.0.sav`.
 Pair it with the matching ROM or import it into your emulator. Choose **Continue**
 and check your party and badges before saving again. Keep the original for rollback.
 [Emulator setup and save checklist](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#emulator) · [Save troubleshooting](docs/save-compatibility.md)
@@ -127,19 +122,17 @@ actual result and any error text. Remove private paths. **Never upload ROMs or p
 
 - The Python [Multi-ROM Patcher CLI](docs/multirom-patcher.md#command-line-patcher)
   verifies inputs, creates bundles from verified builds, inspects them and applies them.
-  The checkout and tools archives use a [separate HZMP1 bundle](docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp).
-  The development branch’s updated standalone template uses the Web Patcher’s
-  **Build my GBA game** and **GBA-Spiel erstellen** buttons.
+  The checkout and tools archives use a [separate HZMP1 bundle](docs/patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp).
 - Follow the [build and Docker guide](docs/build-and-release.md) to stage dependencies
-  and run `make release-repro` from the beta-3.0.0 tag for two byte-identical source builds.
+  and run `make release-repro` from the beta-3.1.0 tag for two byte-identical source builds.
 - Run `make check` for documentation, data and host-code checks.
   [Contributing](CONTRIBUTING.md) · [![Public Checks](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml/badge.svg)](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml)
 
-The [beta-3.0.0 release manifest](config/release-beta-3.0.0.json) records **22,392,128 bytes**
+The [beta-3.1.0 release manifest](config/release-beta-3.1.0.json) records **23,080,812 bytes**
 of linked space. The padded ROM’s SHA-256 is
-`ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a`.
+`2e8c965a72841bf952c024942f3f85c884e196ae3f7bdd1e0f062311097942d1`.
 
-The [four-ROM audit](docs/gba-beta-3-0-0-release-evidence.md#four-rom-hzmp1)
+The [four-ROM audit](docs/gba-beta-3-1-0-release-evidence.md#four-rom-hzmp1)
 found zero retail matches of 16 bytes or more within individual inserts.
 A full four-region human playthrough remains pending.
 
@@ -151,7 +144,7 @@ A full four-region human playthrough remains pending.
 Public history starts with the curated **alpha-2.2.0** snapshot. Earlier
 milestones are documented in the changelog and verification notes.
 
-- [beta-3.0.0 release verification](docs/gba-beta-3-0-0-release-evidence.md)
+- [beta-3.1.0 release verification](docs/gba-beta-3-1-0-release-evidence.md)
 - [M15 items and Itemfinder](docs/gba-m15-donor-items-evidence.md), [M14 trainers and residents](docs/gba-m14-donor-parity-evidence.md) and [M13 playtest polish evidence](docs/gba-m13-playtest-polish-evidence.md)
 - [Player guide](docs/player-guide.md) and [game design](docs/game-design.md)
 - [Exact progression rules](docs/progression-rules.md) and [regional entry points](docs/regional-entry-points.md)
@@ -165,7 +158,7 @@ milestones are documented in the changelog and verification notes.
 Pokémon Horizon: World Champion is an unofficial, non-commercial fan project.
 Pokémon and related names belong to their respective owners. Use legally
 obtained dumps of your own cartridges. Keep ROMs, local patches, saves and
-extracted game assets out of Git and public CI. The tracked beta-3.0.0 HZMP1 bundle
+extracted game assets out of Git and public CI. The tracked beta-3.1.0 HZMP1 bundle
 uses zlib to compress literal bytes (`TargetInsert`), donor references
 (`SourceCopy`) and output references (`TargetCopy`). There is no XOR step.
 The literals include compiled Horizon changes and adapted GBA maps and tilesets.

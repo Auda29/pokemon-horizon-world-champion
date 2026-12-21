@@ -38,7 +38,7 @@ PUBLIC_PAGES = tuple(name for pair in PAGE_PAIRS for name in pair)
 SITE = "https://auda29.github.io/pokemon-horizon-world-champion/"
 BUILD_LABELS = ("Build my GBA game", "GBA-Spiel erstellen")
 DOWNLOAD_LABELS = ("Download verified .gba", "Geprüfte .gba herunterladen")
-HOSTED_PATCH = "docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp"
+HOSTED_PATCH = "docs/patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp"
 SCREENSHOTS = (
     "00-horizon-title.png",
     "01-world-map.png",
@@ -97,15 +97,16 @@ REQUIRED_ARCHIVE_FILES = {
     "docs/gba-m9-world-expansion-evidence.md", "docs/gba-m9-7-consistency-evidence.md",
     "docs/gba-m10-playtest-evidence.md", "docs/gba-alpha-1-2-0-release-evidence.md",
     "docs/gba-alpha-1-3-0-release-evidence.md", "docs/gba-m12-playtest-polish-evidence.md",
-    "docs/gba-alpha-1-4-0-release-evidence.md", "docs/gba-beta-3-0-0-release-evidence.md",
+    "docs/gba-alpha-1-4-0-release-evidence.md", "docs/gba-beta-3-1-0-release-evidence.md",
     "docs/gba-m13-playtest-polish-evidence.md", "docs/gba-m14-donor-parity-evidence.md",
     "docs/gba-m15-donor-items-evidence.md", "docker/Dockerfile.release", "docs/build-and-release.md",
     "config/release-alpha-1.1.0.json", "config/release-alpha-1.2.0.json",
-    "config/release-alpha-1.3.0.json", "config/release-alpha-1.4.0.json", "config/release-beta-3.0.0.json",
+    "config/release-alpha-1.3.0.json", "config/release-alpha-1.4.0.json", "config/release-beta-3.1.0.json",
     "config/release-alpha-1.5.0.json", "docs/gba-alpha-1-5-0-release-evidence.md",
     "config/release-alpha-2.0.0.json", "docs/gba-alpha-2-0-0-release-evidence.md",
     "config/release-alpha-2.1.0.json", "docs/gba-alpha-2-1-0-release-evidence.md",
     "config/release-alpha-2.2.0.json", "docs/gba-alpha-2-2-0-release-evidence.md",
+    "config/release-beta-3.0.0.json", "docs/gba-beta-3-0-0-release-evidence.md",
     "docs/gba-m16-parity-evidence.md",
     "docs/multirom-patcher.md", "docs/player-guide.md", "docs/save-compatibility.md",
     "docs/gba-m8-6-cohesion-signoff-evidence.md", HOSTED_PATCH,
@@ -115,10 +116,7 @@ REQUIRED_ARCHIVE_FILES = {
     "tools/multirom_patcher.py",
 }
 FORBIDDEN_SUFFIXES = {".gba", ".elf", ".nds", ".bps", ".hzmp", ".sav", ".srm", ".xdelta"}
-TAG = "beta-3.0.0"
-# The published single-file download predates the bilingual checkout template.
-TAGGED_BUILD = "Assemble ROM"
-TAGGED_DOWNLOAD = f"Download pokemon-horizon-world-champion-{TAG}.gba"
+TAG = "beta-3.1.0"
 ARCHIVE_STEM = f"pokemon-horizon-world-champion-{TAG}-tools"
 OFFLINE_PATCHER_URL = (
     f"https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/{TAG}/horizon-patcher.html"
@@ -216,7 +214,7 @@ class SiteTests(unittest.TestCase):
     def test_internal_version_preserves_prerelease_channels(self):
         self.assertEqual(internal_version("v2.0.0"), "2.0.0")
         self.assertEqual(internal_version("alpha-2.2.0"), "alpha-2.2.0")
-        self.assertEqual(internal_version("beta-3.0.0"), "beta-3.0.0")
+        self.assertEqual(internal_version("beta-3.1.0"), "beta-3.1.0")
 
     def test_public_links_survive_history_cleanup(self):
         for path in (ROOT / "README.md", *DOCS.glob("*.md"), *DOCS.glob("*.html")):
@@ -377,14 +375,14 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(hero["src"], page.gallery)
                 self.assertNotIn(hero["src"], page.spoiler_gallery)
 
-    def test_development_music_and_gym_levels_are_distinct_from_beta(self):
+    def test_beta_music_and_gym_levels_in_both_languages(self):
         for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
             with self.subTest(page=name):
                 page = Page(DOCS / name)
                 public = " ".join(page.ungated)
-                self.assertRegex(public, r"[Bb]eta [^.]*\b31 (?:regional tracks|regionale Musikstücke)")
-                preview = "Entwicklungsversion" if page.lang == "de" else "development build"
-                music = next(line for line in page.ungated if preview in line and "168" in line)
+                self.assertIn(TAG, public)
+                self.assertNotRegex(public, r"development build|Entwicklungsversion|31 regional")
+                music = next(line for line in page.ungated if "168" in line and "634" in line)
                 self.assertRegex(music, r"634 (?:maps|Karten).*168 .*63 (?:for|für) Johto .*105 (?:for|für) Sinnoh")
                 self.assertIn("20–24", public)
                 if name in PAGE_PAIRS[1]:
@@ -392,22 +390,23 @@ class SiteTests(unittest.TestCase):
         for path in (ROOT / "README.md", DOCS / "player-guide.md"):
             with self.subTest(page=path.name):
                 public = " ".join(Page(path).ungated)
-                for term in ("beta-3.0.0", "168 authentic", "634 maps", "63 tracks", "105", "20–24 badges"):
+                for term in ("beta-3.1.0", "168 authentic", "634 maps", "63 tracks", "105", "20–24 badges"):
                     self.assertIn(term, public)
 
-    def test_refreshed_gallery_frames_have_development_provenance(self):
+    def test_refreshed_gallery_frames_in_beta_showcase(self):
         refreshed = {1, 13, 36, 37}
         notes = (DOCS / "images/screenshots/README.md").read_text(encoding="utf-8")
-        development, history = notes.split("## beta-3.0.0 showcase")
-        self.assertIn("## Development build", development)
-        self.assertIn("four frames from 20 December 2026", development)
+        showcase, history = notes.split("## beta-3.0.0 showcase")
+        self.assertIn(f"## {TAG} showcase", showcase)
+        self.assertIn("four frames from 20 December 2026", showcase)
         for i in refreshed:
-            self.assertIn(SCREENSHOTS[i], development)
+            self.assertIn(SCREENSHOTS[i], showcase)
             self.assertNotIn(SCREENSHOTS[i], history)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("World Map, Trainer Card and two encounters show the development build", readme)
+        self.assertIn(f"{TAG} showcase", readme)
+        self.assertNotIn("development build", readme)
         table = next(block for block in readme.split("\n\n") if SCREENSHOTS[37] in block)
-        self.assertIn("| Newmoon Island (development build) |", table.splitlines()[0])
+        self.assertIn("| Newmoon Island |", table.splitlines()[0])
         for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
             with self.subTest(page=name):
                 html = (DOCS / name).read_text(encoding="utf-8")
@@ -422,7 +421,7 @@ class SiteTests(unittest.TestCase):
                     for figure in captures:
                         caption = re.search(r"<figcaption>(.*?)</figcaption>", figure, re.S)
                         self.assertIsNotNone(caption, SCREENSHOTS[i])
-                        self.assertIn(f"</strong> {label}", caption[1], SCREENSHOTS[i])
+                        self.assertNotIn(label, caption[1], SCREENSHOTS[i])
         for name in PAGE_PAIRS[0]:
             page = Page(DOCS / name)
             descriptions = {Path(a["src"]).name: a["alt"] for tag, a in page.tags if tag == "img" and "src" in a}
@@ -503,6 +502,8 @@ class SiteTests(unittest.TestCase):
                 check_project_links(self, path.read_text(encoding="utf-8"))
 
     def test_share_metadata_icons_and_issue_links(self):
+        template = (ROOT / ".github/ISSUE_TEMPLATE/bug_report.yml").read_text(encoding="utf-8")
+        self.assertIn(f"placeholder: {TAG}", template)
         image = (DOCS / "images/social-preview.png").read_bytes()
         self.assertEqual(image[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
         self.assertEqual(struct.unpack_from(">II", image, 16), (1200, 630))
@@ -560,11 +561,11 @@ class SiteTests(unittest.TestCase):
                          if tag == "a" and attrs.get("href", "").endswith("/horizon-patcher.html")]
                 self.assertEqual(links, [OFFLINE_PATCHER_URL])
                 visible = " ".join(page.ungated)
-                self.assertIn(TAGGED_BUILD, visible)
-                self.assertIn("nur die Diagnosemeldungen" if page.lang == "de" else "diagnostics only", visible)
-                self.assertIn("neuesten Sicherheitsprüfungen" if page.lang == "de" else "latest safety checks", visible)
+                language = int(page.lang == "de")
+                self.assertIn(BUILD_LABELS[language], visible)
+                self.assertNotRegex(visible, r"Assemble ROM|nur die Diagnosemeldungen|diagnostics only|development branch|Entwicklungszweig")
                 if name in PAGE_PAIRS[1]:
-                    self.assertIn(TAGGED_DOWNLOAD, visible)
+                    self.assertIn(DOWNLOAD_LABELS[language], visible)
                 if name not in PAGE_PAIRS[1]:
                     self.assertIn(f'href="{Path(HOSTED_PATCH).relative_to("docs").as_posix()}" download',
                                   (DOCS / name).read_text(encoding="utf-8"))
@@ -575,13 +576,10 @@ class SiteTests(unittest.TestCase):
                 links = re.findall(r"\]\((https://[^)]+/horizon-patcher\.html)\)", source)
                 self.assertEqual(links, [OFFLINE_PATCHER_URL])
                 self.assertIn(SITE + "patcher.html#saves", source)
-                self.assertIn("latest safety checks", " ".join(source.split()))
+                self.assertNotRegex(source, r"Assemble ROM|diagnostics only|development branch")
                 if path.name != "save-compatibility.md":
-                    self.assertIn(f"**{BUILD_LABELS[0]}**", source)
-                    self.assertIn(f"**{TAGGED_BUILD}**", source)
-                    self.assertIn(f"**{TAGGED_DOWNLOAD}**", source)
-                    self.assertIn("diagnostics only", source)
-                    self.assertIn("development branch", source)
+                    for label in (BUILD_LABELS[0], DOWNLOAD_LABELS[0]):
+                        self.assertIn(f"**{label}**", source)
 
     def test_patcher_routes_and_local_only_processing(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8").split("## Highlights")[0]
@@ -680,7 +678,7 @@ class SiteTests(unittest.TestCase):
         filename = json.loads(re.search(r'^export const OUTPUT_FILENAME = (.*);$', app, re.M)[1])
         hosted_raw = re.search(r"^export const HOSTED_HZMP_PATCH = (\{.*?^\});$", app, re.M | re.S)[1]
         hosted = json.loads(re.sub(r",(\s*\})", r"\1", hosted_raw))
-        manifest = json.loads((ROOT / "config/release-beta-3.0.0.json").read_text(encoding="utf-8"))
+        manifest = json.loads((ROOT / "config/release-beta-3.1.0.json").read_text(encoding="utf-8"))
         self.assertEqual(pins, PINS)
         self.assertEqual(pins["release_version"], internal_version(manifest["version"]))
         self.assertEqual(pins["target_rom_sha256"], manifest["rom"]["sha256"])
@@ -722,7 +720,7 @@ class SiteTests(unittest.TestCase):
                                  "New Game", f"pokemon-horizon-world-champion-{TAG}.gba"):
                         self.assertIn(term.lower(), page.lower())
                 self.assertRegex(page, r"v1\.0\.0, v1\.1\.0, alpha-1\.1\.0, alpha-1\.2\.0, "
-                                       r"alpha-1\.3\.0, alpha-1\.4\.0, alpha-1\.5\.0, alpha-2\.0\.0, alpha-2\.1\.0 (?:or|oder) alpha-2\.2\.0")
+                                       r"alpha-1\.3\.0, alpha-1\.4\.0, alpha-1\.5\.0, alpha-2\.0\.0, alpha-2\.1\.0, alpha-2\.2\.0 (?:or|oder) beta-3\.0\.0")
                 self.assertNotRegex(page, r"alpha-2\.[012]\.0\.(?:gba|sav|hzmp)|/download/alpha-2\.[012]\.0/")
                 if name not in PATCHER_PAGES:
                     for term in ("M14", "767", "M15", "itemfinder", "211/211", "Exp. Share All",
@@ -1086,16 +1084,16 @@ class ReleaseKitTests(unittest.TestCase):
         )
 
     def test_prepare_pins_and_tag_validation(self):
-        manifest = json.loads((ROOT / "config/release-beta-3.0.0.json").read_text(encoding="utf-8"))
+        manifest = json.loads((ROOT / "config/release-beta-3.1.0.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["rom"]["sha256"],
-                         "ef50c55889c0e26194f0ae9315bd76702a105ad19140d2b09ca1d13a9b141e1a")
+                         "2e8c965a72841bf952c024942f3f85c884e196ae3f7bdd1e0f062311097942d1")
         data = json.loads(self.release("prepare", "--tag", TAG).stdout)
         self.assertEqual(data["release_tag"], TAG)
         self.assertEqual(data["rom_version"], manifest["version"].removeprefix("v"))
         self.assertEqual(data["rom_release_date"], manifest["release_date"])
         self.assertEqual(data["rom_sha256"], manifest["rom"]["sha256"])
         self.assertEqual(data["elf_sha256"], manifest["elf"]["sha256"])
-        for tag in ("v1.0.0-rc.1", "v01.0.1", "alpha-1.01.0", "alpha-1.1", "alpha-1.1.0-rc", "beta-03.0.0", "beta-3.0", "beta-3.0.0-rc"):
+        for tag in ("v1.0.0-rc.1", "v01.0.1", "alpha-1.01.0", "alpha-1.1", "alpha-1.1.0-rc", "beta-03.0.0", "beta-3.0", "beta-3.1.0-rc"):
             with self.subTest(tag=tag):
                 result = self.release("prepare", "--tag", tag, check=False)
                 self.assertNotEqual(result.returncode, 0)
@@ -1104,7 +1102,7 @@ class ReleaseKitTests(unittest.TestCase):
     def test_release_commands_refuse_stable_or_unrelated_tags_over_beta(self):
         with tempfile.TemporaryDirectory() as work:
             out = Path(work) / "kit"
-            for tag in ("v3.0.0", "beta-3.0.1", "alpha-2.2.0", "v2.0.0", "v1.0.0", "v2.4.0", "alpha-2.0.1", "alpha-2.0.0", "alpha-2.1.0", "v2.1.0"):
+            for tag in ("v3.1.0", "beta-3.0.0", "v3.0.0", "beta-3.0.1", "alpha-2.2.0", "v2.0.0", "v1.0.0", "v2.4.0", "alpha-2.0.1", "alpha-2.0.0", "alpha-2.1.0", "v2.1.0"):
                 for command in ("prepare", "package"):
                     with self.subTest(tag=tag, command=command):
                         args = ("--out-dir", str(out)) if command == "package" else ()
@@ -1197,7 +1195,7 @@ class ReleaseKitTests(unittest.TestCase):
                 self.release("package", "--tag", TAG, "--out-dir", str(out))
             expected = {
                 f"{ARCHIVE_STEM}.tar.gz", f"{ARCHIVE_STEM}.zip", "horizon-patcher.html",
-                "release-beta-3.0.0.json", "multirom-inputs.json", "SHA256SUMS.txt", "RELEASE_NOTES.md",
+                "release-beta-3.1.0.json", "multirom-inputs.json", "SHA256SUMS.txt", "RELEASE_NOTES.md",
                 Path(HOSTED_PATCH).name,
             }
             self.assertEqual({path.name for path in first.iterdir()}, expected)
@@ -1212,13 +1210,13 @@ class ReleaseKitTests(unittest.TestCase):
                 for name in sorted(expected - {"SHA256SUMS.txt"})
             ])
             notes = (first / "RELEASE_NOTES.md").read_text(encoding="utf-8")
-            self.assertIn("31 authentic Johto and Sinnoh signature tracks", notes)
+            self.assertIn("168 authentic Johto and Sinnoh tracks", notes)
             standalone = (first / "horizon-patcher.html").read_bytes()
             embedded = re.search(rb'<script id="horizon-bundle" [^>]+>([^<]+)</script>', standalone)[1]
             self.assertEqual(base64.b64decode(embedded, validate=True), (ROOT / HOSTED_PATCH).read_bytes())
             self.assertEqual(standalone.replace(embedded, b""), (ROOT / release_ci.PATCHER).read_bytes())
             for member in ("config/multirom-inputs.json",
-                           "config/release-beta-3.0.0.json", HOSTED_PATCH):
+                           "config/release-beta-3.1.0.json", HOSTED_PATCH):
                 self.assertEqual((first / Path(member).name).read_bytes(), (ROOT / member).read_bytes())
 
             extracted = Path(work) / "extracted"
@@ -1270,8 +1268,8 @@ class ReleaseKitTests(unittest.TestCase):
             check_project_links(self, notes)
             self.assertIn(OFFLINE_PATCHER_URL, notes)
             self.assertIn(SITE + "patcher.html", notes)
-            for term in (f"**{TAGGED_BUILD}**", f"**{TAGGED_DOWNLOAD}**", "diagnostics only",
-                         "development branch", "latest safety checks", SITE + "patcher.html#saves"):
+            self.assertNotRegex(notes, r"Assemble ROM|diagnostics only|development branch")
+            for term in (f"**{DOWNLOAD_LABELS[0]}**", "20–24 badges", "634 regional maps", SITE + "patcher.html#saves"):
                 self.assertIn(term, notes)
             for path in ("docs/multirom-patcher.md", "docs/build-and-release.md",
                          "docs/player-guide.md", "docs/save-compatibility.md", "CREDITS.md"):

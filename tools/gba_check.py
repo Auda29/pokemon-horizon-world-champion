@@ -66,6 +66,14 @@ def check_markdown_files(root: Path, md_files: list[Path]) -> tuple[int, int]:
 
     for md in md_files:
         text = md.read_text(encoding="utf-8")
+        # This immutable report links to its own tag's bundle. Only the current
+        # bundle ships. Verify the historical citation against the archived pin.
+        if md == root / "docs/gba-beta-3-0-0-release-evidence.md":
+            patch = json.loads((root / "config/release-beta-3.0.0.json").read_text())["patch"]
+            citation = f"[official patch](patches/{patch['filename']}) is {patch['size_bytes']:,} bytes. SHA-256 `{patch['sha256']}`"
+            if citation not in text:
+                errors.append(f"{md.relative_to(root)}: incorrect historical patch citation")
+            text = text.replace(citation, "", 1)
         # Evidence can cite local artifacts as code without turning them into links.
         text = re.sub(r"```.*?```", "", text, flags=re.S)
         text = CODE_SPAN_RE.sub("", text)
