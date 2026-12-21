@@ -288,6 +288,11 @@ class RetailPinTests(unittest.TestCase):
         html = HTML.read_text(encoding="utf-8")
         embedded = re.search(r'<script id="horizon-pins" type="application/json">(.*?)</script>', html, re.S)
         self.assertEqual(json.loads(embedded[1]), PINS)
+        patch = release["patch"]
+        self.assertIn(f'{patch["size_bytes"]:,} bytes', html)
+        self.assertIn(f'{patch["size_bytes"]:,} Byte'.replace(",", "."), html)
+        self.assertIn(f'<code>{patch["sha256"]}</code>', html)
+        self.assertIn(f'const OUTPUT_FILENAME = "{release["rom"]["filename"]}";', html)
         self.assertEqual(tuple(pin["sha1"] for pin in PINS["sources"]), (
             "f3ae088181bf583e55daf962a92bb46f4f1d07b7",
             "41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc",

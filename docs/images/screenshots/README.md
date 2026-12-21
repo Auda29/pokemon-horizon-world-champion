@@ -6,7 +6,8 @@ The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filterin
 ## beta-3.1.1 showcase
 
 On 21 December 2026, twelve unedited frames came from clean build
-`d8d939cea32f4d4cbcc92f4725593e94` of the [Public Beta](../../../config/release-beta-3.1.1.json).
+`d8d939cea32f4d4cbcc92f4725593e94` of the Public Beta candidate before the starter and Running Shoes changes.
+The [release manifest](../../../config/release-beta-3.1.1.json) identifies the later build.
 The ROM SHA-256 was `3ac530669a3d50de77c68442f26371ddcd4dcf9ebfd50b09d7558e0ae58a9d2e`.
 Emulator fixtures supplied positions, story progress and representative parties.
 The game rendered each scene. Capture paths below are relative to the private verification directory.

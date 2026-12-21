@@ -42,6 +42,8 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 
 ### What’s new in beta-3.1.1
 
+Inspect the Poké Balls on the lab table to see and hear each Pokémon before you choose. Once you have a partner, get your Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City. Hold **B** while moving to run.
+
 Your first partner still arrives at Lv. 5. Starters in other regions can now join at up to Lv. 30 as you earn badges and seals. League opponents bring new moves and held items, and two opponents change tactics when you defend your title.
 
 Oak’s greeting now clears the region menu. The World Map, Trainer Card and battle prompts are easier to read. Busy music passages use fewer backing notes, and both save inspectors warn you when they recover an older save.
@@ -140,10 +142,10 @@ For vulnerabilities, follow the [security policy](SECURITY.md).
 - Run `make check` for documentation, data and host-code checks.
   [Contributing](CONTRIBUTING.md) · [![Public Checks](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml/badge.svg)](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml)
 
-The [beta-3.1.1 release manifest](config/release-beta-3.1.1.json) records **23,141,816 bytes**
-of linked space. The 9,801,183-byte patch has SHA-256
-`a10238b33480e207e977092d3112fb090338918064b946a7419c0dfe8668fcb4`. The padded ROM’s SHA-256 is
-`3ac530669a3d50de77c68442f26371ddcd4dcf9ebfd50b09d7558e0ae58a9d2e`.
+The [beta-3.1.1 release manifest](config/release-beta-3.1.1.json) records **23,143,016 bytes**
+of linked space. The 9,802,076-byte patch has SHA-256
+`f14d15d0fe67748b03d8c137bbc17507139d6365358b561c821da4c8fc9e77c3`. The padded ROM’s SHA-256 is
+`cf9fdbd6ec4278265b723b1a1406cfc1f1828f327c399017f7a0ecc7f534649f`.
 
 The [four-ROM audit (gameplay spoilers)](docs/gba-beta-3-1-1-release-evidence.md#four-rom-hzmp1)
 found zero retail matches of 16 bytes or more within individual inserts.

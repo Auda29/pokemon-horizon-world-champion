@@ -10,6 +10,8 @@ The game alternates between two Flash save slots. Each generation carries native
 
 **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0 and beta-3.1.0 → beta-3.1.1** all support cold Continue. The [historical compatibility checks (spoilers)](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification (spoilers)](gba-beta-3-1-1-release-evidence.md) covers fresh saves from the reconstructed Public Beta ROM, beta-3.1.0, beta-3.0.0 and alpha-2.2.0. SaveBlock sizes are unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
 
+Existing Running Shoes carry over. Continue can restore missing shoes on an older save with a home starter, a completed home prologue or at least one badge. New careers record the pending handoff in a native game variable outside HZSV. Saving and reloading before visiting Mom in Pallet Town or the Guide Gent in Cherrygrove City leaves the handoff available.
+
 HZSV v3 retains 1,216 item flags and 61 zero-reserved bytes. The [493/493 National and 211/211 Hoenn goals](player-guide.md#completing-the-pokédex) include all nine Mythicals. Existing progress and encounter choices carry forward.
 
 <details>
@@ -45,15 +47,15 @@ The Public Beta reads existing saves through alpha-2.2.0 without migration. Save
 
 | Bytes | Meaning |
 | --- | --- |
-| 406, bits 0–1 | Difficulty for M18.3. Normal = 0, Story = 1, Hard = 2, Expert = 3. |
-| 406, bit 2 | Hide follower for M18.3. Visible = 0, hidden = 1. |
+| 406, bits 0–1 | Difficulty. Normal = 0, Story = 1, Hard = 2, Expert = 3. |
+| 406, bit 2 | Follower visibility. Visible = 0, hidden = 1. |
 | 406, bits 3–7 | Must be zero. |
-| 479–482 | M18.6 Mythical flags, one little-endian 32-bit word. Bit 0 is the low bit of byte 479. |
+| 479–482 | Mythical flags, one little-endian 32-bit word. Bit 0 is the low bit of byte 479. |
 | 17, 113, 209, 305, 277–303, 407, 483–511 | All 61 unallocated bytes must be zero. |
 
 Older saves supply zeros for all five newly assigned bytes, so they start on Normal with a visible follower and no Mythical flags. **Keep a backup before upgrading.** Older builds reject saves with nonzero values in these five bytes and may load an earlier slot.
 
-### M18.6 Mythical quest ledger
+### Mythical quest ledger
 
 <details>
 <summary>Quest flags and locations (spoilers)</summary>

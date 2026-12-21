@@ -37,11 +37,11 @@ The local build package contains the ROM, `SHA256SUMS.txt` and `release-receipt.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| ROM | `3ac530669a3d50de77c68442f26371ddcd4dcf9ebfd50b09d7558e0ae58a9d2e` |
-| ELF | `c39f5de4ba2b75bddb391b08a3157ce5d8fcf339e7be60114318efc1a4f1dc9c` |
-| HZMP1 (9,801,183 bytes) | `a10238b33480e207e977092d3112fb090338918064b946a7419c0dfe8668fcb4` |
+| ROM | `cf9fdbd6ec4278265b723b1a1406cfc1f1828f327c399017f7a0ecc7f534649f` |
+| ELF | `113b7fe75eedfbfc7d698024b56e4bb994f2d6832b81c8c38b875b814639cd0a` |
+| HZMP1 (9,802,076 bytes) | `f14d15d0fe67748b03d8c137bbc17507139d6365358b561c821da4c8fc9e77c3` |
 
-The linked ROM occupies 23,141,816 bytes. Padding brings the playable file to
+The linked ROM occupies 23,143,016 bytes. Padding brings the playable file to
 33,554,432 bytes. SaveBlock1 retains 1,728 bytes after HZSV v3.
 
 ## Build offline with Docker
@@ -133,7 +133,7 @@ patcher are also available as separate files in the kit. The other four assets
 are `multirom-inputs.json`, `release-beta-3.1.1.json`, `RELEASE_NOTES.md` and
 `SHA256SUMS.txt`. Verify all seven listed hashes before distribution.
 
-Both archives include the same `verification-summary.json`. Its `source_sha` identifies the package checkout and is null outside Git. The `native_checks` section names the game source revision used for the private measurements. Before packaging a release, update the [recorded native checks (spoilers)](gba-beta-3-1-1-release-evidence.md#recorded-native-checks) from the verified ROM, ELF and patch. The packager checks those hashes against the manifest and verifies that static IWRAM, maximum sampled stack depth and minimum untouched margin fit below the initial stack pointer. A margin below the recorded guard fails packaging. The public job cannot repeat a private cartridge test.
+Both archives include the same `verification-summary.json`. Its `source_sha` identifies the package checkout and is null outside Git. The `native_checks` section names the game source revision used for the private measurements. Before packaging a release, update the [recorded native checks (spoilers)](gba-beta-3-1-1-release-evidence.md#recorded-native-checks) from the verified ROM, ELF and patch. The packager checks those hashes against the manifest and verifies that static IWRAM, maximum sampled stack depth and minimum untouched margin fit below the initial stack pointer. A margin below the recorded guard fails packaging. The summary also records the native ARM test count, ROM reconstructions, rejected donor mutations and cold Continues. The public job cannot repeat a private cartridge test.
 
 CI passes `--test-log` with the successful unittest log. Only the total, passed and skipped counts go into `public_tests`. A local package without a log records null. No test names, logs or private build paths are included in the summary.
 

@@ -853,6 +853,16 @@ class SiteTests(unittest.TestCase):
                     for term in ("581", "492", "386", "498", "Route 11,", "Route 207", "Route 110"):
                         self.assertIn(term, page)
 
+    def test_start_guides_cover_starter_confirmation_and_both_shoe_handoffs(self):
+        for name, terms in (
+            ("guide.html", ("Poké Balls", "No", "Yes", "Running Shoes", "Mom", "Hold B")),
+            ("guide-de.html", ("Pokébälle", "No", "Yes", "Turbotreter", "Mutter", "B gedrückt")),
+        ):
+            with self.subTest(page=name):
+                start = (DOCS / name).read_text(encoding="utf-8").split('<section id="start"')[1].split("</section>")[0]
+                for term in (*terms, "Guide Gent", "Cherrygrove City", "Pallet Town"):
+                    self.assertIn(term, start)
+
     def test_playtest_navigation_and_inspector_controls(self):
         for suffix, home in (("", "index.html"), ("-de", "de.html")):
             guide = Page(DOCS / f"guide{suffix}.html")
@@ -1280,7 +1290,7 @@ class ReleaseKitTests(unittest.TestCase):
     def test_prepare_pins_and_tag_validation(self):
         manifest = json.loads((ROOT / "config/release-beta-3.1.1.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["rom"]["sha256"],
-                         "3ac530669a3d50de77c68442f26371ddcd4dcf9ebfd50b09d7558e0ae58a9d2e")
+                         "cf9fdbd6ec4278265b723b1a1406cfc1f1828f327c399017f7a0ecc7f534649f")
         data = json.loads(self.release("prepare", "--tag", TAG).stdout)
         self.assertEqual(data["release_tag"], TAG)
         self.assertEqual(data["rom_version"], manifest["version"].removeprefix("v"))
@@ -1404,6 +1414,7 @@ class ReleaseKitTests(unittest.TestCase):
                 for name in sorted(expected - {"SHA256SUMS.txt"})
             ])
             notes = (first / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+            self.assertIn("Running Shoes", notes)
             self.assertIn("168 authentic tracks across all 634 maps in Johto and Sinnoh", notes)
             standalone = (first / "horizon-patcher.html").read_bytes()
             embedded = re.search(rb'<script id="horizon-bundle" [^>]+>([^<]+)</script>', standalone)[1]

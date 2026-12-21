@@ -307,6 +307,8 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 
 ## What’s new in {tag}
 
+- **First steps** · Inspect the Poké Balls on the lab table to preview each partner before choosing. Get Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City. Hold B while moving to run.
+- **Supplies and gifts** · Oak’s aide offers five Poké Balls. Return to the lab if your Bag was full. Look for a PC transfer message when you receive a Pokémon with a full team.
 - **New partners** · Your first partner starts at Lv. 5. Starters you meet in other regions can join at up to Lv. 30, depending on your badges and seals. Changing difficulty leaves their levels alone.
 - **League battles** · Expect more varied moves and held items. Two returning opponents change tactics when you defend your title.
 - **On screen** · Oak’s greeting clears the region menu. The World Map, Trainer Card and battle prompts are easier to read. Look for new scenery in Sinnoh and at the Stadium.
@@ -407,7 +409,8 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
     outputs = {key + "_sha256": manifest[key]["sha256"] for key in ("rom", "elf", "patch")}
     gba_release.require(all(native[key] == value for key, value in outputs.items()),
                         "Native verification does not match release outputs")
-    counts = ("stack_probes", "stack_top_offset_bytes", "maximum_stack_depth_bytes",
+    counts = ("native_arm_tests", "reconstructions", "tamper_rejections", "cold_continues",
+              "stack_probes", "stack_top_offset_bytes", "maximum_stack_depth_bytes",
               "stack_guard_bytes", "minimum_stack_margin_bytes",
               "battery_images", "map_layout_probes", "saved_music_ids", "music_tracks",
               "literal_minimum_bytes")

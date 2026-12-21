@@ -37,10 +37,14 @@ Choose **New Game** at the animated Horizon title screen to meet Professor Oak
 and Pikachu. Oak asks you to choose Johto or Kanto after naming your trainer.
 Both starts lead to the same four-region career.
 
-- **Johto.** Start upstairs in New Bark Town. Visit Professor Elm to choose Chikorita, Cyndaquil, or Totodile and begin the Mystery Egg errand. Falkner in Violet City is your first Gym challenge.
-- **Kanto.** Start upstairs in the third house in Pallet Town. Visit Professor Oak to choose Bulbasaur, Charmander, or Squirtle and get your Pokédex. Brock in Pewter City is your first Gym challenge.
+Inspect the Poké Balls on the lab table to see each Pokémon and hear its cry. Choose **No** to inspect another or **Yes** to take it. At Lake Verity, you can also preview your choice before confirming.
 
-Your home starter joins at Lv. 5. In another region, your starter joins 20 levels below your base career target, with a minimum of Lv. 5 and a maximum of Lv. 30. Changing difficulty leaves that level alone.
+- **Johto.** Start upstairs in New Bark Town. Visit Professor Elm to choose Chikorita, Cyndaquil, or Totodile and begin the Mystery Egg errand. Ask the aide on the left for five Poké Balls and three Potions. Follow Route 29 west to Cherrygrove City and talk to the Guide Gent outside for your Running Shoes. Mr. Pokémon offers a rest before the return trip. Falkner in Violet City is your first Gym challenge.
+- **Kanto.** Start upstairs in the third house in Pallet Town. Visit Professor Oak to choose Bulbasaur, Charmander, or Squirtle and get your Pokédex. Oak’s aide offers five Poké Balls. Go home to Mom for your Running Shoes. Brock in Pewter City is your first Gym challenge.
+
+Hold **B** while moving to run. If your Bag was full, make room and return to the lab for any missing supplies. In Hoenn, ask Birch for the five Poké Balls if you missed them.
+
+Your home starter joins at Lv. 5. In another region, your starter joins 20 levels below your base career target, with a minimum of Lv. 5 and a maximum of Lv. 30. Changing difficulty leaves that level alone. With six party members, check the message for a transfer to the PC.
 
 ## Regional music
 
@@ -77,7 +81,7 @@ Map to see what the markers mean.
 
 ## Travel and maps
 
-After earning **four total badges**, speak to your home professor for the Travel Pass. Ferries run from Olivine Harbor in Johto, Vermilion Harbor in Kanto, Slateport Harbor in Hoenn, and Canalave Harbor in Sinnoh. Your first crossing takes you into the destination's opening story. Talk to the harbor attendant once you reach the harbor so later ferries can drop you there. A guest-house host can help you return to a region you have already reached while a local route is still closed.
+After earning **four total badges**, speak to your home professor to register your Travel Pass. The ports recognize it automatically, so you won’t see a new item in your Bag. Ferries run from Olivine Harbor in Johto, Vermilion Harbor in Kanto, Slateport Harbor in Hoenn, and Canalave Harbor in Sinnoh. Your first crossing takes you into the destination's opening story. Talk to the harbor attendant once you reach the harbor so later ferries can drop you there. A guest-house host can help you return to a region you have already reached while a local route is still closed.
 
 The **Magnet Train** links Goldenrod and Saffron in both directions. After repairing Kanto's Power Plant, bring Copycat a Poké Doll from the Celadon Department Store to get the separate **Train Pass**.
 

@@ -59,10 +59,10 @@ The [player guide](player-guide.md#completing-the-pokédex) covers the single-sa
 Check the standalone `horizon-patcher.html` against its entry in `SHA256SUMS.txt`.
 The download embeds the exact bundle listed below.
 
-The patcher assembles beta-3.1.1 from your own cartridge dumps. The output is `pokemon-horizon-world-champion-beta-3.1.1.gba`, 33,554,432 bytes, with SHA-256 `3ac530669a3d50de77c68442f26371ddcd4dcf9ebfd50b09d7558e0ae58a9d2e`. [Release manifest](../config/release-beta-3.1.1.json)
+The patcher assembles beta-3.1.1 from your own cartridge dumps. The output is `pokemon-horizon-world-champion-beta-3.1.1.gba`, 33,554,432 bytes, with SHA-256 `cf9fdbd6ec4278265b723b1a1406cfc1f1828f327c399017f7a0ecc7f534649f`. [Release manifest](../config/release-beta-3.1.1.json)
 
 The official `pokemon-horizon-world-champion-beta-3.1.1.hzmp` bundle is
-**9,801,183 bytes**. Its SHA-256 is `a10238b33480e207e977092d3112fb090338918064b946a7419c0dfe8668fcb4`.
+**9,802,076 bytes**. Its SHA-256 is `f14d15d0fe67748b03d8c137bbc17507139d6365358b561c821da4c8fc9e77c3`.
 [Download the official bundle](patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp)
 
 The standalone browser and HZMP1 CLI cap stored patch files at 64 MiB (67,108,864 bytes), including metadata and checksums. The browser applies the same limit to both `.hzmp` and `.bps` files. Files above the limit are rejected before their contents are read. The reconstructed GBA target is limited to 32 MiB.

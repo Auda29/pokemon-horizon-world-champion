@@ -62,7 +62,7 @@ indoor restrictions intact.
 
 Your home starter joins at Lv. 5. A guest starter uses `min(30, max(5, base T − 20))` on all four difficulties. Guest starters arrive unevolved. For example, a Lv. 30 Turtwig can evolve on its next two level gains.
 
-## Mythical encounters in M18.6
+## Mythical encounters
 
 The [seven wild quests](player-guide.md#mythical-quests) scale with your career. Start with the Normal target including qualifications, add the bonus, clamp to the tier, then apply the difficulty modifier once (Story −3, Normal 0, Hard +4, Expert +8). The final level cannot exceed 100.
 
@@ -187,7 +187,7 @@ The global progression fields use zero-based offsets from the start of HZSV.
 | 401–402 | Day Care walking credit, one byte per slot |
 | 403 | Breeding phase in the 256-step cycle |
 | 404–405 | Field action mask, 11 actions in a little-endian word |
-| 406 | M18.3 bits 0–1 store Normal (0), Story (1), Hard (2) or Expert (3). Bit 2 hides the follower. Zero means Normal and follower ON. |
+| 406 | Bits 0–1 store Normal (0), Story (1), Hard (2) or Expert (3). Bit 2 hides the follower. Zero means Normal and follower ON. |
 
 Guest professors explain the Bag switch and point trainers without the gift to
 Route 15's west gate upstairs, Mr. Pokémon on Route 30 after the Lake of Rage
@@ -241,8 +241,9 @@ offers a free Move Reminder and tutors that charge ₽4,000 per move.
 ## Reproduction and Checks
 
 Run `make check` for the portable M5 and frozen rule matrices. After a clean M5
-build, use the M17.2 verifier `tools/gba_m172_verify.py` with `--bundle`,
-`--out` and an M17.1 bundle as `--previous` to test the original Silver Wing save.
+build, run `tools/gba_m172_verify.py` with `--bundle` and `--out`. To test a save
+with the original Silver Wing, pass a build bundle from before the Indigo
+League requirement as `--previous`.
 
 For the current GBA checks, run the focused rules suite with
 `python3 -m unittest tests/test_gba_rules.py`. It uses synthetic inputs.

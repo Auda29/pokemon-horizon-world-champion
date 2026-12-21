@@ -2,6 +2,8 @@
 
 ## beta-3.1.1 (2026-12-21) · Public Beta
 
+- **First steps** · Preview your partner and confirm your choice at Oak’s lab, Elm’s lab or Lake Verity. Pick up Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City. Older saves keep their shoes.
+- **Supplies and gifts** · Oak’s aide offers five Poké Balls. Lab staff hold missed supplies if your Bag is full. Mr. Pokémon offers a rest, and the Eterna gate explains when the road reopens. Gifts and guest starters now tell you when a Pokémon goes to the PC.
 - **Partners and battles** · Starters outside your home region join at Lv. 5–30 based on badges and seals. Two early Legendary encounters now cap at Lv. 70 regardless of difficulty. League opponents use tailored moves and held items. Two finalists change tactics during title defenses.
 - **Scenes and sound** · Oak’s greeting clears the entire region menu. New details distinguish Sinnoh landmarks and the Stadium. Career Options, battle prompts and map controls are easier to read. Lighter backing parts give the melody and bass more room.
 - **Save upgrades** · Both inspectors identify recovered saves and show both counters. Keep a backup of your original battery save. Continue still uses HZSV v3.
