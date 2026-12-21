@@ -19,10 +19,12 @@ from contextlib import contextmanager
 from pathlib import Path
 
 if __package__:
+    from .gba_release import IWRAM_STATIC_CEILING
     from .ds_to_gba.pilot import convert as convert_johto
     from .ds_to_gba.m3 import convert as convert_m3
     from .ds_to_gba.sinnoh import DONOR_PATHS as SINNOH_DONOR_PATHS
 else:
+    from gba_release import IWRAM_STATIC_CEILING
     from ds_to_gba.pilot import convert as convert_johto
     from ds_to_gba.m3 import convert as convert_m3
     from ds_to_gba.sinnoh import DONOR_PATHS as SINNOH_DONOR_PATHS
@@ -301,7 +303,7 @@ def audit(tree: Path, budgets: dict) -> dict:
     measured["rom_used_bytes"] = rom_bytes
     measured["rom_file_bytes"] = rom_file_bytes
     for ram, origin, capacity in [("ewram", 0x02000000, 256 * 1024),
-                                  ("iwram", 0x03000000, 32 * 1024)]:
+                                  ("iwram", 0x03000000, IWRAM_STATIC_CEILING)]:
         map_sections = re.findall(
             rf"^\.{ram}(?:\.\w+)?\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)",
             map_text, re.MULTILINE,
@@ -310,7 +312,7 @@ def audit(tree: Path, budgets: dict) -> dict:
             raise BuildError(f"Missing {ram.upper()} sections from the linker map")
         used = max(int(address, 16) + int(size, 16) for address, size in map_sections) - origin
         if not 0 < used <= capacity:
-            raise BuildError(f"Invalid {ram.upper()} usage: {used} bytes")
+            raise BuildError(f"Invalid {ram.upper()} usage: {used} bytes (static limit {capacity})")
         measured[f"{ram}_used_bytes"] = used
 
     ceilings = {
@@ -460,7 +462,8 @@ def build(root: Path, args: argparse.Namespace) -> None:
             if (root / gba_gen_m5.OUTPUT).read_bytes() != gba_gen_m5.render(world, hoenn).encode("utf-8"):
                 raise BuildError("Run tools/gba_gen_m5.py to regenerate the M5 trainer header")
             manifest["m5_data"] = {str(path): digest(root / path) for path in
-                                   (gba_gen_m5.WORLD, gba_gen_m5.HOENN, Path("tools/gba_gen_m5.py"))}
+                                   (gba_gen_m5.WORLD, gba_gen_m5.HOENN, gba_gen_m5.CAMPAIGN,
+                                    Path("tools/gba_gen_m5.py"))}
         if args.command == "build" and args.reuse:
             cache = local / "gba-build-cache"
             if cache.is_symlink():

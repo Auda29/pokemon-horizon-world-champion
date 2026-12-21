@@ -250,6 +250,12 @@ bool8 HorizonM5_IsWorldTrainer(u16 trainerId)
     return trainerId >= TRAINER_HORIZON_WORLD_FIRST && trainerId <= TRAINER_HORIZON_WORLD_LAST;
 }
 
+bool8 HorizonM5_UsesDefenseSet(u16 trainerId)
+{
+    return HorizonM5_IsWorldChampion() && GetBracketSeed() == HORIZON_M5_SEED_ALTERNATE
+        && HorizonM5_CurrentOpponent() == trainerId;
+}
+
 u8 HorizonM5_WorldTrainerLevel(u16 trainerId, u8 partyIdx, u8 partySize)
 {
     if (!HorizonM5_IsWorldTrainer(trainerId) || partySize != HORIZON_RULES_PARTY_SIZE || partyIdx >= partySize)
@@ -378,6 +384,12 @@ u16 HorizonM5_GraduateChoice(void)
     return RegionGraduated(region) ? HorizonEntry_GetChoice(region) : 0;
 }
 
+u16 HorizonM5_AdoptionLevel(void)
+{
+    return HorizonRules_StarterLevel(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount(),
+                                     gSpecialVar_0x8004 != HorizonSave_GetStartRegion());
+}
+
 u16 HorizonM5_MythicalEligible(void)
 {
     switch (gSpecialVar_0x8004)
@@ -451,7 +463,7 @@ u16 HorizonM5_ShopMap(void)
 
 u16 HorizonM5_MartTarget(void)
 {
-    return HorizonRules_Target(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount());
+    return HorizonRules_BaseTarget(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount());
 }
 
 const u8 *HorizonM5_RegionName(void)
@@ -1614,6 +1626,12 @@ struct WorldMapPoint
     u8 x, y;
 };
 
+struct WorldMapLabel
+{
+    u8 left, top;
+    u32 tiles[6 * 2 * 8];
+};
+
 #include "horizon_m5_world_map_points.h"
 
 static const u32 sWorldMapTiles[] = INCBIN_U32("graphics/horizon_world_map/tiles.4bpp");
@@ -1637,6 +1655,7 @@ static const struct BgTemplate sWorldMapBgs[] =
 static const struct WindowTemplate sWorldMapWindows[] =
 {
     {.bg = 0, .tilemapLeft = 1, .tilemapTop = 16, .width = 28, .height = 4, .paletteNum = 15, .baseBlock = 1},
+    {.bg = 0, .width = 6, .height = 2, .paletteNum = 15, .baseBlock = 1 + 28 * 4},
     DUMMY_WIN_TEMPLATE
 };
 
@@ -1644,13 +1663,13 @@ enum { WORLD_MAP_CURSOR_TAG = 6 };
 
 static const u32 sWorldMapCursorTiles[] =
 {
-    0x00111111, 0x00000021, 0x00000021, 0x00000021, 0x00000021, 0x00000001, 0, 0,
-    0x11111100, 0x12000000, 0x12000000, 0x12000000, 0x12000000, 0x10000000, 0, 0,
-    0, 0, 0x00000001, 0x00000021, 0x00000021, 0x00000021, 0x00000021, 0x00111111,
-    0, 0, 0x10000000, 0x12000000, 0x12000000, 0x12000000, 0x12000000, 0x11111100,
+    0x22222200, 0x11111120, 0x22223312, 0x00002312, 0x00000212, 0x00000212, 0x00000212, 0x00000212,
+    0x00222222, 0x02111111, 0x21332222, 0x21320000, 0x21200000, 0x21200000, 0x21200000, 0x21200000,
+    0x00000212, 0x00000212, 0x00000212, 0x00000212, 0x00002312, 0x22223312, 0x11111120, 0x22222200,
+    0x21200000, 0x21200000, 0x21200000, 0x21200000, 0x21320000, 0x21332222, 0x02111111, 0x00222222,
 };
 
-static const u16 sWorldMapCursorColors[16] = {0, RGB(31, 28, 12), RGB(12, 8, 4)};
+static const u16 sWorldMapCursorColors[16] = {0, RGB(31, 26, 4), RGB(2, 4, 8), RGB(31, 31, 27)};
 static const struct SpriteSheet sWorldMapCursorSheet =
 {
     sWorldMapCursorTiles, sizeof(sWorldMapCursorTiles), WORLD_MAP_CURSOR_TAG
@@ -1698,6 +1717,7 @@ enum
 
 static void DrawWorldMapStatus(void)
 {
+    const struct WorldMapLabel *label = &sWorldMapLabels[sWorldMapLandmark];
     const struct WorldMapPoint *point = &sWorldMapPoints[sWorldMapLandmark];
     static const u8 gold[] = {0, 5, 3, 0};
     static const u8 cream[] = {0, 2, 3, 0};
@@ -1711,6 +1731,14 @@ static void DrawWorldMapStatus(void)
         gSprites[sWorldMapCursor].x = point->x;
         gSprites[sWorldMapCursor].y = point->y;
     }
+    // Move just the highlighted lettering. The base chart and its white
+    // routes, peaks, and unselected labels remain untouched on BG1.
+    ClearWindowTilemap(1);
+    SetWindowAttribute(1, WINDOW_TILEMAP_LEFT, label->left);
+    SetWindowAttribute(1, WINDOW_TILEMAP_TOP, label->top);
+    CopyToWindowPixelBuffer(1, label->tiles, sizeof(label->tiles), 0);
+    PutWindowTilemap(1);
+    CopyWindowToVram(1, COPYWIN_FULL);
     HorizonM5_FormatWorldMapStatus(sWorldMapLandmark, &sWorldMapStatus);
     FillWindowPixelBuffer(0, PIXEL_FILL(0));
     if (sWorldMapAction == WORLD_MAP_HELP)
@@ -2304,8 +2332,13 @@ static u8 FirstAppendedObject(u8 count)
 static u16 PrepareLegendaryBattle(enum Item item)
 {
     u16 species = gSpecialVar_0x8004;
-    u32 level = HorizonRules_LegendaryLevel(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount(),
-                                           gSpecialVar_0x8005, gSpecialVar_0x8006, gSpecialVar_0x8007);
+    u8 badges = HorizonSave_GetTotalBadges();
+    u8 seals = HorizonSave_GetQualificationCount();
+    // Both can join the party before the next regional campaign. Switching
+    // difficulty must not raise the permanent level of either early catch.
+    u32 target = species == SPECIES_LUGIA || species == SPECIES_MEWTWO
+               ? HorizonRules_BaseTarget(badges, seals) : HorizonRules_Target(badges, seals);
+    u32 level = HorizonRules_BoundedLevel(target, gSpecialVar_0x8005, gSpecialVar_0x8006, gSpecialVar_0x8007);
     if (level == HORIZON_RULES_INVALID || !HorizonRules_IsAllowedSpecies(species))
         return 0;
 
@@ -2354,6 +2387,25 @@ u16 HorizonM5_GetSinnohStoryFlag(void)
 static bool8 CoordsMatchTemplate(struct Coords16 coords, const struct ObjectEventTemplate *template)
 {
     return coords.x == template->x + MAP_OFFSET && coords.y == template->y + MAP_OFFSET;
+}
+
+struct Coords16 HorizonM5_LargeFollowerOffset(const struct Sprite *sprite)
+{
+    if (sprite->callback != MovementType_FollowPlayer || sprite->centerToCornerVecY != -32
+     || (sprite->oam.affineMode & ST_OAM_AFFINE_ON_MASK) || gPlayerAvatar.spriteId >= MAX_SPRITES)
+        return (struct Coords16){0, 0};
+
+    // Measure between feet. The 64px canvas is anchored nearer the top of
+    // the screen than the player's 32px canvas, even on the same square.
+    const struct Sprite *player = &gSprites[gPlayerAvatar.spriteId];
+    s32 dx = sprite->x - player->x;
+    s32 dy = sprite->y - sprite->centerToCornerVecY - (player->y - player->centerToCornerVecY);
+    dx = max(-16, min(16, dx));
+    dy = max(-16, min(16, dy));
+
+    // Ease around corners with the walking sprites. Facing north, the lead
+    // draws in front and needs room for its head below the trainer's shoes.
+    return (struct Coords16){dx * 3 / 4, dy > 0 ? dy * 3 / 2 : dy / 2};
 }
 
 static void TuckFollower(struct ObjectEvent *follower)

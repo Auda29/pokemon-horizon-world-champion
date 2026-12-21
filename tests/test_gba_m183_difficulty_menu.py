@@ -67,6 +67,38 @@ class Difficulty(unittest.TestCase):
                     self.assertEqual(levels, [min(60+max(0, delta), 62+delta)]
                                      + [base+delta for base in (63, 65, 66, 67, 68, 69)])
 
+    def test_permanent_rewards_use_unmodified_career_progress(self):
+        from tools.ds_to_gba.johto_m93_legendaries import BOX_ENCOUNTERS
+        from tools.ds_to_gba.kanto_legendaries_m5 import ENCOUNTERS
+        from tools.ds_to_gba.regional_services_m5 import MART_TIERS
+
+        rules = self.lib
+        starter = rules.HorizonRules_StarterLevel
+        starter.restype = ctypes.c_uint8
+        for mode in range(4):
+            rules.HorizonSave_SetDifficulty(mode)
+            for badges in range(33):
+                for seals in range(4):
+                    base = 78 if seals == 3 else BASE[badges] + 4*seals
+                    target = rules.HorizonRules_BaseTarget(badges, seals)
+                    self.assertEqual(target, base)
+                    self.assertEqual(starter(badges, seals, False), 5)
+                    self.assertEqual(starter(badges, seals, True), max(5, min(30, base-20)))
+                    for row, floor, offset in ((BOX_ENCOUNTERS[1], 45, 5), (ENCOUNTERS[0], 52, 6)):
+                        self.assertEqual(rules.HorizonRules_BoundedLevel(target, *row.tier),
+                                         min(70, max(floor, base+offset)))
+            for badges, unlocked in ((2, False), (3, False), (4, True)):
+                target = rules.HorizonRules_BaseTarget(badges, 0)
+                self.assertEqual(any("LINKING_CORD" in stock for tier, stock in MART_TIERS.items()
+                                     if tier <= target), unlocked)
+            target = rules.HorizonRules_BaseTarget(32, 3)
+            growth = (ctypes.c_uint32 * 101)(*(i**3 for i in range(101)))
+            credit = ctypes.c_uint32(49)
+            self.assertEqual(rules.HorizonRules_DaycareGain(78**3, 78, target, 50, ctypes.byref(credit), growth), 1)
+            self.assertEqual(credit.value, 0)
+        self.assertEqual(rules.HorizonRules_BaseTarget(33, 0), -1)
+        self.assertEqual(rules.HorizonRules_BaseTarget(32, 4), -1)
+
     def test_world_rosters(self):
         def bracket():
             return [self.lib.HorizonM5_WorldTrainerLevel(tid, slot, 6)

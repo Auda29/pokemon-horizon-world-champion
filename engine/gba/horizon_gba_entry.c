@@ -1,5 +1,8 @@
 #include <stddef.h>
 #include "horizon_gba_entry.h"
+#ifdef HORIZON_M5_WORLD
+#include "horizon_gba_rules.h"
+#endif
 
 #ifdef HORIZON_M4_HOENN
 #define HOENN_PIER HORIZON_MAP_HOENN_SLATEPORT_HARBOR
@@ -268,6 +271,16 @@ bool8 HorizonEntry_ReceiveStarter(u8 region, HorizonEntryDeliverStarter deliver,
 }
 
 #ifdef HORIZON_GBA_NATIVE
+static u8 StarterLevel(u8 region, u8 level)
+{
+#ifdef HORIZON_M5_WORLD
+    if (level == 5)
+        return HorizonRules_StarterLevel(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount(),
+                                         region != HorizonSave_GetStartRegion());
+#endif
+    return level;
+}
+
 static bool8 DeliverStarter(u16 species, void *context)
 {
     struct Pokemon mon;
@@ -277,6 +290,7 @@ static bool8 DeliverStarter(u16 species, void *context)
 
 bool8 HorizonEntry_GiveStarter(u8 region, u8 level)
 {
+    level = StarterLevel(region, level);
     return level >= MIN_LEVEL && level <= MAX_LEVEL
         && HorizonEntry_ReceiveStarter(region, DeliverStarter, &level);
 }
@@ -358,7 +372,7 @@ static bool8 DeliverHoennRescueStarter(u16 species, void *context)
     u32 result;
     u32 personality;
 
-    CreateRandomMon(&mon, species, 5);
+    CreateRandomMon(&mon, species, StarterLevel(HORIZON_REGION_HOENN, 5));
     result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
     if (result == MON_CANT_GIVE)
         return FALSE;

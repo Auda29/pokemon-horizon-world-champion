@@ -78,38 +78,54 @@ static u32 AdjustLevel(u32 level, bool8 isCap)
 }
 #endif
 
-#ifdef HORIZON_M5_WORLD
-static u32 BaseTarget(u32 badges, u32 qualifications)
-{
-    return qualifications == 3 ? 78 : sTarget[badges] + qualifications * 4;
-}
-
-// Apply the career modifier once, after both bounds of the quest tier.
-u32 HorizonRules_MythicalLevel(u32 badges, u32 qualifications, u8 floor, u8 offset, u8 cap)
-{
-    if (badges > 32 || qualifications > 3 || !floor || floor > cap || cap > 100)
-        return HORIZON_RULES_INVALID;
-    u32 level = BaseTarget(badges, qualifications) + offset;
-    return AdjustLevel(level < floor ? floor : level > cap ? cap : level, 0);
-}
-#endif
-
-u32 HorizonRules_Target(u32 badges, u32 qualifications)
+u32 HorizonRules_BaseTarget(u32 badges, u32 qualifications)
 {
     if (badges > 32 || qualifications > 3)
         return HORIZON_RULES_INVALID;
 #ifdef HORIZON_M5_WORLD
-    return AdjustLevel(BaseTarget(badges, qualifications), 0);
+    return qualifications == 3 ? 78 : sTarget[badges] + qualifications * 4;
 #else
     return qualifications == 3 ? 78 : sTarget[badges] + qualifications * 2;
 #endif
 }
 
+u32 HorizonRules_Target(u32 badges, u32 qualifications)
+{
+    u32 target = HorizonRules_BaseTarget(badges, qualifications);
 #ifdef HORIZON_M5_WORLD
+    if (target != HORIZON_RULES_INVALID)
+        return AdjustLevel(target, 0);
+#endif
+    return target;
+}
+
+#ifdef HORIZON_M5_WORLD
+u8 HorizonRules_StarterLevel(u32 badges, u32 qualifications, bool8 guest)
+{
+    u32 target = HorizonRules_BaseTarget(badges, qualifications);
+    // Keep the unevolved partner and leave room for both level-up evolutions.
+    if (!guest || target == HORIZON_RULES_INVALID || target <= 25)
+        return 5;
+    return target >= 50 ? 30 : target - 20;
+}
+
+// Apply the career modifier once, after both bounds of the quest tier.
+u32 HorizonRules_MythicalLevel(u32 badges, u32 qualifications, u8 floor, u8 offset, u8 cap)
+{
+    u32 target = HorizonRules_BaseTarget(badges, qualifications);
+    if (target == HORIZON_RULES_INVALID || !floor || floor > cap || cap > 100)
+        return HORIZON_RULES_INVALID;
+    return AdjustLevel(HorizonRules_BoundedLevel(target, floor, offset, cap), 0);
+}
+
 u32 HorizonRules_LegendaryLevel(u32 badges, u32 qualifications, u32 canonicalFloor, u32 tierOffset, u32 cap)
 {
-    u32 target = HorizonRules_Target(badges, qualifications);
-    if (target == HORIZON_RULES_INVALID)
+    return HorizonRules_BoundedLevel(HorizonRules_Target(badges, qualifications), canonicalFloor, tierOffset, cap);
+}
+
+u32 HorizonRules_BoundedLevel(u32 target, u32 canonicalFloor, u32 tierOffset, u32 cap)
+{
+    if (target == 0 || target > 100)
         return HORIZON_RULES_INVALID;
 
     // Saturate before adding so even the full u32 offset range is safe.
@@ -428,6 +444,50 @@ const struct HorizonTrainerTeam *HorizonRules_GetTrainerTeam(u16 trainerId)
 }
 
 #ifdef HORIZON_M5_WORLD
+struct HorizonLeagueSet
+{
+    u16 trainer;
+    enum Species species;
+    enum Item item;
+    enum Move moves[MAX_MON_MOVES];
+};
+
+#include "horizon_m5_league_sets.h"
+
+static bool8 ApplyLeagueSet(struct TrainerMon *mon, u16 trainerId, const struct HorizonLeagueSet *sets, u32 count)
+{
+    for (u32 i = 0; i < count; i++)
+    {
+        const struct HorizonLeagueSet *set = &sets[i];
+        if (set->trainer == trainerId && set->species == mon->species)
+        {
+            mon->heldItem = set->item;
+            memcpy(mon->moves, set->moves, sizeof(mon->moves));
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+bool8 HorizonRules_KeepBossMoves(struct TrainerMon *mon, u16 trainerId)
+{
+    if (HorizonM5_IsWorldTrainer(trainerId))
+    {
+        // The Blue/Wallace defense changes the final two trainers' tactics
+        // as well. Unchanged slots keep their full tournament sets.
+        if (HorizonM5_UsesDefenseSet(trainerId))
+            ApplyLeagueSet(mon, trainerId, sDefenseSets, ARRAY_COUNT(sDefenseSets));
+        return TRUE;
+    }
+    if (trainerId == TRAINER_STEVEN)
+        return TRUE;
+
+    // The first complete regional circuit has eight badges. Apply these
+    // sets after the scaled roster has replaced the template species.
+    return HorizonSave_GetTotalBadges() >= 8
+        && ApplyLeagueSet(mon, trainerId, sLeagueSets, ARRAY_COUNT(sLeagueSets));
+}
+
 bool8 HorizonRules_IsSilver(u16 trainerId)
 {
     return trainerId == TRAINER_SILVER
@@ -935,7 +995,7 @@ u32 HorizonRules_ComputeDaycareStepExp(u8 slot, struct BoxPokemon *mon)
     bool8 firstLeague = FlagGet(FLAG_SYS_GAME_CLEAR) || qualifications > 0;
     firstLeague |= HorizonM4_HasIndigoVictory();
 #endif
-    u32 gain = HorizonRules_DaycareGain(exp, level, HorizonRules_Target(badges, qualifications),
+    u32 gain = HorizonRules_DaycareGain(exp, level, HorizonRules_BaseTarget(badges, qualifications),
                                       HorizonRules_DaycarePeriod(badges,
 #ifdef HORIZON_M4_JOHTO_MAPS
                                       firstLeague

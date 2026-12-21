@@ -266,25 +266,25 @@ def install_guest_dialogue(tree, path):
     replace_text(path, guest + "\tspecial HealPlayerParty", guest + "\tcall HorizonM8_HealParty")
     set_dialogue(path, "HorizonM3_Text_Report",
                  r"JUBILIFE TV: FIELD REPORT\n",
-                 r"PROF. ROWAN returns to SINNOH.\p",
+                 r"Prof. Rowan returns to Sinnoh.\p",
                  r"The professor will study how\n",
-                 "POKéMON change as they grow.$")
+                 "Pokémon change as they grow.$")
     set_dialogue(path, "HorizonM3_Text_BarryVisit",
                  r"BARRY: Hey, our guest trainer!\n",
                  r"Did you catch that report?\p",
-                 r"ROWAN was at LAKE VERITY today.\n",
+                 r"Rowan was at Lake Verity today.\n",
                  "Come on! I'll race you there!$")
     set_dialogue(path, "HorizonM3_Text_BarryNeedsTV",
                  r"BARRY: You missed the TV report!\n",
-                 r"Go back to TWINLEAF TOWN.\p",
+                 r"Go back to Twinleaf Town.\p",
                  r"Watch the TV upstairs in the\n",
                  "guest house. I'll race you back!$")
     set_dialogue(path, "HorizonM3_Text_LakeChoose",
-                 r"ROWAN's case holds three balls.\n",
+                 r"Rowan's case holds three balls.\n",
                  "Which partner will you choose?$")
     set_dialogue(path, "HorizonM3_Text_LakeReceived",
                  r"The ball rocks in your hand.\n",
-                 r"You received a SINNOH partner!\p",
+                 r"You received a Sinnoh partner!\p",
                  r"BARRY: Now you've got one too!\n",
                  "Let's see what they can do.$")
     set_dialogue(path, "HorizonM3_Text_BarryChallenge",
@@ -298,26 +298,26 @@ def install_guest_dialogue(tree, path):
     set_dialogue(path, "HorizonM3_Text_BarryAfterBattle",
                  r"BARRY: We'll call that practice.\n",
                  r"There's always a next time.\p",
-                 r"First we'd better tell ROWAN.\n",
-                 "His lab's in SANDGEM TOWN.$")
+                 r"First we'd better tell Rowan.\n",
+                 "His lab's in Sandgem Town.$")
     set_dialogue(path, "HorizonM3_Text_BarryWaiting",
-                 r"BARRY: That's ROWAN's case.\n",
+                 r"BARRY: That's Rowan's case.\n",
                  "Go on, take a look inside.$")
     set_dialogue(path, "HorizonM3_Text_RowanWaiting",
                  r"ROWAN: A visiting trainer. Good.\n",
-                 r"My field case is at LAKE VERITY.\p",
-                 r"Find BARRY and bring your new\n",
+                 r"My field case is at Lake Verity.\p",
+                 r"Find Barry and bring your new\n",
                  "partner back here afterward.$")
     debrief = "\tmsgbox HorizonM3_Text_RowanDone, MSGBOX_DEFAULT\n"
     replace_text(path, debrief, debrief + "\tcall HorizonM172_RowanShare\n")
     set_dialogue(path, "HorizonM3_Text_RowanDone",
-                 r"ROWAN: BARRY told me about your\n",
+                 r"ROWAN: Barry told me about your\n",
                  r"battle. Keep your new partner.\p",
                  r"Record how it grows as you take\n",
-                 r"on SINNOH's eight Gyms.\p",
-                 r"Follow ROUTE 202 to JUBILIFE CITY.\n",
-                 r"Then head east on ROUTE 203.\p",
-                 r"Look for ROARK in OREBURGH MINE.\n",
+                 r"on Sinnoh's eight Gyms.\p",
+                 r"Follow Route 202 to Jubilife City.\n",
+                 r"Then head east on Route 203.\p",
+                 r"Look for Roark in Oreburgh Mine.\n",
                  "He's your first Gym Leader.$")
     set_dialogue(path, "HorizonM3_Text_HoennWelcome",
                  r"HOST: Made it to LITTLEROOT!\n",

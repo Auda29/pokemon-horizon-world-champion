@@ -6,10 +6,12 @@ All preferences are changed through native UI and persisted through FLASH1M.
 """
 
 import argparse
+from collections import Counter
 from pathlib import Path
 import struct
 
-from gba_m3_verify import A, B, DOWN, KANTO, LEFT, RIGHT, START, UP
+from ds_to_gba import world_championship_m5 as stadium
+from gba_m3_verify import A, B, DOWN, KANTO, LEFT, RIGHT, SAVE_STATUS_EMPTY, START, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
 from gba_m5_verify import EXP_SHARE, EXP_SHARE_OFFSET, FOLLOWER, KEY_ITEMS, LOBBY, MAP_R, MAP_SELECT, MENU_WORLD_MAP
@@ -24,6 +26,55 @@ from gba_save_restart_test import Game as Restart, flash_hzsv
 OPTIONS, HIDDEN = 406, 4
 CALVIN = 318  # A single regular opponent with only CHECK_BAD_MOVE on Normal.
 MODES = ((1, "story", 18), (0, "normal", 21), (2, "hard", 25), (3, "expert", 29))
+
+
+def check_contrast(frame, label, box, ink):
+    """Measure actual glyph pixels against the fill, excluding the offset text shadow."""
+    def linear(channel):
+        x = channel / 255
+        return x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4
+
+    def luminance(rgb):
+        return sum(weight * linear(c) for weight, c in zip((.2126, .7152, .0722), rgb))
+
+    pixels = Counter(frame.crop(box).getdata())
+    background = pixels.most_common(1)[0][0]
+    require(pixels[ink] >= 100, (label, "missing foreground pixels", pixels[ink]))
+    dark, light = sorted(map(luminance, (background, ink)))
+    ratio = (light + .05) / (dark + .05)
+    require(ratio >= 4.5, (label, "low contrast", ratio))
+    print("PASS", label, f"contrast {ratio:.2f}:1", flush=True)
+
+
+def intro(g, shot, out):
+    """Reproduce the short-name New Game transition using controller input alone."""
+    def suffix(frame):
+        # Window 0 is 27 tiles wide. The old six-pixel character advance
+        # left 54 pixels uncleared on the right, including the end of "regions."
+        _, left, top, width, height = struct.unpack("<5B", g.gba.read(g.symbols["gWindows"], 5))
+        require((width, height) == (27, 4), "Unexpected Oak message window")
+        x, y = left*8, top*8
+        pixels = frame.crop((x+width*6, y, x+width*8, y+16))
+        return sum(color != frame.getpixel((x, y)) for color in pixels.getdata())
+
+    g.main_menu(SAVE_STATUS_EMPTY)
+    g.gba.press(A)
+    g.wait(lambda: g.message_is("gHorizonM3Text_OakWelcome"), "Professor Oak", 1200)
+    g.wait(lambda: g.callback("CB2_LoadNamingScreen"), "naming", 3600, A)
+    g.gba.step(100)
+    g.gba.press(A, 60)
+    g.gba.press(START, 10)
+    g.gba.press(A)
+    g.wait(lambda: g.task("Task_HorizonChooseStartRegion") is not None, "region choice", 1200, A)
+    g.gba.step(14)
+    before = suffix(picture(shot, out, "intro-region"))
+    g.gba.press(A)
+    g.wait(lambda: g.message_is("sHorizonText_OakPlayer"), "Oak greeting", 1200)
+    g.gba.step(380)
+    after = suffix(picture(shot, out, "intro-oak-player"))
+    require(before > 0 and after == 0, ("Oak region text residue", before, after))
+    g.wait(g.field_control, "Johto opening", 3000, A)
+    print("PASS New Game greeting, right margin ink pixels", before, "->", after, flush=True)
 
 
 def options(g, shot=None, out=None):
@@ -89,11 +140,28 @@ def card_and_map(g, shot, out, *, locked=False):
             require(g.read("sWorldMapLandmark", 8) == 5, "World Stadium selection")
         key = MAP_SELECT if name == "trainer-card" else START
         normal = picture(shot, out, name)
+        if name == "trainer-card":
+            check_contrast(normal, "Trainer Card header", (25, 17, 110, 30), (24, 41, 74))
         g.gba.press(key, 15)
         help_page = picture(shot, out, name+"-help")
         require(help_page.tobytes() != normal.tobytes(), name+" did not show help")
         g.gba.press(key, 15)
         require(shot().tobytes() == normal.tobytes(), name+" did not restore")
+        if name == "world-map":
+            names = ("JOHTO", "KANTO", "HOENN", "SINNOH", "INDIGO", "STADIUM")
+            visited = set()
+            for _ in names:
+                active = names[g.read("sWorldMapLandmark", 8)]
+                frame = picture(shot, out, "map-" + active.lower())
+                for label in names:
+                    ink = stadium._chart_ink(label, *stadium._CHART_LABELS[label])
+                    colors = {frame.getpixel(p) for p in ink}
+                    expected = (247, 198, 107) if label == active else (255, 255, 255)
+                    require(colors == {expected}, ("World Map selection", active, label, colors))
+                visited.add(active)
+                g.gba.press(MAP_R, 12)
+            require(visited == set(names), "Incomplete World Map selection cycle")
+            print("PASS all six cursor positions, only the active label is gold", flush=True)
         close(g)
 
 
@@ -106,7 +174,8 @@ def check_battles(g, shot, out):
         for key in {1: [LEFT], 0: [], 2: [RIGHT], 3: [RIGHT, RIGHT]}[mode]:
             g.gba.press(key, 5)
         require(g.record()[OPTIONS] == mode, name)
-        picture(shot, out, "options-"+name)
+        frame = picture(shot, out, "options-"+name)
+        check_contrast(frame, "Career hint "+name, (21, 119, 215, 132), (56, 55, 55))
         close(g)
         restore_mode = checkpoint(g, slot=2)
         party = trainer_fixture(g, g.maps, lambda: None)(CALVIN, 4)
@@ -136,6 +205,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     rom, receipt, ids, maps = load_bundle(args.bundle)
     ids = symbols(rom) | ids
+    with cartridge(rom, ids, out, "intro", Game) as (g, shot, _):
+        intro(g, shot, out)
     with cartridge(rom, ids, out, "options", Game) as (g, shot, private):
         g.maps = maps
         g.begin(KANTO)
@@ -152,7 +223,19 @@ def main():
             require(not g.record()[EXP_SHARE_OFFSET], "locked share changed")
         g.gba.press(MAP_SELECT, 12)
         close(g)
-        print("PASS difficulty cycle and locked Share", flush=True)
+        options(g)
+        g.gba.press(RIGHT, 6)
+        g.gba.press(UP, 6)
+        picture(shot, out, "options-done")
+        g.gba.press(A)
+        g.wait(lambda: g.task("Task_OptionMenuProcessInput") is None, "DONE exits Career", 120)
+        close(g)  # Dismiss the reopened field menu.
+        require(g.record()[OPTIONS] == 2, "DONE discarded the Hard selection")
+        options(g)
+        g.gba.press(LEFT, 6)
+        close(g)
+        require(g.record()[OPTIONS] == 0, "B discarded the Normal selection")
+        print("PASS difficulty cycle, locked Share and immediate changes via DONE and B", flush=True)
         card_and_map(g, shot, out, locked=True)
         check_battles(g, shot, out)
         gifts = receipt["conversion"]["m5_world"]["m161"]["gifts"]

@@ -60,6 +60,7 @@ void HorizonM5_AbortOrLoseBracket(void);
 bool8 HorizonM5_CompleteChampionship(void);
 
 bool8 HorizonM5_IsWorldTrainer(u16 trainerId);
+bool8 HorizonM5_UsesDefenseSet(u16 trainerId);
 u8 HorizonM5_WorldTrainerLevel(u16 trainerId, u8 partyIdx, u8 partySize);
 const struct HorizonTrainerRoster *HorizonM5_GetHoennRoster(u16 trainerId);
 
@@ -122,6 +123,7 @@ u8 HorizonM5_TrainerAceLevel(u8 trainer);
 void HorizonM5_TrainDeparture(void);
 u16 HorizonM5_MartTarget(void);
 u16 HorizonM5_GraduateChoice(void);
+u16 HorizonM5_AdoptionLevel(void);
 u16 HorizonM5_GiveKenya(void);
 u16 HorizonM5_NationalComplete(void);
 u16 HorizonM5_MythicalEligible(void);
@@ -188,6 +190,8 @@ const u16 *HorizonM5_WindworksRotorFrame(u16 frame, u16 *firstTile);
 bool8 HorizonM5_CanStartClimb(void);
 u16 HorizonM5_SelectInterceptActor(void);
 const u8 *HorizonM5_StepIntercept(u16 map, s16 x, s16 y, u8 dir);
+struct Sprite;
+struct Coords16 HorizonM5_LargeFollowerOffset(const struct Sprite *sprite);
 void HorizonM5_PrepareWhiteout(void);
 bool8 HorizonM5_ShouldSkipSavedMapView(void);
 struct ObjectEvent;

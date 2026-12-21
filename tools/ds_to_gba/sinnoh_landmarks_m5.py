@@ -322,7 +322,7 @@ DISTORTION_COLORS = ((0, 0, 0), (33, 29, 49), (42, 37, 61), (52, 46, 74),
 
 
 @cache
-def dimensional_stone(art, phase, edges, face=False):
+def dimensional_stone(art, phase, edges, face=False, inlay=0):
     (_, black, dark, shadow, shale, stone, facet, light, lilac, teal_dark,
      teal, glow, cyan, white, _, violet) = DISTORTION_COLORS
     im = art.image.new('RGBA', (16, 16), shale)
@@ -352,6 +352,16 @@ def dimensional_stone(art, phase, edges, face=False):
         d.line((11, 7, 14, 5, 15, 5), fill=violet)
         d.point((13, 8), lilac)
 
+    if inlay:
+        # A broken, off-axis lattice inside the platform. Keep the much
+        # brighter cyan edge, round warp nodes and waterfall rings distinct.
+        d.line((0, 7, 7, 14, 14, 7, 7, 0, 0, 7), fill=shadow, width=2)
+        d.line((1, 7, 7, 13, 13, 7, 7, 1, 1, 7), fill=light)
+        d.polygon(((4, 7), (7, 4), (10, 7), (7, 10)), fill=teal_dark, outline=shadow)
+        d.line((6, 7, 8, 7), fill=glow if inlay == 2 else teal)
+        if inlay == 2:
+            d.point((7, 6), fill=lilac)
+            d.point((7, 7), fill=cyan)
     if edges:
         edge = art.image.new('RGBA', (16, 16))
         d = art.draw(edge)
@@ -381,7 +391,14 @@ def distortion_platform(scene):
             number = word & MASK
             if number == 0x200 and not word & COLLISION and point not in m.warps:
                 exposed = edge_mask(point, lambda p: not platform(p))
-                scene.stamp(x, y, dimensional_stone(art, (x + 2 * y) % 3, exposed), skip_events=False)
+                inlay = 0
+                if not exposed and point not in m.occupied:
+                    if (x + 2 * y) % 6 == 1:
+                        inlay = 1
+                    if m.header == "DISTORTION_WORLD_B7F" and (abs(x - 12), y) in ((3, 5), (5, 7), (3, 9)):
+                        inlay = 2
+                scene.stamp(x, y, dimensional_stone(art, (x + 2 * y) % 3, exposed, inlay=inlay),
+                            skip_events=False)
             elif number in (0x205, 0x200) and word & COLLISION and point not in m.occupied:
                 north_face = edge_mask(point, platform) & NORTH
                 im = dimensional_stone(art, 0, north_face, face=True) if north_face else tile(art, 'void')

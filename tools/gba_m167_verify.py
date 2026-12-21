@@ -9,6 +9,7 @@ import struct
 from ds_to_gba import world_championship_m5 as stadium, interiors_m166 as interiors
 from ds_to_gba.donor_placement_m5 import viewport
 from ds_to_gba.pokedex_m164 import FLAGS, LABS
+from ds_to_gba.regional_music_m189 import SONGS
 from ds_to_gba.sinnoh_reach_m5 import grid_tile
 from gba_m3_verify import A, B, DOWN, JOHTO, KANTO, LEFT, RIGHT, SINNOH, UP
 from gba_m4_kanto_verify import symbols
@@ -17,7 +18,7 @@ from gba_m5_verify import (CANONICAL, CHALLENGER, CONTENDERS, FOLLOWER, GRAND, H
 from gba_m8_verify import capture_pages, picture
 from gba_m9_verify import event_flag, linked_header_names, load_bundle, read, require
 from gba_m15_verify import count, fill, linked_objects, pocket
-from gba_m56_playtest import parse_all_elf_map_symbols
+from gba_m56_playtest import _elf_symbols, parse_all_elf_map_symbols
 from gba_m84_verify import set_flags
 from gba_m85_verify import palette_count
 from gba_m86_verify import cartridge, script_text, text_width
@@ -35,6 +36,8 @@ from gba_save_restart_test import Game as Restart, HZSV_OFFSET
 # Pinned Emerald constants (songs.h macros do not appear in the ELF).
 ARENAS = ((429, "GLACIA"), (507, "DRAKE"), (450, "PHOEBE"), (454, "FRONTIER"))
 HALL_THEME, CHAMPION, VICTORY, PIN, DOOR = 436, 478, 355, 21, 8
+JOHTO_FINAL = (SONGS["MUS_HORIZON_VS_LANCE_RED"], SONGS["MUS_HORIZON_JOHTO_VICTORY_GYM_LEADER"])
+SINNOH_FINAL = (SONGS["MUS_HORIZON_VS_CYNTHIA"], SONGS["MUS_HORIZON_VICTORY_CHAMPION"])
 
 
 def compare_world(maps, old):
@@ -57,12 +60,29 @@ def compare_world(maps, old):
     passed("M16.6", len(names), "maps,", warps, "warps,", objects, "object slots preserved")
 
 
+def check_final_door(maps):
+    """Red opens the door with setmetatile, so the closed layout alone cannot prove the bank is safe."""
+    assets = {name: (address, size) for name, address, size, _ in _elf_symbols(maps.elf)
+              if name.startswith(("gMetatiles_", "gMetatileAttributes_"))}
+    for array, stride in (("gMetatiles_", 16), ("gMetatileAttributes_", 2)):
+        native, _ = assets[array+"EliteFour"]
+        local, size = assets[array+"HorizonWorldFinal"]
+        offset = (0x346 - 0x200) * stride
+        require(size >= offset + 2*stride, array.rstrip("_")+" too short for Red's exit")
+        fmt = f"<{2*stride}s"
+        require(read(maps.rom, fmt, native+offset) == read(maps.rom, fmt, local+offset),
+                "Grand Final lost the Champion door frame or opening")
+    passed("Grand Final retains both scripted door metatiles and their attributes")
+
+
 def audit(rom, receipt, ids, maps, alpha=None):
     world_audit(rom, receipt, ids, maps)
     if alpha:
         manifest = Path(__file__).resolve().parents[1] / "config/release-alpha-1.5.0.json"
         released_prefixes(maps, load_bundle(alpha, json.loads(manifest.read_text())["rom"]["sha256"])[3], ids)
     world = receipt["conversion"]["m5_world"]
+    if "scene_details" in world:
+        check_final_door(maps)
     fonts = read(maps.rom, "<256B", ids["gFontNormalLatinGlyphWidths"])
     source = stadium.stadium_common_scripts() + stadium.tutor_scripts() + "".join(
         stadium.arena_scripts(i, row[1:]) for i, row in enumerate(stadium.ARENAS, 1))
@@ -148,7 +168,8 @@ class Finale(Game):
     def settle(self, name, frames=1200):
         if self.contender and name == self.contender+" battle result":
             who = self.contender
-            song = {"Lance": 622, "Red": 622, "Cynthia": 636}.get(who, CHAMPION)
+            song, victory = {"Lance": JOHTO_FINAL, "Red": JOHTO_FINAL, "Cynthia": SINNOH_FINAL}.get(
+                who, (CHAMPION, VICTORY))
             self.wait(lambda: playing(self, song), who+" Champion theme", 120)
             self.wait(lambda: self.read("gBattlerControllerFuncs") & ~1 in self.symbols["battle_action_handlers"],
                       who+" command menu", 2400, A)
@@ -156,11 +177,13 @@ class Finale(Game):
             palette = self.gba.read(self.symbols[label], 96)
             require(self.gba.read(self.symbols["gPlttBufferUnfaded"]+64, 96) == palette, who+" Champion background")
             self.snap_frame(who+"-battle")
-            self.wait(lambda: playing(self, VICTORY), who+" League victory theme", frames, A)
+            self.wait(lambda: playing(self, victory), who+" League victory theme", frames, A)
             self.wait(lambda: effect(self, DOOR), who+" gate cue", 3600, A)
             self.pages(who.upper()+("DefenseRespect" if self.titles() else "Respect"))
             if who == "Red":
                 require(self.object_tile(1) in ((6, 5), (8, 5)), "Red did not step off the carpet")
+                require(tuple(self.map_entry((7, y)) & 0xFFF for y in (1, 2)) == (0x346, 0x347),
+                        "Red's exit does not show both open Champion door tiles")
                 self.snap_frame("red-aside")
                 self.pages("TriumphText")
             require(not self.map_entry((7, 2)) & 0xC00, "Gate did not open")

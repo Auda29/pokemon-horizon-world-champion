@@ -10,10 +10,11 @@ from ds_to_gba.donor_items_m5 import BANKS, reserved_flags
 from ds_to_gba.mythicals_m186 import WILD
 from ds_to_gba.pokedex_m164 import FLAGS, FOSSILS, GIFTS, HABITATS, LABS, TRADES
 from gba_m2b_verify import unpack_mon
-from gba_m3_verify import A, B, DOWN, JOHTO, KANTO, LEFT, RIGHT, SINNOH, UP
+from gba_m3_verify import A, B, DOWN, HOENN, JOHTO, KANTO, LEFT, PROFESSORS, RIGHT, SINNOH, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
 from gba_m5_verify import live_object
+from gba_m8_verify import picture
 from gba_m9_verify import (CAUGHT, HOENN_ENCOUNTERS, RAN, escape_or_catch, event_flag,
                            linked_header_names, load_bundle, read, require)
 from gba_m14_verify import victory
@@ -23,9 +24,10 @@ from gba_m84_verify import set_flags
 from gba_m86_verify import cartridge, script_text
 from gba_m95_verify import GAME_CLEAR
 from gba_m121_verify import Game
-from gba_m132_verify import passed
+from gba_m132_verify import passed, step
 from gba_m162_verify import checkpoint
 from gba_m163_verify import lead, talk
+from gba_save_restart_test import HZSV_OFFSET
 
 MYTHICAL = {151, 251, 385, 386, 489, 490, 491, 492, 493}
 NATIONAL = set(range(1, 494))
@@ -251,7 +253,10 @@ def linked_sources(rom, ids, world):
         lab = world["m164"]["actors"][f"Lab{region}"]
         for n, (name, species) in enumerate(zip(names, group, strict=True), 1):
             require(ids["SPECIES_"+name.upper()] == species, "Starter ordering")
-            give("HorizonM164_"+name, species, 5)
+            give("HorizonM164_"+name, species, 0x8005)
+            level = struct.pack("<BHHBHH", ids["SCR_OP_SETVAR"], 0x8004, region, ids["SCR_OP_SPECIALVAR"],
+                                0x8005, ids["SPECIAL_HorizonM5_AdoptionLevel"])
+            require(level in code("HorizonM164_"+name), name+" missing regional adoption level")
             check = struct.pack("<BHBBI", ids["SCR_OP_CHECKFLAG"], FLAGS[name], ids["SCR_OP_GOTO_IF"], 0,
                                 ids["HorizonM164_"+name])
             skip = struct.pack("<BHHBBI", ids["SCR_OP_COMPARE_VAR_TO_VALUE"], 0x800D, n,
@@ -473,6 +478,48 @@ def museums(g, reset):
             passed(museum, key, "full PC retry", species)
 
 
+def guests(rom, ids, maps, out):
+    """Take the first starter via each guest opening, including Birch's rescue."""
+    for home in (KANTO, JOHTO):
+        with cartridge(rom, ids, out, f"guests-{home}", Game) as (g, shot, _):
+            g.maps = maps
+            g.begin(home)
+            check_mon(g, g.party(0), LABS[home][2][0], 5)
+            g.grant_campaign_badges(home, 8)
+            if home == JOHTO:
+                g.qualify_johto_checkpoint()
+            g.at(PROFESSORS[home])
+            g.grant_pass(home)
+            reset = checkpoint(g)
+            for region in ((JOHTO, HOENN, SINNOH) if home == KANTO else (KANTO,)):
+                reset()
+                if region in (HOENN, SINNOH):
+                    g.grant_campaign_badges(JOHTO, 8)
+                if region == SINNOH:
+                    g.grant_campaign_badges(HOENN, 8)
+                    g.set_qualifications(3)
+                g.at(g.piers[home])
+                g.sail(home, region, first=True)
+                if region == SINNOH:
+                    g.watch_report()
+                    g.place("MAP_SINNOH_LAKE_VERITY", 38, 38, UP)
+                    step(g, UP, (38, 37))
+                    g.gba.step(18)
+                    g.choose(0, "Lake Verity case", opened=lambda: picture(shot, out, "lake-verity"))
+                    g.wait(lambda: g.callback("CB2_InitBattle"), "Barry challenge", 2000, A)
+                    species, level = "Turtwig", 30
+                elif region == HOENN:
+                    g.visit_hoenn()
+                    species, level = "Torchic", 27
+                else:
+                    g.at(PROFESSORS[region])
+                    g.starter_menu(region, 0)
+                    species, level = LABS[region][2][0], 17
+                check_mon(g, g.party(1), species, level)
+                require(g.flag(region, 227), species + " starter receipt")
+                passed("Home starter Lv. 5, first guest handoff", species, level)
+
+
 def starters(g, reset):
     for region, (_, _, names) in enumerate(LABS):
         for choice in range(3):
@@ -503,7 +550,7 @@ def starters(g, reset):
                 require(not event_flag(g, FLAGS[name]), name+" intro")
                 g.yes(name, advance=True)
                 g.settle("adoption")
-                check_mon(g, g.party(i), name, 5)
+                check_mon(g, g.party(i), name, 5 if region == g.record()[12] else 17)
                 require(event_flag(g, FLAGS[name]) and not event_flag(g, FLAGS[names[choice]]), name)
             passed("Original", names[choice], "recovered", *adopted)
 
@@ -696,6 +743,32 @@ def rare_candy(g, target):
     g.wait(g.field_control, target+" return", 6000, B)
 
 
+def guest_evolution(g, reset):
+    """A late adoption must still register all three stages through normal level-ups."""
+    reset()
+    _set_hzsv_badges(g, [255]*4)
+    g.set_qualifications(7)
+    g.campaign_flag(SINNOH, 229, False)  # Original choice was Chimchar.
+    g.campaign_flag(SINNOH, 230, True)
+    g.campaign_flag(SINNOH, 203, True)
+    g.write(g.blocks()[0]+HZSV_OFFSET+406, b"\x03")  # Expert
+    speak(g, f"Lab{SINNOH}")
+    message(g, "Turtwig")
+    g.yes("Turtwig", advance=True)
+    g.settle("adoption")
+    require(event_flag(g, FLAGS["Turtwig"]), "Missing Turtwig receipt")
+    # Put the delivered mon first for the Bag helper. Keep its exact data.
+    g.write(g.symbols["gParties"], g.party(1)+g.party())
+    for i, species in enumerate(("TURTWIG", "GROTLE", "TORTERRA")):
+        if i:
+            rare_candy(g, species)
+        check_mon(g, g.party(), species, 30+i)
+        for offset in (0x316C, 0x31AA):  # Seen and caught, National numbers 387 through 389.
+            bits = int.from_bytes(g.gba.read(g.blocks()[0]+offset, 62), "little")
+            require((bits >> 386) & 7 == (2 << i)-1, (species, "unexpected Pokédex registration"))
+        passed("Expert adoption and evolution", species, 30+i, "registered")
+
+
 def evolutions(g, reset):
     from gba_m85_verify import clear_sinnoh
     from gba_m95_verify import open_floor
@@ -777,7 +850,7 @@ def legacy(rom, ids, maps, world, previous, out):
             passed("M16.3 cold Continue", key, lid)
 
 
-CASES = (wild, gifts, items, museums, starters, trades, statics, diplomas, evolutions, cleanups)
+CASES = (wild, gifts, items, museums, starters, guest_evolution, trades, statics, diplomas, evolutions, cleanups)
 
 
 def main():
@@ -785,7 +858,7 @@ def main():
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--previous", type=Path, help="M16.3 bundle for the four new object migrations")
-    parser.add_argument("--case", choices=["audit", "legacy", *[fn.__name__ for fn in CASES]])
+    parser.add_argument("--case", choices=["audit", "legacy", "guests", *[fn.__name__ for fn in CASES]])
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     rom, receipt, ids, maps = load_bundle(args.bundle)
@@ -799,6 +872,10 @@ def main():
     if args.previous and args.case in (None, "legacy"):
         legacy(rom, ids, maps, receipt["conversion"]["m5_world"], args.previous, args.out)
     if args.case == "legacy":
+        return
+    if args.case in (None, "guests"):
+        guests(rom, ids, maps, args.out)
+    if args.case == "guests":
         return
     with cartridge(rom, ids, args.out, "m164", Game) as (g, _, _):
         g.maps = maps

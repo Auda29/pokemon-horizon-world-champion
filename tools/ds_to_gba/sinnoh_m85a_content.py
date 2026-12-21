@@ -600,11 +600,11 @@ STORY_RESIDENTS = {
     )),
     "SPEAR_PILLAR": (175, (
         ("The air changes at the top of these steps. I'm waiting to see who's up there.",
-         "Go back down into Mt. Coronet 6F, then return through the same door. It leads to the distorted summit now."),
+         "The air is twisting over the pillars. Barry can show you the way through."),
         ("The footsteps on the summit don't sound like they belong to the usual climbers.", "The voices at the summit stopped all at once."),
         ("I'm recording every change in the clouds over that stone arch.", "The clouds are thinning around the arch. The sky past it still looks strange."),
         ("If you stop here, you can hear voices over the wind near the pillars.",
-         "Cynthia is by the portal on the distorted summit. Take the steps down to Mt. Coronet 6F and come right back up."),
+         "Cynthia is by the portal on the distorted summit. Barry saw where she went."),
         ("I haven't found any steps higher than these in all of Sinnoh.", "The stone's still in place. I thought it had shifted when I felt the ground move."),
     )),
     "SPEAR_PILLAR_DISTORTED": (200, (

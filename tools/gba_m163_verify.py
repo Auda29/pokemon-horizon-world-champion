@@ -23,6 +23,7 @@ from gba_m121_verify import Game
 from gba_m131_verify import SELLERS
 from gba_m132_verify import lifts, passed, playing as effect, step
 from gba_m162_verify import HEAL, checkpoint, playing
+from gba_save_restart_test import HZSV_OFFSET
 
 CELADON = "MAP_CELADON_CITY_DEPARTMENT_STORE_"
 VEILSTONE = "MAP_SINNOH_VEILSTONE_STORE_"
@@ -116,6 +117,49 @@ def buy(g, label, items, item):
     g.wait(lambda: g.task("Task_ShopMenu") is not None, "leave stock", 2400, B)
     g.wait(g.field_control, "leave shop", 1800, B)
     g.gba.step(30)
+
+
+def economy(g, reset):
+    ids = g.symbols
+    for mode in range(4):
+        for badges, tier in ((2, 13), (4, 21), (8, 37)):
+            reset()
+            g.grant_campaign_badges(KANTO, badges)
+            g.write(g.blocks()[0] + HZSV_OFFSET + 406, bytes([mode]))
+            g.place("MAP_CERULEAN_CITY_MART", 4, 3, LEFT)
+            g.gba.press(A)
+            g.wait(lambda: g.task("Task_ShopMenu") is not None, "regional shop", 1500, A)
+            require(g.read("sMartInfo", offset=8) == ids[f"HorizonM5_Stock{tier}"], (mode, badges, tier))
+
+        # Sixteen badges, no seals. The base target is 47 and the next
+        # accelerated level is due every 120 steps strictly below the cap.
+        for level in (46, 47):
+            reset()
+            _set_hzsv_badges(g, [255, 255, 0, 0])
+            g.write(g.blocks()[0] + HZSV_OFFSET + 406, bytes([mode]))
+            g.place("MAP_LITTLEROOT_TOWN", 2, 2, RIGHT)
+            mon = bytearray(g.party())
+            pid, ot, data, growth, _, species, _ = unpack_mon(mon)
+            require(species == ids["SPECIES_BULBASAUR"], "Expected medium-slow Kanto starter")
+            exp = 6*level**3//5 - 15*level**2 + 100*level - 140
+            word, = struct.unpack_from("<I", data, growth+4)
+            struct.pack_into("<I", data, growth+4, (word & ~0x1FFFFF) | exp)
+            struct.pack_into("<H", mon, 28, sum(struct.unpack("<24H", data)) & 65535)
+            struct.pack_into("<12I", mon, SECURE_OFFSET, *(v ^ pid ^ ot for v in struct.unpack("<12I", data)))
+            mon[84] = level
+            g.write(ids["gParties"]+100, mon)
+            g.write(ids["gPartiesCount"], b"\x02")
+            g.run_fixture(struct.pack("<BHHBH", ids["SCR_OP_SETVAR"], 0x8004, 1, ids["SCR_OP_SPECIAL"],
+                                      ids["SPECIAL_StoreSelectedPokemonInDaycare"]))
+            require(g.read("gPartiesCount", 8) == 1, "Day Care deposit")
+            g.write(g.blocks()[0] + HZSV_OFFSET + 401, b"\x77")
+            step(g, RIGHT, (3, 2))
+            step(g, LEFT, (2, 2))
+            g.run_fixture(struct.pack("<BHHBHH", ids["SCR_OP_SETVAR"], 0x8004, 0, ids["SCR_OP_SPECIALVAR"],
+                                      0x800D, ids["SPECIAL_GetNumLevelsGainedFromDaycare"]))
+            gained = g.read("gSpecialVar_Result", 16)
+            require(gained == 47-level and g.record()[401] == 0, (mode, level, gained, g.record()[401]))
+        passed("difficulty", mode, "Mart tiers 13/21/37, accelerated Day Care stops at Lv. 47")
 
 
 def supplies(g, reset):
@@ -384,7 +428,7 @@ def tutors(g, reset):
             passed(room, species, move, "4000")
 
 
-CASES = (supplies, counters, drinks, stairs, lift, deleters, rest, friendship, tutors)
+CASES = (economy, supplies, counters, drinks, stairs, lift, deleters, rest, friendship, tutors)
 
 
 def main():

@@ -607,12 +607,12 @@ HorizonM8_BarryRetry:
 	goto HorizonM3_EndInteraction
 HorizonM8_Text_BarryRetry::
 	.string "BARRY: Hey, we have a match to\n"
-	.string "finish! Meet me at LAKE VERITY.$"
+	.string "finish! Meet me at Lake Verity.$"
 HorizonM8_Text_RowanRedirect::
-	.string "BARRY: Hold up! ROWAN wants to\n"
+	.string "BARRY: Hold up! Rowan wants to\n"
 	.string "hear about our first battle.\p"
-	.string "Visit his lab in SANDGEM TOWN\n"
-	.string "before you head for JUBILIFE!$"
+	.string "Visit his lab in Sandgem Town\n"
+	.string "before you head for Jubilife!$"
 
 HorizonM8_HoennHost::
 	lock

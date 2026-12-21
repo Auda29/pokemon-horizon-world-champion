@@ -247,8 +247,21 @@ def install(tree, budget):
         start(name+"Return")
         emit(f'warp {room(outside)["id"]}, 255, {back[0]}, {back[1]}', "waitstate", "goto HorizonM186_End")
 
-    # Native event-ticket puzzles also consume these local IDs. Keep the IDs
-    # stable, but skip their map callbacks and grass-cut chase in M5.
+    # Keep both islands' native IDs. These short scenes do not consume the
+    # event-ticket puzzle variables or move either target out of reach.
+    emit(PREFIX+"MewTurn:", "playse SE_M_JUMP_KICK", "applymovement 1, "+PREFIX+"MewPeek",
+         "waitmovement 1", "return", PREFIX+"MewPeek:", "face_left", "delay_8", "face_right",
+         "delay_8", "jump_in_place_left_right", "face_player", "step_end")
+    emit(PREFIX+"DeoxysSplit:",
+         # A save made on the island before this update can already have
+         # Deoxys visible. Never start the effect on a missing rock.
+         "goto_if_eq VAR_LAST_TALKED, LOCALID_BIRTH_ISLAND_DEOXYS, "+PREFIX+"DeoxysReady",
+         "setfieldeffectargument 0, LOCALID_BIRTH_ISLAND_EXTERIOR_ROCK",
+         "setfieldeffectargument 1, MAP_NUM(MAP_BIRTH_ISLAND_EXTERIOR)",
+         "setfieldeffectargument 2, MAP_GROUP(MAP_BIRTH_ISLAND_EXTERIOR)",
+         "dofieldeffect FLDEFF_DESTROY_DEOXYS_ROCK", "waitfieldeffect FLDEFF_DESTROY_DEOXYS_ROCK",
+         "setflag FLAG_TEMP_F", "clearflag FLAG_TEMP_1F", "addobject LOCALID_BIRTH_ISLAND_DEOXYS",
+         "setvar VAR_LAST_TALKED, LOCALID_BIRTH_ISLAND_DEOXYS", "delay 24", PREFIX+"DeoxysReady:", "return")
     replace(tree / "src/faraway_island.c", "bool8 IsMewPlayingHideAndSeek(void)\n{",
             "bool8 IsMewPlayingHideAndSeek(void)\n{\n#ifdef HORIZON_M5_WORLD\n    return FALSE;\n#endif")
     for name, (n, xy, tier, intro) in WILD.items():
@@ -261,10 +274,13 @@ def install(tree, budget):
             local = 1 if n == MEW else 2
             obj = data["object_events"][local-1]
             obj.update(x=xy[0], y=xy[1], graphics_id=f"OBJ_EVENT_GFX_SPECIES({name.upper()})")
-            if n == DEOXYS:
-                data["object_events"][0]["flag"] = "FLAG_TEMP_F"
-                data["music"] = "MUS_SEALED_CHAMBER"
             bind(n, name, local=local)
+            if n == DEOXYS:
+                # Preserve both original object IDs, ranges and flag owners.
+                # The triangle now shares Deoxys's script and position.
+                data["object_events"][0].update(x=xy[0], y=xy[1], flag="FLAG_TEMP_F", script=label)
+                actors[name]["local_id"] = 1
+                data["music"] = "MUS_SEALED_CHAMBER"
             path = root / n / "scripts.inc"
             anchor = n+"_MapScripts::\n"
             replace(path, anchor, anchor+"\t.ifdef HorizonM5Enabled\n\t.byte 0\n\t.endif\n")
@@ -286,7 +302,7 @@ def install(tree, budget):
         if not summoned:
             check(name+"_Unlocked", name+"Done")
             check(name, name+"Done", "TRUE")
-            emit("clearflag FLAG_TEMP_1F", label+"Done:")
+            emit("clearflag FLAG_TEMP_F" if n == DEOXYS else "clearflag FLAG_TEMP_1F", label+"Done:")
         emit("return")
         if summoned:
             bind(n, name+"Call", position=xy)
@@ -302,8 +318,9 @@ def install(tree, budget):
         check(name+"_Unlocked", "Locked")
         check(name, "Quiet", "TRUE")
         text = dialogue.text(label+"Intro", intro)
+        scene = {MEW: ", "+PREFIX+"MewTurn", DEOXYS: ", "+PREFIX+"DeoxysSplit"}.get(n, "")
         emit(f"horizon_static_battle SPECIES_{name.upper()}, {', '.join(map(str, tier))}, {text}, "
-             "BattleSetup_StartLegendaryBattle, HorizonM186_End, HorizonM5_PrepareMythicalBattle",
+             "BattleSetup_StartLegendaryBattle, HorizonM186_End, HorizonM5_PrepareMythicalBattle"+scene,
              "goto_if_ne VAR_RESULT, B_OUTCOME_CAUGHT, HorizonM186_Withdraw")
         set_bit(name)
         emit("removeobject VAR_LAST_TALKED", "goto HorizonM186_End")

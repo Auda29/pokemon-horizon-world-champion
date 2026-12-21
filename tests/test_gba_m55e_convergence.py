@@ -11,7 +11,9 @@ from tools.ds_to_gba.sinnoh_interiors_m5 import (
     CHATEAU_COLORS, FOREST_STONE, FOREST_WEAVE, galactic_corridors, league_elevator, league_room,
     solid_mart_shelves,
 )
-from tools.ds_to_gba.sinnoh_landmarks_m5 import bridge_threshold, distortion_platform, hearthome_shadow
+from tools.ds_to_gba.sinnoh_landmarks_m5 import (
+    bridge_threshold, dimensional_stone, distortion_platform, hearthome_shadow,
+)
 from tools.ds_to_gba.sinnoh_polish_m5 import Artwork, cave_jump_image, converge_terrain, merge_cave_ladders
 
 try:
@@ -416,6 +418,16 @@ class ConvergenceArtTests(unittest.TestCase):
         self.assertEqual(m.block((3, 1)), 0x3206)
         self.assertTrue(all(m.pictures[(x, 0)].tobytes() == tile(art, 'void').tobytes() for x in range(4)))
         self.assertNotEqual(m.pictures[(0, 1)].getpixel((7, 1)), m.pictures[(0, 1)].getpixel((7, 8)))
+
+    def test_distortion_seals_only_appear_on_unoccupied_interior_stone(self):
+        m = FixtureMap(18, 9, [0x3200] * (18 * 9), occupied={(9, 5)})
+        m.header = "DISTORTION_WORLD_B7F"
+        art = Artwork()
+        distortion_platform(Scene(m, art))
+        for x, inlay in ((9, 0), (15, 2)):
+            expected = dimensional_stone(art, (x + 10) % 3, 0, inlay=inlay)
+            self.assertEqual(m.pictures[x, 5].tobytes(), expected.tobytes())
+        self.assertNotEqual(m.pictures[9, 5].tobytes(), m.pictures[15, 5].tobytes())
 
     def test_galactic_corridor_keeps_teleporter_and_draws_solid_tech_wall(self):
         m = FixtureMap(3, 3, [0x3600] * 3 + [0x3202, 0x320F, 0x3202] + [0x3600] * 3,

@@ -19,14 +19,56 @@
     {"name": "Juan", "trainer": "TRAINER_JUAN_1", "trainer_id": 272, "role": "gym", "region": 2, "badge": 7,
      "teams": [[339, 116], [370, 339, 117], [364, 340, 342, 230], [365, 340, 342, 369, 230], [365, 340, 342, 369, 272, 230]]},
     {"name": "Sidney", "trainer": "TRAINER_SIDNEY", "trainer_id": 261, "role": "elite", "region": 2, "badge": 0,
+     "league_sets": [
+       {"dex": 262, "item": "Lum Berry", "moves": ["Crunch", "Ice Fang", "Thunder Fang", "Roar"]},
+       {"dex": 275, "item": "Focus Sash", "moves": ["Dark Pulse", "Leaf Storm", "Focus Blast", "Nasty Plot"]},
+       {"dex": 319, "item": "Expert Belt", "moves": ["Waterfall", "Crunch", "Ice Fang", "Earthquake"]},
+       {"dex": 359, "item": "Scope Lens", "moves": ["Night Slash", "Psycho Cut", "Superpower", "Swords Dance"]},
+       {"dex": 461, "item": "Life Orb", "moves": ["Night Slash", "Ice Punch", "Low Kick", "Ice Shard"]},
+       {"dex": 452, "item": "Black Sludge", "moves": ["Crunch", "Poison Jab", "Earthquake", "Toxic Spikes"]}
+     ],
      "teams": [[261, 359], [262, 274, 359], [262, 275, 319, 359], [262, 275, 319, 461, 359], [262, 275, 319, 461, 452, 359]]},
     {"name": "Phoebe", "trainer": "TRAINER_PHOEBE", "trainer_id": 262, "role": "elite", "region": 2, "badge": 0,
+     "league_sets": [
+       {"dex": 356, "item": "Leftovers", "moves": ["Shadow Ball", "Ice Beam", "Will O Wisp", "Pain Split"]},
+       {"dex": 354, "item": "Focus Sash", "moves": ["Shadow Ball", "Thunderbolt", "Will O Wisp", "Destiny Bond"]},
+       {"dex": 302, "item": "Sitrus Berry", "moves": ["Shadow Claw", "Brick Break", "Will O Wisp", "Recover"]},
+       {"dex": 477, "item": "Leftovers", "moves": ["Shadow Punch", "Earthquake", "Thunder Punch", "Pain Split"]},
+       {"dex": 429, "item": "Lum Berry", "moves": ["Shadow Ball", "Thunderbolt", "Energy Ball", "Calm Mind"]},
+       {"dex": 478, "item": "Wise Glasses", "moves": ["Ice Beam", "Shadow Ball", "Thunderbolt", "Confuse Ray"]}
+     ],
      "teams": [[355, 353], [355, 302, 354], [356, 354, 302, 477], [356, 354, 302, 429, 477], [356, 354, 302, 429, 478, 477]]},
     {"name": "Glacia", "trainer": "TRAINER_GLACIA", "trainer_id": 263, "role": "elite", "region": 2, "badge": 0,
+     "league_sets": [
+       {"dex": 362, "item": "Focus Sash", "moves": ["Ice Beam", "Dark Pulse", "Spikes", "Explosion"]},
+       {"dex": 460, "item": "Occa Berry", "moves": ["Blizzard", "Wood Hammer", "Earthquake", "Ice Shard"]},
+       {"dex": 364, "item": "Sitrus Berry", "moves": ["Ice Beam", "Surf", "Body Slam", "Encore"]},
+       {"dex": 365, "item": "Leftovers", "moves": ["Ice Beam", "Surf", "Toxic", "Protect"]},
+       {"dex": 478, "item": "Wise Glasses", "moves": ["Blizzard", "Shadow Ball", "Thunderbolt", "Destiny Bond"]},
+       {"dex": 471, "item": "Expert Belt", "moves": ["Ice Beam", "Shadow Ball", "Signal Beam", "Wish"]},
+       {"dex": 473, "item": "Life Orb", "moves": ["Earthquake", "Ice Fang", "Stone Edge", "Ice Shard"]}
+     ],
      "teams": [[361, 363], [361, 459, 364], [362, 460, 364, 365], [362, 460, 478, 471, 365], [362, 460, 478, 471, 473, 365]]},
     {"name": "Drake", "trainer": "TRAINER_DRAKE", "trainer_id": 264, "role": "elite", "region": 2, "badge": 0,
+     "league_sets": [
+       {"dex": 330, "item": "Choice Scarf", "moves": ["Earthquake", "Dragon Claw", "U Turn", "Rock Slide"]},
+       {"dex": 334, "item": "Leftovers", "moves": ["Dragon Claw", "Earthquake", "Dragon Dance", "Roost"]},
+       {"dex": 372, "item": "Sitrus Berry", "moves": ["Dragon Claw", "Brick Break", "Crunch", "Dragon Dance"]},
+       {"dex": 373, "item": "Yache Berry", "moves": ["Dragon Claw", "Earthquake", "Fire Blast", "Dragon Dance"]},
+       {"dex": 230, "item": "Lum Berry", "moves": ["Waterfall", "Outrage", "Dragon Dance", "Substitute"]},
+       {"dex": 149, "item": "Expert Belt", "moves": ["Dragon Pulse", "Flamethrower", "Thunderbolt", "Roost"]},
+       {"dex": 445, "item": "Life Orb", "moves": ["Earthquake", "Dragon Claw", "Stone Edge", "Fire Fang"]}
+     ],
      "teams": [[328, 371], [329, 333, 372], [330, 334, 372, 373], [330, 334, 230, 149, 373], [330, 334, 230, 149, 445, 373]]},
     {"name": "Wallace", "trainer": "TRAINER_WALLACE", "trainer_id": 335, "role": "champion", "region": 2, "badge": 0,
+     "league_sets": [
+       {"dex": 73, "item": "Damp Rock", "moves": ["Surf", "Sludge Bomb", "Rain Dance", "Toxic Spikes"]},
+       {"dex": 321, "item": "Mystic Water", "moves": ["Water Spout", "Ice Beam", "Surf", "Rain Dance"]},
+       {"dex": 130, "item": "Wacan Berry", "moves": ["Waterfall", "Earthquake", "Ice Fang", "Dragon Dance"]},
+       {"dex": 350, "item": "Leftovers", "moves": ["Surf", "Ice Beam", "Recover", "Toxic"]},
+       {"dex": 272, "item": "Leftovers", "moves": ["Surf", "Energy Ball", "Ice Beam", "Leech Seed"]},
+       {"dex": 121, "item": "Expert Belt", "moves": ["Surf", "Psychic", "Thunderbolt", "Recover"]}
+     ],
      "teams": [[320, 349], [72, 320, 350], [73, 321, 130, 350], [73, 321, 130, 272, 350], [73, 321, 130, 272, 121, 350]]}
   ]
 }

@@ -509,6 +509,21 @@ def active(g):
 
 
 def large(g, reset):
+    def spacing(entry, expected):
+        # Compare screen-space OAM with the two sprites' world positions.
+        # Subtracting the player's camera offset also handles wrapped OAM Y.
+        def offset(obj):
+            sprite = g.gba.read(g.symbols["gSprites"] + 68*obj[35], 42)
+            x, y, x2, y2, corner_x, corner_y = struct.unpack_from("<4hbb", sprite, 32)
+            return (int.from_bytes(sprite[2:4], "little") - x - x2 - corner_x,
+                    sprite[0] - y - y2 - corner_y)
+
+        g.gba.step(20)
+        follower = offset(g.visible_actor(FOLLOWER, entry))
+        player = offset(next(obj for obj in active(g) if obj[8] == 255))
+        actual = tuple((f - p + 128) % 256 - 128 for f, p in zip(follower, player))
+        require(actual == expected, ("Follower OAM offset", entry, expected, actual))
+
     reset()
     lead(g, "STEELIX")
     route = "MAP_SINNOH_ROUTE_214"
@@ -520,7 +535,7 @@ def large(g, reset):
     g.cross(UP, TUNNEL)
     entry = g.tile()
     step(g, UP)
-    g.visible_actor(FOLLOWER, entry)
+    spacing(entry, (0, 24))
     picture_of(g, "steelix-cave")
     g.place("MAP_SINNOH_CANALAVE_CITY", 28, 14, UP)
     g.cross(UP, room_id(content.INN))
@@ -529,9 +544,15 @@ def large(g, reset):
     g.cross(DOWN, "MAP_SINNOH_CANALAVE_CITY")
     entry = g.tile()
     step(g, DOWN)
-    g.visible_actor(FOLLOWER, entry)
+    spacing(entry, (0, -8))
     picture_of(g, "steelix-outside")
-    passed("64x64 lead visible outside and underground, hidden inside, restored outside")
+    for species, dx in (("RAYQUAZA", -12), ("TYPHLOSION", 0)):
+        reset()
+        lead(g, species)
+        g.place("MAP_PALLET_TOWN", 8, 16, RIGHT)
+        step(g, RIGHT, (9, 16))
+        spacing((8, 16), (dx, 0))
+    passed("64x64 lead spaced off the player with unchanged tiles, hidden indoors, ordinary lead unchanged")
 
 
 def dense(g, reset):

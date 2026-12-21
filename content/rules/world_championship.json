@@ -83,6 +83,11 @@
       "gender": "Female",
       "ai_flags": ["Smart Trainer", "Ace Pokemon", "HP Aware", "Try To 2HKO"],
       "bag_items": [],
+      "defense_sets": [
+        {"dex": 442, "item": "Lum Berry", "moves": ["Taunt", "Will O Wisp", "Shadow Sneak", "Pain Split"]},
+        {"dex": 407, "item": "Life Orb", "moves": ["Energy Ball", "Sludge Bomb", "Shadow Ball", "Sleep Powder"]},
+        {"dex": 445, "item": "Choice Scarf", "moves": ["Outrage", "Earthquake", "Stone Edge", "Fire Fang"]}
+      ],
       "team": [
         {"dex": 442, "level_offset": 4, "item": "Leftovers", "ability": "Pressure", "nature": "Careful", "evs": [252, 0, 6, 0, 252, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Will O Wisp", "Shadow Sneak", "Pursuit", "Pain Split"]},
         {"dex": 407, "level_offset": 4, "item": "Focus Sash", "ability": "Natural Cure", "nature": "Timid", "evs": [0, 0, 0, 252, 6, 252], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Sleep Powder", "Toxic Spikes", "Leaf Storm", "Sludge Bomb"]},
@@ -101,6 +106,11 @@
       "gender": "Male",
       "ai_flags": ["Smart Trainer", "Ace Pokemon", "HP Aware", "Try To 2HKO"],
       "bag_items": [],
+      "defense_sets": [
+        {"dex": 143, "item": "Choice Band", "moves": ["Body Slam", "Earthquake", "Crunch", "Rock Slide"]},
+        {"dex": 6, "item": "Choice Scarf", "moves": ["Fire Blast", "Air Slash", "Dragon Pulse", "Focus Blast"]},
+        {"dex": 9, "item": "Leftovers", "moves": ["Surf", "Ice Beam", "Rapid Spin", "Yawn"]}
+      ],
       "team": [
         {"dex": 143, "level_offset": 2, "item": "Leftovers", "ability": "Thick Fat", "nature": "Careful", "evs": [252, 0, 6, 0, 252, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Curse", "Body Slam", "Crunch", "Rest"]},
         {"dex": 131, "level_offset": 2, "item": "Leftovers", "ability": "Water Absorb", "nature": "Adamant", "evs": [252, 252, 0, 0, 6, 0], "ivs": [31, 31, 31, 31, 31, 31], "moves": ["Dragon Dance", "Waterfall", "Ice Shard", "Return"]},

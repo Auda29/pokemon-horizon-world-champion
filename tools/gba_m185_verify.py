@@ -20,6 +20,7 @@ from gba_m132_verify import passed
 from gba_m161_verify import save
 from gba_m162_verify import checkpoint
 from gba_m167_verify import Finale, prepare
+from gba_m183_verify import check_contrast
 from gba_m186_verify import FERRIES, actor, arrive, interact
 from gba_m56_playtest import _set_hzsv_badges
 from gba_m84_verify import set_flags
@@ -28,13 +29,14 @@ from gba_save_restart_test import FLASH_BYTES, HZSV_OFFSET, Game as Restart
 
 def audit(ids, maps):
     fonts = read(maps.rom, "<256B", ids["gFontNormalLatinGlyphWidths"])
-    warning = dialogue_bytes("Lv. ") + encoded("70") + b"\x2e"
+    def warning(low):
+        return dialogue_bytes("Lv. ") + encoded(str(low)) + dialogue_bytes(" to ") + encoded("70")
     for label, fragments in {
-        "HorizonM93_SilverAward": ("LUGIA", warning),
-        "HorizonM93_WingsDirections": ("SILVER WING", "LUGIA", warning),
+        "HorizonM93_SilverAward": ("LUGIA", warning(45)),
+        "HorizonM93_WingsDirections": ("SILVER WING", "LUGIA", warning(45)),
         "HorizonM186_MeteorText": ("Birth Island", "DEOXYS", dialogue_bytes("Lv. ") + b"\xfd\x02"),
-        "HorizonKanto_Text_CaveGuard": ("MEWTWO", warning),
-        "HorizonKanto_Text_CaveGuardOpen": ("MEWTWO", warning),
+        "HorizonKanto_Text_CaveGuard": ("MEWTWO", warning(53)),
+        "HorizonKanto_Text_CaveGuardOpen": ("MEWTWO", warning(53)),
         "HorizonWorld_RulesText": ("held items", "status", "hazards", "switching"),
         "HorizonWorld_RewardFullText": ("Lobby registrar", "both gifts"),
         "HorizonWorld_SealGreeting": ("seal",),
@@ -59,7 +61,8 @@ def battle(g, colors, name, out):
     expected = tuple(r | green << 5 | b << 10 for r, green, b in colors)*3
     require(g.gba.read(g.symbols["gPlttBufferUnfaded"]+64, 96) ==
             b"".join(c.to_bytes(2, "little") for c in expected), name+" palette")
-    picture(g.shot, out, name)
+    frame = picture(g.shot, out, name)
+    check_contrast(frame, name+" prompt", (10, 124, 111, 151), (255, 255, 255))
     passed(name, "live command menu and three palette banks")
 
 

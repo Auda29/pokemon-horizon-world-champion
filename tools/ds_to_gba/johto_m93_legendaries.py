@@ -66,7 +66,7 @@ BOX_ENCOUNTERS = (
                    "HO-OH rises beyond the bells.\nReturn to the roof to meet it again.", (45, 6, 80)),
     BeastEncounter("Lugia", "Johto_WhirlIslands_LugiaChamber", (29, 18), "SPECIES(LUGIA)", 0x863, 0x883,
                    "A deep song stills the waterfall.\nLUGIA opens its silver wings.",
-                   "LUGIA sinks into the mist.\nReturn to this chamber to meet again.", (70, 6, 85)),
+                   "LUGIA sinks into the mist.\nReturn to this chamber to meet again.", (45, 5, 70)),
 )
 PICKUPS = (("TinTower_4F", (10, 9), "MAX_POTION", 0x886),
            ("TinTower_8F", (9, 4), "FULL_RESTORE", 0x887),
@@ -380,8 +380,8 @@ def install_archived(tree, donor, palette_budget):
     dialogue.text("HorizonM93_WingsLocked", "SAGE: The Radio Tower is in danger.\nRestore its voice in Goldenrod first.")
     dialogue.text("HorizonM93_WingsAward", "SAGE: The bells ring once more.\nTake this RAINBOW WING.")
     dialogue.text("HorizonM93_RainbowDirections", "Follow the BELLCHIME TRAIL.\nHO-OH awaits atop TIN TOWER.\nWin the Indigo League, then return for the SILVER WING of the WHIRL ISLANDS.")
-    dialogue.text("HorizonM93_SilverAward", "SAGE: Indigo Champion, listen.\nCan you hear the sea?\nThe SILVER WING is yours.\nLUGIA awaits at Lv. 70+!")
-    dialogue.text("HorizonM93_WingsDirections", "RAINBOW WING: Climb TIN TOWER\nbeyond the BELLCHIME TRAIL.\nSILVER WING: Surf Route 41.\nUse Whirlpool in the WHIRL ISLANDS.\nLUGIA awaits at Lv. 70+!")
+    dialogue.text("HorizonM93_SilverAward", "SAGE: Indigo Champion, listen.\nCan you hear the sea?\nThe SILVER WING is yours.\nLUGIA awaits at Lv. 45 to 70!")
+    dialogue.text("HorizonM93_WingsDirections", "RAINBOW WING: Climb TIN TOWER\nbeyond the BELLCHIME TRAIL.\nSILVER WING: Surf Route 41.\nUse Whirlpool in the WHIRL ISLANDS.\nLUGIA awaits at Lv. 45 to 70!")
     for wing, task in (("Rainbow", "Restore Goldenrod's Radio Tower."),
                        ("Silver", "Restore the Radio Tower and win the Indigo League.")):
         dialogue.text(f"HorizonM93_{wing}LockedText", f"The {wing.upper()} WING is needed.\n{task}\nSpeak to the Sage north of Ecruteak.")

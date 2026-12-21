@@ -113,7 +113,8 @@ class Game(Gates):
         self.gba.step(6)
         self.record_case(name)
 
-    def fight(self, name, room, xy, key, actor, face, label, trainer, *, second=None, story=None, at=None):
+    def fight(self, name, room, xy, key, actor, face, label, trainer, *, second=None, story=None, at=None,
+              destination=None):
         self.prepare_campaign_party()
         self.set_fixture_moves((129 if second else 406, 0, 0, 0))
         self.approach(room, xy, key)
@@ -132,7 +133,7 @@ class Game(Gates):
             self.width(after)
             self.wait(lambda: not no_fade(self), name+" departure fade", 1800, A)
         self.settle(name, 30000)
-        require(self.read("gBattleOutcome", 8) == 1 and self.map_is(room), name + " battle failed")
+        require(self.read("gBattleOutcome", 8) == 1 and self.map_is(destination or room), name + " battle failed")
         if story:
             require(self.flag(*story), name + " story did not advance")
         if 1917 <= trainer <= 1921:
@@ -281,8 +282,26 @@ def summit(g):
     g.fight("summit-grunts", SUMMIT, (14, 32), UP, 6, RIGHT, "HorizonSinnoh_SummitGruntsIntroText",
             1944, second=1945, story=(SINNOH, 174))
     g.fight("summit-commanders", SUMMIT, (13, 30), UP, 7, DOWN, "HorizonSinnoh_SpearTagIntroText",
-            1930, second=1931, story=(SINNOH, 175), at=(14, 23))
-    require(g.tile() == (14, 23), "Altar did not restore the player")
+            1930, second=1931, story=(SINNOH, 175), at=(14, 23), destination=SUMMIT+"_DISTORTED")
+    require(g.tile() == (14, 20), "Rift did not deliver the player to Cynthia")
+    picture(g.shot, g.out, "distorted-summit")
+    for _ in range(4):
+        g.step(UP)
+    g.gba.step(20, UP)
+    g.wait(lambda: g.map_is(SI+"DISTORTION_WORLD_1F") and g.field_control() and no_fade(g),
+           "Direct summit portal", 1800, A)
+    g.record_case("summit-portal")
+    # A previous-version save can already have won the tag match while
+    # standing on the original summit. Barry must offer the same route.
+    g.place(SUMMIT, 13, 23, UP)
+    g.gba.press(A)
+    after = "HorizonSinnoh_SpearBarryAfterText"
+    g.wait(lambda: g.literal_message_is(after), "Barry's summit shortcut", 1200)
+    g.width(after)
+    g.wait(lambda: g.map_is(SUMMIT+"_DISTORTED") and g.field_control() and no_fade(g),
+           "post-tag shortcut", 1800, A)
+    require(g.tile() == (14, 20), "Old summit shortcut landing")
+    g.record_case("summit-post-tag")
 
 
 def story(g):

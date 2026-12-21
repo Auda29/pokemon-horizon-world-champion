@@ -4,6 +4,7 @@
 import argparse
 import ctypes
 from bisect import bisect_right
+from collections import Counter
 from contextlib import contextmanager
 import json
 from pathlib import Path
@@ -95,7 +96,7 @@ DEFAULTS = {TEMPO: 75, KEYSH: 0, VOICE: 0, VOL: 0, PAN: 64, BEND: 64, BENDR: 2,
             LFOS: 22, LFODL: 0, MOD: 0, MODT: 0, TUNE: 64}
 
 
-def decode_part(rom, clocks, start, target, after, intro, end, label):
+def decode_part(rom, clocks, start, target, after, intro, end, label, *, first_pass=None):
     """Follow the linked bytecode, including pattern returns and running status.
 
     Keep native state across GOTO. Compare the same note attacks on the
@@ -166,6 +167,10 @@ def decode_part(rom, clocks, start, target, after, intro, end, label):
                         gate += rom[pc]
                         pc += 1
             voices.add(state[VOICE])
+            if first_pass is not None and cycle == 0:
+                # Count the command even during a fade. TIE (zero gate)
+                # can hold a channel until the track becomes audible.
+                first_pass.append((tick, state[VOICE]))
             if entered:
                 require(restored, label+" first attack precedes loop VOL")
                 cycles[cycle].append((tick-intro-cycle*length, key, velocity, gate, tuple(state.values())))
@@ -187,6 +192,13 @@ def decode_part(rom, clocks, start, target, after, intro, end, label):
     return first, voices, (ticks, [events[0, t] for t in ticks])
 
 
+def check_polyphony(first_pass, direct_programs, name):
+    attacks = Counter(tick for tick, program in first_pass if program in direct_programs)
+    tick, peak = attacks.most_common(1)[0] if attacks else (0, 0)
+    require(peak <= 6, f"{name} has {peak} direct-sample attacks at tick {tick}")
+    return peak
+
+
 def audit(maps, ids, manifest):
     rom = maps.rom
     group = ids["voicegroup_horizon_gm"]
@@ -196,8 +208,11 @@ def audit(maps, ids, manifest):
                and not name.endswith("_wind")}
     splits = {ids["voicegroup_"+name+"_keysplit"]: ids["keysplit_"+name]
               for name in ("piano", "strings", "trumpet", "french_horn", "tuba")}
+    direct_programs = set()
     for slot in range(MIXED):
         kind, data, tail = read(rom, "<B3xII", group + 12*slot)
+        if kind == 0:
+            direct_programs.add(slot)
         require((kind == 0 and data in samples) or (kind == 64 and splits.get(data) == tail)
                 or (kind in (1, 2) and data == 2) or (kind == 11 and data == ids["ProgrammableWaveData_7"]),
                 f"Invalid native voice {slot}")
@@ -217,6 +232,7 @@ def audit(maps, ids, manifest):
     clocks = read(rom, "<49B", ids["gClockTable"])
     reference = {}
     totals = [0, 0, 0]
+    peak = 0
     for name, number in SONGS.items():
         name = name.lower()
         row = manifest[name]
@@ -230,13 +246,15 @@ def audit(maps, ids, manifest):
         starts = read(rom, f"<{count}I", ptr+8)
         reference[number] = []
         voices = set()
+        first_pass = []
         intro, end = (t*24 // row["division"] for t in row["loop"])
         for i, start in enumerate(starts, 1):
             label = f"{name}_{i}"
             target, after = ids[label+"_B1"], ids[label+"_B2"]
             require(start == ids[label] and start <= target < after <= ptr
                     and read(rom, "<BI", after-5) == (0xB2, target), label+" GOTO")
-            attacks, programs, controls = decode_part(rom, clocks, start, target, after, intro, end, label)
+            attacks, programs, controls = decode_part(rom, clocks, start, target, after, intro, end, label,
+                                                     first_pass=first_pass)
             if number == 641 and i == 10:
                 # The last pan change in Elm Lab must not carry over to the
                 # first attack. decode_part compares this attack on both passes.
@@ -251,9 +269,12 @@ def audit(maps, ids, manifest):
         if number in (684, 688):
             expected = (9, 9, "SEQ_TOWN02_D") if number == 684 else (10, 11, "SEQ_CITY06_D")
             require((count, len(voices - {MIXED}), Path(row["path"]).stem) == expected, name+" arrangement")
-        print("PASS linked", number, name, row["original"], "->", count, "parts,",
+        direct = check_polyphony(first_pass, direct_programs, name)
+        peak = max(peak, direct)
+        print("PASS linked", number, name, row["original"], "->", count, "parts,", direct, "direct peak,",
               ptr + 8 + count*4 - starts[0], "bytes", flush=True)
 
+    print("PASS", len(reference), "songs, peak", peak, "simultaneous direct-sample attacks, none above six")
     print("PASS two-cycle controller and attack equality,", totals[0], "parts,", totals[1], "recurring,",
           totals[2], "attacks per pass")
     return reference

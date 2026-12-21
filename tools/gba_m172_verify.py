@@ -8,14 +8,17 @@ import subprocess
 import sys
 
 from ds_to_gba.johto_m92_expansion import map_id
-from ds_to_gba.johto_m93_legendaries import WINGS
+from ds_to_gba.johto_m93_legendaries import BOX_ENCOUNTERS, WINGS
+from ds_to_gba.kanto_legendaries_m5 import ENCOUNTERS as KANTO_ENCOUNTERS
+from gba_gen_m5 import LEAGUE, campaign_rosters, constant_name, league_rosters, read_data
 from gba_m2b_verify import unpack_mon
-from gba_m3_verify import A, JOHTO, KANTO, UP
+from gba_m3_verify import A, HOENN, JOHTO, KANTO, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
-from gba_m5_verify import dialogue_bytes, dialogue_lines, encoded, target_level
-from gba_m9_verify import event_flag, load_bundle, read, require
+from gba_m5_verify import SEED, STATE, dialogue_bytes, dialogue_lines, encoded, target_level
+from gba_m9_verify import CAUGHT, CAVE_B, RAN, WON, encounter as static_encounter, event_flag, load_bundle, read, require
 from gba_m86_verify import cartridge, script_text, text_width
+from gba_m95_verify import setvar
 from gba_m121_verify import Game
 from gba_m132_verify import passed
 from gba_m161_verify import save
@@ -23,7 +26,7 @@ from gba_m162_verify import barry, checkpoint, trainer_fixture
 from gba_m164_verify import add_item
 from gba_m165_verify import abi
 from gba_m171_verify import audit as audit_abi
-from gba_save_restart_test import Game as Restart
+from gba_save_restart_test import Game as Restart, HZSV_OFFSET
 
 ROOT = Path(__file__).resolve().parents[1]
 LABS = {"Oak": "Route 15", "Elm": "Route 30", "Birch": "Devon Corp.", "Rowan": "Route 206"}
@@ -116,6 +119,66 @@ def opponents(g, reset):
     passed("32 Gym rematch aces at Lv. 76")
 
 
+def league(g, reset):
+    """Inspect actual encrypted parties after the scaled battle setup has run."""
+    _, hoenn = read_data(ROOT)
+    rosters = league_rosters(campaign_rosters(), hoenn)
+    ids = g.symbols
+    trainers = (*range(261, 265), 335, *range(876, 881), *range(1912, 1917), 893)
+    highlights = {1916: 407, 335: 272, 893: 6}
+    # Sample the three League roster thresholds, the Stadium approach, and
+    # a completed career on each difficulty. Inspect every actual PP slot.
+    cases = [(8, 2, 0, 0), (16, 3, 0, 0), (24, 4, 1, 0), (32, 4, 2, 0)]
+    cases.extend((32, 4, 3, mode) for mode in range(4))
+    for symbol, tid in zip(LEAGUE, trainers, strict=True):
+        trainer = rosters[symbol]
+        sets = {row["dex"]: row for row in trainer["league_sets"]}
+        for badges, tier, seals, mode in cases:
+            def restore():
+                reset()
+                g.write(g.blocks()[0] + HZSV_OFFSET + 406, bytes([mode]))
+
+            team = trainer_fixture(g, g.maps, restore)(tid, badges, qualifications=seals)
+            require([m[0] for m in team] == trainer["teams"][tier], (tid, badges, team))
+            for slot, (dex, level, moves, item) in enumerate(team, start=6):
+                row = sets[dex]
+                expected = tuple(ids["MOVE_" + constant_name(m)] for m in row["moves"])
+                require(tuple(moves) == expected and item == ids["ITEM_" + constant_name(row["item"])],
+                        (tid, dex, level, moves, item, row))
+                _, _, data, _, attacks, *_ = unpack_mon(g.party(slot))
+                require(all(data[attacks+8:attacks+12]), (tid, dex, "empty PP slot"))
+                types = read(g.maps.rom, "<BB", ids["gSpeciesInfo"] + 264*dex + 6)
+                flags = [read(g.maps.rom, "<H", ids["gMovesInfo"] + 64*m + 10)[0] for m in moves]
+                attacks = {f & 31 for f in flags if (f >> 5) & 3 in (1, 2) and f >> 7 > 1}
+                require(len(attacks) >= 2 and attacks.intersection(types), (tid, dex, types, attacks, row))
+                if seals == 3 and dex == highlights.get(tid):
+                    passed(tid, dex, "mode", mode, "Lv.", level, row["moves"], row["item"])
+        passed(symbol, tid, "all League tiers and difficulties, held items, PP, STAB and coverage")
+
+
+def defenses(g, reset):
+    world, _ = read_data(ROOT)
+    ids = g.symbols
+    for trainer in world["trainers"]:
+        if trainer["round"] < 3:
+            continue
+        tid = trainer["trainer_id"]
+        for champion, seed in ((False, 0), (True, 0), (True, 1)):
+            reset()
+            g.campaign_flag(HOENN, 200, champion)
+            g.campaign_flag(HOENN, 208, champion)
+            g.run_fixture(setvar(ids, STATE, trainer["round"]) + setvar(ids, SEED, seed))
+            team = trainer_fixture(g, g.maps, lambda: None)(tid, 32, qualifications=3)
+            changes = {r["dex"]: r for r in trainer["defense_sets"]} if seed else {}
+            for base, (dex, level, moves, item) in zip(trainer["team"], team, strict=True):
+                row = changes.get(dex, base)
+                expected = tuple(ids["MOVE_" + constant_name(m)] for m in row["moves"])
+                require(dex == base["dex"] and level == 90 - base["level_offset"] and tuple(moves) == expected
+                        and item == ids["ITEM_" + constant_name(row["item"])],
+                        (tid, champion, seed, dex, level, moves, item, row))
+            passed(trainer["name"], "champion", champion, "bracket", seed, "changed sets", sorted(changes))
+
+
 def labs(g, reset):
     ids = g.symbols
     for prof in LABS:
@@ -140,6 +203,48 @@ def encounter(g, name, level):
     mon = g.party(enemy=True)
     require((unpack_mon(mon)[5], mon[84]) == (g.symbols["SPECIES_"+name], level), (name, mon[84]))
     passed(name, "battle at Lv.", level)
+
+
+def legends(g, reset):
+    for badges, seals, lugia, mewtwo in ((8, 0, 45, None), (16, 0, 52, 53), (32, 3, 70, 70)):
+        for mode in range(4):
+            for name, level, room, x, y in (("LUGIA", lugia, CHAMBER, 29, 19),
+                                             ("MEWTWO", mewtwo, CAVE_B, 7, 13)):
+                if level is None:
+                    continue
+                reset()
+                for region in range(4):
+                    g.grant_campaign_badges(region, max(0, min(8, badges - 8*region)))
+                g.set_qualifications((1 << seals) - 1)
+                g.campaign_flag(JOHTO, RADIO, True)
+                g.campaign_flag(JOHTO, INDIGO, True)
+                g.write(g.blocks()[0] + HZSV_OFFSET + 406, bytes([mode]))
+                g.place(room, x, y, UP, flags=(WINGS["Silver"],))
+                encounter(g, name, level)
+        passed(badges, "badges,", seals, "seals, permanent encounter levels on all four difficulties")
+
+
+def retries(g, reset):
+    for enc, room, level in ((BOX_ENCOUNTERS[1], CHAMBER, 45), (KANTO_ENCOUNTERS[0], CAVE_B, 53)):
+        reset()
+        g.grant_campaign_badges(JOHTO, 8)
+        if room == CAVE_B:
+            g.grant_campaign_badges(KANTO, 8)
+        g.campaign_flag(JOHTO, RADIO, True)
+        g.campaign_flag(JOHTO, INDIGO, True)
+        add_item(g, "MASTER_BALL")
+        x, y = enc.position
+        lid, = [o[0] for o in g.maps.rows(room)[0] if o[2:4] == enc.position]
+        for outcome in (RAN, WON, CAUGHT):
+            g.place(room, x, y+1, UP, flags=(WINGS["Silver"],))
+            static_encounter(g, None, None, enc, {"local_id": lid}, enc.name, level,
+                             finish=outcome, capture=False)
+            g.place(SAGE, 6, 9, UP)
+        mon = g.party(1)
+        require((unpack_mon(mon)[5], mon[84]) == (g.symbols["SPECIES_"+enc.species], level), enc.name+" catch")
+        g.place(room, x, y+1, UP)
+        require(g.object_tile(lid) is None and event_flag(g, enc.receipt), enc.name+" retirement")
+        passed(enc.name, "escape, KO, retry, capture at Lv.", level, "and permanent retirement")
 
 
 def sage_setup(g):
@@ -175,7 +280,7 @@ def wings(g, reset):
     g.place(DESCENT, 35, 86, UP)
     g.cross(UP, CHAMBER)
     g.place(CHAMBER, 29, 19, UP)
-    encounter(g, "LUGIA", 70)
+    encounter(g, "LUGIA", 45)
 
 
 def cold_continue(previous, rom, ids, maps, out):
@@ -199,7 +304,7 @@ def cold_continue(previous, rom, ids, maps, out):
                 "Cold Continue lost the pre-Indigo Silver Wing")
         g.cross(UP, CHAMBER)
         g.place(CHAMBER, 29, 19, UP)
-        encounter(g, "LUGIA", 70)
+        encounter(g, "LUGIA", 45)
         passed("Cold Continue from", previous or "staged M5 receipt", "through the pre-Indigo Silver gate")
 
 
@@ -208,7 +313,7 @@ def main():
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--previous", type=Path)
-    cases = (curve, labs, opponents, wings)
+    cases = (curve, labs, opponents, league, defenses, legends, retries, wings)
     parser.add_argument("--case", choices=["audit", "cold", *(fn.__name__ for fn in cases)])
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

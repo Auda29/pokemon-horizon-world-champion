@@ -44,7 +44,7 @@ class Encounter:
 ENCOUNTERS = (
     Encounter("Mewtwo", "CeruleanCave_B1F_Frlg", (7, 12), "SPECIES(MEWTWO)", 0x4BC, 0xC,
               "The cavern falls silent.\nMEWTWO meets your gaze.",
-              "MEWTWO recedes into the cavern.\nIt may return on your next visit.", (70, 10, 88)),
+              "MEWTWO recedes into the cavern.\nIt may return on your next visit.", (52, 6, 70)),
     Encounter("Articuno", "SeafoamIslands_B4F_Frlg", (9, 2), "SPECIES(ARTICUNO)", 0x4BD, 8,
               "Frost gathers on the still water.\nARTICUNO spreads its wings.",
               "ARTICUNO slips into the mist.\nIt may return on your next visit."),
@@ -76,7 +76,7 @@ CERULEAN_WILD = {
 HINTS = (
     ("horizon_kanto_campaign", "HorizonKanto_Text_CaveGuardOpen",
      "GUARD: Sixteen. Keep to dry stone.\nIf the cave goes quiet, slow down.\n"
-     "MEWTWO lurks on the deepest ledge.\nBe ready for Lv. 70+!"),
+     "MEWTWO lurks on the deepest ledge.\nBe ready for Lv. 53 to 70!"),
     ("horizon_m83_kanto", "HorizonM83_SEAFOAM_ISLANDS_B4F_Resident5_Text",
      "Watch the current outside the Gym.\nTwo boulders might slow it down.\n"
      "They say ARTICUNO roosts above\nthe water on the north side."),

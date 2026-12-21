@@ -230,7 +230,7 @@ DPP = {p: p for p in range(MIXED)}
 BANKS = {"hg": HG, "dp": DP, "dpp": DPP, "pl": DP}
 
 
-def voicegroup():
+def voice_slots():
     """128 twelve-byte ToneData records, all references resolve in the base engine."""
     slots = [None] * 128
 
@@ -280,6 +280,15 @@ def voicegroup():
     assign((MIXED,), "voice_keysplit_all voicegroup_horizon_drums")
     assign((RS,), "voice_keysplit_all voicegroup_rs_drumset")
     assign((FRLG,), "voice_keysplit_all voicegroup_frlg_drumset")
+    return tuple(slots)
+
+
+DIRECT_PROGRAMS = frozenset(i for i, slot in enumerate(voice_slots()) if slot.startswith("voice_directsound "))
+DIRECT_LIMIT = 6
+
+
+def voicegroup():
+    slots = voice_slots()
     return "voice_group horizon_gm\n\t" + "\n\t".join(slots) + "\nvoicegroup_horizon_gm_end::\n"
 
 
@@ -455,7 +464,7 @@ def loop_controls(controls, channel, loop):
     return [(loop, msg) for control, msg in initial.items() if control in changed - boundary]
 
 
-def render_part(family, group, loop, end, channel, division=24):
+def score_part(family, group, loop, end, channel, division):
     """Translate before merging. A note-off belongs to its original key,
     even across a patch change. Collapse doubled unisons and retrigger
     repeated keys so a secondary note-off cannot cut off a later attack.
@@ -513,15 +522,66 @@ def render_part(family, group, loop, end, channel, division=24):
     for (start, pitch), (stop, voice, velocity) in sorted(attacks.items(), reverse=True):
         ordered.append((start, voice, pitch, velocity, min(stop, following.get(pitch, end))))
         following[pitch] = start
+    return list(schedule_voices(ordered, division, loop)), controls + loop_controls(controls, channel, loop)
+
+
+def thin_direct_samples(parts, division):
+    """Reserve each native tick for the lead, bass and distinct chord tones.
+
+    Choose after folding and VOICE scheduling, before emitting MIDI. A cut
+    removes a whole note including its release, leaving all other gates,
+    controllers and loop points untouched. Kits, keysplits and PSG have
+    different tone records and are outside the direct-program budget.
+    """
+    batches = defaultdict(list)
+    for channel, (notes, _) in enumerate(parts):
+        for i, (start, voice, key, velocity, _) in enumerate(notes):
+            if voice in DIRECT_PROGRAMS:
+                batches[start * 24 // division].append((channel, i, voice, key, velocity))
+    cuts = defaultdict(set)
+    for hits in batches.values():
+        if len(hits) <= DIRECT_LIMIT:
+            continue
+        pitches, degrees, channels = set(), set(), set()
+
+        def priority(hit):
+            channel, _, voice, key, velocity = hit
+            core = channel == 0 or 32 <= voice <= 39
+            # Keep a lead and a bass even in a dense chord on track zero.
+            # Prefer primary harmony over octave doubling and quiet echoes.
+            return (core and channel not in channels, core, key not in pitches, key % 12 not in degrees,
+                    velocity >= 32, channel not in channels, -channel, velocity)
+
+        for _ in range(DIRECT_LIMIT):
+            best = max(hits, key=priority)
+            channel, _, _, key, _ = best
+            pitches.add(key)
+            degrees.add(key % 12)
+            channels.add(channel)
+            hits.remove(best)
+        for channel, index, *_ in hits:
+            cuts[channel].add(index)
+    for channel, indices in cuts.items():
+        notes = parts[channel][0]
+        notes[:] = [note for i, note in enumerate(notes) if i not in indices]
+    return sum(map(len, cuts.values()))
+
+
+def encode_part(notes, controls, loop, channel):
     current, in_loop = None, False
     output = []
-    for tick, voice, pitch, velocity, stop in schedule_voices(ordered, division, loop):
+    for tick, voice, pitch, velocity, stop in notes:
         if voice != current or tick >= loop and not in_loop:
             output.append((tick, bytes([192 + channel, voice])))
         current, in_loop = voice, tick >= loop
         output.append((tick, bytes([144 + channel, pitch, velocity])))
         output.append((stop, bytes([128 + channel, pitch, 0])))
-    return sorted(controls + loop_controls(controls, channel, loop) + output, key=lambda event: event[0])
+    return sorted(controls + output, key=lambda event: event[0])
+
+
+def render_part(family, group, loop, end, channel, division=24):
+    notes, controls = score_part(family, group, loop, end, channel, division)
+    return encode_part(notes, controls, loop, channel)
 
 
 def chunk(rows):
@@ -561,11 +621,15 @@ def arrange(stem, raw):
 
     rows = [chunk(conductor)]
     groups.sort(key=priority)
-    for channel, group in enumerate(groups):
-        part = render_part(family, [parts[i] for i in group], loop, end, channel, division)
+    score = [score_part(family, [parts[i] for i in group], loop, end, channel, division)
+             for channel, group in enumerate(groups)]
+    thinned = thin_direct_samples(score, division)
+    for channel, (notes, controls) in enumerate(score):
+        part = encode_part(notes, controls, loop, channel)
         rows.append(chunk(part + [(end, b"\xff\x2f\0")]))
     data = struct.pack(">4sIHHH", b"MThd", 6, 1, len(rows), division) + b"".join(rows)
-    return data, dict(original=len(parts), tracks=len(groups), groups=groups, loop=[loop, end], division=division)
+    return data, dict(original=len(parts), tracks=len(groups), groups=groups, loop=[loop, end],
+                      division=division, direct_notes_thinned=thinned)
 
 
 FLAGS = "-E -R40 -G_horizon_gm -V090 -P0"

@@ -253,7 +253,7 @@ def install(tree, budget):
         emit(f"HorizonM164_{key}::", f"msgbox {text(key, message)}, MSGBOX_DEFAULT", "goto HorizonM164_End")
     emit("HorizonM164_End::", "releaseall", "end")
 
-    def deliver(key, species, level, prompt, decline="End"):
+    def deliver(key, species, level, prompt, decline="End", *, adoption=None):
         emit(f"msgbox {text(key, prompt)}, MSGBOX_YESNO")
         if key == "Dojo":
             emit("goto_if_eq VAR_RESULT, YES, HorizonM164_Kick",
@@ -264,7 +264,10 @@ def install(tree, budget):
             emit(f"goto_if_ne VAR_RESULT, YES, HorizonM164_{decline}")
         if key == "Seller":
             emit("checkmoney 500", "goto_if_eq VAR_RESULT, FALSE, HorizonM164_Poor")
-        if not level:
+        if adoption is not None:
+            emit(f"setvar VAR_0x8004, {adoption}", "specialvar VAR_0x8005, HorizonM5_AdoptionLevel",
+                 f"givemon SPECIES_{species.upper()}, VAR_0x8005")
+        elif not level:
             emit("specialvar VAR_RESULT, CalculatePlayerPartyCount",
                  "goto_if_ge VAR_RESULT, PARTY_SIZE, HorizonM164_EggFull", f"giveegg SPECIES_{species.upper()}")
         elif key == "Kenya":
@@ -311,8 +314,8 @@ def install(tree, budget):
             code.extend([f"\tgoto_if_eq VAR_RESULT, {choice}, HorizonM164_Skip{species}",
                          f"\tgoto_if_unset {FLAGS[species]}, HorizonM164_{species}", f"HorizonM164_Skip{species}:"])
             start(species)
-            deliver(species, species, 5, f"Congratulations, Champion! Would you like to raise {species} too?",
-                    "Decline" + species)
+            deliver(species, species, None, f"Congratulations, Champion! Would you like to raise {species} too?",
+                    "Decline" + species, adoption=region)
             # YESNO overwrites VAR_RESULT. Restore the original choice before
             # resuming the professor's skip chain, including their usual script.
             emit(f"HorizonM164_Decline{species}:", "releaseall", f"setvar VAR_0x8004, {region}",
@@ -439,6 +442,7 @@ def install(tree, budget):
             "#ifdef HORIZON_M5_WORLD\n        SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);\n"
             "#else\n        SetMainCallback2(CB2_ReturnToFieldFadeFromBlack);\n#endif")
     append(tree / "data/specials.inc", ".ifdef HorizonM5Enabled\n\tdef_special HorizonM5_GraduateChoice\n"
+           "\tdef_special HorizonM5_AdoptionLevel\n"
            "\tdef_special HorizonM5_GiveKenya\n\tdef_special HorizonM5_NationalComplete\n"
            "\tdef_special HorizonM5_NeedsQuestItem\n.endif")
     append(scripts / "horizon_world_championship.inc", ".ifdef HorizonM5Enabled\n" +

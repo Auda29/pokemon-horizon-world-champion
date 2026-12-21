@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = Path("content/rules/world_championship.json")
 HOENN = Path("content/rules/hoenn_trainers.json")
+CAMPAIGN = Path("content/rules/trainers.json")
 OUTPUT = Path("engine/gba/include/horizon_gba_m5_data.h")
 TRAINER_IDS = Path("engine/gba/include/horizon_gba_trainer_ids.h")
 TIERS = [0, 4, 8, 16, 24]
@@ -91,6 +92,16 @@ def constant_name(value):
     return value.upper().replace(" ", "_")
 
 
+def validate_world_set(mon, label):
+    require(identifier(mon["item"]) and constant_name(mon["item"]) in WORLD_ITEMS,
+            f"{label}: disallowed Gen IV held item {mon['item']!r}")
+    moves = mon["moves"]
+    require(isinstance(moves, list) and len(moves) == 4 and all(map(identifier, moves))
+            and len(set(map(constant_name, moves))) == 4, f"{label}: expected four distinct moves")
+    for move in moves:
+        require(constant_name(move) in WORLD_MOVES, f"{label}: disallowed Gen IV move {move!r}")
+
+
 def validate(world, hoenn):
     fields(world, "schema_version stat_order trainers", "World Championship")
     fields(hoenn, "schema_version tier_badges trainers", "Hoenn")
@@ -104,7 +115,8 @@ def validate(world, hoenn):
             "Hoenn: expected thirteen trainers")
     seen = set()
     for trainer in world["trainers"]:
-        fields(trainer, "name trainer_id round role pic gender ai_flags bag_items team", "World trainer")
+        extra = " defense_sets" if trainer.get("name") in ("Cynthia", "Red") else ""
+        fields(trainer, "name trainer_id round role pic gender ai_flags bag_items team" + extra, "World trainer")
         name, trainer_id, round_number = trainer["name"], trainer["trainer_id"], trainer["round"]
         require(identifier(name) and name in WORLD_ROUNDS, f"Unknown World trainer {name!r}")
         expected_id = 2927 + list(WORLD_ROUNDS).index(name)
@@ -126,25 +138,31 @@ def validate(world, hoenn):
             require(integer(mon["level_offset"], 0, 10)
                     and mon["level_offset"] == ROUND_OFFSETS[round_number - 1][i],
                     f"{label}: invalid level offset")
-            require(identifier(mon["item"]) and constant_name(mon["item"]) in WORLD_ITEMS,
-                    f"{label}: disallowed Gen IV held item {mon['item']!r}")
+            validate_world_set(mon, label)
             require(identifier(mon["ability"]) and constant_name(mon["ability"]) in WORLD_ABILITIES,
                     f"{label}: disallowed Gen IV ability {mon['ability']!r}")
             require(identifier(mon["nature"]), f"{label}: invalid nature")
-            evs, ivs, moves = mon["evs"], mon["ivs"], mon["moves"]
+            evs, ivs = mon["evs"], mon["ivs"]
             require(isinstance(evs, list) and len(evs) == 6
                     and all(integer(ev, 0, 252) for ev in evs) and sum(evs) <= 510,
                     f"{label}: invalid EV spread")
             require(isinstance(ivs, list) and len(ivs) == 6 and all(integer(iv, 0, 31) for iv in ivs),
                     f"{label}: invalid IV spread")
-            require(isinstance(moves, list) and len(moves) == 4 and all(map(identifier, moves))
-                    and len({move.upper() for move in moves}) == 4, f"{label}: expected four distinct moves")
-            for move in moves:
-                require(constant_name(move) in WORLD_MOVES, f"{label}: disallowed Gen IV move {move!r}")
-        require(len({mon["dex"] for mon in team}) == 6, f"{name}: duplicate species")
+        original = {mon["dex"]: mon for mon in team}
+        require(len(original) == 6, f"{name}: duplicate species")
+        if extra:
+            variants = trainer["defense_sets"]
+            require(isinstance(variants, list) and variants, f"{name}: missing title defense sets")
+            for row in variants:
+                fields(row, "dex item moves", name)
+                dex = row["dex"]
+                require(integer(dex, 1, 493) and dex in original, f"{name}: unexpected defense species {dex}")
+                validate_world_set(row, name)
+                require(row["moves"] != original.pop(dex)["moves"], f"{name}: unchanged defense moves")
 
     for trainer in hoenn["trainers"]:
-        fields(trainer, "name trainer trainer_id role region badge teams", "Hoenn trainer")
+        extra = " league_sets" if trainer.get("role") in ("elite", "champion") else ""
+        fields(trainer, "name trainer trainer_id role region badge teams" + extra, "Hoenn trainer")
         name, symbol, trainer_id = trainer["name"], trainer["trainer"], trainer["trainer_id"]
         require(isinstance(symbol, str) and symbol.startswith("TRAINER_")
                 and symbol[8:] in HOENN_IDS, f"Unknown Hoenn trainer {symbol!r}")
@@ -170,6 +188,7 @@ def validate(world, hoenn):
 def read_data(root):
     world, hoenn = (json.loads((root / path).read_text(encoding="utf-8")) for path in (WORLD, HOENN))
     validate(world, hoenn)
+    league_rosters(campaign_rosters(root), hoenn)
     declared = (root / TRAINER_IDS).read_text(encoding="utf-8")
     for trainer in world["trainers"]:
         require(re.search(rf"^#define {world_symbol(trainer)} {trainer['trainer_id']}$", declared, re.M),
@@ -242,7 +261,7 @@ def split_parties(body):
     return dict(re.findall(r"^=== (\w+) ===\n(.*?)(?=^=== |\Z)", body, re.M | re.S))
 
 
-def validate_engine_parties(tree, world):
+def validate_engine_parties(tree, world, league=None):
     constants = tree / "include/constants"
     species = {int(dex): species for species, dex in
                re.findall(r"^\s+(SPECIES_\w+) = (\d+),", (constants / "species.h").read_text(), re.M)
@@ -267,8 +286,9 @@ def validate_engine_parties(tree, world):
             for method in ("PreEvoMoves", "TMMoves", "EggMoves", "TutorMoves"):
                 learnable.update(methods[method])
 
-    for trainer in world["trainers"]:
-        for i, mon in enumerate(trainer["team"], 1):
+    for trainer in [*world["trainers"], *(league or {}).values()]:
+        team = trainer["league_sets"] if "league_sets" in trainer else trainer["team"]
+        for i, mon in enumerate([*team, *trainer.get("defense_sets", ())], 1):
             label = f"{trainer['name']}, party slot {i}"
             symbol = species.get(mon["dex"])
             require(symbol in species_info, f"{label}: species {mon['dex']} is missing in engine")
@@ -277,11 +297,12 @@ def validate_engine_parties(tree, world):
                     f"{label}: {symbol} is legendary or mythical")
             item = "ITEM_" + constant_name(mon["item"])
             require(item in items, f"{label}: unknown engine held item {item}")
-            ability = "ABILITY_" + constant_name(mon["ability"])
-            slots = re.search(r"\.abilities\s*=\s*\{([^}]+)\}", info)
-            require(ability in gen4_abilities and slots is not None
-                    and ability in [slot.strip() for slot in slots[1].split(",")[:2]],
-                    f"{label}: {symbol} cannot have {ability} in Gen IV")
+            if "ability" in mon:
+                ability = "ABILITY_" + constant_name(mon["ability"])
+                slots = re.search(r"\.abilities\s*=\s*\{([^}]+)\}", info)
+                require(ability in gen4_abilities and slots is not None
+                        and ability in [slot.strip() for slot in slots[1].split(",")[:2]],
+                        f"{label}: {symbol} cannot have {ability} in Gen IV")
             learnable = learnsets.get(symbol.removeprefix("SPECIES_"), ())
             for name in mon["moves"]:
                 move = "MOVE_" + constant_name(name)
@@ -292,7 +313,7 @@ def validate_engine_parties(tree, world):
 
 def campaign_rosters(root=ROOT):
     """Apply M5 team changes to a fresh copy. The final slot is the scaled ace."""
-    data = json.loads((root / "content/rules/trainers.json").read_text())
+    data = json.loads((root / CAMPAIGN).read_text())
     leaders = {t["name"]: t["teams"] for t in data["trainers"]}
     sinnoh = {t["encounter"]: t["teams"] for t in data["sinnoh_trainers"]}
     leaders["Falkner"][1] = [163, 84, 17]
@@ -324,6 +345,50 @@ def campaign_rosters(root=ROOT):
                 team.remove(ace)
             team[-1:] = [companion, ace]
     return data
+
+
+def league_rosters(campaign, hoenn):
+    """Cover every species in every obtainable League tier, including Mt. Silver."""
+    league = {}
+    for trainer in campaign["trainers"] + campaign["sinnoh_trainers"] + hoenn["trainers"]:
+        if trainer["role"] not in ("elite", "champion", "red"):
+            continue
+        name = trainer["name"]
+        symbol = ("HORIZON_SINNOH_" + trainer["encounter"] if "encounter" in trainer
+                  else "HORIZON_KANTO_RED" if name == "Red" else name.upper())
+        require(symbol in LEAGUE and symbol not in league, f"{name}: invalid League binding")
+        league[symbol] = trainer
+        expected = {dex for team in trainer["teams"][2:] for dex in team}
+        seen = set()
+        for row in trainer.get("league_sets", []):
+            fields(row, "dex item moves", name)
+            dex, moves = row["dex"], row["moves"]
+            require(integer(dex, 1, 493) and dex in expected - seen, f"{name}: unexpected League species {dex}")
+            seen.add(dex)
+            require(identifier(row["item"]) and row["item"].upper() != "NONE", f"{name}: missing held item")
+            require(isinstance(moves, list) and len(moves) == 4 and all(map(identifier, moves))
+                    and len(set(map(constant_name, moves))) == 4, f"{name}: expected four distinct League moves")
+        require(seen == expected, f"{name}: missing League sets for {sorted(expected - seen)}")
+    require(set(league) == set(LEAGUE), "Incomplete regional League roster")
+    return league
+
+
+def render_league_sets(league, species, world):
+    # A species can change slots across tiers, or play different roles for
+    # two bosses. Key on the trainer and the resolved species, never the slot.
+    lines = []
+    for name, entries in (
+        ("League", (("TRAINER_" + s, row) for s in LEAGUE for row in league[s]["league_sets"])),
+        ("Defense", ((world_symbol(t), row) for t in sorted(world["trainers"], key=world_symbol)
+                     for row in t.get("defense_sets", ()))),
+    ):
+        lines += [f"static const struct HorizonLeagueSet s{name}Sets[] =", "{"]
+        for symbol, row in entries:
+            moves = ", ".join("MOVE_" + constant_name(m) for m in row["moves"])
+            lines.append(f"    {{{symbol}, {species[row['dex']]}, ITEM_{constant_name(row['item'])},")
+            lines.append(f"     {{{moves}}}}},")
+        lines += ["};", ""]
+    return "\n".join(lines)
 
 
 def install_campaign_teams(tree, root):
@@ -379,7 +444,10 @@ Level: 42
 def emit_world_trainers_party(tree, root=ROOT):
     install_campaign_teams(tree, root)
     world, hoenn = read_data(root)
-    tournament = render_party(world, validate_engine_parties(tree, world))
+    league = league_rosters(campaign_rosters(root), hoenn)
+    species = validate_engine_parties(tree, world, league)
+    (tree / "include/horizon_m5_league_sets.h").write_text(render_league_sets(league, species, world))
+    tournament = render_party(world, species)
     release = tree / "src/data/trainers.party"
     control = tree / "test/battle/trainer_control.party"
     release_body, control_body = release.read_text(), control.read_text()

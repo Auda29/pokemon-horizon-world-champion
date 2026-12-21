@@ -25,6 +25,7 @@ except ModuleNotFoundError:
     Image = None
 
 from tools import gba_build, gba_gen_m5
+from tools.ds_to_gba import scene_details_m5 as scenes
 from tools.ds_to_gba import region_charts_m5 as charts, world_championship_m5 as stadium
 
 
@@ -35,6 +36,22 @@ ALTERNATE = (2928, 2930, 2931, 2932)
 
 
 class M5WorldMapTests(unittest.TestCase):
+    def test_only_the_selected_label_gets_a_gold_overlay(self):
+        chart = stadium.world_map_pixels()
+        for name in stadium.WORLD_MAP_LANDMARKS:
+            ink = set(stadium._chart_ink(name, *stadium._CHART_LABELS[name]))
+            self.assertEqual({chart[y * 240 + x] for x, y in ink}, {15}, name)
+            left, top, rows = stadium.world_map_highlight(name)
+            overlay = {}
+            for idx, row in enumerate(rows):
+                for bit in range(8):
+                    color = (row >> (bit * 4)) & 15
+                    if color:
+                        x = (left + idx // 8 % 6) * 8 + bit
+                        y = (top + idx // 48) * 8 + idx % 8
+                        overlay[x, y] = color
+            self.assertEqual(overlay, dict.fromkeys(ink, 5), name)
+
     def test_native_tiles_reconstruct_the_deterministic_240_by_160_chart(self):
         pixels = stadium.world_map_pixels()
         tiles, tilemap, palette = stadium.world_map_assets()
@@ -98,6 +115,46 @@ class M5WorldMapTests(unittest.TestCase):
         for x, y in stadium.WORLD_MAP_LANDMARKS.values():
             self.assertEqual(expanded.getpixel((x * 3 + 1, y * 3 + 1)),
                              stadium.WORLD_MAP_PALETTE[preview.getpixel((x, y))])
+
+
+@unittest.skipIf(Image is None, "Pillow is required for 4bpp scene artwork")
+class M5SceneTests(unittest.TestCase):
+    def test_local_bank_preserves_navigation_animation_border_and_script_tiles(self):
+        with tempfile.TemporaryDirectory() as work:
+            tree = Path(work)
+            (tree / "src/data/tilesets").mkdir(parents=True)
+            primary = tree / "data/tilesets/primary/building"
+            secondary = tree / "data/tilesets/secondary/cable_club"
+            for path in (primary, secondary):
+                path.mkdir(parents=True)
+            scenes.write_words(primary / "metatiles.bin", [0] * 8)
+            scenes.write_words(primary / "metatile_attributes.bin", [0])
+            # A step warp, ice, a border, and a door opened by a field script.
+            refs = [(0xC200,)*4 + (0,)*4, (0xB200,)*4 + (0,)*4, (0xA202,)*8, (0x9203,)*8]
+            scenes.write_words(secondary / "metatiles.bin", list(itertools.chain(*refs)))
+            scenes.write_words(secondary / "metatile_attributes.bin", [0x2060, 0x20, 0x8, 0x1069])
+            native = tuple(bytes([i])*64 for i in (4, 6, 8, 9))
+            (secondary / "tiles.png").write_bytes(scenes._tile_png(native, scenes.GOLD))
+            layout = dict(width=3, height=1, primary_tileset="gTileset_Building", secondary_tileset="gTileset_CableClub",
+                          blockdata_filepath="map.bin", border_filepath="border.bin")
+            scenes.write_words(tree / "map.bin", [0x3200, 0x4601, 0x3201])
+            scenes.write_words(tree / "border.bin", [0x202])
+            scene = scenes.Scene(tree, layout, "WorldHall", scenes.GOLD, reserved=(1,), scripted=(0x203,))
+            self.assertEqual(scene.slot, 8)
+            scene.draw.line((0, 7, 30, 7), 12)
+            report = scene.finish()
+            self.assertEqual(report["changed_cells"], 2)
+            self.assertEqual(layout["secondary_tileset"], "gTileset_HorizonWorldHall")
+            out = secondary.parent / "HorizonWorldHall"
+            self.assertEqual(scenes.read_hns_sheet((out / "tiles.png").read_bytes())[:4], native)
+            self.assertEqual(scenes.metatiles(out)[2:4], refs[2:4])
+            blocks = scenes.words(tree / "map.bin")
+            attributes = scenes.words(out / "metatile_attributes.bin")
+            self.assertEqual(attributes[3], 0x1069)
+            self.assertEqual([b & 0xFC00 for b in blocks], [0x3000, 0x4400, 0x3000])
+            self.assertEqual([attributes[(b & 0x3FF) - 512] & 0xFFF for b in blocks], [0x60, 0, 0])
+            self.assertEqual(blocks[2], 0x3201)
+            self.assertEqual(scenes.words(secondary / "metatile_attributes.bin"), [0x2060, 0x20, 8, 0x1069])
 
 
 class M5RegionalMapContractsTests(unittest.TestCase):
@@ -632,6 +689,48 @@ class Roster(ctypes.Structure):
 class M5TrainerDataTests(unittest.TestCase):
     def setUp(self):
         self.world, self.hoenn = gba_gen_m5.read_data(ROOT)
+
+    def test_regional_league_sets_cover_every_scaled_roster(self):
+        league = gba_gen_m5.league_rosters(gba_gen_m5.campaign_rosters(), self.hoenn)
+        self.assertEqual(len(league), 16)
+        weak = {"POISON_STING", "MEGA_DRAIN", "ASTONISH", "GROWL", "SWEET_SCENT"}
+        for name, trainer in league.items():
+            rows = {r["dex"]: r for r in trainer["league_sets"]}
+            self.assertEqual(set(rows), set(itertools.chain(*trainer["teams"][2:])), name)
+            for dex, row in rows.items():
+                moves = {gba_gen_m5.constant_name(m) for m in row["moves"]}
+                self.assertEqual(len(moves), 4, (name, dex))
+                self.assertFalse(weak & moves, (name, dex))
+                self.assertNotEqual(row["item"].upper(), "NONE", (name, dex))
+
+    def test_regional_league_sets_reject_missing_duplicate_or_unarmed_entries(self):
+        for error in ("missing", "duplicate", "item", "moves"):
+            campaign = gba_gen_m5.campaign_rosters()
+            sets = next(t for t in campaign["trainers"] if t["name"] == "Red")["league_sets"]
+            if error == "missing":
+                sets.pop()
+            elif error == "duplicate":
+                sets.append(sets[0])
+            elif error == "item":
+                sets[0]["item"] = "None"
+            else:
+                sets[0]["moves"][1] = sets[0]["moves"][0]
+            with self.subTest(error=error), self.assertRaises(ValueError):
+                gba_gen_m5.league_rosters(campaign, self.hoenn)
+
+    def test_title_defense_changes_tactics_only_for_the_last_two_rounds(self):
+        trainers = {t["name"]: t for t in self.world["trainers"] if "defense_sets" in t}
+        self.assertEqual(set(trainers), {"Cynthia", "Red"})
+        for name, trainer in trainers.items():
+            original = {m["dex"]: m for m in trainer["team"]}
+            variants = trainer["defense_sets"]
+            self.assertGreaterEqual(len(variants), 3)
+            for row in variants:
+                self.assertNotEqual(row["moves"], original[row["dex"]]["moves"], name)
+            for error in ({"dex": 493}, {"item": "None"}, {"moves": ["Growl"] * 4}):
+                with self.subTest(name=name, error=error), patch.dict(variants[0], error):
+                    with self.assertRaises(ValueError):
+                        gba_gen_m5.validate(self.world, self.hoenn)
 
     def test_m162_campaign_keeps_frozen_bindings_and_all_five_ace_tiers(self):
         original = json.loads((ROOT / "content/rules/trainers.json").read_text())

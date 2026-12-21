@@ -51,8 +51,12 @@ struct HorizonPickupKey
     u32 digest;
 };
 
+/* Permanent rewards and services use career progress, independent of difficulty. */
+u32 HorizonRules_BaseTarget(u32 badges, u32 qualifications);
 u32 HorizonRules_Target(u32 badges, u32 qualifications);
 #ifdef HORIZON_M5_WORLD
+u8 HorizonRules_StarterLevel(u32 badges, u32 qualifications, bool8 guest);
+u32 HorizonRules_BoundedLevel(u32 target, u32 floor, u32 offset, u32 cap);
 u32 HorizonRules_MythicalLevel(u32 badges, u32 qualifications, u8 floor, u8 offset, u8 cap);
 u32 HorizonRules_LegendaryLevel(u32 badges, u32 qualifications, u32 canonicalFloor, u32 tierOffset, u32 cap);
 #endif
@@ -88,6 +92,7 @@ void HorizonRules_ResetTrainerMovesForLevel(struct Pokemon *mon);
 void HorizonRules_SetTrainerAceMove(struct Pokemon *mon, u16 trainerId);
 #ifdef HORIZON_M5_WORLD
 bool8 HorizonRules_IsSilver(u16 trainerId);
+bool8 HorizonRules_KeepBossMoves(struct TrainerMon *mon, u16 trainerId);
 bool8 HorizonRules_HasExpShare(void);
 void HorizonRules_FinishBossMoves(struct Pokemon *mon, u16 trainerId, bool8 ace);
 void HorizonRules_PreparePartner(struct TrainerMon *mon, u16 partner, u8 slot, u8 size);

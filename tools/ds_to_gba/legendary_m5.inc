@@ -1,9 +1,12 @@
 	.ifdef HorizonM5Enabled
 
 	@ Model B static encounters share the preparation and battle return.
-	.macro horizon_static_battle species:req, floor:req, offset:req, cap:req, intro:req, start:req, failed:req, prepare=HorizonM5_PrepareLegendaryBattle
+	.macro horizon_static_battle species:req, floor:req, offset:req, cap:req, intro:req, start:req, failed:req, prepare=HorizonM5_PrepareLegendaryBattle, scene
 	lock
 	faceplayer
+	.ifnb \scene
+	call \scene
+	.endif
 	playmoncry \species, CRY_MODE_ENCOUNTER
 	msgbox \intro, MSGBOX_DEFAULT
 	waitmoncry

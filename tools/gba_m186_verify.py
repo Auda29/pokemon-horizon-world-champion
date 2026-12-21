@@ -7,8 +7,8 @@ import struct
 
 from ds_to_gba.mythicals_m186 import IDS, PATHS, PREFIX, WILD
 from gba_m2b_verify import unpack_mon
-from gba_m3_verify import A, B, DOWN, HOENN, JOHTO, KANTO, RIGHT, SINNOH, UP
-from gba_m4_kanto_verify import symbols
+from gba_m3_verify import A, B, DOWN, HOENN, JOHTO, KANTO, LEFT, RIGHT, SINNOH, UP
+from gba_m4_kanto_verify import DIRECTIONS, symbols
 from gba_m4_sinnoh_campaign_verify import train
 from gba_m5_verify import FOLLOWER, live_object
 from gba_m8_verify import picture
@@ -60,6 +60,10 @@ def audit(ids, maps, data):
         lid, target = row["local_id"], ids[row["script"]]
         if lid:
             require(objects[lid-1][-2] == target, key+" object")
+            if key == "Deoxys":
+                require(lid == 1 and [(o[0], o[-1]) for o in objects] == [(1, 15), (2, 31)]
+                        and objects[1][-2] == target and objects[0][2:4] == objects[1][2:4],
+                        "Birth Island triangle and Deoxys must preserve their original flag owners")
         else:
             require(any((x, y) == tuple(row["position"]) and ptr == target for x, y, _, ptr in signs), key)
         if key in WILD:
@@ -174,11 +178,11 @@ def enter(g, name, *, approach=False):
     else:
         interact(g, name+"Call")
         g.settle(name+" appearance", 3000)
-    if approach and name == "Darkrai":
+    if approach and name in ("Darkrai", "Deoxys", "Mew"):
         # Approach from the west so the follower trails behind the player.
         x, y = row["position"]
         travel(g, g.maps, goal=(x-3, y))
-        travel(g, g.maps, goal=(x-2, y))
+        travel(g, g.maps, goal=(x-(2 if name == "Darkrai" else 1), y))
         g.face_for_step(RIGHT)
     elif approach:
         travel(g, g.maps, goal=(15, 16))
@@ -243,7 +247,7 @@ def wild(g, shot, out, name):
     for outcome, mode, delta in ((WON, 0, 0), (RAN, 1, -3), (RAN, 2, 4), (CAUGHT, 3, 8)):
         g.write(g.blocks()[0]+HZSV_OFFSET+406, bytes([mode]))
         g.prepare_campaign_party()
-        approach = name in ("Darkrai", "Shaymin") and outcome == WON
+        approach = name in ("Darkrai", "Shaymin", "Deoxys", "Mew") and outcome == WON
         enter(g, name, approach=approach)
         require(ledger(g) == unlocked and live_object(g, row["local_id"]), name+" missing on entry")
         if outcome == WON:
@@ -254,7 +258,7 @@ def wild(g, shot, out, name):
                     == ((x-2, y), (x-3, y), (x, y)), "Darkrai approach spacing")
             travel(g, g.maps, adjacent=(x, y))
             g.gba.step(30)
-        elif approach:
+        elif approach and name == "Shaymin":
             check_shaymin(frame, 20)
             travel(g, g.maps, goal=(15, 15))
             g.gba.step(30)
@@ -262,10 +266,20 @@ def wild(g, shot, out, name):
             travel(g, g.maps, adjacent=tuple(row["position"]))
             g.gba.step(30)
         g.gba.press(A)
-        if outcome == WON and name == "Mew":
-            g.wait(lambda: g.literal_message_is(PREFIX+"MewIntro"), "Mew in the grass", 1200)
+        if outcome == WON and name in ("Mew", "Deoxys"):
+            if name == "Mew":
+                for direction in (LEFT, RIGHT):
+                    g.wait(lambda: live_object(g, 1)[24] & 15 == DIRECTIONS[direction], "Mew turns", 180)
+                picture(shot, out, "Mew-turn")
+            else:
+                g.wait(lambda: g.task("Task_DestroyDeoxysRock") is not None, "triangle reaction", 300)
+            g.wait(lambda: g.literal_message_is(PREFIX+name+"Intro"), name+" island scene", 1200)
             g.gba.step(120)
-            picture(shot, out, "Mew-grass")
+            if name == "Deoxys":
+                require(not live_object(g, 1) and live_object(g, 2), "Rock did not yield to Deoxys")
+            else:
+                require(live_object(g, 1)[24] & 15 == DIRECTIONS[LEFT], "Mew did not look back at the player")
+            picture(shot, out, "Mew-grass" if name == "Mew" else "Deoxys-reveal")
         g.wait(lambda: g.callback("CB2_InitBattle"), name+" battle", 4000, A)
         g.wait(lambda: g.read("gBattle_BG0_Y", 16) == 160, name+" action menu", 6000, A)
         mon = g.party(0, enemy=True)
@@ -279,6 +293,8 @@ def wild(g, shot, out, name):
         require(g.read("gBattleOutcome", 8) == outcome, (name, outcome, g.read("gBattleOutcome", 8)))
         require(ledger(g) == unlocked | (bit(g, name) if outcome == CAUGHT else 0), name+" receipt")
         require(not live_object(g, row["local_id"]), name+" did not withdraw")
+        if name == "Deoxys":
+            require(not live_object(g, 2), "Deoxys did not withdraw")
         if name in SUMMON:
             g.gba.press(A)
             g.settle(name+" same visit")
@@ -288,6 +304,8 @@ def wild(g, shot, out, name):
     require(unpack_mon(g.party(1))[5] == species, name+" capture")
     enter(g, name)
     require(not live_object(g, row["local_id"]), name+" retired actor")
+    if name == "Deoxys":
+        require(not live_object(g, 2), "Deoxys still present after capture")
     passed(name, "permanent retirement")
 
 

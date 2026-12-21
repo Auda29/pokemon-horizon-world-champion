@@ -27,6 +27,19 @@ class ContinueProbeTests(unittest.TestCase):
         finally:
             sys.path.pop(0)
 
+    def test_static_iwram_must_leave_four_kib_below_initial_sp(self):
+        from tools import gba_build, gba_release
+        ceiling = self.probe.SP - 0x03000000 - 4096
+        self.assertEqual(gba_build.IWRAM_STATIC_CEILING, ceiling)
+        manifest = gba_release.read_json(gba_release.MANIFEST_PATH)
+        lock = gba_release.read_json(gba_release.LOCK_PATH)
+        manifest["measured"]["iwram_used_bytes"] = ceiling
+        gba_release.verify_manifest(manifest, lock)
+        for used in (ceiling + 1, 32320, 32768):
+            with self.subTest(used=used), self.assertRaisesRegex(gba_release.ReleaseError, "iwram_used_bytes"):
+                manifest["measured"]["iwram_used_bytes"] = used
+                gba_release.verify_manifest(manifest, lock)
+
     def test_map_geometry_and_scripted_layouts_agree_in_both_inspectors(self):
         def table(path):
             src = (ROOT / path).read_text()
@@ -169,10 +182,13 @@ class ContinueProbeTests(unittest.TestCase):
         for reported in (764, 772):
             with self.assertRaisesRegex(ValueError, "stale receipt"):
                 p.stack_start(elf, reported)
-        used = p.SP - 0x03000000 - 1023
-        struct.pack_into("<I", elf, 52 + 40 + 20, used - 256)
-        with self.assertRaisesRegex(ValueError, "Unsafe IWRAM"):
-            p.stack_start(elf, used)
+        limit = p.SP - 0x03000000 - 4096
+        struct.pack_into("<I", elf, 52 + 40 + 20, limit - 256)
+        self.assertEqual(p.stack_start(elf, limit), p.SP - 4096)
+        for used in (limit + 1, p.SP - 0x03000000 - 1023, 32768):
+            struct.pack_into("<I", elf, 52 + 40 + 20, used - 256)
+            with self.subTest(used=used), self.assertRaisesRegex(ValueError, "Unsafe IWRAM"):
+                p.stack_start(elf, used)
 
     def test_native_monitor_captures_transient_system_and_banked_lows_separately(self):
         p = self.probe

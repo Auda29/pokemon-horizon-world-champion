@@ -103,8 +103,8 @@ class TowerAndIslands(unittest.TestCase):
         for e in (*content.ENCOUNTERS,*content.BOX_ENCOUNTERS):
             all_flags.extend((e.receipt,e.hide))
         self.assertEqual(len(all_flags),len(set(all_flags)))
-        for e, tier, levels in zip(content.BOX_ENCOUNTERS, ((45,6,80), (70,6,85)),
-                                   ([45,80,80], [70,84,85]), strict=True):
+        for e, tier, levels in zip(content.BOX_ENCOUNTERS, ((45,6,80), (45,5,70)),
+                                   ([45,80,80], [45,70,70]), strict=True):
             self.assertEqual(e.tier, tier)
             self.assertEqual([verify.expect_level(e.tier,t) for t in (17,78,100)], levels)
             self.assertIn("Return",e.withdrawal)

@@ -635,6 +635,14 @@
       "role": "elite",
       "region": 0,
       "badge": 0,
+      "league_sets": [
+        {"dex": 178, "item": "Light Clay", "moves": ["Psychic", "U Turn", "Reflect", "Light Screen"]},
+        {"dex": 124, "item": "Focus Sash", "moves": ["Ice Beam", "Psychic", "Lovely Kiss", "Focus Blast"]},
+        {"dex": 103, "item": "Lum Berry", "moves": ["Leaf Storm", "Psychic", "Sleep Powder", "Explosion"]},
+        {"dex": 80, "item": "Leftovers", "moves": ["Surf", "Psychic", "Ice Beam", "Slack Off"]},
+        {"dex": 437, "item": "Occa Berry", "moves": ["Psychic", "Earthquake", "Stealth Rock", "Hypnosis"]},
+        {"dex": 282, "item": "Sitrus Berry", "moves": ["Psychic", "Shadow Ball", "Thunderbolt", "Calm Mind"]}
+      ],
       "teams": [
         [
           177,
@@ -674,6 +682,15 @@
       "role": "elite",
       "region": 0,
       "badge": 0,
+      "league_sets": [
+        {"dex": 198, "item": "Focus Sash", "moves": ["Drill Peck", "Dark Pulse", "Thunder Wave", "Taunt"]},
+        {"dex": 197, "item": "Leftovers", "moves": ["Dark Pulse", "Psychic", "Toxic", "Moonlight"]},
+        {"dex": 94, "item": "Life Orb", "moves": ["Shadow Ball", "Focus Blast", "Thunderbolt", "Will O Wisp"]},
+        {"dex": 229, "item": "Sitrus Berry", "moves": ["Flamethrower", "Dark Pulse", "Nasty Plot", "Sludge Bomb"]},
+        {"dex": 430, "item": "Scope Lens", "moves": ["Night Slash", "Drill Peck", "Superpower", "Roost"]},
+        {"dex": 461, "item": "Expert Belt", "moves": ["Ice Punch", "Night Slash", "Brick Break", "Ice Shard"]},
+        {"dex": 452, "item": "Shuca Berry", "moves": ["Crunch", "Poison Jab", "Earthquake", "Toxic Spikes"]}
+      ],
       "teams": [
         [
           198,
@@ -713,6 +730,15 @@
       "role": "elite",
       "region": 0,
       "badge": 0,
+      "league_sets": [
+        {"dex": 110, "item": "Black Sludge", "moves": ["Sludge Bomb", "Flamethrower", "Will O Wisp", "Pain Split"]},
+        {"dex": 168, "item": "Focus Sash", "moves": ["Poison Jab", "Signal Beam", "Toxic Spikes", "Sucker Punch"]},
+        {"dex": 49, "item": "Wise Glasses", "moves": ["Bug Buzz", "Psychic", "Sludge Bomb", "Sleep Powder"]},
+        {"dex": 169, "item": "Sitrus Berry", "moves": ["Brave Bird", "Cross Poison", "U Turn", "Roost"]},
+        {"dex": 205, "item": "Occa Berry", "moves": ["Flash Cannon", "Earthquake", "Spikes", "Rapid Spin"]},
+        {"dex": 89, "item": "Leftovers", "moves": ["Poison Jab", "Fire Punch", "Shadow Sneak", "Curse"]},
+        {"dex": 454, "item": "Expert Belt", "moves": ["Cross Chop", "Poison Jab", "Sucker Punch", "Swords Dance"]}
+      ],
       "teams": [
         [
           109,
@@ -752,6 +778,16 @@
       "role": "elite",
       "region": 0,
       "badge": 0,
+      "league_sets": [
+        {"dex": 67, "item": "Lum Berry", "moves": ["Cross Chop", "Rock Slide", "Ice Punch", "Bulk Up"]},
+        {"dex": 106, "item": "Wide Lens", "moves": ["Close Combat", "Blaze Kick", "Stone Edge", "Mach Punch"]},
+        {"dex": 107, "item": "Muscle Band", "moves": ["Close Combat", "Ice Punch", "Thunder Punch", "Mach Punch"]},
+        {"dex": 68, "item": "Sitrus Berry", "moves": ["Cross Chop", "Stone Edge", "Payback", "Bullet Punch"]},
+        {"dex": 237, "item": "Lum Berry", "moves": ["Close Combat", "Stone Edge", "Fake Out", "Rapid Spin"]},
+        {"dex": 95, "item": "Focus Sash", "moves": ["Earthquake", "Stone Edge", "Stealth Rock", "Roar"]},
+        {"dex": 208, "item": "Leftovers", "moves": ["Earthquake", "Iron Tail", "Stealth Rock", "Roar"]},
+        {"dex": 448, "item": "Life Orb", "moves": ["Aura Sphere", "Shadow Ball", "Dragon Pulse", "Vacuum Wave"]}
+      ],
       "teams": [
         [
           66,
@@ -791,6 +827,15 @@
       "role": "champion",
       "region": 0,
       "badge": 0,
+      "league_sets": [
+        {"dex": 148, "item": "Sitrus Berry", "moves": ["Dragon Pulse", "Ice Beam", "Thunderbolt", "Thunder Wave"]},
+        {"dex": 130, "item": "Wacan Berry", "moves": ["Waterfall", "Ice Fang", "Earthquake", "Dragon Dance"]},
+        {"dex": 142, "item": "Focus Sash", "moves": ["Stone Edge", "Earthquake", "Stealth Rock", "Taunt"]},
+        {"dex": 149, "item": "Lum Berry", "moves": ["Outrage", "Earthquake", "Fire Punch", "Dragon Dance"]},
+        {"dex": 230, "item": "Leftovers", "moves": ["Surf", "Dragon Pulse", "Ice Beam", "Rain Dance"]},
+        {"dex": 6, "item": "Life Orb", "moves": ["Fire Blast", "Air Slash", "Dragon Pulse", "Roost"]},
+        {"dex": 373, "item": "Expert Belt", "moves": ["Dragon Claw", "Earthquake", "Fire Blast", "Roost"]}
+      ],
       "teams": [
         [
           147,
@@ -830,6 +875,14 @@
       "role": "red",
       "region": 0,
       "badge": 0,
+      "league_sets": [
+        {"dex": 131, "item": "Leftovers", "moves": ["Surf", "Ice Beam", "Thunderbolt", "Sing"]},
+        {"dex": 143, "item": "Chesto Berry", "moves": ["Body Slam", "Crunch", "Earthquake", "Rest"]},
+        {"dex": 3, "item": "Black Sludge", "moves": ["Energy Ball", "Sludge Bomb", "Sleep Powder", "Leech Seed"]},
+        {"dex": 6, "item": "Expert Belt", "moves": ["Flamethrower", "Air Slash", "Dragon Pulse", "Focus Blast"]},
+        {"dex": 9, "item": "Sitrus Berry", "moves": ["Surf", "Ice Beam", "Focus Blast", "Rapid Spin"]},
+        {"dex": 25, "item": "Light Ball", "moves": ["Volt Tackle", "Thunderbolt", "Iron Tail", "Grass Knot"]}
+      ],
       "teams": [
         [
           25,
@@ -1404,6 +1457,13 @@
       "badge": 0,
       "encounter": "AARON",
       "global_id": 1912,
+      "league_sets": [
+        {"dex": 469, "item": "Focus Sash", "moves": ["Bug Buzz", "Air Slash", "Psychic", "Protect"]},
+        {"dex": 214, "item": "Expert Belt", "moves": ["Megahorn", "Close Combat", "Stone Edge", "Night Slash"]},
+        {"dex": 212, "item": "Occa Berry", "moves": ["X Scissor", "Bullet Punch", "Superpower", "Swords Dance"]},
+        {"dex": 416, "item": "Leftovers", "moves": ["Attack Order", "Aerial Ace", "Toxic", "Heal Order"]},
+        {"dex": 452, "item": "Scope Lens", "moves": ["Cross Poison", "Night Slash", "Earthquake", "Swords Dance"]}
+      ],
       "teams": [
         [
           193,
@@ -1447,6 +1507,14 @@
       "badge": 0,
       "encounter": "BERTHA",
       "global_id": 1913,
+      "league_sets": [
+        {"dex": 195, "item": "Rindo Berry", "moves": ["Earthquake", "Waterfall", "Stone Edge", "Recover"]},
+        {"dex": 76, "item": "Focus Sash", "moves": ["Earthquake", "Stone Edge", "Stealth Rock", "Explosion"]},
+        {"dex": 340, "item": "Rindo Berry", "moves": ["Waterfall", "Earthquake", "Zen Headbutt", "Dragon Dance"]},
+        {"dex": 450, "item": "Leftovers", "moves": ["Earthquake", "Ice Fang", "Slack Off", "Roar"]},
+        {"dex": 464, "item": "Passho Berry", "moves": ["Stone Edge", "Earthquake", "Megahorn", "Rock Polish"]},
+        {"dex": 472, "item": "Yache Berry", "moves": ["Earthquake", "Aerial Ace", "Stealth Rock", "Roost"]}
+      ],
       "teams": [
         [
           194,
@@ -1490,6 +1558,13 @@
       "badge": 0,
       "encounter": "FLINT",
       "global_id": 1914,
+      "league_sets": [
+        {"dex": 78, "item": "Heat Rock", "moves": ["Flare Blitz", "Megahorn", "Sunny Day", "Morning Sun"]},
+        {"dex": 136, "item": "Sitrus Berry", "moves": ["Fire Blast", "Superpower", "Quick Attack", "Will O Wisp"]},
+        {"dex": 229, "item": "Focus Sash", "moves": ["Fire Blast", "Dark Pulse", "Sludge Bomb", "Nasty Plot"]},
+        {"dex": 392, "item": "Life Orb", "moves": ["Close Combat", "Flare Blitz", "Grass Knot", "Mach Punch"]},
+        {"dex": 467, "item": "Expert Belt", "moves": ["Flamethrower", "Thunderbolt", "Focus Blast", "Psychic"]}
+      ],
       "teams": [
         [
           77,
@@ -1533,6 +1608,13 @@
       "badge": 0,
       "encounter": "LUCIAN",
       "global_id": 1915,
+      "league_sets": [
+        {"dex": 122, "item": "Light Clay", "moves": ["Psychic", "Thunderbolt", "Reflect", "Light Screen"]},
+        {"dex": 196, "item": "Wise Glasses", "moves": ["Psychic", "Shadow Ball", "Signal Beam", "Morning Sun"]},
+        {"dex": 65, "item": "Focus Sash", "moves": ["Psychic", "Focus Blast", "Shadow Ball", "Calm Mind"]},
+        {"dex": 437, "item": "Leftovers", "moves": ["Psychic", "Earthquake", "Hypnosis", "Stealth Rock"]},
+        {"dex": 475, "item": "Lum Berry", "moves": ["Psycho Cut", "Close Combat", "Night Slash", "Swords Dance"]}
+      ],
       "teams": [
         [
           122,
@@ -1576,6 +1658,14 @@
       "badge": 0,
       "encounter": "CYNTHIA",
       "global_id": 1916,
+      "league_sets": [
+        {"dex": 442, "item": "Leftovers", "moves": ["Dark Pulse", "Psychic", "Will O Wisp", "Pain Split"]},
+        {"dex": 407, "item": "Focus Sash", "moves": ["Energy Ball", "Sludge Bomb", "Sleep Powder", "Toxic Spikes"]},
+        {"dex": 350, "item": "Leftovers", "moves": ["Surf", "Ice Beam", "Recover", "Haze"]},
+        {"dex": 448, "item": "Life Orb", "moves": ["Aura Sphere", "Shadow Ball", "Dragon Pulse", "Extreme Speed"]},
+        {"dex": 468, "item": "Sitrus Berry", "moves": ["Air Slash", "Aura Sphere", "Thunder Wave", "Roost"]},
+        {"dex": 445, "item": "Yache Berry", "moves": ["Earthquake", "Dragon Claw", "Fire Fang", "Swords Dance"]}
+      ],
       "teams": [
         [
           442,

@@ -17,9 +17,8 @@ END = "\treleaseall\n\tend\n"
 HEAL = "\tplayfanfare MUS_HEAL\n\tspecial HealPlayerParty\n\twaitfanfare\n"
 CLEAR_CAST = "\tspecial HorizonSinnoh_ClearStagedActors\n"
 SYNC_SPEAR = "\tspecial HorizonSinnoh_SyncSpearLegendaries\n"
-SUMMIT_ROUTE = ("Go down the summit steps into Mt. Coronet 6F. Turn around and take the same door "
-                          "back up to the distorted summit. ")
-SUMMIT_PORTAL_GUIDANCE = SUMMIT_ROUTE + "Cynthia is waiting by the open portal."
+DISTORT_SUMMIT = ("\tclosemessage\n\tplayse SE_WARP_IN\n"
+                  "\twarp MAP_SINNOH_SPEAR_PILLAR_DISTORTED, 255, 14, 20\n\twaitstate\n")
 TEXT_ENTRIES = re.compile(r'^([\w]+)::?\n((?:\s*\.string "[^"\n]*"\n)+)', re.M)
 RETIRED = (
     "Show me your team!", "A superb battle!", "Would you like a rematch?",
@@ -198,7 +197,9 @@ class Story:
                 + self.support("SpearRift") + "\tclosemessage\n\tplayse SE_WARP_IN\n\tdelay 24\n"
                 + CLEAR_CAST + self.spear_pan("Return") + "\tspecial RemoveCameraObject\n"
                 + SYNC_SPEAR + restore[dialga] + restore[palkia] + HEAL
-                + self.say("SpearPortalDirections", "CYNTHIA: " + SUMMIT_ROUTE + "I'll meet you by the portal."))
+                + self.say("SpearPortalDirections", "CYNTHIA: The summit is shifting! Stay close. "
+                           "We can follow Giratina through the portal ahead.")
+                + DISTORT_SUMMIT)
 
     def event(self, row):
         name, room, _, _, bit, _, _, a, b, partner, _ = row
@@ -273,8 +274,12 @@ class Story:
                 script += story_flag(unlocked) + branch("FALSE", name + "Before")
                 self.block(name + "Before", self.say(name + "Before", content.SUPPORT[name + "Before"], "NPC") + "\tend\n")
             self.block(name, script + self.say(name, content.SUPPORT[name], "NPC") + "\tend\n")
-            after = "BARRY: " + SUMMIT_PORTAL_GUIDANCE if name == "SpearBarry" else content.SUPPORT[name + "After"]
-            self.block(name + "After", self.say(name + "After", after, "NPC") + "\tend\n")
+            if name == "SpearBarry":
+                # Saves made on the old summit after the tag battle can still join Cynthia.
+                self.block(name + "After", "\tlockall\n\tfaceplayer\n" + self.say(name + "After",
+                           "BARRY: There! I can see Cynthia by the portal. Let's catch up!") + DISTORT_SUMMIT + END)
+            else:
+                self.block(name + "After", self.say(name + "After", content.SUPPORT[name + "After"], "NPC") + "\tend\n")
         for name in ("BoundDialga", "BoundPalkia"):
             self.block(name, story_flag(175) + branch("TRUE", "SpearLegendariesGone")
                        + self.say(name, content.SUPPORT[name], "NPC") + "\tend\n")
@@ -386,7 +391,7 @@ class Story:
                              ("B_OUTCOME_WON", "B_OUTCOME_RAN", "B_OUTCOME_PLAYER_TELEPORTED",
                               "B_OUTCOME_MON_TELEPORTED")))
         self.block("GiratinaEnd", "\trelease\n\tend\n")
-        self.block("GiratinaWithdraw", self.say("GiratinaWithdraw", "GIRATINA fades into shadow.\nReturn here to try again.")
+        self.block("GiratinaWithdraw", self.say("GiratinaWithdraw", "Giratina fades into shadow.\nReturn here to try again.")
                    + f"\tgoto {PREFIX}GiratinaEnd\n")
         self.block("GiratinaCheckDone", "\tlock\n\tfaceplayer\n" + story_flag(197) + branch("TRUE", "GiratinaDone")
                    + self.support("GiratinaLocked") + f"\tgoto {PREFIX}GiratinaEnd\n")

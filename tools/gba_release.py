@@ -26,6 +26,11 @@ RELEASE_STEM = f"pokemon-horizon-world-champion-{RELEASE_VERSION}"
 ROM_FILENAME = f"{RELEASE_STEM}.gba"
 HOSTED_PATCH = f"docs/patches/{RELEASE_STEM}.hzmp"
 BUILD_FILENAMES = {"rom": "pokeemerald-release.gba", "elf": "pokeemerald-release.elf"}
+# The BIOS and exception stacks live above the initial system SP. Reserve
+# another 4 KiB below it for the game stack, including the 1 KiB probe guard.
+SP_INITIAL = 0x7E40
+MIN_STACK_BUDGET = 4 * 1024
+IWRAM_STATIC_CEILING = SP_INITIAL - MIN_STACK_BUDGET
 DONOR_NAMES = {
     "kanto": "pokefirered",
     "johto": "pokeheartgold",
@@ -101,7 +106,7 @@ def verify_manifest(manifest: dict, lock: dict) -> None:
         "rom_used_bytes": min(budgets["rom_ci_ceiling_bytes"],
                               budgets["rom_hardware_max_bytes"] - budgets["rom_reserve_bytes"]),
         "ewram_used_bytes": ram["ewram_ceiling_bytes"],
-        "iwram_used_bytes": ram["iwram_ceiling_bytes"],
+        "iwram_used_bytes": IWRAM_STATIC_CEILING,
         **{f"{name}_bytes": budgets[f"{name}_ceiling_bytes"]
            for name in ("save_block1", "save_block2", "save_block3", "pokemon_storage")},
     }

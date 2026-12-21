@@ -355,6 +355,17 @@ class BuildRunnerTest(unittest.TestCase):
                 self.assertEqual(measured["save_block1_headroom_after_hzsv_bytes"], 1728)
                 with self.assertRaisesRegex(gba_build.BuildError, "headroom"):
                     gba_build.audit(tree, {**budgets, "save_block1_min_headroom_after_hzsv_bytes": 1729})
+                link_map = tree / f"{name}.map"
+                original = link_map.read_text()
+                limit = gba_build.IWRAM_STATIC_CEILING
+                for used in (limit, limit + 1, 32768):
+                    with self.subTest(iwram=used):
+                        link_map.write_text(original.replace("0x03000004 0x100", f"0x03000004 {used-4:#x}"))
+                        if used == limit:
+                            self.assertEqual(gba_build.audit(tree, budgets)["iwram_used_bytes"], used)
+                        else:
+                            with self.assertRaisesRegex(gba_build.BuildError, "IWRAM.*static limit"):
+                                gba_build.audit(tree, budgets)
 
     @patch.dict(os.environ)
     def test_failure_discards_overlay_and_keeps_checkout_pristine(self):

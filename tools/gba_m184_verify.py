@@ -41,7 +41,7 @@ HINTS = {
     **{giver: ("Eterna Forest", "Route", "friendship") for giver in ("Bill", "Celadon", "Bebe")},
     "Mindy": ("Everstone", "Linking Cord", "Poké Mart", "department store", "without trading"),
 }
-REFUSAL = "Last of its line! Breed it."
+REFUSAL = "Last of its line! Keep it."
 
 
 def audit(ids, maps, actors):

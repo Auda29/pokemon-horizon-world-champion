@@ -2810,6 +2810,15 @@ def convert_sinnoh_morti(tree: Path, *, morti_root: Path | None = None) -> dict:
                 cells[fy * w + fx] = 0x3000 | f_mt
         _fix_morti_warp_collision(hname, cells, w)
 
+        if hname == "JUBILIFE_CITY":
+            # The two fountains share one plaza. Its southwest corner has
+            # an isolated strip of road with no connection to a street.
+            for y in (51, 52):
+                paving = cells[y * w + 22] & 0x3FF
+                for x in range(14, 22):
+                    i = y * w + x
+                    cells[i] = (cells[i] & ~0x3FF) | paving
+
         # Place native warp metatiles for retained Horizon links & shared rooms
         if hname == "CANALAVE_CITY":
             cells[46 * w + 15] = 0x3000 | canalave_pier_mt

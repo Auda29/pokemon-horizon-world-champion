@@ -231,8 +231,7 @@ CAMPAIGN = {
         "Two Red Chains tighten across the summit. Dialga and Palkia pull against them. "
         "Their cries reach you together, then the whole mountain goes quiet.",
         "Get past the two Galactic guards below with Barry before taking on Mars and Jupiter here.",
-        "The commanders have fallen back. Go down to Mt. Coronet 6F and turn around. The same door now leads "
-        "to the distorted summit, where Cynthia is waiting by the portal.",
+        "The commanders have fallen back. Cynthia is waiting by the portal on the distorted summit.",
     ),
     "DistortionCyrus": (
         "CYRUS: Here even falling depends on where you stand. I could live with a law that strange, "

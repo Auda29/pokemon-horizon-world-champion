@@ -26,6 +26,7 @@ from gba_m161_verify import save
 from gba_m162_verify import CYNTHIA, trainer_fixture
 from gba_m173_verify import holder, wait_task
 from gba_m183_verify import card_and_map, close, options
+from gba_release import MIN_STACK_BUDGET
 from gba_save_restart_test import FLASH_BYTES, Game, HZSV_OFFSET, MGBA, flash_hzsv
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -252,7 +253,7 @@ def stack_start(elf, used):
     sections = (struct.unpack_from("<10I", elf, offset + i*stride) for i in range(count))
     end = max((s[3] + s[5] for s in sections if s[2] & 2 and 0x03000000 <= s[3] < IWRAM_END and s[5]),
               default=0)
-    require(end == 0x03000000 + used and 0x03000000 < end <= SP - MIN_MARGIN,
+    require(end == 0x03000000 + used and 0x03000000 < end <= SP - MIN_STACK_BUDGET,
             f"Unsafe IWRAM extent or stale receipt: linked end {end:#010x}, reported {used} B")
     return end
 
@@ -674,7 +675,7 @@ def published_beta(beta_rom, rom, ids, out, flash):
             require(menu_status(g) == (1 if dev == 2 else 255, dev), ("candidate selection", edit))
             require(dev_rom.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == image, "Candidate rewrote Flash")
         cases.append((str(edit), image.hex(), "horizon", dev))
-        print("PASS beta-3.0.0 and beta-3.1.0 counters", edit, beta, dev)
+        print("PASS beta-3.0.0 and linked M5 counters", edit, beta, dev)
     check_inspectors(cases)
 
 
@@ -1037,6 +1038,8 @@ def main():
     start = stack_start(maps.elf, receipt["measured"]["iwram_used_bytes"])
     require(read(maps.rom, "<I", ids["sp_sys"])[0] == SP
             and read(maps.rom, "<I", ids["sp_irq"])[0] == IRQ_SP, "Startup stack boundaries changed")
+    print("PASS initial stack clearance", SP-start, "bytes, required", MIN_STACK_BUDGET,
+          "bytes including", MIN_MARGIN, "bytes of runtime margin")
     with tempfile.TemporaryDirectory(prefix="m182-") as directory:
         out = Path(directory)
         if args.build_log:
