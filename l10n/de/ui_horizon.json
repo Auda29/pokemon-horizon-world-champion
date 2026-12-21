@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "ui_horizon",
   "group": "bucket2",
-  "count": 150,
+  "count": 154,
   "entries": {
     "c_sym:src/battle_message.c:sText_SpearCommandersChallenge": {
       "file": "src/battle_message.c",
@@ -49,7 +49,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Zephyr",
+      "en": "Flügel",
       "symbol": "HORIZON_REGION_JOHTO",
       "tr": "Flügel"
     },
@@ -57,7 +57,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Hive",
+      "en": "Insekt",
       "symbol": "HORIZON_REGION_JOHTO",
       "tr": "Insekt"
     },
@@ -65,7 +65,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Plain",
+      "en": "Basis",
       "symbol": "HORIZON_REGION_JOHTO",
       "tr": "Basis"
     },
@@ -73,7 +73,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Fog",
+      "en": "Phantom",
       "symbol": "HORIZON_REGION_JOHTO",
       "tr": "Phantom"
     },
@@ -81,7 +81,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Storm",
+      "en": "Faust",
       "symbol": "HORIZON_REGION_JOHTO",
       "tr": "Faust"
     },
@@ -89,7 +89,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Mineral",
+      "en": "Stahl",
       "symbol": "HORIZON_REGION_JOHTO",
       "tr": "Stahl"
     },
@@ -97,7 +97,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Glacier",
+      "en": "Eis",
       "symbol": "HORIZON_REGION_JOHTO",
       "tr": "Eis"
     },
@@ -105,7 +105,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Rising",
+      "en": "Drachen",
       "symbol": "HORIZON_REGION_JOHTO",
       "tr": "Drachen"
     },
@@ -113,7 +113,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Boulder",
+      "en": "Fels",
       "symbol": "HORIZON_REGION_KANTO",
       "tr": "Fels"
     },
@@ -121,7 +121,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Cascade",
+      "en": "Quell",
       "symbol": "HORIZON_REGION_KANTO",
       "tr": "Quell"
     },
@@ -129,7 +129,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Thunder",
+      "en": "Donner",
       "symbol": "HORIZON_REGION_KANTO",
       "tr": "Donner"
     },
@@ -137,7 +137,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Rainbow",
+      "en": "Farb",
       "symbol": "HORIZON_REGION_KANTO",
       "tr": "Farb"
     },
@@ -145,7 +145,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Soul",
+      "en": "Seelen",
       "symbol": "HORIZON_REGION_KANTO",
       "tr": "Seelen"
     },
@@ -153,7 +153,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Marsh",
+      "en": "Sumpf",
       "symbol": "HORIZON_REGION_KANTO",
       "tr": "Sumpf"
     },
@@ -161,7 +161,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Volcano",
+      "en": "Vulkan",
       "symbol": "HORIZON_REGION_KANTO",
       "tr": "Vulkan"
     },
@@ -169,7 +169,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Earth",
+      "en": "Erd",
       "symbol": "HORIZON_REGION_KANTO",
       "tr": "Erd"
     },
@@ -177,7 +177,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Stone",
+      "en": "Stein",
       "symbol": "HORIZON_REGION_HOENN",
       "tr": "Stein"
     },
@@ -185,7 +185,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Knuckle",
+      "en": "Knöchel",
       "symbol": "HORIZON_REGION_HOENN",
       "tr": "Knöchel"
     },
@@ -201,7 +201,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Heat",
+      "en": "Hitze",
       "symbol": "HORIZON_REGION_HOENN",
       "tr": "Hitze"
     },
@@ -217,7 +217,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Feather",
+      "en": "Feder",
       "symbol": "HORIZON_REGION_HOENN",
       "tr": "Feder"
     },
@@ -225,7 +225,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Mind",
+      "en": "Mental",
       "symbol": "HORIZON_REGION_HOENN",
       "tr": "Mental"
     },
@@ -233,7 +233,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Rain",
+      "en": "Schauer",
       "symbol": "HORIZON_REGION_HOENN",
       "tr": "Schauer"
     },
@@ -241,7 +241,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Coal",
+      "en": "Kohle",
       "symbol": "HORIZON_REGION_SINNOH",
       "tr": "Kohle"
     },
@@ -249,7 +249,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Forest",
+      "en": "Wald",
       "symbol": "HORIZON_REGION_SINNOH",
       "tr": "Wald"
     },
@@ -257,7 +257,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Relic",
+      "en": "Relikt",
       "symbol": "HORIZON_REGION_SINNOH",
       "tr": "Relikt"
     },
@@ -265,7 +265,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Cobble",
+      "en": "Berg",
       "symbol": "HORIZON_REGION_SINNOH",
       "tr": "Berg"
     },
@@ -273,7 +273,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Fen",
+      "en": "Fenn",
       "symbol": "HORIZON_REGION_SINNOH",
       "tr": "Fenn"
     },
@@ -281,7 +281,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Mine",
+      "en": "Minen",
       "symbol": "HORIZON_REGION_SINNOH",
       "tr": "Minen"
     },
@@ -289,7 +289,7 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Icicle",
+      "en": "Firn",
       "symbol": "HORIZON_REGION_SINNOH",
       "tr": "Firn"
     },
@@ -297,31 +297,23 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_enum",
       "container": "dialogue",
-      "en": "Beacon",
+      "en": "Licht",
       "symbol": "HORIZON_REGION_SINNOH",
       "tr": "Licht"
     },
-    "c_inline:src/horizon/horizon_gba_field_actions.c:AppendBadgeName:0": {
+    "c_inline:src/horizon/horizon_gba_field_actions.c:AppendGermanBadgeCompound:0": {
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_inline",
       "container": "dialogue",
-      "en": "'s ",
-      "symbol": "AppendBadgeName",
-      "tr": ": "
-    },
-    "c_inline:src/horizon/horizon_gba_field_actions.c:AppendBadgeName:1": {
-      "file": "src/horizon/horizon_gba_field_actions.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": " Badge",
-      "symbol": "AppendBadgeName",
+      "en": "orden",
+      "symbol": "AppendGermanBadgeCompound",
       "tr": "orden"
     },
     "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:0": {
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_inline",
       "container": "dialogue",
-      "en": "This action isn't authorized here.",
+      "en": "Diese Aktion ist hier nicht erlaubt.",
       "symbol": "HorizonField_FormatMissingBadge",
       "tr": "Diese Aktion ist hier nicht erlaubt."
     },
@@ -329,19 +321,59 @@
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_inline",
       "container": "dialogue",
-      "en": "You need ",
+      "en": "Du brauchst den ",
       "symbol": "HorizonField_FormatMissingBadge",
-      "tr": "Benötigt: "
+      "tr": "Du brauchst den "
     },
     "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:2": {
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_inline",
       "container": "dialogue",
-      "en": "\\nor ",
+      "en": " (",
       "symbol": "HorizonField_FormatMissingBadge",
-      "tr": "\\noder "
+      "tr": " ("
     },
     "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:3": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": ")\\noder den ",
+      "symbol": "HorizonField_FormatMissingBadge",
+      "tr": ")\\noder den "
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:4": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": " (",
+      "symbol": "HorizonField_FormatMissingBadge",
+      "tr": " ("
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:5": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": ").",
+      "symbol": "HorizonField_FormatMissingBadge",
+      "tr": ")."
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:6": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "\\naus ",
+      "symbol": "HorizonField_FormatMissingBadge",
+      "tr": "\\naus "
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:7": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": " aus ",
+      "symbol": "HorizonField_FormatMissingBadge",
+      "tr": " aus "
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:8": {
       "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_inline",
       "container": "dialogue",
