@@ -40,14 +40,15 @@ set -eu
 link_rules=$(mktemp)
 trap 'rm -f "$link_rules"' EXIT
 echo 'pokeemerald-release.elf: private override LDFLAGS += -save-temps=obj' > "$link_rules"
-for root in /tmp/hz168a /tmp/hz168b; do
+work=$(mktemp -d)
+for root in "$work"/hz168{a,b}; do
     mkdir "$root"
     ln -s "$PWD"/.local/{pokehns-expansion,sinnoh-pokeemerald-expansion} "$root/"
     MAKEFILES="$link_rules" HORIZON_GBA_WORK_ROOT="$root" \
         python3 tools/gba_build.py build --profile m5 --clean
 done
 for ext in gba elf map; do
-    set -- /tmp/hz168{a,b}/artifacts/gba/builds/*/pokeemerald-release."$ext"
+    set -- "$work"/hz168{a,b}/artifacts/gba/builds/*/pokeemerald-release."$ext"
     sha256sum "$@"
     cmp "$1" "$2"
 done

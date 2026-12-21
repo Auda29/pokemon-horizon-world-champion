@@ -62,7 +62,8 @@ jobs:
         with:
           node-version: '22'
       - name: Install Pillow for graphics tests
-        run: python3 -m pip install --no-cache-dir --only-binary=":all:" Pillow==11.1.0
+        run: |
+          python3 -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r config/ci-requirements.txt
       - name: Validate release tag and manifests
         id: version
         run: |
@@ -75,27 +76,83 @@ jobs:
           printf 'tag=%s\n' "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
       - name: Run asset-free checks
         run: |
+          set -euo pipefail
           python3 tools/gba_check.py
-          python3 -B -m unittest discover -s tests -v
+          PYTHONUNBUFFERED=1 python3 -B -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/public-tests.log"
           make patcher-check
           python3 tools/gba_release.py verify-manifest
       - name: Package tools
-        run: python3 -B -S tools/release_ci.py package --tag "$RELEASE_TAG" --out-dir "$RUNNER_TEMP/horizon-release-kit"
+        run: |
+          python3 -B -S tools/release_ci.py package --tag "$RELEASE_TAG" \
+            --test-log "$RUNNER_TEMP/public-tests.log" --out-dir "$RUNNER_TEMP/horizon-release-kit"
       - name: Verify package checksums
         id: checksums
         working-directory: ${{ runner.temp }}/horizon-release-kit
         run: |
           sha256sum -c SHA256SUMS.txt
-          echo "sums=$(sha256sum SHA256SUMS.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          digest=$(sha256sum SHA256SUMS.txt | cut -d' ' -f1)
+          echo "sums=$digest" >> "$GITHUB_OUTPUT"
+          printf 'SHA-256 of `SHA256SUMS.txt` for `%s` is `%s`.\n' "$RELEASE_TAG" "$digest" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: horizon-release-tools
           path: ${{ runner.temp }}/horizon-release-kit/
           if-no-files-found: error
 
-  publish:
+  verify-source:
     needs: package
     if: github.event_name == 'push' || inputs.publish == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require main ancestry and successful checks on the packaged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_COMMIT: ${{ needs.package.outputs.commit }}
+          RELEASE_TAG: ${{ needs.package.outputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$RELEASE_TAG" =~ ^(v|alpha-|beta-)[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          # Fetch history only. Never check out or execute code from the tag here.
+          git init --bare --quiet history.git
+          cd history.git
+          git remote add origin "$GITHUB_SERVER_URL/$GH_REPO.git"
+          git fetch --no-tags --filter=tree:0 origin \
+            refs/heads/main:refs/remotes/origin/main "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+          [[ "$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")" == "$TAG_COMMIT" ]]
+          git merge-base --is-ancestor "$TAG_COMMIT" origin/main
+
+          run_id=$(gh api --method GET "repos/$GH_REPO/actions/workflows/check.yml/runs" \
+            -f head_sha="$TAG_COMMIT" -f event=push -f branch=main -f status=success -F per_page=1 |
+            jq -er --arg sha "$TAG_COMMIT" --arg repo "$GH_REPO" '
+              .workflow_runs[0] | select(
+                .head_sha == $sha and .head_branch == "main" and .event == "push" and
+                .path == ".github/workflows/check.yml" and .head_repository.full_name == $repo and
+                .status == "completed" and .conclusion == "success"
+              ) | .id | select(type == "number" and . > 0)')
+          [[ "$run_id" =~ ^[1-9][0-9]*$ ]]
+
+          # A job can implicitly create an environment without protection.
+          # Verify the environment already exists before the write job starts.
+          if ! gh api --method GET "repos/$GH_REPO/environments/release" |
+            jq -e '.name == "release" and (.protection_rules | type == "array" and
+                   any(.[]; (.type | type == "string" and length > 0) and (.id | type == "number" and . > 0)))' >/dev/null
+          then
+            echo 'Configure the release environment with deployment protection rules before publishing.' >&2
+            exit 1
+          fi
+          printf 'Verified `%s` on main with [check.yml run %s](%s/%s/actions/runs/%s).\n' \
+            "$TAG_COMMIT" "$run_id" "$GITHUB_SERVER_URL" "$GH_REPO" "$run_id" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: [package, verify-source]
+    if: github.event_name == 'push' || inputs.publish == true
+    environment: release
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -135,6 +192,8 @@ jobs:
           }
 
           verify_tag
+          # Both tag checks bind publication to the immutable SHA that
+          # verify-source checked on main, even after environment approval.
           # The authenticated list includes drafts. A failed request, empty
           # response, malformed page or existing tag must stop before creation.
           gh api --paginate "repos/$GH_REPO/releases?per_page=100" | python3 -I -S -c '

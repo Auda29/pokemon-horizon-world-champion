@@ -51,7 +51,7 @@ The ELF and ROM scan verifies every linked tileset reference and reads metatile 
 | SnowSecondary | 44 / 0 | 44 | 27 | 3 |
 | SummitSecondary | 62 / 0 | 62 | 38 | 5 |
 
-The linked bank data (`/tmp/m44a-round2/linked-banks.json`) records ROM addresses, callbacks and palette IDs.
+The linked bank data (`$EVIDENCE_DIR/m44a-round2/linked-banks.json`) records ROM addresses, callbacks and palette IDs.
 
 ## Release verification
 
@@ -76,29 +76,29 @@ The suite covers 15 Center pairs, their native escalators, PC, nurse, whiteout a
 | Hoenn release regression | 4 passed |
 | Locked donors | Four clean checkouts at their pinned commits |
 
-The retained builds are M4 A (`/tmp/m44a-round2/m4-a/artifacts/gba/builds/4a19b14832e848668e15742f7b46f02f/receipt.json`) and M4 B (`/tmp/m44a-round2/m4-b/artifacts/gba/builds/efa6b8be24554a759333d35076f5af1f/receipt.json`). The hash and budget verification (`/tmp/m44a-round2/verified-builds.json`) records the ROM and ELF digests, frozen pins and donor commits. The serial log (`/tmp/m44a-round2/status.log`) records the run order. The linked audit (`/tmp/m44a-round2/linked-audit.log`) records the former landing failures and the actor coordinates cleared from approaches.
+The retained builds are M4 A (`$EVIDENCE_DIR/m44a-round2/m4-a/artifacts/gba/builds/4a19b14832e848668e15742f7b46f02f/receipt.json`) and M4 B (`$EVIDENCE_DIR/m44a-round2/m4-b/artifacts/gba/builds/efa6b8be24554a759333d35076f5af1f/receipt.json`). The hash and budget verification (`$EVIDENCE_DIR/m44a-round2/verified-builds.json`) records the ROM and ELF digests, frozen pins and donor commits. The serial log (`$EVIDENCE_DIR/m44a-round2/status.log`) records the run order. The linked audit (`$EVIDENCE_DIR/m44a-round2/linked-audit.log`) records the former landing failures and the actor coordinates cleared from approaches.
 
 ## Visual review
 
 The updated Valor Lakefront, room entry and sealed entrance captures were inspected at 3×.
 
-- Valor Lakefront north gate, normal (`/tmp/m44a-captures/release/valor-lakefront-24-0-3x.png`)
-- Valor Lakefront north gate, drained (`/tmp/m44a-captures/release/valor-lakefront-24-1-3x.png`)
-- Valor Lakefront south gate, normal (`/tmp/m44a-captures/release/valor-lakefront-25-0-3x.png`)
-- Valor Lakefront south gate, drained (`/tmp/m44a-captures/release/valor-lakefront-25-1-3x.png`)
-- Warehouse arrival (`/tmp/m44a-captures/release/veilstone_city_galactic_warehouse-0-arrival-3x.png`)
-- Warehouse stairs (`/tmp/m44a-captures/release/veilstone_city_galactic_warehouse-0-interior-3x.png`)
-- Pokétch west arrival (`/tmp/m44a-captures/release/poketch_co_1f-0-arrival-3x.png`)
-- Pokétch east arrival (`/tmp/m44a-captures/release/poketch_co_1f-1-arrival-3x.png`)
-- Galactic Eterna arrival (`/tmp/m44a-captures/release/team_galactic_eterna_building_1f-0-arrival-3x.png`)
-- Galactic Eterna stairs (`/tmp/m44a-captures/release/team_galactic_eterna_building_1f-0-interior-3x.png`)
-- Acuity Cavern arrival (`/tmp/m44a-captures/release/acuity-cavern-arrival-3x.png`)
-- Acuity Cavern interior (`/tmp/m44a-captures/release/acuity-cavern-interior-3x.png`)
-- Sealed Jubilife entrance (`/tmp/m44a-captures/release/jubilife-sealed-door-3x.png`)
-- Sealed Veilstone entrance (`/tmp/m44a-captures/release/veilstone-sealed-door-3x.png`)
-- Sealed Snowpoint Temple entrance (`/tmp/m44a-captures/release/snowpoint-sealed-temple-3x.png`)
+- Valor Lakefront north gate, normal (`$EVIDENCE_DIR/m44a-captures/release/valor-lakefront-24-0-3x.png`)
+- Valor Lakefront north gate, drained (`$EVIDENCE_DIR/m44a-captures/release/valor-lakefront-24-1-3x.png`)
+- Valor Lakefront south gate, normal (`$EVIDENCE_DIR/m44a-captures/release/valor-lakefront-25-0-3x.png`)
+- Valor Lakefront south gate, drained (`$EVIDENCE_DIR/m44a-captures/release/valor-lakefront-25-1-3x.png`)
+- Warehouse arrival (`$EVIDENCE_DIR/m44a-captures/release/veilstone_city_galactic_warehouse-0-arrival-3x.png`)
+- Warehouse stairs (`$EVIDENCE_DIR/m44a-captures/release/veilstone_city_galactic_warehouse-0-interior-3x.png`)
+- Pokétch west arrival (`$EVIDENCE_DIR/m44a-captures/release/poketch_co_1f-0-arrival-3x.png`)
+- Pokétch east arrival (`$EVIDENCE_DIR/m44a-captures/release/poketch_co_1f-1-arrival-3x.png`)
+- Galactic Eterna arrival (`$EVIDENCE_DIR/m44a-captures/release/team_galactic_eterna_building_1f-0-arrival-3x.png`)
+- Galactic Eterna stairs (`$EVIDENCE_DIR/m44a-captures/release/team_galactic_eterna_building_1f-0-interior-3x.png`)
+- Acuity Cavern arrival (`$EVIDENCE_DIR/m44a-captures/release/acuity-cavern-arrival-3x.png`)
+- Acuity Cavern interior (`$EVIDENCE_DIR/m44a-captures/release/acuity-cavern-interior-3x.png`)
+- Sealed Jubilife entrance (`$EVIDENCE_DIR/m44a-captures/release/jubilife-sealed-door-3x.png`)
+- Sealed Veilstone entrance (`$EVIDENCE_DIR/m44a-captures/release/veilstone-sealed-door-3x.png`)
+- Sealed Snowpoint Temple entrance (`$EVIDENCE_DIR/m44a-captures/release/snowpoint-sealed-temple-3x.png`)
 
-Frame, battery and movement receipts are in `/tmp/m44a-captures/release/verification.json`. The VRAM trace (`/tmp/m44a-captures/release/native-animation-vram.json`) records the General animation cycle. The root filesystem had 41.5 GiB free after pruning this round's temporary build trees.
+Frame, battery and movement receipts are in `$EVIDENCE_DIR/m44a-captures/release/verification.json`. The VRAM trace (`$EVIDENCE_DIR/m44a-captures/release/native-animation-vram.json`) records the General animation cycle. The root filesystem had 41.5 GiB free after pruning this round's temporary build trees.
 
 ## Canalave ferry service and League entry
 
@@ -106,9 +106,9 @@ The local boat trial walks 58 tiles from the Canalave City Fly landing and sails
 
 Native tests exercise first crossings from both home regions, refusal without destination authorization, and regional arrivals at the harbor after discovery. The Twinleaf host heals and arranges an emergency crossing home before discovery, including with a historical Route 219 receipt. After discovery the host heals and directs the guest to the ferry. Four Sinnoh plus four Johto badges fail the Victory Road, North Center and League Fly entry checks. Eight Sinnoh badges pass those checks.
 
-The one-screen local boat prompt and the regional ferry destination menu were inspected at 3×. The registry records their map IDs, docking tiles and observed walk lengths. Ferry contact sheet (`/tmp/m44b-captures/canalave-ferries-3x.png`) · Transport registry (`/tmp/m44b-captures/transport-registry.json`)
+The one-screen local boat prompt and the regional ferry destination menu were inspected at 3×. The registry records their map IDs, docking tiles and observed walk lengths. Ferry contact sheet (`$EVIDENCE_DIR/m44b-captures/canalave-ferries-3x.png`) · Transport registry (`$EVIDENCE_DIR/m44b-captures/transport-registry.json`)
 
-The two clean M4 builds produced byte-identical ROM and ELF files. The linked ROM measures 20,586,904 bytes. SaveBlock1 is 14,144 bytes with 1,728 bytes of headroom and a 1,024-byte HZSV v3 record. M4 A receipt (`/tmp/m44b-transport/m4-a/artifacts/gba/builds/f710df9718624fd297b20e2ca0fb803d/receipt.json`) · M4 B receipt (`/tmp/m44b-transport/m4-b/artifacts/gba/builds/210010f4b4324aa79429d0a3bcbef379/receipt.json`)
+The two clean M4 builds produced byte-identical ROM and ELF files. The linked ROM measures 20,586,904 bytes. SaveBlock1 is 14,144 bytes with 1,728 bytes of headroom and a 1,024-byte HZSV v3 record. M4 A receipt (`$EVIDENCE_DIR/m44b-transport/m4-a/artifacts/gba/builds/f710df9718624fd297b20e2ca0fb803d/receipt.json`) · M4 B receipt (`$EVIDENCE_DIR/m44b-transport/m4-b/artifacts/gba/builds/210010f4b4324aa79429d0a3bcbef379/receipt.json`)
 
 | Verification | Result |
 | --- | --- |
@@ -118,7 +118,7 @@ The two clean M4 builds produced byte-identical ROM and ELF files. The linked RO
 | Sinnoh release | 919 mainland checks, 842 linked warp landings and 22 legacy cold Continues passed |
 | Regional release regressions | Kanto 251 on retry, Johto 16 and Hoenn 4 passed |
 
-Sinnoh release verification (`/tmp/m44b-captures/verification.json`) · Kanto release verification (`/tmp/m44b-transport/kanto-captures/verification.json`) · Serial verification log (`/tmp/m44b-transport/status.log`)
+Sinnoh release verification (`$EVIDENCE_DIR/m44b-captures/verification.json`) · Kanto release verification (`$EVIDENCE_DIR/m44b-transport/kanto-captures/verification.json`) · Serial verification log (`$EVIDENCE_DIR/m44b-transport/status.log`)
 
 ## M4.4b roster and D022 development slice (historical `64f55745`)
 
@@ -152,7 +152,7 @@ ROM SHA-256 `8276de83e630f73480ffc9e60baea1f113d37895472552f2951777ba12d4254a`
 
 ELF SHA-256 `1af8386aea89730e9950ebec97d49c0aa06d9ab8ffb920b2d2a84c18f81dd3a4`
 
-Campaign registry with explicit pending scope (`/tmp/m44b-captures/campaign-registry.json`) · D022 release and cold Continue checks (`/tmp/m44b-captures/campaign/d022-verification.json`) · 3× pickup contact sheet (`/tmp/m44b-captures/campaign/d022-pickups-3x.png`) · Build hashes and budgets (`/tmp/m44b-campaign/verified-builds.json`) · Serial qualification log (`/tmp/m44b-campaign/status.log`)
+Campaign registry with explicit pending scope (`$EVIDENCE_DIR/m44b-captures/campaign-registry.json`) · D022 release and cold Continue checks (`$EVIDENCE_DIR/m44b-captures/campaign/d022-verification.json`) · 3× pickup contact sheet (`$EVIDENCE_DIR/m44b-captures/campaign/d022-pickups-3x.png`) · Build hashes and budgets (`$EVIDENCE_DIR/m44b-campaign/verified-builds.json`) · Serial qualification log (`$EVIDENCE_DIR/m44b-campaign/status.log`)
 
 ## M4.4b-2 ordered Gyms and Barry duels
 
@@ -201,9 +201,9 @@ ROM SHA-256 `6b6bae2a3a7f6182412f8d711008629779afc10cd54fc82bbff0a657cba2475f`
 
 ELF SHA-256 `caeec1638967a316dd9d3dec8637168479f641ddd87581d58f2c2317d2967b77`
 
-M4 A receipt (`/tmp/m44b-gyms/m4-a/artifacts/gba/builds/2a073353c51d4c2488aa12136663d71b/receipt.json`) · M4 B receipt (`/tmp/m44b-gyms/m4-b/artifacts/gba/builds/9d73a72ca7b3418d88e51786d9e47865/receipt.json`) · Build hashes and budgets (`/tmp/m44b-gyms/verified-builds.json`) · Serial log (`/tmp/m44b-gyms/status.log`)
+M4 A receipt (`$EVIDENCE_DIR/m44b-gyms/m4-a/artifacts/gba/builds/2a073353c51d4c2488aa12136663d71b/receipt.json`) · M4 B receipt (`$EVIDENCE_DIR/m44b-gyms/m4-b/artifacts/gba/builds/9d73a72ca7b3418d88e51786d9e47865/receipt.json`) · Build hashes and budgets (`$EVIDENCE_DIR/m44b-gyms/verified-builds.json`) · Serial log (`$EVIDENCE_DIR/m44b-gyms/status.log`)
 
-Eight-Gym contact sheet (`/tmp/m44b-captures/gyms/sinnoh-gyms-3x.png`) · Release checks (`/tmp/m44b-captures/gyms/gyms-verification.json`) · Campaign registry (`/tmp/m44b-captures/campaign-registry.json`) · Mainland/Continue checks (`/tmp/m44b-captures/gyms-mainland/verification.json`)
+Eight-Gym contact sheet (`$EVIDENCE_DIR/m44b-captures/gyms/sinnoh-gyms-3x.png`) · Release checks (`$EVIDENCE_DIR/m44b-captures/gyms/gyms-verification.json`) · Campaign registry (`$EVIDENCE_DIR/m44b-captures/campaign-registry.json`) · Mainland/Continue checks (`$EVIDENCE_DIR/m44b-captures/gyms-mainland/verification.json`)
 
 The contact sheet and individual Candice, Maylene, three Wake water-level and three Volkner gear captures were visually inspected at 3×. Temporary development trees and the frozen-profile ROM/ELF copies were pruned after verification; receipts and the final M4 pair remain available.
 
@@ -242,9 +242,9 @@ ROM SHA-256 `2cee92c3416e35080843b6315e14e0f30a86e74c94bf8f5ee5924f68906f39a7`
 
 ELF SHA-256 `1234374b279119c86912e22534bc622f9198bc139da94b01f990ca0caf6177d3`
 
-M4 A receipt (`/tmp/m44b-story/m4-a/artifacts/gba/builds/0e940ec044ce4c6fb6450174af331fdf/receipt.json`) · M4 B receipt (`/tmp/m44b-story/m4-b/artifacts/gba/builds/6ba1db1f195148d291b21d50f279bc2b/receipt.json`) · Build hashes and budgets (`/tmp/m44b-story/verified-builds.json`) · Serial log (`/tmp/m44b-story/status.log`)
+M4 A receipt (`$EVIDENCE_DIR/m44b-story/m4-a/artifacts/gba/builds/0e940ec044ce4c6fb6450174af331fdf/receipt.json`) · M4 B receipt (`$EVIDENCE_DIR/m44b-story/m4-b/artifacts/gba/builds/6ba1db1f195148d291b21d50f279bc2b/receipt.json`) · Build hashes and budgets (`$EVIDENCE_DIR/m44b-story/verified-builds.json`) · Serial log (`$EVIDENCE_DIR/m44b-story/status.log`)
 
-Campaign registry (`/tmp/m44b-captures/campaign-registry.json`) · Story release checks (`/tmp/m44b-captures/story/verification.json`) · Gyms/Barry (`/tmp/m44b-captures/story-gyms/gyms-verification.json`) · D022 (`/tmp/m44b-captures/story-d022/d022-verification.json`) · Mainland/Continue (`/tmp/m44b-captures/story-mainland/verification.json`) · 3× story and League contact sheet (`/tmp/m44b-captures/story/sinnoh-story-league-3x.png`)
+Campaign registry (`$EVIDENCE_DIR/m44b-captures/campaign-registry.json`) · Story release checks (`$EVIDENCE_DIR/m44b-captures/story/verification.json`) · Gyms/Barry (`$EVIDENCE_DIR/m44b-captures/story-gyms/gyms-verification.json`) · D022 (`$EVIDENCE_DIR/m44b-captures/story-d022/d022-verification.json`) · Mainland/Continue (`$EVIDENCE_DIR/m44b-captures/story-mainland/verification.json`) · 3× story and League contact sheet (`$EVIDENCE_DIR/m44b-captures/story/sinnoh-story-league-3x.png`)
 
 The final contact sheet and individual Origin Giratina, Acuity Barry/Jupiter, drained Valor, boulder, Rowan and Hall frames were visually inspected before commit. The combat fixture is explicitly level 100 with diagnostic stats; opponent rosters and the level-47 static encounter execute native release battle code. One initial Spear Pillar combat-fixture run returned an unexpected outcome; the complete rerun passed, and the verifier now records outcome/party diagnostics on failure. Temporary development trees and frozen-profile artifacts are pruned after verification; receipts and the final M4 pair remain available.
 
@@ -280,11 +280,11 @@ ROM SHA-256 `d3ac3359ab91d458b282c200363b5ababdb6363bca2b8042cfb9060a29b65750`
 
 ELF SHA-256 `6343defb9671f7a4afce708c3ae320d160f78e600224b6dd581a7371777ed09e`
 
-M4 A receipt (`/tmp/m44b-remediation/m4-a/artifacts/gba/builds/53c4260822604a64b0c2b1298796d0d2/receipt.json`) · M4 B receipt (`/tmp/m44b-remediation/m4-b/artifacts/gba/builds/f015d315f9db47b9a355394ef0ab6a6a/receipt.json`) · All build hashes and frozen pins (`/tmp/m44b-remediation/verified-builds.json`) · Qualification summary (`/tmp/m44b-remediation/final-qualification.json`) · Serial log (`/tmp/m44b-remediation/status.log`)
+M4 A receipt (`$EVIDENCE_DIR/m44b-remediation/m4-a/artifacts/gba/builds/53c4260822604a64b0c2b1298796d0d2/receipt.json`) · M4 B receipt (`$EVIDENCE_DIR/m44b-remediation/m4-b/artifacts/gba/builds/f015d315f9db47b9a355394ef0ab6a6a/receipt.json`) · All build hashes and frozen pins (`$EVIDENCE_DIR/m44b-remediation/verified-builds.json`) · Qualification summary (`$EVIDENCE_DIR/m44b-remediation/final-qualification.json`) · Serial log (`$EVIDENCE_DIR/m44b-remediation/status.log`)
 
-Actor reachability inventory (`/tmp/m44b-remediation/actor-reachability.json`) · Physical campaign checks (`/tmp/m44b-remediation/story/verification.json`) · Gym and recovery checks (`/tmp/m44b-remediation/gyms/gyms-verification.json`) · D022 checks (`/tmp/m44b-remediation/d022/d022-verification.json`) · Mainland and legacy Continues (`/tmp/m44b-remediation/sinnoh/verification.json`) · Kanto (`/tmp/m44b-remediation/kanto/verification.json`) · Johto (`/tmp/m44b-remediation/johto.log`) · Hoenn (`/tmp/m44b-remediation/hoenn.log`) · Native suites (`/tmp/m44b-remediation/native-final.log`)
+Actor reachability inventory (`$EVIDENCE_DIR/m44b-remediation/actor-reachability.json`) · Physical campaign checks (`$EVIDENCE_DIR/m44b-remediation/story/verification.json`) · Gym and recovery checks (`$EVIDENCE_DIR/m44b-remediation/gyms/gyms-verification.json`) · D022 checks (`$EVIDENCE_DIR/m44b-remediation/d022/d022-verification.json`) · Mainland and legacy Continues (`$EVIDENCE_DIR/m44b-remediation/sinnoh/verification.json`) · Kanto (`$EVIDENCE_DIR/m44b-remediation/kanto/verification.json`) · Johto (`$EVIDENCE_DIR/m44b-remediation/johto.log`) · Hoenn (`$EVIDENCE_DIR/m44b-remediation/hoenn.log`) · Native suites (`$EVIDENCE_DIR/m44b-remediation/native-final.log`)
 
-All four donor checkouts remain spotless at their locked commits. Temporary build trees and frozen-profile binaries were pruned; the final M4 pair, frozen receipts and evidence remain. Root free space after pruning: **37.2 GiB**. Donor and gate integrity (`/tmp/m44b-remediation/final-integrity.json`) · Full host entrypoint (`/tmp/m44b-remediation/make-check-final.log`)
+All four donor checkouts remain spotless at their locked commits. Temporary build trees and frozen-profile binaries were pruned; the final M4 pair, frozen receipts and evidence remain. Root free space after pruning: **37.2 GiB**. Donor and gate integrity (`$EVIDENCE_DIR/m44b-remediation/final-integrity.json`) · Full host entrypoint (`$EVIDENCE_DIR/m44b-remediation/make-check-final.log`)
 
 ## M4.4c verification methods
 
@@ -294,11 +294,11 @@ The release surface verifier stages its starting tile and facing, applies two fr
 
 The FLASH1M receipt stores the original 131,072-byte native battery file and a resave. Each Continue uses a separate mGBA process. Decoding validates the 14 active section checksums and the HZSV CRC independently of the emulator’s loaded state. Receipts capture the first visible field before directional input and track party identity, PC storage, live map words, global qualifications and current puzzle variables. Historical initial saves are produced in the matching source cartridge or taken from the retained native battery archive. In the chosen-and-undelivered case, the source emulator stages the interrupted choice bit because ordinary starter dialogue completes delivery in one transaction.
 
-The Platinum reference set is eight original 256×192 top-screen frames captured with physical inputs in melonDS 1.1 under Xvfb. The emulator opened a read-only copy of the pinned cartridge. The frames include the Twinleaf player house floors and frontage, the north lane, the rival house frontage and floors, and the Route 201 entrance. The rival bedroom frame includes its opening dialogue. The camera anchors record visible landmarks, the donor camera presets and the exact screen crop. The rest of the world and campaign use pinned donor data and native GBA checks. Paired reference sheet (`/tmp/m44c-captures/platinum-comparisons-3x.png`) · Frame and ROM hashes (`/tmp/m44c-captures/platinum/frame-index.json`)
+The Platinum reference set is eight original 256×192 top-screen frames captured with physical inputs in melonDS 1.1 under Xvfb. The emulator opened a read-only copy of the pinned cartridge. The frames include the Twinleaf player house floors and frontage, the north lane, the rival house frontage and floors, and the Route 201 entrance. The rival bedroom frame includes its opening dialogue. The camera anchors record visible landmarks, the donor camera presets and the exact screen crop. The rest of the world and campaign use pinned donor data and native GBA checks. Paired reference sheet (`$EVIDENCE_DIR/m44c-captures/platinum-comparisons-3x.png`) · Frame and ROM hashes (`$EVIDENCE_DIR/m44c-captures/platinum/frame-index.json`)
 
 ## M4.4c release receipts
 
-The linked ROM uses **20,597,820 B** of the 30 MiB budget. The cartridge image is padded to **33,554,432 B**. EWRAM uses **223,770 B** and IWRAM uses **28,308 B**. SaveBlock1 remains **14,144 B**, with **1,728 B** of free space after the **1,024 B** HZSV v3 record. The linked audit reads all **27** Sinnoh art banks from the ELF and ROM. The largest uses **88** of its 512 metatile slots. Both clean M4 builds produced byte-identical ROM and ELF files. Build A receipt (`/tmp/m44c-qualification/m4-a/artifacts/gba/builds/62d5a20015e748c2a40df9c9dc029b3d/receipt.json`) · Build B receipt (`/tmp/m44c-qualification/m4-b/artifacts/gba/builds/ccd2e54b0efb467ab63a7a6b6fa6b3de/receipt.json`)
+The linked ROM uses **20,597,820 B** of the 30 MiB budget. The cartridge image is padded to **33,554,432 B**. EWRAM uses **223,770 B** and IWRAM uses **28,308 B**. SaveBlock1 remains **14,144 B**, with **1,728 B** of free space after the **1,024 B** HZSV v3 record. The linked audit reads all **27** Sinnoh art banks from the ELF and ROM. The largest uses **88** of its 512 metatile slots. Both clean M4 builds produced byte-identical ROM and ELF files. Build A receipt (`$EVIDENCE_DIR/m44c-qualification/m4-a/artifacts/gba/builds/62d5a20015e748c2a40df9c9dc029b3d/receipt.json`) · Build B receipt (`$EVIDENCE_DIR/m44c-qualification/m4-b/artifacts/gba/builds/ccd2e54b0efb467ab63a7a6b6fa6b3de/receipt.json`)
 
 | Release fingerprint | SHA-256 |
 | --- | --- |
@@ -306,31 +306,31 @@ The linked ROM uses **20,597,820 B** of the 30 MiB budget. The cartridge image i
 | ELF | `2423258c73b5319dd4f14977b4467094207ef6386549c202e81ad4911a89c948` |
 | Platinum DS cartridge (`POKEMON PL`, `CPUE`) | `67de86a1bc8e7eb6479dbbbd6e8f5edfc2fa160576a38e40e06d2180ed63b110` |
 
-The mainland suite passed **1,771** checks, including **849** linked warp landings and live entry on all **355** maps. It contains **37** two-Continue save pairs across all 30 Center floors, five selected elevator floors and both Lake Valor states. The comparable Valor frames start at native tile `(32,33)` in each version. The terrain suite passed **50** checks. The seam suite passed **128** records, covering 16 directed lanes warm and through two independent Continues per lane. Mainland (`/tmp/m44c-captures/mainland/verification.json`) · Terrain (`/tmp/m44c-captures/terrain/fidelity-terrain.json`) · Seam checks (`/tmp/m44c-captures/seams/fidelity-seams.json`) · Seam contact sheet (`/tmp/m44c-captures/seam-review.png`)
+The mainland suite passed **1,771** checks, including **849** linked warp landings and live entry on all **355** maps. It contains **37** two-Continue save pairs across all 30 Center floors, five selected elevator floors and both Lake Valor states. The comparable Valor frames start at native tile `(32,33)` in each version. The terrain suite passed **50** checks. The seam suite passed **128** records, covering 16 directed lanes warm and through two independent Continues per lane. Mainland (`$EVIDENCE_DIR/m44c-captures/mainland/verification.json`) · Terrain (`$EVIDENCE_DIR/m44c-captures/terrain/fidelity-terrain.json`) · Seam checks (`$EVIDENCE_DIR/m44c-captures/seams/fidelity-seams.json`) · Seam contact sheet (`$EVIDENCE_DIR/m44c-captures/seam-review.png`)
 
-All **eight** animation cases passed. Canalave water and shore, Floaroma flowers, and the League waterfall each record 256 callback ticks plus the wrap frame, every scheduled animation DMA write, BG and palette hashes, and an invariant screen region. Route 217 and Snowpoint each trace all 16 snowflake sprites across a 65,536-tick period. The snow verifier records hardware palette values as they change and checks them against the native fade buffer. Each of Volkner's three rooms completes phases `0 → 1 → 2 → 3 → 0`, comparing the terrain tilemap and recording the UI layer separately. Animation cycles (`/tmp/m44c-captures/animation/fidelity-animation.json`)
+All **eight** animation cases passed. Canalave water and shore, Floaroma flowers, and the League waterfall each record 256 callback ticks plus the wrap frame, every scheduled animation DMA write, BG and palette hashes, and an invariant screen region. Route 217 and Snowpoint each trace all 16 snowflake sprites across a 65,536-tick period. The snow verifier records hardware palette values as they change and checks them against the native fade buffer. Each of Volkner's three rooms completes phases `0 → 1 → 2 → 3 → 0`, comparing the terrain tilemap and recording the UI layer separately. Animation cycles (`$EVIDENCE_DIR/m44c-captures/animation/fidelity-animation.json`)
 
-The campaign passed **226** checks across Johto and Kanto home careers. Both paths test the local Distortion waterfall before Waterfall acquisition, all three boulder deliveries, the B6F pits, Giratina's loss, capture, defeat and flee, and the full storage refusal. The League saves include a current Elite Four run, Cynthia's real blackout, and the native Hall of Fame save. Each Hall save retained the Sinnoh, Hoenn and Red qualifications after both Continues. The verifier initializes the existing Hoenn and Red bits as sentinels. Battles use the labelled combat fixture and the native opponents, field scripts and result callbacks. Johto-home campaign (`/tmp/m44c-captures/story/johto-home/story-verification.json`) · Kanto-home campaign (`/tmp/m44c-captures/story/kanto-home/story-verification.json`)
+The campaign passed **226** checks across Johto and Kanto home careers. Both paths test the local Distortion waterfall before Waterfall acquisition, all three boulder deliveries, the B6F pits, Giratina's loss, capture, defeat and flee, and the full storage refusal. The League saves include a current Elite Four run, Cynthia's real blackout, and the native Hall of Fame save. Each Hall save retained the Sinnoh, Hoenn and Red qualifications after both Continues. The verifier initializes the existing Hoenn and Red bits as sentinels. Battles use the labelled combat fixture and the native opponents, field scripts and result callbacks. Johto-home campaign (`$EVIDENCE_DIR/m44c-captures/story/johto-home/story-verification.json`) · Kanto-home campaign (`$EVIDENCE_DIR/m44c-captures/story/kanto-home/story-verification.json`)
 
-The ferry and cross-region suite passed **eight** checks, including **seven** two-Continue save pairs. The Canalave discovery and ferry records preserve the active `0x5256` Harbor across travel to Johto and back. The unchanged Hoenn control retains an altered Fallarbor viewport tile. The Route 36, Seafoam and retired Pallet controls retain their expected live geometry and movements. Ferry and regional controls (`/tmp/m44c-captures/battery/fidelity-battery.json`)
+The ferry and cross-region suite passed **eight** checks, including **seven** two-Continue save pairs. The Canalave discovery and ferry records preserve the active `0x5256` Harbor across travel to Johto and back. The unchanged Hoenn control retains an altered Fallarbor viewport tile. The Route 36, Seafoam and retired Pallet controls retain their expected live geometry and movements. Ferry and regional controls (`$EVIDENCE_DIR/m44c-captures/battery/fidelity-battery.json`)
 
-The Gym and Barry suite passed **113** checks, including the native puzzles for each badge, the 13 legacy room recovery pairs, the snow pad Continue, and the saved room state for all eight Gym leaders. Candice's load callback rebuilds the puzzle word from the durable snowball receipts. The verifier checks `0x8601` after the first snowball and `0x8603` after both. The separate D022 suite passed **ten** pickup and persistence checks. Gym and Barry (`/tmp/m44c-captures/gyms/gyms-verification.json`) · D022 (`/tmp/m44c-captures/d022/d022-verification.json`)
+The Gym and Barry suite passed **113** checks, including the native puzzles for each badge, the 13 legacy room recovery pairs, the snow pad Continue, and the saved room state for all eight Gym leaders. Candice's load callback rebuilds the puzzle word from the durable snowball receipts. The verifier checks `0x8601` after the first snowball and `0x8603` after both. The separate D022 suite passed **ten** pickup and persistence checks. Gym and Barry (`$EVIDENCE_DIR/m44c-captures/gyms/gyms-verification.json`) · D022 (`$EVIDENCE_DIR/m44c-captures/d022/d022-verification.json`)
 
-Two native Continues passed for the archived M4.4a Eterna Gym position `(9,10)` and the two Sandgem Center floors. The Eterna fixture uses the retained FLASH1M archive. The Sandgem fixtures use new native Saves written by the pinned M4.4a ROM. M4.4a saves and Continues (`/tmp/m44c-captures/archives-m44a/verification.json`)
+Two native Continues passed for the archived M4.4a Eterna Gym position `(9,10)` and the two Sandgem Center floors. The Eterna fixture uses the retained FLASH1M archive. The Sandgem fixtures use new native Saves written by the pinned M4.4a ROM. M4.4a saves and Continues (`$EVIDENCE_DIR/m44c-captures/archives-m44a/verification.json`)
 
-The remaining **57** historical cases passed two Continues each. M3, M4.1 and M4.2 contributed 14 saves apiece. M4.3c contributed 15, including the Fallarbor viewport control. Both home careers cover the Route 219 pier and Surf states and the Twinleaf guest house. The old discovered pier keeps stable ID `0x04000002`. Canalave's `0x04015256` stays undiscovered during the historical upgrades. The replay verifies the relocated on-foot player and follower at `(12,14)`, the preserved Surf position, the repaired cached warp, and native emergency return. Historical FLASH1M matrix (`/tmp/m44c-captures/archives/verification.json`) · Route 219 before and after (`/tmp/m44c-captures/archives/route219-contact-sheet.png`)
+The remaining **57** historical cases passed two Continues each. M3, M4.1 and M4.2 contributed 14 saves apiece. M4.3c contributed 15, including the Fallarbor viewport control. Both home careers cover the Route 219 pier and Surf states and the Twinleaf guest house. The old discovered pier keeps stable ID `0x04000002`. Canalave's `0x04015256` stays undiscovered during the historical upgrades. The replay verifies the relocated on-foot player and follower at `(12,14)`, the preserved Surf position, the repaired cached warp, and native emergency return. Historical FLASH1M matrix (`$EVIDENCE_DIR/m44c-captures/archives/verification.json`) · Route 219 before and after (`$EVIDENCE_DIR/m44c-captures/archives/route219-contact-sheet.png`)
 
-The same M4 cartridge passed **251** Kanto, **16** Johto and **four** Hoenn regression checks. Kanto (`/tmp/m44c-captures/kanto/verification.json`) · Johto (`/tmp/m44c-qualification/johto.log`) · Hoenn (`/tmp/m44c-qualification/hoenn.log`)
+The same M4 cartridge passed **251** Kanto, **16** Johto and **four** Hoenn regression checks. Kanto (`$EVIDENCE_DIR/m44c-captures/kanto/verification.json`) · Johto (`$EVIDENCE_DIR/m44c-qualification/johto.log`) · Hoenn (`$EVIDENCE_DIR/m44c-qualification/hoenn.log`)
 
-All **11** ordered patches applied to the pinned engine checkout. The native mGBA suites passed **145 Horizon** and **eight HZSV** tests with zero failures. Fresh M2a, M2b and M3 builds reproduced their pinned ROM SHA-256 values. The M4.1 source build matched its published hash and supplied the historical saves. All four donor worktrees match their lockfile commits and have clean status. Patch check (`/tmp/m44c-qualification/patches.log`) · Native suites (`/tmp/m44c-qualification/native.log`) · Build and donor integrity (`/tmp/m44c-captures/build-integrity.json`) · Actor reachability inventory (`/tmp/m44c-captures/actor-reachability.json`) · Surplus field obstacle templates (`/tmp/m44c-captures/deferred-field-obstacles.json`)
+All **11** ordered patches applied to the pinned engine checkout. The native mGBA suites passed **145 Horizon** and **eight HZSV** tests with zero failures. Fresh M2a, M2b and M3 builds reproduced their pinned ROM SHA-256 values. The M4.1 source build matched its published hash and supplied the historical saves. All four donor worktrees match their lockfile commits and have clean status. Patch check (`$EVIDENCE_DIR/m44c-qualification/patches.log`) · Native suites (`$EVIDENCE_DIR/m44c-qualification/native.log`) · Build and donor integrity (`$EVIDENCE_DIR/m44c-captures/build-integrity.json`) · Actor reachability inventory (`$EVIDENCE_DIR/m44c-captures/actor-reachability.json`) · Surplus field obstacle templates (`$EVIDENCE_DIR/m44c-captures/deferred-field-obstacles.json`)
 
-The final `make check` passed all **149** tests, including the Canalave Library 2F partition regression. Full host entrypoint (`/tmp/m44c-qualification/make-check-final.log`)
+The final `make check` passed all **149** tests, including the Canalave Library 2F partition regression. Full host entrypoint (`$EVIDENCE_DIR/m44c-qualification/make-check-final.log`)
 
-Temporary frozen build trees were removed after hashing and replay. The full M4 pair and the frozen build receipts remain available. Root free space after pruning was **35.71 GiB**. Frozen build receipts (`/tmp/m44c-captures/frozen-receipts`) · Sequential qualification log (`/tmp/m44c-qualification/status.log`)
+Temporary frozen build trees were removed after hashing and replay. The full M4 pair and the frozen build receipts remain available. Root free space after pruning was **35.71 GiB**. Frozen build receipts (`$EVIDENCE_DIR/m44c-captures/frozen-receipts`) · Sequential qualification log (`$EVIDENCE_DIR/m44c-qualification/status.log`)
 
-I inspected all four contact sheets and the 18-frame blind batch. The world sheet uses landmark camera anchors in the candidate ROM and native route frames for the solar elevations. The campaign sheet includes the two Lake Valor states at the same camera tile. The blind images contain only the frame pixels, with captions and source names in a separate key. World showcase (`/tmp/m44c-captures/sinnoh-world-showcase-3x.png`) · Campaign showcase (`/tmp/m44c-captures/sinnoh-campaign-showcase-3x.png`) · Blind batch (`/tmp/m44c-captures/blind-batch`) · Blind key (`/tmp/m44c-captures/blind-key.json`) · Visual file hashes (`/tmp/m44c-captures/visual-files.json`)
+I inspected all four contact sheets and the 18-frame blind batch. The world sheet uses landmark camera anchors in the candidate ROM and native route frames for the solar elevations. The campaign sheet includes the two Lake Valor states at the same camera tile. The blind images contain only the frame pixels, with captions and source names in a separate key. World showcase (`$EVIDENCE_DIR/m44c-captures/sinnoh-world-showcase-3x.png`) · Campaign showcase (`$EVIDENCE_DIR/m44c-captures/sinnoh-campaign-showcase-3x.png`) · Blind batch (`$EVIDENCE_DIR/m44c-captures/blind-batch`) · Blind key (`$EVIDENCE_DIR/m44c-captures/blind-key.json`) · Visual file hashes (`$EVIDENCE_DIR/m44c-captures/visual-files.json`)
 
-Qualification manifest (`/tmp/m44c-captures/qualification.json`)
+Qualification manifest (`$EVIDENCE_DIR/m44c-captures/qualification.json`)
 
 ## M4.4c fix pass
 
@@ -359,6 +359,6 @@ The geometry audit covers 134 source Rock Climb cells across the 355-map invento
 
 The historical tests replayed the 14 archived M4.1 source batteries on the new ROM. The other cases used pinned source bundles and the archived M4.4a Eterna fixture.
 
-Build A receipt (`/tmp/m44c-fix-qualification/m4-a/artifacts/gba/builds/06fd14e820d444bca026ae6c5cebe4cc/receipt.json`) · Build B receipt (`/tmp/m44c-fix-qualification/m4-b/artifacts/gba/builds/2570ad63cd5043c3b368c4cc33284b03/receipt.json`) · Integrity (`/tmp/m44c-fix-qualification/build-integrity.json`) · Sequential log (`/tmp/m44c-fix-qualification/status.log`) · Physical Route 216 and terrain (`/tmp/m44c-fix-qualification/captures/terrain/fidelity-terrain.json`) · Linked mainland (`/tmp/m44c-fix-qualification/captures/mainland/verification.json`)
+Build A receipt (`$EVIDENCE_DIR/m44c-fix-qualification/m4-a/artifacts/gba/builds/06fd14e820d444bca026ae6c5cebe4cc/receipt.json`) · Build B receipt (`$EVIDENCE_DIR/m44c-fix-qualification/m4-b/artifacts/gba/builds/2570ad63cd5043c3b368c4cc33284b03/receipt.json`) · Integrity (`$EVIDENCE_DIR/m44c-fix-qualification/build-integrity.json`) · Sequential log (`$EVIDENCE_DIR/m44c-fix-qualification/status.log`) · Physical Route 216 and terrain (`$EVIDENCE_DIR/m44c-fix-qualification/captures/terrain/fidelity-terrain.json`) · Linked mainland (`$EVIDENCE_DIR/m44c-fix-qualification/captures/mainland/verification.json`)
 
 All four donor checkouts were clean at their locked commits before and after the runs. The Platinum cartridge SHA-256 remained `67de86a1bc8e7eb6479dbbbd6e8f5edfc2fa160576a38e40e06d2180ed63b110`. Free root space after pruning temporary build trees was **35.24 GiB**. The clean M4 pair and the frozen-profile receipts are retained.

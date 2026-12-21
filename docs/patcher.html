@@ -87,7 +87,7 @@
                     <summary>Patch file and checksums</summary>
                     <p class="patch-file-detail"><a href="patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp" download>pokemon-horizon-world-champion-beta-3.1.0.hzmp</a> · 9,775,330 bytes</p>
                     <p class="patch-file-detail">Patch SHA-256 <code>13b51f94538730ff37327e6e66db32804b22cee2773fa357c03e7a91598cf171</code></p>
-                    <p class="patch-file-detail">M17.4 uses more <code>SourceCopy</code> references. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
+                    <p class="patch-file-detail">The patch uses <code>SourceCopy</code> to read data directly from your dumps. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
                     <p class="patch-file-detail">ROM SHA-256 <code>2e8c965a72841bf952c024942f3f85c884e196ae3f7bdd1e0f062311097942d1</code></p>
                   </details>
                 </div>
@@ -138,9 +138,18 @@
           </label>
           <p id="save-report" role="status"></p>
           <a class="button" id="save-download" hidden>Download renamed .sav</a>
-          <p>The copy preserves every byte, including both save slots. Renaming cannot force the game to load an older slot. Import the copy or put it beside the matching ROM, then choose <strong>Continue</strong>. If your party or badges look wrong, quit without saving and use your backup.</p>
+          <p>The copy preserves every byte, including both save slots. Renaming cannot force the game to load an older slot. After importing, choose <strong>Continue</strong>. If your party or badges look wrong, quit without saving and use your backup.</p>
+          <details class="encounter">
+            <summary>How to import a .sav or .srm</summary>
+            <p>Back up the original first. Close the game before importing. If you are unsure of the name or folder, make an in-game save with a separately named ROM, quit the emulator and match the file it created.</p>
+            <ul class="import-steps">
+              <li><a href="https://mgba.io/" target="_blank" rel="noopener noreferrer">mGBA</a> · Open the .gba with <strong lang="en">File → Load ROM</strong>. For <code>Horizon.gba</code>, put the copy named <code>Horizon.sav</code> in the configured save folder, usually beside the ROM.</li>
+              <li><a href="https://faq.deltaemulator.com/" target="_blank" rel="noopener noreferrer">Delta</a> · On iOS, import the .gba with +. Press and hold the game in your library, then choose <strong lang="en">Manage Save File → Import Save File</strong> and select the .sav copy.</li>
+              <li><a href="https://www.retroarch.com/" target="_blank" rel="noopener noreferrer">RetroArch</a> · Use the mGBA core. Check <strong lang="en">Settings → Directory → Save Files</strong> for the save folder. If <code>Horizon.gba</code> creates <code>Horizon.srm</code>, rename only the .sav copy to <code>Horizon.srm</code> and put it there.</li>
+            </ul>
+          </details>
           <p><code>pokemon-horizon-world-champion-beta-3.1.0.sav</code></p>
-          <p>M17.3 protects all seven fossils and the Odd Keystone from sale and disposal. See <a href="guide.html#pokedex">how the Fossil Maniac can help with an older save</a>.</p>
+          <p>You cannot sell or toss any of the seven fossils or the Odd Keystone. See <a href="guide.html#pokedex">how the Fossil Maniac can help with an older save</a>.</p>
           <ul class="patcher-links">
             <li><a href="guide.html#emulator">Player Guide</a></li>
             <li><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/build-and-release.md">Source Builder</a></li>

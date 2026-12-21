@@ -18,13 +18,22 @@ Use **Emerald** and **FireRed** (`.gba`) plus full, untrimmed **HeartGold** and
    downloads the official bundle and checks its size and SHA-256 automatically.
    Choose **Download verified .gba** (**Geprüfte .gba herunterladen**).
 
+The hosted EN and DE links open a new page. When files or results are present,
+the browser asks before clearing them. Cancel to stay on the current page.
+
 ### Standalone offline HTML5 patcher
 
 1. Download [horizon-patcher.html from beta-3.1.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.1.0/horizon-patcher.html)
    and open it directly in an up-to-date desktop browser. The patch is included.
-   Switch between English and German at any time.
+   Switch between English and German without losing your files.
 2. Keep **Multi-ROM (.hzmp)** selected. Choose or drop each unzipped dump in its slot.
 3. Choose **Build my GBA game**, then **Download verified .gba**.
+
+If you choose a separate patch by mistake, select **Use included patch**
+(**Mitgelieferten Patch verwenden**). This returns to the official four-ROM
+bundle and keeps your cartridge selections. The standalone download checks the
+file size and header before accepting a separate patch. Full integrity and ROM
+checks run when you build.
 
 The [standalone template](../patcher/horizon-patcher.html) in the checkout and tools
 archives uses the same controls. Select the separate patch from `docs/patches/`.
@@ -38,7 +47,7 @@ Choose **New Game** and save in-game. [Emulator setup](player-guide.md#emulator-
 Upgrading from v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 or beta-3.0.0?
 Save in-game, close the emulator and back up your battery save. Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. Select the `.sav` or `.srm` without a ROM. Check both
-regions, badges, qualifications and World titles. Download the unchanged copy,
+regions, badges, qualifications and World titles. If you see a warning, compare the selected older save with your backup before saving in-game. Download the unchanged copy,
 pair it with the game or import it and choose **Continue**.
 [Save compatibility](save-compatibility.md)
 
@@ -113,7 +122,7 @@ For synthetic tests, pass `--allow-custom-inputs` explicitly to both `create` an
 
 ### Audit patch literals in a development checkout
 
-With the four cartridge arguments set above, repeat the M17.4 literal audit on this beta at the release threshold of 16 bytes. The CLI default is 24 bytes.
+With the four cartridge arguments set above, repeat the literal audit on this beta at the release threshold of 16 bytes. The CLI default is 24 bytes.
 
 ```sh
 python3 tools/multirom_patcher.py audit-literals "$@" --min-bytes 16 \
@@ -153,7 +162,7 @@ Actions use canonical unsigned LEB128 for operands. Each byte contributes seven 
 
 Every action has a positive length and fits within the declared target size. Source indices and ranges must fit their source, and TargetCopy distance must be in `1..output_position`. The stream ends after exactly the declared number of output bytes. The reconstructed target must match its CRC32 and SHA-256. The implementations limit the manifest to 1 MiB, the array to 1–256 sources, and the target to 32 MiB. The decoded action stream can be at most nine bytes per target byte, allowing even a one-byte SourceCopy with a two-byte index and a five-byte offset. A zlib payload must end at the end of its first stream.
 
-The current Python encoder indexes nine bytes every eight bytes in each source. Every 16-byte run contains such a window. The encoder checks up to 16 exact occurrences per window and extends matches in both directions within pending literals. It can reuse previously sourced short runs via `TargetCopy`. The beta-3.1.0 bundle uses this M17.4 index. `create` compresses the actions with zlib level 6. The browser decodes the same payload using `DecompressionStream("deflate")`. See [the Python codec](../tools/hzmp.py), [the browser implementation](../patcher/horizon-patcher.html), and the [verification evidence](gba-m7-patcher-evidence.md).
+The current Python encoder indexes nine bytes every eight bytes in each source. Every 16-byte run contains such a window. The encoder checks up to 16 exact occurrences per window and extends matches in both directions within pending literals. It can reuse previously sourced short runs via `TargetCopy`. The beta-3.1.0 bundle uses this index. `create` compresses the actions with zlib level 6. The browser decodes the same payload using `DecompressionStream("deflate")`. See [the Python codec](../tools/hzmp.py), [the browser implementation](../patcher/horizon-patcher.html), and the [verification evidence](gba-m7-patcher-evidence.md).
 
 During assembly the browser validates the container and actions first. It
 merges overlapping or adjacent source ranges and checks one cartridge at
@@ -172,4 +181,4 @@ across actions. Requiring all four dumps for assembly does
 not restrict access to these literals. Review their provenance and permissions
 before distribution. The public tests use synthetic ROM fixtures.
 Run `make patcher-check` with Node.js installed for Python and browser codec
-parity. [beta-3.1.0 verification](gba-beta-3-1-0-release-evidence.md)
+parity. [beta-3.1.0 verification (gameplay spoilers)](gba-beta-3-1-0-release-evidence.md)

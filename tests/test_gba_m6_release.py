@@ -2,16 +2,20 @@
 
 import copy
 import hashlib
+import json
+import os
+import shutil
 import struct
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 import zlib
 from pathlib import Path
 from unittest.mock import patch
 
-from tools import bps, gba_release
+from tools import bps, gba_release, release_ci
 
 
 def checksummed(data):
@@ -183,6 +187,151 @@ class ManifestTests(unittest.TestCase):
                 altered[group][key] = value
                 with self.assertRaisesRegex(gba_release.ReleaseError, diagnostic):
                     gba_release.verify_manifest(altered, self.lock)
+
+
+class PublicationTests(unittest.TestCase):
+    def test_hash_pinned_linux_wheels_required_in_both_jobs(self):
+        requirements = (gba_release.ROOT / "config/ci-requirements.txt").read_text()
+        pins = " ".join(line.split("#")[0].strip().rstrip("\\") for line in requirements.splitlines()).split()
+        self.assertEqual(pins[0], "Pillow==11.1.0")
+        self.assertCountEqual(pins[1:], [
+            "--hash=sha256:7fdadc077553621911f27ce206ffcbec7d3f8d7b50e0da39f10997e8e2bb7f6a",
+            "--hash=sha256:9aa9aeddeed452b2f616ff5507459e7bab436916ccb10961c4a382cd3e03f47f",
+        ])
+        for name in ("check.yml", "release.yml"):
+            workflow = (gba_release.ROOT / ".github/workflows" / name).read_text()
+            self.assertIn("ubuntu-24.04", workflow)
+            self.assertIn("python-version: '3.12'", workflow)
+            # The colon followed by a space in :all: is invalid in a plain YAML scalar.
+            self.assertIn("run: |\n          python3 -m pip install --no-cache-dir "
+                          "--only-binary=:all: --require-hashes -r config/ci-requirements.txt", workflow)
+            self.assertNotIn("Pillow==", workflow)
+
+    @unittest.skipUnless(shutil.which("jq") and shutil.which("bash"), "requires the release runner's Bash and jq")
+    def test_gate_requires_tag_on_main_and_row_for_same_successful_check(self):
+        workflow = (gba_release.ROOT / ".github/workflows/release.yml").read_text()
+        gate = workflow.split("\n  verify-source:\n", 1)[1].split("\n  publish:\n", 1)[0]
+        script = textwrap.dedent(gate.split("        run: |\n", 1)[1])
+        # Only the GitHub API is stubbed. Execute the precise Actions code against
+        # a real repository with an annotated ancestor tag and a divergent tag.
+        stub = """
+gh() {
+  if [[ "$*" == "api --method GET repos/test/project/environments/release" ]]; then
+    printf '%s' "$DEPLOYMENT_ENVIRONMENT"
+    return "$ENVIRONMENT_STATUS"
+  fi
+  [[ "$*" == "api --method GET repos/test/project/actions/workflows/check.yml/runs -f head_sha=$TAG_COMMIT -f event=push -f branch=main -f status=success -F per_page=1" ]] || return 2
+  printf '%s' "$RESPONSE"
+  return "$API_STATUS"
+}
+"""
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            repo = root / "test/project.git"
+            repo.mkdir(parents=True)
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                     "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args],
+                    cwd=repo, text=True,
+                ).strip()
+
+            git("init", "--quiet", "-b", "main")
+            git("commit", "--quiet", "--allow-empty", "-m", "Checked commit")
+            sha = git("rev-parse", "HEAD")
+            git("tag", "-a", "beta-1.0.0", "-m", "Checked")
+            git("commit", "--quiet", "--allow-empty", "-m", "Advance main")
+            head = git("rev-parse", "HEAD")
+            git("checkout", "--quiet", "-b", "side", sha)
+            git("commit", "--quiet", "--allow-empty", "-m", "Unmerged")
+            git("tag", "beta-2.0.0")
+            side = git("rev-parse", "HEAD")
+            row = {"id": 123, "head_sha": sha, "head_branch": "main", "event": "push",
+                   "path": ".github/workflows/check.yml", "head_repository": {"full_name": "test/project"},
+                   "status": "completed", "conclusion": "success"}
+
+            protected = {"name": "release", "protection_rules": [{"type": "required_reviewers", "id": 17}]}
+
+            def run(rows, *, tag="beta-1.0.0", commit=sha, status=0, environment=protected,
+                    env_status=0, success=False):
+                with tempfile.TemporaryDirectory(dir=root) as runner:
+                    summary = Path(runner) / "summary"
+                    env = dict(os.environ, GITHUB_SERVER_URL=root.as_uri(), GH_REPO="test/project",
+                               TAG_COMMIT=commit, RELEASE_TAG=tag, RESPONSE=json.dumps({"workflow_runs": rows}),
+                               DEPLOYMENT_ENVIRONMENT=json.dumps(environment), ENVIRONMENT_STATUS=str(env_status),
+                               API_STATUS=str(status), GITHUB_STEP_SUMMARY=str(summary))
+                    result = subprocess.run(["bash", "-c", stub + script], cwd=runner,
+                                            capture_output=True, text=True, env=env, timeout=15)
+                    if success:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertIn(sha, summary.read_text())
+                        self.assertIn("/actions/runs/123", summary.read_text())
+                    else:
+                        self.assertNotEqual(result.returncode, 0, rows)
+                        self.assertFalse(summary.exists())
+
+            run([row], success=True)
+            run([row], env_status=1)
+            for environment in (None, {}, dict(protected, name="other"),
+                                dict(protected, protection_rules=[]), dict(protected, protection_rules=[{}])):
+                with self.subTest(environment=environment):
+                    run([row], environment=environment)
+            run([])
+            run([row], status=1)
+            run([dict(row, head_sha=head)], commit=head)  # Tag drift
+            run([dict(row, head_sha=side)], tag="beta-2.0.0", commit=side)
+            for change in ({"head_sha": head}, {"head_branch": "side"}, {"event": "pull_request"},
+                           {"status": "in_progress"}, {"conclusion": "failure"}, {"id": None},
+                           {"path": ".github/workflows/other.yml"}, {"head_repository": {"full_name": "fork/project"}}):
+                with self.subTest(change=change):
+                    run([dict(row, **change)])
+
+    def test_verification_summary_only_exposes_reviewed_fields(self):
+        names = (release_ci.RELEASE_MANIFEST, release_ci.INPUT_MANIFEST, release_ci.EVIDENCE,
+                 release_ci.HOSTED_PATCH)
+        members = {name: (gba_release.ROOT / name).read_bytes() for name in names}
+        evidence = members[release_ci.EVIDENCE]
+        marker = b'"game_source_sha":'
+        self.assertEqual(evidence.count(marker), 1)
+        members[release_ci.EVIDENCE] = evidence.replace(marker, b'"private": "/secret/save.sav", ' + marker)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "private.log"
+            path.write_text("/secret/test.sav\nRan 73 tests in 0.015s\n\nOK (skipped=5)\n")
+            raw = release_ci.verification_summary(members, path)
+            self.assertNotIn(b"/secret", raw)
+            self.assertNotIn(str(path).encode(), raw)
+            summary = json.loads(raw)
+            self.assertEqual(summary["public_tests"], {"total": 73, "passed": 68, "skipped": 5})
+            self.assertEqual(summary["native_checks"]["stack_probes"], 23)
+            self.assertEqual(summary["native_checks"]["minimum_stack_margin_bytes"], 1440)
+            self.assertEqual(summary["native_checks"]["stack_guard_bytes"], 1024)
+            self.assertEqual(summary["native_checks"]["stack_top_offset_bytes"], 32320)
+            self.assertEqual(summary["native_checks"]["maximum_stack_depth_bytes"], 2884)
+            self.assertEqual(summary["native_checks"]["map_layout_probes"], 2277792)
+            self.assertEqual(summary["native_checks"]["battery_images"], 296)
+            self.assertEqual(summary["native_checks"]["music_tracks"], 168)
+            for bad in ("", "OK", "Ran 10 tests in 0.1s\n\nFAILED (errors=1)",
+                        "Ran 1 test in 0.1s\n\nOK (skipped=2)", "Ran 1 test in 0.1s\n\nOK\nFAILED"):
+                path.write_text(bad)
+                with self.assertRaises(gba_release.ReleaseError):
+                    release_ci.verification_summary(members, path)
+            path.write_text("Ran 1 test in 0.001s\n\nOK\n")
+            self.assertEqual(release_ci.public_test_counts(path), {"total": 1, "passed": 1, "skipped": 0})
+
+        for key, value in (("elf_sha256", "0" * 64), ("rom_sha256", "1" * 64), ("patch_sha256", "2" * 64),
+                           ("minimum_stack_margin_bytes", 1023), ("battery_images", False),
+                           ("stack_guard_bytes", 1), ("literal_minimum_bytes", 64),
+                           ("maximum_stack_depth_bytes", 32000), ("stack_top_offset_bytes", 32768),
+                           ("game_source_sha", "/secret/private.git"), ("literal_matches", 1)):
+            with self.subTest(field=key):
+                before, body = evidence.split(b"```json\n")
+                data, after = body.split(b"\n```", 1)
+                record = json.loads(data)
+                record[key] = value
+                members[release_ci.EVIDENCE] = before + b"```json\n" + json.dumps(record).encode() + b"\n```" + after
+                with self.assertRaises(gba_release.ReleaseError):
+                    release_ci.verification_summary(members, None)
 
 
 class RetailBaseTests(unittest.TestCase):

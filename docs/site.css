@@ -129,6 +129,8 @@ code { font: .94em/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
 .hero-photo { width: min(100%, 45rem); }
 .hero-photo > a { box-shadow: 0 0 0 4px var(--night), 0 0 0 5px #699782; }
 .hero-photo figcaption { margin-top: .35rem; }
+.hero-heading h1 span { white-space: nowrap; }
+.home-intro figcaption { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .hero .release-badge {
   display: inline-block;
   margin-bottom: 1rem;
@@ -225,8 +227,7 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 .section-copy p { max-width: 50ch; margin-top: .9rem; }
 .stadium { background: var(--emerald); }
 .stadium .split { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
-.stadium .section-copy { grid-area: 1 / 2; }
-.stadium .feature-photo { grid-area: 1 / 1; }
+.stadium .section-copy p:first-child { margin-top: 0; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
 .steps li { border-top: 3px solid var(--forest); padding-top: 1rem; }
 .steps + p { margin-block: 1.7rem .5rem; }
@@ -272,12 +273,27 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 .tracker legend { padding: 0; font-weight: 700; }
 .tracker output { margin-left: .5rem; font-variant-numeric: tabular-nums; color: var(--forest); }
 .tracker p { margin-bottom: .8rem; }
+.quest {
+  --species-width: max(9.5rem, 27%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  border-top: 1px solid var(--line);
+}
+/* Share the first row so each hint can use the full width beneath its label. */
+.quest label, .quest details { grid-area: 1 / 1; }
+.quest summary {
+  margin-inline-start: calc(var(--species-width) + .5rem);
+  min-height: 3.4rem;
+  color: var(--forest);
+}
 .tracker label {
+  z-index: 1;
+  width: var(--species-width);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: .8rem;
   padding: .8rem .35rem;
-  border-top: 1px solid var(--line);
   cursor: pointer;
 }
 .tracker label:hover, .tracker label:focus-within { background: var(--paper-shade); }
@@ -307,21 +323,37 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 .guide-content tbody tr:nth-child(odd) { background: var(--paper-shade); }
 
 .lightbox {
-  width: min(52rem, 100% - 2rem);
+  width: min(47rem, 100%);
   max-width: none;
-  max-height: 95vh;
-  max-height: 95dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
   overscroll-behavior: contain;
   border: 0;
-  padding: clamp(.75rem, 2.7vw, 1.4rem);
+  padding: 0 min(2vw, 1rem) .75rem;
   background: var(--deep-emerald);
   color: var(--light);
   overflow: auto;
 }
 .lightbox::backdrop { background: rgb(7 15 18 / .88); }
-.lightbox figure { width: min(100%, 45rem, max(17rem, 150vh - 21rem)); margin-inline: auto; }
+.lightbox figure { width: min(100%, 45rem); margin-inline: auto; }
+#lightbox-view { overflow: auto; overscroll-behavior: contain; scroll-margin-block: 4rem 1rem; }
+#lightbox-view[data-zoomed="true"] { max-height: calc(100dvh - 5rem); }
+#lightbox-view[data-zoomed="true"] img { width: max(45rem, 150%); max-width: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #lightbox-view { scroll-behavior: smooth; }
+}
 #lightbox-keys { color: var(--muted); margin-top: .65rem; font-size: .9rem; text-align: center; }
-.lightbox-controls { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+.lightbox-controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  padding-block: .75rem;
+  background: var(--deep-emerald);
+}
 .lightbox-controls div { display: flex; gap: .45rem; }
 .lightbox button {
   min-height: 2.75rem;
@@ -333,7 +365,7 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
   background: var(--emerald);
   cursor: pointer;
 }
-.lightbox button:hover { color: var(--ink); background: var(--gold); }
+.lightbox button:hover, .lightbox button[aria-pressed="true"] { color: var(--ink); background: var(--gold); }
 .lightbox-count { margin-inline: .5rem; color: var(--muted); white-space: nowrap; font-size: .9rem; }
 
 @media (max-height: 35rem), (max-width: 62rem) {
@@ -358,7 +390,6 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
   .badge-table { min-width: 27rem; font-size: .9375rem; }
   .guide-content caption { font-size: .9375rem; }
   .guide-content :is(th, td) { padding-inline: .4rem; }
-  .stadium .section-copy, .stadium .feature-photo { grid-area: auto; }
   .hero h1 { font-size: clamp(2.35rem, 7.9vw, 3.65rem); }
   .hero-copy p { max-width: 39ch; }
   .hero-photo { max-width: 37rem; }
@@ -388,9 +419,42 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
   .guide-nav a { font-size: .9375rem; }
   .career-table { font-size: .9375rem; }
   .career-table :is(th, td) { padding-inline: .2rem; }
-  .lightbox { width: calc(100% - 1rem); }
+  .lightbox-controls { gap: .25rem; }
   .lightbox-count { margin-inline: 0; }
   .lightbox button { padding-inline: .55rem; }
+}
+@media (max-width: 23rem) {
+  .lightbox-controls { flex-wrap: wrap; }
+  .lightbox-controls div { gap: .25rem; }
+  .lightbox button { padding-inline: .35rem; font-size: .875rem; white-space: nowrap; }
+}
+@media (orientation: landscape) and (max-height: 35rem) {
+  .lightbox-controls { padding-block: .3rem; }
+  .lightbox figcaption { padding-top: .25rem; font-size: .875rem; }
+  #lightbox-keys { display: none; }
+}
+@media (min-width: 50.0625rem) and (max-height: 35rem) {
+  /* Landscape phones have room beside the image for the controls. Keep the
+     image at least as wide as the guide's 34rem menu screenshots. */
+  .lightbox[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
+    width: min(100%, 55rem, max(44rem, 150dvh + 8rem));
+    gap: .75rem;
+    padding: .5rem;
+    align-items: start;
+  }
+  .lightbox figure { grid-area: 1 / 1; min-width: 0; }
+  .lightbox-controls {
+    grid-area: 1 / 2;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .8rem;
+    text-align: center;
+  }
+  .lightbox-controls div { justify-content: space-between; }
+  .lightbox-controls div button { flex: 1; }
+  #lightbox-view[data-zoomed="true"] { max-height: calc(100dvh - 1rem); }
 }
 @media (max-width: 29.5rem) {
   /* Keep the action and two complete region columns in view on a phone. */
@@ -541,6 +605,14 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 .save-picker input { display: block; margin-top: .35rem; max-width: 100%; font: inherit; }
 #save-report:not(:empty) { padding: .8rem 1rem; background: var(--paper); border-inline-start: .25rem solid var(--emerald); }
 #save-report[data-state="error"] { border-color: #9c3930; color: #761f1f; }
+#save-report[data-state="warning"] { border-color: #a45b00; }
+#save-report[data-state="warning"] strong {
+  display: block;
+  padding: .8rem 1rem;
+  margin: -.8rem -1rem .7rem;
+  color: #4a2a03;
+  background: #ffe0a0;
+}
 #save-download { margin-block: .85rem; background: var(--emerald); color: var(--light); }
 #save-download[hidden] { display: none; }
 .save-picker input::file-selector-button {

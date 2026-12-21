@@ -35,8 +35,9 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 - **Hear 168 authentic regional tracks.** Across all 634 maps in Johto and Sinnoh,
   listen for 63 tracks in Johto and 105 in Sinnoh. Stay in Jubilife past dusk
   for the night arrangement. [Regional music](docs/player-guide.md#regional-music)
-- **Plan a team across generations.** Among 45 rebalanced prices, standard stones cost ₽3,000 and a Linking Cord
-  costs ₽6,000. The PC protects 27 families from accidental release.
+- **Plan a team across generations.** There are 36 adjusted prices (45 audited total).
+  Standard stones cost ₽3,000 and a Linking Cord costs ₽6,000. The PC checks 27 families
+  before release. Aerodactyl is a family of one, so you can release your only one as soon as you revive it.
   [Check the rules and prices](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#pokedex)
 
 ### Gym levels in beta-3.1.0
@@ -102,10 +103,14 @@ Upgrading from **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.
 Use **START → SAVE**, close the emulator and keep a separate backup of your `.sav` or `.srm`.
 Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. It checks a 128 KiB FLASH1M battery save with or
-without a 16-byte RTC footer locally on your device.
+without a 16-byte RTC footer locally on your device. If a newer save is damaged,
+compare the selected older save with your backup before saving in-game.
 
 Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.1.0.sav`.
-Pair it with the matching ROM or import it into your emulator. Choose **Continue**
+Match the save name your emulator creates for the ROM. For example, use
+`Horizon.sav` in mGBA or `Horizon.srm` with RetroArch’s mGBA core for `Horizon.gba`.
+Rename only the copy. In Delta, long-press the game and select
+**Manage Save File → Import Save File**. Choose **Continue**
 and check your party and badges before saving again. Keep the original for rollback.
 [Emulator setup and save checklist](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#emulator) · [Save troubleshooting](docs/save-compatibility.md)
 
@@ -114,6 +119,7 @@ and check your party and badges before saving again. Keep the original for rollb
 [Open a bug report](https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml) with your version, device, emulator or browser,
 starting region, location and badge count. Include the steps, expected result,
 actual result and any error text. Remove private paths. **Never upload ROMs or personal saves.**
+For vulnerabilities, follow the [security policy](SECURITY.md).
 
 ## For Developers & Reproducible Builds
 
@@ -132,9 +138,9 @@ The [beta-3.1.0 release manifest](config/release-beta-3.1.0.json) records **23,0
 of linked space. The padded ROM’s SHA-256 is
 `2e8c965a72841bf952c024942f3f85c884e196ae3f7bdd1e0f062311097942d1`.
 
-The [four-ROM audit](docs/gba-beta-3-1-0-release-evidence.md#four-rom-hzmp1)
+The [four-ROM audit (gameplay spoilers)](docs/gba-beta-3-1-0-release-evidence.md#four-rom-hzmp1)
 found zero retail matches of 16 bytes or more within individual inserts.
-A full four-region human playthrough remains pending.
+A full four-region human playthrough and a listening review of the soundtrack are still pending.
 
 </details>
 
@@ -144,8 +150,8 @@ A full four-region human playthrough remains pending.
 Public history starts with the curated **alpha-2.2.0** snapshot. Earlier
 milestones are documented in the changelog and verification notes.
 
-- [beta-3.1.0 release verification](docs/gba-beta-3-1-0-release-evidence.md)
-- [M15 items and Itemfinder](docs/gba-m15-donor-items-evidence.md), [M14 trainers and residents](docs/gba-m14-donor-parity-evidence.md) and [M13 playtest polish evidence](docs/gba-m13-playtest-polish-evidence.md)
+- [beta-3.1.0 release verification (gameplay spoilers)](docs/gba-beta-3-1-0-release-evidence.md)
+- [Items and Itemfinder](docs/gba-m15-donor-items-evidence.md), [Trainers and residents](docs/gba-m14-donor-parity-evidence.md) and [Playtest results](docs/gba-m13-playtest-polish-evidence.md)
 - [Player guide](docs/player-guide.md) and [game design](docs/game-design.md)
 - [Exact progression rules](docs/progression-rules.md) and [regional entry points](docs/regional-entry-points.md)
 - [Development milestones and evidence](docs/milestones.md) and [GBA migration plan](docs/gba-migration-plan.md)

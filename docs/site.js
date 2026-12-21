@@ -10,11 +10,21 @@ if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
   const position = lightbox.querySelector('[data-position]');
   const count = lightbox.querySelector('[data-count]');
   const closeButton = lightbox.querySelector('[data-close]');
+  const zoomButton = lightbox.querySelector('[data-zoom]');
+  const viewport = lightbox.querySelector('#lightbox-view');
   let gallery;
   let current = 0;
   let opener;
 
+  function setZoom(zoomed) {
+    zoomButton.setAttribute('aria-pressed', String(zoomed));
+    viewport.dataset.zoomed = String(zoomed);
+    viewport.scrollTop = viewport.scrollLeft = 0;
+  }
+
   function show(index) {
+    setZoom(false);
+    lightbox.scrollTop = 0;
     current = (index + gallery.length) % gallery.length;
     const link = gallery[current];
     fullImage.src = link.href;
@@ -26,7 +36,7 @@ if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
     caption.textContent = link.dataset.caption || link.closest('figure').querySelector('figcaption').textContent.trim();
   }
 
-  for (const link of document.querySelectorAll('[data-gallery], [data-gallery-open]')) {
+  for (const link of allImages) {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -44,6 +54,11 @@ if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
 
   lightbox.querySelector('[data-previous]').addEventListener('click', () => show(current - 1));
   lightbox.querySelector('[data-next]').addEventListener('click', () => show(current + 1));
+  zoomButton.addEventListener('click', () => {
+    const zoomed = viewport.dataset.zoomed !== 'true';
+    setZoom(zoomed);
+    if (zoomed) viewport.focus();
+  });
   closeButton.addEventListener('click', () => lightbox.close());
   lightbox.addEventListener('close', () => {
     fullImage.removeAttribute('src');
@@ -53,6 +68,7 @@ if (lightbox && allImages.length && typeof lightbox.showModal === 'function') {
   });
   lightbox.addEventListener('keydown', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.target === viewport && viewport.dataset.zoomed === 'true') return; // Pan with the arrow keys.
     switch (event.key) {
       case 'ArrowLeft': show(current - 1); break;
       case 'ArrowRight': show(current + 1); break;

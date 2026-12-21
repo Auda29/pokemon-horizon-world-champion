@@ -149,8 +149,8 @@ The historical tests save and resume in separate emulator processes.
 
 ### Clean builds
 
-Both independent runs used empty caches under `/tmp/hz143a` and
-`/tmp/hz143b`, in that order. Both direct `cmp` checks passed. The
+Both independent runs used empty caches under `$EVIDENCE_DIR/hz143a` and
+`$EVIDENCE_DIR/hz143b`, in that order. Both direct `cmp` checks passed. The
 diagnostic linker maps differ only in GCC's temporary LTO filenames.
 
 | Output | SHA-256 for both builds |

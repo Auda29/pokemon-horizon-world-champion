@@ -330,7 +330,7 @@ and shared Indigo approach/League headers pass the hardware checks. This include
 reservations; every primary/secondary bank stays at or below 512 tiles and
 metatiles and at or below 6/7 palettes. The actual ROM map-header pointers determine
 this list. The complete budget JSON is archived at
-`/tmp/m43a-activation/qualified-receipts/all-active-kanto-banks.json`.
+`$EVIDENCE_DIR/m43a-activation/qualified-receipts/all-active-kanto-banks.json`.
 
 | Bank | Allocated tiles | Metatiles | Palettes |
 | --- | ---: | ---: | ---: |

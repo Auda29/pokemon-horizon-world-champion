@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Spiele beta-3.1.0 auf dem Game Boy Advance. Sammle 32 Orden und 493/493 Pokémon in vier Regionen, darunter alle neun Mysteriösen Pokémon.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#112923">
   <title>Pokémon Horizon: World Champion · Public Beta · beta-3.1.0</title>
   <link rel="canonical" href="https://auda29.github.io/pokemon-horizon-world-champion/de.html">
@@ -17,7 +18,7 @@
   <meta property="og:description" content="Spiele beta-3.1.0 auf dem Game Boy Advance. Sammle 32 Orden und 493/493 Pokémon in vier Regionen, darunter alle neun Mysteriösen Pokémon.">
   <meta property="og:locale" content="de_DE">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview-de.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -25,7 +26,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Pokémon Horizon: World Champion · Public Beta · beta-3.1.0">
   <meta name="twitter:description" content="Spiele beta-3.1.0 auf dem Game Boy Advance. Sammle 32 Orden und 493/493 Pokémon in vier Regionen, darunter alle neun Mysteriösen Pokémon.">
-  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview-de.png">
   <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
@@ -55,13 +56,13 @@
     <div class="wrap hero-grid home-intro">
       <div class="hero-heading">
         <a class="release-badge" href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.1.0">Public Beta · beta-3.1.0</a>
-        <h1 id="title">Vier Regionen.<br>Ein Team. 32 Orden.</h1>
+        <h1 id="title">Vier Regionen.<br>Ein Team. <span>32 Orden.</span></h1>
       </div>
       <figure class="hero-photo">
         <a class="gallery-photo" data-gallery href="images/screenshots/00-horizon-title.png" aria-label="Bild vergrößern · Titelbild von Pokémon Horizon: World Champion" data-caption="Titelbild von Pokémon Horizon: World Champion">
           <img class="pixel" src="images/screenshots/00-horizon-title.png" width="720" height="480" fetchpriority="high" alt="Logo von Pokémon Horizon: World Champion über einer Küste in der Dämmerung">
         </a>
-        <figcaption><a href="#showcase">38 Spielszenen</a> · <a href="#legends">21 mit Spoilerwarnung</a></figcaption>
+        <figcaption><a href="#showcase">38 Spielszenen</a> <a href="#legends">21 mit Spoilerwarnung</a></figcaption>
       </figure>
       <div class="hero-copy">
         <p>Starte in Kanto oder Johto. Reise mit deinem ersten Partner durch Hoenn und Sinnoh und kämpfe um den Weltmeistertitel.</p>
@@ -109,10 +110,10 @@
       <p>Du spielst schon? Sichere deine .sav oder .srm. <a href="patcher-de.html#saves">Prüfe und kopiere deinen Spielstand im Web-Patcher</a>, bevor du <strong lang="en">Continue</strong> wählst.</p>
       <details class="encounter">
         <summary>Spielstände, CLI, Quellcode und Prüfsummen</summary>
-        <p>Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 oder beta-3.0.0. <a href="patcher-de.html#saves">Prüfe und kopiere deine .sav/.srm</a>, dann wähle Continue.</p>
+        <p>Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 oder beta-3.0.0. <a href="patcher-de.html#saves">Prüfe und kopiere deine .sav/.srm</a>, dann wähle <span lang="en">Continue</span>.</p>
         <p><a href="patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp" download>beta-3.1.0 HZMP1</a></p>
         <h3>Multi-ROM-CLI</h3>
-        <p>Die Python-CLI prüft deine Abbilder von Emerald, FireRed, HeartGold und Platinum und kann HZMP1-Pakete erstellen, prüfen oder anwenden. M17.4 nutzt mehr <code>SourceCopy</code>-Verweise. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p>
+        <p>Die Python-CLI prüft deine Abbilder von Emerald, FireRed, HeartGold und Platinum und kann HZMP1-Pakete erstellen, prüfen oder anwenden. Der Patch liest Daten über <code>SourceCopy</code> direkt aus deinen Modulabbildern. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p>
         <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md">CLI-Anleitung auf Englisch</a></p>
         <h3>Aus dem Quellcode bauen</h3>
         <p>Richte die festgelegten Abhängigkeiten ein und führe <code>make release-repro</code> vom Tag beta-3.1.0 aus. Der Befehl erstellt zwei Builds und vergleicht ROM und ELF bytegenau. Das geht auch in Docker.</p>
@@ -125,7 +126,7 @@
   <section id="showcase" class="wrap section" aria-labelledby="showcase-title">
     <div class="section-head">
       <h2 id="showcase-title">Mit deinem Team unterwegs</h2>
-      <p>Erreiche 493/493 Einträge der Generationen I–IV und 211/211 im Hoenn-Dex mit einem Spielstand, egal welche Starter du wählst. Alle neun Mysteriösen Pokémon findest du in Solo-Quests. Die Public Beta bietet auf allen 634 Karten 168 Originalmelodien (63 für Johto und 105 für Sinnoh). Bei 20–24 Orden steigen die Level bei der ersten Herausforderung einer Arena gleichmäßiger. <a href="guide-de.html#pokedex">Zum Pokédex-Guide</a></p>
+      <p>Erreiche 493/493 Einträge der Generationen I–IV und 211/211 im Hoenn-Dex mit einem Spielstand, egal welche Starter du wählst. Alle neun Mysteriösen Pokémon findest du in Solo-Quests. <a href="guide-de.html#pokedex">Zum Pokédex-Guide</a></p>
     </div>
     <div class="gallery">
       <figure class="gallery-lead">
@@ -136,19 +137,19 @@
       </figure>
       <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/33-career-options-difficulty.png" aria-label="Bild vergrößern · Career Options">
-          <img class="pixel" src="images/screenshots/33-career-options-difficulty.png" width="720" height="480" loading="lazy" decoding="async" alt="Career Options · Drücke SELECT unter START → OPTION für Story, Normal, Hard oder Expert, Exp. Share All und Follower ON/OFF.">
+          <img class="pixel" src="images/screenshots/33-career-options-difficulty.png" width="720" height="480" loading="lazy" decoding="async" alt="Normal ist ausgewählt, der EP-Teiler ist aus und der Begleiter ist an.">
         </a>
-        <figcaption><strong>Career Options</strong> · Drücke SELECT unter START → OPTION für Story, Normal, Hard oder Expert, Exp. Share All und Follower ON/OFF.</figcaption>
+        <figcaption><strong lang="en">Career Options</strong> · Drücke <span lang="en">SELECT</span> unter <span lang="en">START → OPTION</span> für <span lang="en">Story, Normal, Hard</span> oder <span lang="en">Expert</span>, <span lang="en">Exp. Share All</span> und <span lang="en">Follower ON/OFF</span>.</figcaption>
       </figure>
       <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/30-battle-route217-snow.png" aria-label="Bild vergrößern · Route 217">
-          <img class="pixel" src="images/screenshots/30-battle-route217-snow.png" width="720" height="480" loading="lazy" decoding="async" alt="Route 217 · Eine Begegnung im Schnee auf dem Weg nach Blizzach.">
+          <img class="pixel" src="images/screenshots/30-battle-route217-snow.png" width="720" height="480" loading="lazy" decoding="async" alt="Panferno und Shnebedeck stehen sich im Schnee gegenüber.">
         </a>
         <figcaption><strong>Route 217</strong> · Eine Begegnung im Schnee auf dem Weg nach Blizzach.</figcaption>
       </figure>
       <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/31-steelix-cave-follower.png" aria-label="Bild vergrößern · Maniac-Tunnel">
-          <img class="pixel" src="images/screenshots/31-steelix-cave-follower.png" width="720" height="480" loading="lazy" decoding="async" alt="Maniac-Tunnel · Selbst Stahlos begleitet dich unter die Erde.">
+          <img class="pixel" src="images/screenshots/31-steelix-cave-follower.png" width="720" height="480" loading="lazy" decoding="async" alt="Stahlos überragt den Trainer in einem engen Felsgang.">
         </a>
         <figcaption><strong>Maniac-Tunnel</strong> · Selbst Stahlos begleitet dich unter die Erde.</figcaption>
       </figure>
@@ -223,7 +224,7 @@
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/32-floaroma-berry-plot.png" aria-label="Bild vergrößern · Flori">
-          <img class="pixel" src="images/screenshots/32-floaroma-berry-plot.png" width="720" height="480" loading="lazy" decoding="async" alt="Flori · Die ersten Sinelbeeren sind reif für die Ernte.">
+          <img class="pixel" src="images/screenshots/32-floaroma-berry-plot.png" width="720" height="480" loading="lazy" decoding="async" alt="Vor einem Blumenladen trägt ein Baum blaue Beeren.">
         </a>
         <figcaption><strong>Flori</strong> · Die ersten Sinelbeeren sind reif für die Ernte.</figcaption>
       </figure>
@@ -258,7 +259,7 @@
         </figure>
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/29-battle-distortion-world.png" aria-label="Bild vergrößern · Zerrwelt">
-            <img class="pixel" src="images/screenshots/29-battle-distortion-world.png" width="720" height="480" loading="lazy" decoding="async" alt="Zerrwelt · Stell dich Giratina vor dem indigoblauen Riss.">
+            <img class="pixel" src="images/screenshots/29-battle-distortion-world.png" width="720" height="480" loading="lazy" decoding="async" alt="Lucario und Giratina stehen sich an einem leuchtend blauen Riss gegenüber.">
           </a>
           <figcaption><strong>Zerrwelt</strong> · Stell dich Giratina vor dem indigoblauen Riss.</figcaption>
         </figure>
@@ -315,19 +316,19 @@
       <div class="gallery">
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/36-flower-paradise-shaymin.png" aria-label="Bild vergrößern · Blumenparadies">
-            <img class="pixel" src="images/screenshots/36-flower-paradise-shaymin.png" width="720" height="480" loading="lazy" decoding="async" alt="Blumenparadies · Shaymin steht auf einer runden Steinfläche jenseits von Route 224.">
+            <img class="pixel" src="images/screenshots/36-flower-paradise-shaymin.png" width="720" height="480" loading="lazy" decoding="async" alt="Shaymin sitzt zwischen Reihen rosa und gelber Blumen.">
           </a>
           <figcaption><strong>Blumenparadies</strong> · Shaymin steht auf einer runden Steinfläche jenseits von Route 224.</figcaption>
         </figure>
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/37-newmoon-island-darkrai.png" aria-label="Bild vergrößern · Neumondinsel">
-            <img class="pixel" src="images/screenshots/37-newmoon-island-darkrai.png" width="720" height="480" loading="lazy" decoding="async" alt="Neumondinsel · Darkrai am Ufer des Waldsees.">
+            <img class="pixel" src="images/screenshots/37-newmoon-island-darkrai.png" width="720" height="480" loading="lazy" decoding="async" alt="Der Trainer steht Darkrai an einem von Bäumen umgebenen See gegenüber.">
           </a>
           <figcaption><strong>Neumondinsel</strong> · Darkrai am Ufer des Waldsees.</figcaption>
         </figure>
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/35-hall-of-origin-arceus.png" aria-label="Bild vergrößern · Halle des Beginns">
-            <img class="pixel" src="images/screenshots/35-hall-of-origin-arceus.png" width="720" height="480" loading="lazy" decoding="async" alt="Halle des Beginns · Arceus wartet am Altar über den Wolken.">
+            <img class="pixel" src="images/screenshots/35-hall-of-origin-arceus.png" width="720" height="480" loading="lazy" decoding="async" alt="Eine goldene Treppe führt zu Arceus auf einer runden Plattform in den Wolken.">
           </a>
           <figcaption><strong>Halle des Beginns</strong> · Arceus wartet am Altar über den Wolken.</figcaption>
         </figure>
@@ -350,23 +351,23 @@
           <a class="gallery-photo" data-gallery href="images/screenshots/03-world-stadium-battle.png" aria-label="Bild vergrößern · Großes Finale gegen Rot">
             <img class="pixel" src="images/screenshots/03-world-stadium-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Champ Rot hebt zu Kampfbeginn einen Pokéball">
           </a>
-          <figcaption><strong>Großes Finale gegen Rot</strong> · Champ Rot betritt das Kampffeld im Horizon World Stadium.</figcaption>
+          <figcaption><strong>Großes Finale gegen Rot</strong> · Archivbild aus v1.0.0 mit dem früheren Kampfhintergrund.</figcaption>
         </figure>
         <figure class="gallery-lead">
           <a class="gallery-photo" data-gallery href="images/screenshots/34-grand-final-sunset-battle.png" aria-label="Bild vergrößern · Großes Finale">
-            <img class="pixel" src="images/screenshots/34-grand-final-sunset-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Großes Finale · Rot schickt Relaxo im Abendlicht des World Stadium in den Kampf.">
+            <img class="pixel" src="images/screenshots/34-grand-final-sunset-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Tornupto und Relaxo stehen auf goldenen Ringen unter einem orangefarbenen Himmel.">
           </a>
           <figcaption><strong>Großes Finale</strong> · Rot schickt Relaxo im Abendlicht des World Stadium in den Kampf.</figcaption>
         </figure>
         <figure class="gallery-lead">
           <a class="gallery-photo" data-gallery href="images/screenshots/28-grand-final-red-aside.png" aria-label="Bild vergrößern · Großes Finale">
-            <img class="pixel" src="images/screenshots/28-grand-final-red-aside.png" width="720" height="480" loading="lazy" decoding="async" alt="Großes Finale · Rot tritt zur Seite. Der Weg in die Ruhmeshalle ist frei.">
+            <img class="pixel" src="images/screenshots/28-grand-final-red-aside.png" width="720" height="480" loading="lazy" decoding="async" alt="Rot steht rechts neben der Treppe in einer türkisfarbenen Kammer.">
           </a>
           <figcaption><strong>Großes Finale</strong> · Rot tritt zur Seite. Der Weg in die Ruhmeshalle ist frei.</figcaption>
         </figure>
         <figure class="gallery-lead">
           <a class="gallery-photo" data-gallery href="images/screenshots/27-world-coronation-professors.png" aria-label="Bild vergrößern · Ruhmeshalle">
-            <img class="pixel" src="images/screenshots/27-world-coronation-professors.png" width="720" height="480" loading="lazy" decoding="async" alt="Ruhmeshalle · Eich, Lind, Birk und Eibe feiern deinen Titel.">
+            <img class="pixel" src="images/screenshots/27-world-coronation-professors.png" width="720" height="480" loading="lazy" decoding="async" alt="Vier Professoren umringen den Trainer auf einem spiegelnden violetten Boden.">
           </a>
           <figcaption><strong>Ruhmeshalle</strong> · Eich, Lind, Birk und Eibe feiern deinen Titel.</figcaption>
         </figure>
@@ -379,8 +380,9 @@
       <div class="section-copy">
         <h2 id="journey-title">Deine Trainerreise</h2>
         <p>Dein erster Orden zählt bis zum Schluss. Auch Begleit-Pokémon, Boxen, Beutel und Spielstand bleiben beim Regionswechsel erhalten.</p>
-        <p>Seit M14 triffst du in Kanto, Johto und Sinnoh auf 767 Trainer, darunter 21 Doppelkampfpaare. Mit M15 kehren 878 Fundstücke zurück. Den Itemradar bekommst du in jeder der vier Regionen.</p>
-        <p>M17.3 schützt alle sieben Fossilien und den Spiritkern vor Verkauf und Wegwerfen. Auf einem alten Spielstand fehlt das Wurzel- oder Klauenfossil? Besuche den Fossilienmaniac im Tunnel hinter seinem Haus auf Route 114.</p>
+        <p>Die Public Beta bietet auf allen 634 Karten in Johto und Sinnoh 168 Originalmelodien (63 für Johto und 105 für Sinnoh). Bei 20–24 Orden steigen die Level bei der ersten Herausforderung einer Arena gleichmäßiger.</p>
+        <p>In Kanto, Johto und Sinnoh triffst du auf 767 Trainer, darunter 21 Doppelkampfpaare. In diesen drei Regionen findest du 878 Items. Den Itemradar bekommst du in jeder der vier Regionen.</p>
+        <p>Du kannst die sieben Fossilien und den Spiritkern weder verkaufen noch wegwerfen. Auf einem alten Spielstand fehlt das Wurzel- oder Klauenfossil? Besuche den Fossilienmaniac im Tunnel hinter seinem Haus auf Route 114.</p>
         <p><a href="guide-de.html#itemfinder">Hier findest du den Itemradar</a></p>
         <p><a href="guide-de.html#travel">Reiserouten im Guide</a></p>
       </div>
@@ -395,17 +397,11 @@
 
   <section id="championship" class="section stadium" aria-labelledby="championship-title">
     <div class="wrap split">
+      <h2 id="championship-title">Die Weltmeisterschaft</h2>
       <div class="section-copy">
-        <h2 id="championship-title">Die Weltmeisterschaft</h2>
         <p>Nach deiner dritten Qualifikation liegt dein Ziellevel auf Normal bei 78. Bereite dein Team in der Stadionlobby vor und melde es für das Turnier an.</p>
         <p><a href="guide-de.html#championship">Qualifikation und Anreise (Spoiler)</a></p>
       </div>
-      <figure class="feature-photo">
-        <a class="gallery-photo" data-gallery-open href="images/screenshots/01-world-map.png" aria-label="Bild vergrößern · Weltkarte">
-          <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="Weltkarte mit vier Regionen, offener Stadionroute und Hilfe über START">
-        </a>
-        <figcaption><strong>Weltkarte</strong> · Alle vier Regionen, die Indigo-Liga und das Stadion auf dem japanischen Archipel.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -417,10 +413,13 @@
       <button type="button" data-next aria-keyshortcuts="ArrowRight" aria-label="Nächstes Bild">→</button>
     </div>
     <span class="lightbox-count" data-count aria-hidden="true"></span>
+    <button type="button" data-zoom aria-pressed="false" aria-controls="lightbox-view">Zoom</button>
     <button type="button" data-close autofocus>Schließen</button>
   </div>
   <figure>
-    <img class="pixel" width="720" height="480" alt="">
+    <div id="lightbox-view" role="region" aria-label="Bildausschnitt" tabindex="0">
+      <img class="pixel" width="720" height="480" alt="">
+    </div>
     <figcaption id="lightbox-caption" aria-live="polite" aria-atomic="true"><span class="sr-only" data-position></span><span data-caption></span></figcaption>
   </figure>
   <p id="lightbox-keys">Blättern mit ← und →, zum ersten oder letzten Bild mit Pos1 und Ende, schließen mit Esc.</p>

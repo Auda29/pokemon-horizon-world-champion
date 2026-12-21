@@ -1,5 +1,8 @@
 # Contributing to Pokémon Horizon
 
+Please follow our [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities
+through the [security policy](SECURITY.md) so sensitive details stay private.
+
 ## Testing Public Pre-Releases
 
 Check the [player guide](docs/player-guide.md) and search [open issues](https://github.com/Auda29/pokemon-horizon-world-champion/issues)
@@ -13,15 +16,17 @@ error text after removing private details. Mention if you migrated a save.
 
 ## Development
 
-Use Python 3.12 and Node.js 22. In a Python virtual environment, install
-Pillow for the graphics tests. Run these checks from the repository root.
+Use Python 3.12 and Node.js 22. In a Python virtual environment on Linux x86-64
+with glibc, install the same hash-checked Pillow wheel as CI and run these
+checks from the repository root.
 
 ```sh
-python3 -m pip install Pillow==11.1.0
+python3 -m pip install --only-binary=:all: --require-hashes -r config/ci-requirements.txt
 make check
 make patcher-check
 ```
 
+On other platforms install Pillow 11.1.0 for your Python environment.
 The first command after installation checks documentation, project pins and
 the full test suite. The second runs the focused patcher tests. Neither
 requires retail ROMs.

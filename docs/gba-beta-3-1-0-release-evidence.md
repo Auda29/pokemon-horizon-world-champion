@@ -1,6 +1,8 @@
-# beta-3.1.0 Public Beta candidate verification
+# beta-3.1.0 Public Beta verification
 
-The 2026-12-21 candidate uses M5 game sources at `2c75e9940400c03298905dfc4db84db34a90edc5` on `v3-road-to-10`. The patch, release pins, inspectors and documentation were prepared locally after that revision. Publication awaits owner approval. A continuous human playthrough across all four regions remains pending.
+**Spoiler warning.** This technical report reveals late-game locations, encounters and story events.
+
+Git tag [beta-3.1.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.1.0) points to published commit `14ea07655a68c1abd6fae307f536d6da681dd167` (21 December 2026). The checks below used game sources at `2c75e9940400c03298905dfc4db84db34a90edc5`. Packaging, release pins and documentation followed that source revision. The ROM and patch hashes below match the [published manifest](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.1.0/config/release-beta-3.1.0.json). A continuous human playthrough across all four regions remains pending.
 
 [Release manifest](../config/release-beta-3.1.0.json) · [Retail input pins](../config/multirom-inputs.json) · [Previous verification](gba-beta-3-0-0-release-evidence.md) · [Offline build instructions](build-and-release.md#build-offline-with-docker)
 
@@ -13,7 +15,7 @@ The 2026-12-21 candidate uses M5 game sources at `2c75e9940400c03298905dfc4db84d
 
 ## Clean builds and budgets
 
-Control A reused clean build `50f74e64fe37499092176437880846ee`. Its receipt matched 175 build input digests at the candidate revision, comprising 12 engine patches, 31 overlay files, 128 converter files, three M5 data and generator files and the build runner. Compiler, [engine and five donor revisions](../config/gba-engine.lock.json) and budgets matched as well.
+Control A reused clean build `50f74e64fe37499092176437880846ee`. Its receipt matched 175 build input digests at the tested source revision, comprising 12 engine patches, 31 overlay files, 128 converter files, three M5 data and generator files and the build runner. Compiler, [engine and five donor revisions](../config/gba-engine.lock.json) and budgets matched as well.
 
 Control B ran `python3 tools/gba_build.py build --clean --profile m5` in a fresh work root. The offline Docker run used linux/amd64, `--network=none --pull=never`, a read-only `/workspace` and a separate writable `/horizon-build`. The image is `horizon-release:v1.1.0` with ID `sha256:6ac8513845e053b622a455ad9287cafae2b3b4ec0f25678019e8338e585e1c52`. The compiler is `arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009`.
 
@@ -38,13 +40,14 @@ SaveBlock1 has 1,728 bytes free after the 1,024-byte HZSV v3 record. The record 
 
 ## Four-ROM HZMP1
 
-The [patch](patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp) requires four US Rev 0 inputs. The CLI uses the NTR Platinum dump at creation. Both Platinum variants are verified by SHA-1 before normalization.
+The [patch](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.1.0/docs/patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp) requires four US Rev 0 inputs. The CLI uses the NTR Platinum dump at creation. HeartGold and Platinum each accept the two SHA-1 values below. The patcher verifies the supplied variant before normalizing it in memory.
 
 | Cartridge | Code | SHA-1 |
 | --- | --- | --- |
 | Emerald | BPEE | `f3ae088181bf583e55daf962a92bb46f4f1d07b7` |
 | FireRed | BPRE | `41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc` |
-| HeartGold | IPKE | `30793e274fb4c7ba070ae226edbdfe355504b1f5` |
+| HeartGold NTR | IPKE | `30793e274fb4c7ba070ae226edbdfe355504b1f5` |
+| HeartGold DSi-signed | IPKE | `4fcded0e2713dc03929845de631d0932ea2b5a37` |
 | Platinum NTR | CPUE | `c5072bf51a5ecc51ade99d3506c023f5bac3eeb3` |
 | Platinum DSi-signed | CPUE | `ce81046eda7d232513069519cb2085349896dec7` |
 
@@ -59,7 +62,7 @@ The official HZMP1 bundle is **9,775,330 bytes** with SHA-256 `13b51f94538730ff3
 | TargetCopy | 16,332,095 |
 | TargetInsert | 11,057,043 |
 
-The [retail audit](multirom-patcher.md#audit-patch-literals-in-a-development-checkout) ran `python3 tools/multirom_patcher.py audit-literals --min-bytes 16` with the four input files and the candidate patch. It returned `TargetInsert matches >= 16 bytes: 0 (longest reported: 0)`. This checks exact matches within individual inserts. Shorter matches, runs across action boundaries and adapted material remain possible.
+The [retail audit](multirom-patcher.md#audit-patch-literals-in-a-development-checkout) ran `python3 tools/multirom_patcher.py audit-literals --min-bytes 16` with the four input files and the published patch. It returned `TargetInsert matches >= 16 bytes: 0 (longest reported: 0)`. This checks exact matches within individual inserts. Shorter matches, runs across action boundaries and adapted material remain possible.
 
 | Decoder | Exact target with both Platinum variants | Single-bit changes rejected |
 | --- | ---: | ---: |
@@ -74,7 +77,7 @@ The [previous verification](gba-beta-3-0-0-release-evidence.md#four-rom-hzmp1) d
 
 ## Single-save completion
 
-The [linked reachability audit](gba-beta-3-0-0-release-evidence.md#single-save-completion) covers 81 starter sets and two Dojo choices. The beta retains 493/493 National and 211/211 Hoenn entries on one save, 27 PC protection rules, 45 special prices and the four Career Options modes. [Player guide](player-guide.md#completing-the-pokédex)
+The [linked reachability audit](gba-beta-3-0-0-release-evidence.md#single-save-completion) covers 81 starter sets and two Dojo choices. The beta retains 493/493 National and 211/211 Hoenn entries on one save, 27 PC protection rules, 36 adjusted prices (45 audited total) and the four Career Options modes. [Player guide](player-guide.md#completing-the-pokédex)
 
 ## Reconstructed cartridge checks
 
@@ -90,6 +93,31 @@ The instruction-level stack monitor and memory sentinel agreed on a minimum unto
 
 The reconstructed ROM booted at frame zero and passed title graphics and animation checks. A Kanto career chose Bulbasaur and saved through the native menu. A separate emulator process restored the party, position, badges and HZSV record. The pinned beta-3.0.0 and alpha-2.2.0 cartridges each started from blank Flash and saved a fresh Johto career in the bedroom before choosing a starter. Independent cold boots of beta-3.1.0 restored both saves, including the player name, map, position, party count, badges and HZSV v3 record. Neither load changed the battery payload. Keep an original backup before upgrading.
 
+## Recorded native checks
+
+```json
+{
+  "game_source_sha": "2c75e9940400c03298905dfc4db84db34a90edc5",
+  "rom_sha256": "2e8c965a72841bf952c024942f3f85c884e196ae3f7bdd1e0f062311097942d1",
+  "elf_sha256": "4587a40e1549d603f8457d5c333901023b1ed0cb7d4ecf9600de9b7558f976e4",
+  "patch_sha256": "13b51f94538730ff37327e6e66db32804b22cee2773fa357c03e7a91598cf171",
+  "libmgba_version": "0.10.2",
+  "stack_probes": 23,
+  "stack_top_offset_bytes": 32320,
+  "maximum_stack_depth_bytes": 2884,
+  "stack_guard_bytes": 1024,
+  "minimum_stack_margin_bytes": 1440,
+  "battery_images": 296,
+  "map_layout_probes": 2277792,
+  "saved_music_ids": 65536,
+  "music_tracks": 168,
+  "literal_minimum_bytes": 16,
+  "literal_matches": 0
+}
+```
+
+These counts summarize the private verification runs described above. The public workflow runs a separate suite without cartridge data.
+
 ## Release kit
 
-The [packager](build-and-release.md#verify-the-playtest-kit) accepted `beta-3.1.0` and rejected `v3.1.0` and `v3.0.0`. The kit contains eight assets, including a checksum list covering the other seven. Both archives contain the same 156 files, including `LICENSE`, `CREDITS.md`, the four regional music and Flower Paradise modules, the source HTML and the separate patch. Neither archive contains ROMs, ELF files, battery saves or BPS patches. Removing the embedded patch from the standalone HTML reproduces the bilingual source template byte for byte.
+The [packager](build-and-release.md#verify-the-playtest-kit) accepted `beta-3.1.0` and rejected `v3.1.0` and `v3.0.0`. The published beta-3.1.0 kit contains eight assets, including a checksum list covering the other seven. Both archives contain the same 156 files, including `LICENSE`, `CREDITS.md`, the four regional music and Flower Paradise modules, the source HTML and the separate patch. Neither archive contains ROMs, ELF files, battery saves or BPS patches. Removing the embedded patch from the standalone HTML reproduces the bilingual source template byte for byte.

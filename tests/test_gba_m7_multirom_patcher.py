@@ -549,6 +549,17 @@ globalThis.crypto ??= webcrypto;
 const html = readFileSync("patcher/horizon-patcher.html", "utf8");
 const offline = runInThisContext(html.match(/<script id="horizon-codecs">([\s\S]*?)<\/script>/)[1] + "\nHorizonCodecs");
 const fixtures = JSON.parse(readFileSync(0, "utf8"));
+function reportElement() {
+    return {
+        dataset: {},
+        ownerDocument: {createElement: tag => ({tag})},
+        replaceChildren(banner, body) {
+            assert.equal(banner.tag, "strong");
+            this.banner = banner.textContent;
+            this.textContent = this.banner + body;
+        }
+    };
+}
 for (const api of [hosted, offline]) {
 """
         result = subprocess.run([NODE, "--input-type=module", "--eval", harness + script + "\n}"],
@@ -828,7 +839,7 @@ for (const [group, number, layout, count, region] of [
         assert.doesNotMatch(api.saveReport(result), /Compatible/);
         bytes.set(Buffer.from(fixtures.older, "hex"), 14*4096);
         assert.equal(api.inspectSave(bytes).counter, 7);
-        assert.match(api.saveReport(api.inspectSave(bytes)), /Continue unverified.*\nOlder valid save/);
+        assert.match(api.saveReport(api.inspectSave(bytes)), /Warning: .*counter 8.*counter 7.*\n.*Continue unverified.*\nValid Horizon/);
     }
 }
 for (const offset of [0x0c, 0x14, 0x1c, 0x24]) {
@@ -1008,7 +1019,7 @@ for (const length of [131072, 131088]) {
 }
 let change;
 const input = {addEventListener: (event, fn) => { change = fn; }};
-const report = {dataset: {}};
+const report = reportElement();
 const link = {hidden: true, removeAttribute: key => delete link[key]};
 const elements = {"#save-file": input, "#save-report": report, "#save-download": link};
 api.bindInspector({querySelector: id => elements[id]}, hosted.OUTPUT_FILENAME, () => false);
@@ -1028,11 +1039,11 @@ for (const edit of [
             const text = api.saveReport(save, de);
             assert.match(text, de ? /Continue nicht bestätigt/ : /Continue unverified/);
             assert.equal(/Compatible with beta|Kompatibel mit beta/.test(text), fallback);
-            if (fallback) assert.match(text, de ? /Älterer gültiger Speicherstand/ : /Older valid save/);
+            if (fallback) assert.match(text, de ? /^Warnung: .*ältere/ : /^Warning: .*older save/);
         }
         input.files = [new Blob([bytes])];
         await change();
-        assert.equal(report.dataset.state, fallback ? "ok" : "error");
+        assert.equal(report.dataset.state, fallback ? "warning" : "error");
         assert.equal(link.hidden, !fallback);
         if (fallback) assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
     }
@@ -1083,13 +1094,80 @@ for (const bytes of [original, Buffer.concat([original, Buffer.alloc(16, 0xa5)])
 }
 """, self.flash_fixtures())
 
+    def test_save_inspector_warns_before_fallback_and_preserves_every_byte(self):
+        self.run_inspection(r"""
+const slotSize = 14 * 4096;
+const older = Buffer.from(fixtures.older, "hex");
+const party = Buffer.from(fixtures.newer, "hex");
+const sector = party.subarray(4*4096, 5*4096);
+sector[0x234] = 7;
+let sum = 0;
+for (let i = 0; i < 3968; i += 4) sum = (sum + sector.readUInt32LE(i)) >>> 0;
+sector.writeUInt16LE((sum + (sum >>> 16)) & 65535, 4086);
+const crc = Buffer.from(fixtures.bad[0], "hex");
+const payload = Buffer.from(fixtures.bad.at(-1), "hex");
+const damaged = Buffer.from(fixtures.newer, "hex");
+damaged[4086] ^= 1;
+let change, de = false;
+const report = reportElement();
+const input = {addEventListener: (_, fn) => { change = fn; }};
+const link = {hidden:true, removeAttribute: key => delete link[key]};
+const elements = {"#save-file": input, "#save-report": report, "#save-download": link};
+const refresh = api.bindInspector({querySelector: id => elements[id]}, hosted.OUTPUT_FILENAME, () => de);
+for (const footer of [0, 16]) {
+    for (const [first, warn] of [[crc,true], [payload,true], [party,true], [damaged,true],
+                                 [Buffer.alloc(slotSize),false], [Buffer.alloc(slotSize,255),false]]) {
+        const bytes = Buffer.concat([first, older, Buffer.alloc(131072 - 2*slotSize), Buffer.alloc(footer, 0x7d)]);
+        const save = api.inspectSave(bytes);
+        assert.equal(save.status, "horizon");
+        assert.equal(save.counter, 7);
+        assert.equal(save.recovered?.counter, warn ? 8 : undefined);
+        input.files = [Object.assign(new Blob([bytes]), {name:"/private/folder\\backup.srm"})];
+        await change();
+        for (de of [false,true]) {
+            refresh();
+            const text = report.textContent;
+            assert.equal(report.dataset.state, warn ? "warning" : "ok");
+            assert.doesNotMatch(text, /private|folder/);
+            assert.ok(text.includes("backup.srm · " + bytes.length.toLocaleString(de ? "de-DE" : "en-US") +
+                (de ? " Byte" : " bytes")));
+            const compatible = text.indexOf(de ? "Kompatibel mit" : "Compatible with");
+            assert.ok(compatible > 0);
+            if (warn) {
+                assert.match(report.banner, de ?
+                    /^Warnung: .*neuere.*Speicherzähler 8.*ältere.*Speicherzähler 7.*Sicherung.*bevor du im Spiel speicherst/ :
+                    /^Warning: .*newer save.*counter 8.*older save.*counter 7.*backup before saving in-game/);
+                assert.ok(text.startsWith(report.banner) && compatible > report.banner.length);
+                assert.ok(api.saveReport(save, de).startsWith(report.banner));
+            } else {
+                assert.doesNotMatch(text, /Warning|Warnung/);
+            }
+        }
+        assert.equal(link.hidden, false);
+        assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
+    }
+}
+// Inconsistent counters must not imply which generation came first.
+const mixed = Buffer.concat([crc, older], 131072);
+mixed.writeUInt32LE(6, 4092);
+assert.match(api.saveReport(api.inspectSave(mixed)), /age is unknown.*counter 7/);
+assert.match(api.saveReport(api.inspectSave(mixed), true), /Reihenfolge ist unklar/);
+// Counter zero follows UINT32_MAX. A damaged older generation needs no alert.
+const wrapped = Buffer.from(crc);
+for (let i = 0; i < 14; i++) wrapped.writeUInt32LE(0, 4096*i+4092);
+const rollover = api.inspectSave(Buffer.concat([wrapped, Buffer.from(fixtures.last, "hex")], 131072));
+assert.equal(rollover.recovered.counter, 0);
+assert.equal(rollover.counter, 0xffffffff);
+assert.equal(api.inspectSave(Buffer.concat([crc, Buffer.from(fixtures.next, "hex")], 131072)).recovered, undefined);
+""", self.flash_fixtures())
+
     def test_save_inspector_read_failure_language_switch_and_recovery(self):
         self.run_inspection(r"""
 const bytes = Buffer.concat([Buffer.from(fixtures, "hex")], 131072);
-const valid = new Blob([bytes]);
+const valid = Object.assign(new Blob([bytes]), {name: "valid.sav"});
 let change, de = false;
 const input = {addEventListener: (event, fn) => { change = fn; }};
-const report = {dataset: {}};
+const report = reportElement();
 const link = {hidden: true, removeAttribute: key => delete link[key]};
 const elements = {"#save-file": input, "#save-report": report, "#save-download": link};
 const refresh = api.bindInspector({querySelector: id => elements[id]}, hosted.OUTPUT_FILENAME, () => de);
@@ -1099,21 +1177,22 @@ function select(file) {
 }
 function checkSuccess() {
     assert.equal(report.dataset.state, "ok");
-    assert.equal(report.textContent, api.saveReport(api.inspectSave(bytes), de));
+    assert.equal(report.textContent, (de ? "valid.sav · 131.072 Byte\n" : "valid.sav · 131,072 bytes\n") +
+        api.saveReport(api.inspectSave(bytes), de));
     assert.equal(link.hidden, false);
     assert.ok(link.href);
 }
 function checkFailure() {
     assert.equal(report.dataset.state, "error");
-    assert.equal(report.textContent, de ? "Lesefehler. Wähle die Datei erneut." :
-        "Could not read the file. Select it again.");
+    assert.equal(report.textContent, de ? "lost.sav · 131.072 Byte\nLesefehler. Wähle die Datei erneut." :
+        "lost.sav · 131,072 bytes\nCould not read the file. Select it again.");
     assert.equal(link.hidden, true);
     assert.equal(link.href, undefined);
 }
 await select(valid);
 checkSuccess();
 for (const nextLanguage of [true, false]) {
-    const pending = select({size: valid.size, async arrayBuffer() { throw new Error("read failed"); }});
+    const pending = select({name:"lost.sav", size: valid.size, async arrayBuffer() { throw new Error("read failed"); }});
     refresh();
     assert.equal(report.textContent, "");
     assert.equal(report.dataset.state, undefined);
@@ -1173,7 +1252,7 @@ for (const [index, raw] of fixtures.entries()) {
 }
 """, [p.read_bytes().hex() for p in paths])
 
-    def run_standalone_dom(self, checks, fixtures=None):
+    def run_standalone_dom(self, checks, fixtures=None, *, before_load=""):
         html = HTML.read_text(encoding="utf-8")
         self.assertRegex(html, r'<p id="result"[^>]*tabindex="-1"')
         codecs = re.search(r'<script id="horizon-codecs">(.*?)</script>', html, re.S)[1]
@@ -1209,7 +1288,7 @@ globalThis.crypto ??= require("node:crypto").webcrypto;
 document.querySelector("#horizon-bundle").textContent = "SFpNUDE=";
 function choose(input, file) {
     input.files = [file];
-    input.handlers.change();
+    return input.handlers.change();
 }
 function switchLanguage(lang) {
     language.value = lang;
@@ -1226,7 +1305,7 @@ async function verifyFixtures() {
 }
 """
         fixtures = {"sources": [data.hex() for data in SOURCES], **(fixtures or {})}
-        script = "\n".join((codecs, f"const PINS_JSON = {json.dumps(json.dumps(PINS))};", dom, ui,
+        script = "\n".join((codecs, f"const PINS_JSON = {json.dumps(json.dumps(PINS))};", dom, before_load, ui,
                             f"const fixtures = {json.dumps(fixtures)};", "(async () => {", checks,
                             "})().catch(error => { console.error(error); process.exitCode = 1; });"))
         result = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True, timeout=30)
@@ -1297,6 +1376,71 @@ async function verifyFixtures() {
     checkError(fire, /Zu klein/);
 """)
 
+    def test_standalone_crypto_and_initial_language(self):
+        self.run_standalone_dom(r"""
+assert.equal(language.value, "de");
+assert.equal(document.querySelector("html").lang, "de");
+assert.equal(document.querySelector("#patcher-unsupported").hidden, false);
+assert.equal(document.querySelector("#patcher").hidden, true);
+assert.equal(assemble.disabled, true);
+assert.equal(includedPatch, undefined);
+assert.equal(typeof inspector.querySelector("#save-file").handlers.change, "function");
+switchLanguage("en");
+assert.equal(document.querySelector("html").lang, "en");
+""", before_load=r"""
+Object.defineProperty(globalThis, "navigator", {value: {language:"de-AT"}});
+Object.defineProperty(globalThis, "crypto", {value: undefined});
+""")
+
+    def test_standalone_rejects_bad_headers_and_restores_included_patch(self):
+        self.run_standalone_dom(r"""
+await verifyFixtures();
+const original = patches.get("hzmp");
+const valid = new File([Buffer.from(fixtures.hzmp, "hex")], "other.hzmp");
+assert.equal(useIncluded.hidden, true);
+for (const radio of radios) {
+    radio.handlers.change();
+    const previous = patches.get(mode);
+    for (const bad of ["", "junk", "BPS1", "HZMP1\0", Buffer.alloc(60),
+                       Buffer.concat([Buffer.from(mode === "hzmp" ? "HZMP1\0" : "BPS1"), Buffer.alloc(60)])]) {
+        await choose(patchInput, new File([bad], "bad." + mode));
+        assert.equal(patches.get(mode), previous);
+        assert.equal(assemble.disabled, true);
+        assert.equal(useIncluded.hidden, false);
+        for (const lang of ["en", "de"]) {
+            switchLanguage(lang);
+            assert.equal(patchStatus.dataset.state, "error");
+            assert.match(patchStatus.textContent, lang === "en" ? /invalid or damaged/ : /ungültig oder beschädigt/);
+        }
+    }
+}
+useIncluded.handlers.click();
+assert.equal(mode, "hzmp");
+assert.equal(radios[0].checked, true);
+assert.equal(patchStatus.textContent, "Enthalten");
+assert.equal(assemble.disabled, false);
+await choose(patchInput, valid);
+assert.equal(patches.get("hzmp"), valid);
+assert.equal(useIncluded.hidden, false);
+customPatch.checked = true;
+useIncluded.handlers.click();
+assert.equal(customPatch.checked, false);
+assert.equal(patches.get("hzmp"), original);
+assert.equal(assemble.disabled, false);
+let finish;
+const pending = choose(patchInput, {size:valid.size, slice: () => ({
+    arrayBuffer: () => new Promise(resolve => {finish = resolve;})
+})});
+assert.equal(assemble.disabled, true);
+useIncluded.handlers.click();
+finish(await valid.slice(0, 12).arrayBuffer());
+await pending;
+assert.equal(patches.get("hzmp"), original);
+assert.equal(patchStatus.dataset.state, "ok");
+assert.equal(useIncluded.hidden, true);
+assert.equal(assemble.disabled, false);
+""", {"hzmp": create().hex()})
+
     def test_standalone_malformed_patches_follow_language(self):
         manifest, actions = parts(create(hzmp.RAW, custom=False))
         manifest["target"]["filename"] = gba_release.ROM_FILENAME
@@ -1307,7 +1451,7 @@ async function verifyFixtures() {
     async function checkFailure(radio, data, en, de) {
         radio.handlers.change();
         customPatch.checked = mode === "hzmp";
-        choose(patchInput, new File([data], "broken." + mode));
+        await choose(patchInput, new File([data], "broken." + mode));
         function check(message) {
             assert.equal(result.textContent, message);
             assert.equal(result.dataset.state, "error");
@@ -1325,12 +1469,12 @@ async function verifyFixtures() {
             check(initial === "en" ? en : de);
         }
     }
-    for (const data of ["junk", Buffer.alloc(52), Buffer.from(fixtures.badStream, "hex")]) {
-        await checkFailure(radios[0], data,
-            "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.1.0.",
-            "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.1.0.");
-    }
-    await checkFailure(radios[1], "junk",
+    await checkFailure(radios[0], Buffer.from(fixtures.badStream, "hex"),
+        "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.1.0.",
+        "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.1.0.");
+    const broken = Buffer.from(fixtures.bps, "hex");
+    broken[broken.length - 1] ^= 1;
+    await checkFailure(radios[1], broken,
         "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.1.0.",
         "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.1.0.");
     pins.target_rom_sha256 = "0".repeat(64);
@@ -1367,7 +1511,8 @@ function checkSelectionError(en, de) {
         entry.verified = true;
         entry.file = new File(["fixture"], "fixture.gba");
     }
-    choose(patchInput, new File(["HZMP1"], "renamed.hzmp"));
+    const sample = format => Buffer.from(fixtures[format], "hex");
+    await choose(patchInput, new File([sample("hzmp")], "renamed.hzmp"));
     await assemble.handlers.click();
     assert.match(result.textContent, /Official bundle SHA-256 mismatch/);
     assert.equal(document.activeElement, result);
@@ -1395,20 +1540,21 @@ function checkSelectionError(en, de) {
     customPatch.checked = false;
     for (const radio of radios) {
         radio.handlers.change();
-        const file = {name: "patch." + radio.value, size: limit, arrayBuffer: noRead};
+        const file = {name: "patch." + radio.value, size: limit, arrayBuffer: noRead,
+            slice: (start, end) => new Blob([sample(radio.value).subarray(start,end)])};
         for (const entry of roms.values()) entry.verified = true;
-        choose(patchInput, file);
+        await choose(patchInput, file);
         assert.equal(assemble.disabled, false);
         file.size++;
         await assemble.handlers.click();
         assert.match(result.textContent, sizeError);
         assert.equal(result.dataset.state, "error");
-        choose(patchInput, file);
+        await choose(patchInput, file);
         assert.match(patchStatus.textContent, sizeError);
         assert.equal(patchStatus.dataset.state, "error");
         assert.equal(assemble.disabled, true);
         checkSelectionError(sizeError, /Der Patch ist größer als 64 MiB/);
-        choose(patchInput, {...file, size: limit});
+        await choose(patchInput, {...file, size: limit});
         language.handlers.change();
         assert.equal(patchStatus.textContent, file.name);
         assert.equal(patchStatus.dataset.state, "");
@@ -1416,7 +1562,7 @@ function checkSelectionError(en, de) {
     }
     // Keep distinct errors in the two modes, then replace each independently.
     radios[0].handlers.change();
-    choose(patchInput, {name: "large.hzmp", size: limit + 1, arrayBuffer: noRead});
+    await choose(patchInput, {name: "large.hzmp", size: limit + 1, arrayBuffer: noRead});
     radios[1].handlers.change();
     assert.equal(patchStatus.textContent, "patch.bps");
     assert.equal(assemble.disabled, false);
@@ -1425,18 +1571,20 @@ function checkSelectionError(en, de) {
         radio.handlers.change();
         if (radio.value === "hzmp") checkSelectionError(sizeError, /größer als 64 MiB/);
         else checkSelectionError(/Drop one patch at a time/, /Lege nur einen Patch ab/);
-        const replacement = new File(["fixture"], "replacement." + radio.value);
-        choose(patchInput, replacement);
+        const replacement = new File([sample(radio.value)], "replacement." + radio.value);
+        await choose(patchInput, replacement);
         assert.equal(patchStatus.textContent, replacement.name);
         assert.equal(patchStatus.dataset.state, "");
         assert.equal(assemble.disabled, false);
     }
     let rejectRead;
-    choose(patchInput, {name: "pending.bps", size: 1, arrayBuffer() {
+    await choose(patchInput, {name: "pending.bps", size: 1024, slice: () => new Blob([sample("bps")]), arrayBuffer() {
         return new Promise((resolve, reject) => { rejectRead = reject; });
     }});
     const pending = assemble.handlers.click();
     assert.equal(language.disabled, true);
+    assert.equal(progress.hidden, false);
+    assert.equal(useIncluded.disabled, true);
     const rom = roms.get("emerald");
     const check = rom.check;
     rom.file = {};
@@ -1447,13 +1595,15 @@ function checkSelectionError(en, de) {
     await pending;
     assert.match(result.textContent, /Could not read the file/);
     assert.equal(language.disabled, false);
+    assert.equal(progress.hidden, true);
+    assert.equal(useIncluded.disabled, false);
     rom.check = check;
     const zip = new File([Buffer.from("504b0304", "hex")], "archive.zip");
     zip.arrayBuffer = noRead;
     await rom.check(zip);
     assert.match(rom.row.querySelector(".verification").textContent, /Extract the ZIP first/);
     assert.equal(rom.verified, false);
-""")
+""", {"hzmp": create().hex(), "bps": bps.create_bps(SOURCES[0], TARGET).hex()})
 
     def test_extracted_browser_codecs_match_python_and_reject_wrong_inputs(self):
         html = HTML.read_text(encoding="utf-8")

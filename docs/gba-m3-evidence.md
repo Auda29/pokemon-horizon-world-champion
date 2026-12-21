@@ -103,7 +103,7 @@ rounds the file to 32 MiB.
 | Native full-storage starter retries | 4/4 left HZSV unchanged on failure and delivered the new choice once |
 | Release Save and Continue | 5/5 passed in separate mGBA processes |
 
-The 24 review frames in `/tmp/m3-visual-preview/` use 720 × 480, 3× nearest-neighbor
+The 24 review frames in `$EVIDENCE_DIR/m3-visual-preview/` use 720 × 480, 3× nearest-neighbor
 scaling. The Oak welcome, both Travel Pass pages, and Barry’s appearance upstairs
 in Twinleaf were visually inspected. The dialogue audit checked 37 strings and
 75 lines against Emerald’s character map and normal font. The widest line is

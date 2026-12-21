@@ -50,7 +50,7 @@ pinned checkouts, and a separate writable `/horizon-build` mount.
 
 The clean `--profile m5 --clean` bundle at
 `docker/artifacts/gba/builds/dbd66baf45444d7794ab8c01e558fb62/` matched the M15.3 reference build
-`/tmp/hz153a/artifacts/gba/builds/6aecf2d358ff46fbb591721768606e31/`
+`$EVIDENCE_DIR/hz153a/artifacts/gba/builds/6aecf2d358ff46fbb591721768606e31/`
 byte for byte. Both ROM and ELF passed `cmp`. The measurements below come
 from the Docker receipt. See `docker-repro.log` and `docker-cmp.log`.
 

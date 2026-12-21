@@ -26,7 +26,7 @@ if __package__:
     from .test_gba_m7_multirom_patcher import PINS, SOURCES, TARGET, create, signed_bps_fixture
 else:
     from test_gba_m7_multirom_patcher import PINS, SOURCES, TARGET, create, signed_bps_fixture
-from tools import bps, gba_check, hzmp, release_ci
+from tools import bps, gba_check, gba_release, hzmp, release_ci
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -36,6 +36,8 @@ PATCHER_PAGES = ("patcher.html", "patcher-de.html")
 PAGE_PAIRS = (("index.html", "de.html"), ("guide.html", "guide-de.html"), PATCHER_PAGES)
 PUBLIC_PAGES = tuple(name for pair in PAGE_PAIRS for name in pair)
 SITE = "https://auda29.github.io/pokemon-horizon-world-champion/"
+EMULATOR_URLS = {"https://mgba.io/", "https://faq.deltaemulator.com/", "https://www.retroarch.com/"}
+INTERNAL_TERMS = re.compile(r"\bM1[4-8](?:\.\d+)?\b|Model B")
 BUILD_LABELS = ("Build my GBA game", "GBA-Spiel erstellen")
 DOWNLOAD_LABELS = ("Download verified .gba", "Geprüfte .gba herunterladen")
 HOSTED_PATCH = "docs/patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp"
@@ -92,6 +94,7 @@ SPOILER_TERMS = re.compile(
     re.IGNORECASE,
 )
 REQUIRED_ARCHIVE_FILES = {
+    "config/ci-requirements.txt", "verification-summary.json",
     "CHANGELOG.md", "CREDITS.md", "LICENSE", "config/gba-engine.lock.json", "config/multirom-inputs.json",
     "config/release-v1.0.0.json", "config/release-v1.1.0.json", "docs/gba-m11-release-evidence.md",
     "docs/gba-m9-world-expansion-evidence.md", "docs/gba-m9-7-consistency-evidence.md",
@@ -199,7 +202,14 @@ def check_project_links(test, text):
         elif url.startswith(release_ci.REPOSITORY + "/blob/"):
             root = ROOT
             ref, _, relative = url.removeprefix(release_ci.REPOSITORY + "/blob/").partition("/")
-            test.assertIn(ref, {"main", TAG}, url)
+            if ref != TAG and ref in {"beta-3.0.0", "beta-3.1.0"}:
+                pin = json.loads((ROOT / f"config/release-{ref}.json").read_text())["patch"]
+                if relative == f"docs/patches/{pin['filename']}":
+                    # Shallow CI checkouts and the tools archive contain only the current bundle.
+                    continue
+                test.assertEqual(relative, f"config/release-{ref}.json")
+            else:
+                test.assertIn(ref, {"main", TAG}, url)
         else:
             continue
         parts = urlsplit(relative)
@@ -222,7 +232,10 @@ class SiteTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotIn("/actions/runs/", text)
                 self.assertNotIn("/releases/latest", text)
-                for tag in re.findall(r"/releases/(?:tag|download)/([\w.-]+)", text):
+                for method, tag in re.findall(r"/releases/(tag|download)/([\w.-]+)", text):
+                    if method == "tag" and tag in {"beta-3.0.0", "beta-3.1.0"}:
+                        if path == DOCS / f"gba-{tag.replace('.', '-')}-release-evidence.md":
+                            continue
                     self.assertEqual(tag, TAG)
 
     def test_required_site_files(self):
@@ -252,6 +265,9 @@ class SiteTests(unittest.TestCase):
                         self.assertEqual(parts.scheme, "https")
                         self.assertEqual(attr, "href")
                         self.assertTrue(tag == "a" or (tag == "link" and rel in {"alternate", "canonical"}))
+                        if tag == "a" and value in EMULATOR_URLS:
+                            self.assertEqual(rel, "noopener noreferrer")
+                            continue
                         if tag == "a":
                             project = urlsplit(release_ci.REPOSITORY)
                             self.assertEqual(parts.netloc, project.netloc)
@@ -319,6 +335,13 @@ class SiteTests(unittest.TestCase):
                     if "data-gallery" in attrs or "data-gallery-open" in attrs:
                         self.assertTrue(attrs["aria-label"].strip())
                         self.assertIn(attrs["href"], page.gallery)
+                if path.name not in PATCHER_PAGES:
+                    [csp] = [attrs["content"] for tag, attrs in page.tags if tag == "meta"
+                             and attrs.get("http-equiv") == "Content-Security-Policy"]
+                    self.assertEqual(dict(rule.strip().split(maxsplit=1) for rule in csp.split(";")), {
+                        "default-src": "'none'", "base-uri": "'none'", "form-action": "'none'",
+                        "script-src": "'self'", "style-src": "'self'", "img-src": "'self'",
+                    })
                 if page.gallery:
                     [dialog] = [attrs for tag, attrs in page.tags if tag == "dialog"]
                     self.assertTrue(dialog["aria-label"])
@@ -327,6 +350,8 @@ class SiteTests(unittest.TestCase):
                     self.assertEqual([a["aria-keyshortcuts"] for a in controls if a.get("aria-label")],
                                      ["ArrowLeft", "ArrowRight"])
                     self.assertTrue(any("autofocus" in a and "data-close" in a for a in controls))
+                    [zoom] = [a for a in controls if "data-zoom" in a]
+                    self.assertEqual((zoom["aria-pressed"], zoom["aria-controls"]), ("false", "lightbox-view"))
                     [caption] = [a for _, a in page.tags if a.get("id") == "lightbox-caption"]
                     self.assertEqual((caption["aria-live"], caption["aria-atomic"]), ("polite", "true"))
 
@@ -384,6 +409,8 @@ class SiteTests(unittest.TestCase):
                 self.assertNotRegex(public, r"development build|Entwicklungsversion|31 regional")
                 music = next(line for line in page.ungated if "168" in line and "634" in line)
                 self.assertRegex(music, r"634 (?:maps|Karten).*168 .*63 (?:for|für) Johto .*105 (?:for|für) Sinnoh")
+                self.assertIn("auf allen 634 Karten in Johto und Sinnoh" if page.lang == "de"
+                              else "all 634 maps in Johto and Sinnoh", music)
                 self.assertIn("20–24", public)
                 if name in PAGE_PAIRS[1]:
                     self.assertRegex(public, r"20–24 [^.]*Lv\. 63, 65, 66, 67 (?:and|und) 68")
@@ -427,7 +454,23 @@ class SiteTests(unittest.TestCase):
             descriptions = {Path(a["src"]).name: a["alt"] for tag, a in page.tags if tag == "img" and "src" in a}
             self.assertIn("START", descriptions[SCREENSHOTS[1]])
             self.assertIn("86", descriptions[SCREENSHOTS[13]])
-            self.assertIn("Steinfläche" if page.lang == "de" else "stone clearing", descriptions[SCREENSHOTS[36]])
+            self.assertIn("Blumen" if page.lang == "de" else "flowers", descriptions[SCREENSHOTS[36]])
+
+    def test_gallery_visual_descriptions_do_not_repeat_captions(self):
+        for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
+            html = (DOCS / name).read_text()
+            covered = set()
+            for figure in re.findall(r"<figure\b[^>]*>(.*?)</figure>", html, re.S):
+                src = re.search(r'<img [^>]*src="images/screenshots/([^"]+)"[^>]*alt="([^"]+)"', figure)
+                if src is None:
+                    continue
+                caption = re.search(r"<figcaption[^>]*>(.*?)</figcaption>", figure, re.S)
+                self.assertIsNotNone(caption, src[1])
+                words = " ".join(re.sub(r"<[^>]*>", "", caption[1]).split())
+                self.assertNotEqual(src[2].strip(), words, (name, src[1]))
+                covered.add(src[1])
+            if name in PAGE_PAIRS[0]:
+                self.assertLessEqual(set(SCREENSHOTS[27:]), covered)
 
     def test_player_onboarding_precedes_optional_tools(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -485,13 +528,55 @@ class SiteTests(unittest.TestCase):
                 self.assertIn('<ol class="checklist">', html)
                 self.assertIn("T ≥ 21", html)
                 self.assertIn('id="mythicals"', html)
-                tracker = html.split('id="mythicals"', 1)[1].split("</details>", 1)[0]
+                tracker = html.split('id="mythicals"', 1)[1].split("</section>", 1)[0]
                 self.assertEqual(re.findall(r'<input type="checkbox" value="(\w+)"', tracker), quests)
                 self.assertIn("data-total", tracker)
                 self.assertIn("Manaphy", tracker)
                 self.assertIn("Phione-Ei allein" if page.lang == "de" else "Phione Egg alone", tracker)
-                self.assertRegex(tracker, r'value="celebi".*Indigo')
-                self.assertRegex(tracker, r'value="shaymin".*Cynthia.*224')
+                hints = re.findall(
+                    r'<div class="quest">\s*<label><input type="checkbox" value="(\w+)">'
+                    r'<strong>([^<]+)</strong></label>\s*<details>\s*<summary>(.*?)</summary>(.*?)</details>',
+                    tracker, re.S,
+                )
+                self.assertEqual([row[0] for row in hints], quests)
+                for key, label, title, hint in hints:
+                    self.assertEqual(label, key.title())
+                    self.assertIn(label, title)
+                    self.assertTrue(hint.strip().startswith("<p>"))
+                by_species = {key: hint for key, _, _, hint in hints}
+                self.assertIn("Indigo", by_species["celebi"])
+                self.assertRegex(by_species["shaymin"], "Cynthia.*224")
+                self.assertIn(SCREENSHOTS[35], by_species["arceus"])
+                self.assertNotRegex(tracker.split("</fieldset>", 1)[0], r"<details [^>]*\bopen\b")
+                self.assertIn("Aerodactyl", quick)
+                self.assertIn("45 geprüften Preisen wurden 36 angepasst" if page.lang == "de"
+                              else "36 adjusted prices (45 audited total)", html)
+                self.assertRegex(html.split('id="faq"', 1)[1], r"HeartGold (?:and|und) Platinum.*SHA-1.*NTR.*DSi")
+                self.assertIn("Basiswert T" if page.lang == "de" else "base career target T", html)
+
+    def test_public_evidence_and_community_resources(self):
+        readme = (ROOT / "README.md").read_text()
+        self.assertNotRegex(readme, INTERNAL_TERMS)
+        self.assertIn("36 adjusted prices (45 audited total)", readme)
+        self.assertIn("Aerodactyl is a family of one", readme)
+        links = re.findall(r"\[([^\]]+)\]\(docs/gba-beta-3-1-0-release-evidence.md[^)]*\)", readme)
+        self.assertTrue(links)
+        self.assertTrue(all("spoiler" in link.lower() for link in links))
+        evidence = (ROOT / release_ci.EVIDENCE).read_text()
+        self.assertIn("Spoiler warning", evidence.split("##", 1)[0])
+        self.assertNotRegex(evidence, r"Publication awaits|candidate branch|refs/heads/")
+        previous = (DOCS / "gba-beta-3-0-0-release-evidence.md").read_text()
+        pin = json.loads((ROOT / "config/release-beta-3.0.0.json").read_text())["patch"]
+        tagged = f"{release_ci.REPOSITORY}/blob/beta-3.0.0/docs/patches/{pin['filename']}"
+        rendered = re.sub(r"```.*?```", "", previous, flags=re.S)
+        self.assertIn(f"[official beta-3.0.0 patch]({tagged}) is {pin['size_bytes']:,} bytes. SHA-256 `{pin['sha256']}`", rendered)
+        self.assertNotIn(f"patches/{pin['filename']}", rendered.replace(tagged, ""))
+        for path in ("SECURITY.md", "CODE_OF_CONDUCT.md", ".github/PULL_REQUEST_TEMPLATE.md"):
+            self.assertTrue((ROOT / path).read_text().strip())
+        for path in DOCS.glob("*.md"):
+            self.assertNotRegex(path.read_text(), r"/(?:home|tmp|dev/shm)/", path.name)
+        self.assertIn("Report a vulnerability", (ROOT / "SECURITY.md").read_text())
+        self.assertIn("personal saves", (ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text())
 
     def test_public_markdown_links_and_fragments(self):
         files = [*ROOT.glob("*.md"), *DOCS.rglob("*.md")]
@@ -504,9 +589,12 @@ class SiteTests(unittest.TestCase):
     def test_share_metadata_icons_and_issue_links(self):
         template = (ROOT / ".github/ISSUE_TEMPLATE/bug_report.yml").read_text(encoding="utf-8")
         self.assertIn(f"placeholder: {TAG}", template)
-        image = (DOCS / "images/social-preview.png").read_bytes()
-        self.assertEqual(image[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
-        self.assertEqual(struct.unpack_from(">II", image, 16), (1200, 630))
+        images = [(DOCS / f"images/social-preview{suffix}.png").read_bytes() for suffix in ("", "-de")]
+        self.assertNotEqual(*images)
+        for image in images:
+            self.assertEqual(image[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+            self.assertEqual(struct.unpack_from(">II", image, 16), (1200, 630))
+            self.assertEqual(struct.unpack_from(">I", image, 29)[0], zlib.crc32(image[12:29]))
         svg = ElementTree.parse(DOCS / "favicon.svg").getroot()
         self.assertEqual((svg.tag, svg.get("viewBox")), ("{http://www.w3.org/2000/svg}svg", "0 0 32 32"))
         ico = (DOCS / "favicon.ico").read_bytes()
@@ -540,7 +628,8 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual((meta["og:locale"], meta["og:locale:alternate"]),
                                  ("de_DE", "en_US") if page.lang == "de" else ("en_US", "de_DE"))
                 self.assertEqual(meta["twitter:card"], "summary_large_image")
-                self.assertEqual(meta["og:image"], SITE + "images/social-preview.png")
+                suffix = "-de" if page.lang == "de" else ""
+                self.assertEqual(meta["og:image"], SITE + f"images/social-preview{suffix}.png")
                 self.assertEqual(meta["og:image:type"], "image/png")
                 self.assertEqual((meta["og:image:width"], meta["og:image:height"]), ("1200", "630"))
                 for field in ("title", "description", "image", "image:alt"):
@@ -642,9 +731,16 @@ class SiteTests(unittest.TestCase):
         path = ROOT / release_ci.PATCHER
         page = Page(path)
         source = path.read_text(encoding="utf-8")
-        self.assertTrue(page.refs)
-        for tag, _, attr, value in page.refs:
-            self.assertEqual((tag, attr, value), ("a", "href", "#saves"))
+        self.assertEqual({value for _, _, _, value in page.refs}, {"#saves", "#main", *EMULATOR_URLS})
+        for tag, _, attr, _ in page.refs:
+            self.assertEqual((tag, attr), ("a", "href"))
+        first = next(attrs for tag, attrs in page.tags if tag == "a")
+        self.assertEqual((first["class"], first["href"]), ("skip", "#main"))
+        self.assertIn(("main", {"id": "main", "tabindex": "-1"}), page.tags)
+        self.assertIn('data-de="Mitgelieferten Patch verwenden"', source)
+        self.assertIn('Use included patch', source)
+        self.assertIn('id="patcher-unsupported"', source)
+        self.assertIn('navigator?.language', source)
         self.assertEqual(len(page.ids), len(set(page.ids)))
         self.assertNotRegex(source, r"\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(")
         [csp] = [attrs["content"] for tag, attrs in page.tags if tag == "meta" and
@@ -666,11 +762,25 @@ class SiteTests(unittest.TestCase):
             with self.subTest(path=patcher.name):
                 controls = {a["id"]: a for _, a in Page(patcher).tags if "id" in a}
                 self.assertIn("disabled", controls["assemble"])
+                self.assertIn("hidden", controls["patch-progress"])
+                self.assertIn(("progress", controls["patch-progress"]), Page(patcher).tags)
                 status = controls["assemble"]["aria-describedby"]
                 self.assertEqual(controls[status]["role"], "status")
                 link = controls["download" if patcher == path else "patch-download"]
                 self.assertIn("hidden", link)
                 self.assertNotIn("href", link)
+
+    def test_emulator_import_help_in_both_languages_and_offline(self):
+        for path in [ROOT / release_ci.PATCHER, *(DOCS / name for name in PAGE_PAIRS[1] + PATCHER_PAGES)]:
+            with self.subTest(page=path.name):
+                refs = [attrs for tag, attrs in Page(path).tags
+                        if tag == "a" and attrs.get("href") in EMULATOR_URLS]
+                self.assertCountEqual([anchor["href"] for anchor in refs], EMULATOR_URLS)
+                for anchor in refs:
+                    self.assertEqual((anchor["target"], anchor["rel"]), ("_blank", "noopener noreferrer"))
+                for phrase in ("Horizon.sav", "Horizon.srm", "Manage Save File → Import Save File",
+                               "Settings → Directory → Save Files", "File → Load ROM"):
+                    self.assertIn(phrase, path.read_text())
 
     def test_web_patcher_pins_match_both_manifests(self):
         app = PATCHER_APP.read_text(encoding="utf-8")
@@ -712,8 +822,9 @@ class SiteTests(unittest.TestCase):
         for name in PUBLIC_PAGES:
             with self.subTest(page=name):
                 page = (DOCS / name).read_text(encoding="utf-8")
+                self.assertNotRegex(page, INTERNAL_TERMS)
                 for term in (TAG, "Public Beta", "493/493", "Career Options", "Story", "Normal", "Hard", "Expert",
-                             "M17.3", "M17.4", "SourceCopy", "16 Byte"):
+                             "SourceCopy", "16 Byte"):
                     self.assertIn(term.lower(), page.lower())
                 if name in PATCHER_PAGES:
                     for term in ("Desktop", "RAM", "Python", "offline", "mGBA", "Delta", "RetroArch",
@@ -723,8 +834,8 @@ class SiteTests(unittest.TestCase):
                                        r"alpha-1\.3\.0, alpha-1\.4\.0, alpha-1\.5\.0, alpha-2\.0\.0, alpha-2\.1\.0, alpha-2\.2\.0 (?:or|oder) beta-3\.0\.0")
                 self.assertNotRegex(page, r"alpha-2\.[012]\.0\.(?:gba|sav|hzmp)|/download/alpha-2\.[012]\.0/")
                 if name not in PATCHER_PAGES:
-                    for term in ("M14", "767", "M15", "itemfinder", "211/211", "Exp. Share All",
-                                 "M17", "Ho-Oh", "Lugia", "Lv. 45", "Lv. 70", "Lv. 76", "Lv. 85"):
+                    for term in ("767", "itemfinder", "211/211", "Exp. Share All",
+                                 "Ho-Oh", "Lugia", "Lv. 45", "Lv. 70", "Lv. 76", "Lv. 85"):
                         self.assertIn(term, page)
                 if name.startswith("guide"):
                     for term in ("581", "492", "386", "498", "Route 11,", "Route 207", "Route 110"):
@@ -771,6 +882,63 @@ class WebPatcherNodeTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_language_switch_confirms_before_losing_files_or_diagnostics(self):
+        self.run_node(r"""
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+const code = readFileSync("docs/language.js", "utf8");
+const element = () => ({
+    addEventListener(name, callback, capture) { this[name] = callback; this.capture = capture; },
+});
+for (const lang of ["en", "de"]) {
+    for (const selection of ["save", "rom", "drop"]) {
+        const slots = element(), current = element(), other = element();
+        current.hasAttribute = name => name === "aria-current";
+        other.hasAttribute = () => false;
+        current.href = "https://example.test/patcher.html";
+        other.href = "https://example.test/patcher-de.html";
+        const document = {
+            ...element(), documentElement: {lang},
+            querySelectorAll: () => [current, other],
+            querySelector: id => id === "#patcher" ? {} : id === "#rom-slots" ? slots : null,
+        };
+        let confirmation = false;
+        const messages = [];
+        const window = {...element(), location: {hash: "#saves"},
+                        confirm(message) {messages.push(message); return confirmation;}};
+        runInNewContext(code, {document, window, URL});
+        assert.ok(other.href.endsWith("#saves"));
+        window.location.hash = "#patcher";
+        window.hashchange();
+        assert.ok(other.href.endsWith("#patcher"));
+        const click = (link, extra = {}) => {
+            let prevented = false;
+            link.click({button: 0, preventDefault() {prevented = true;}, ...extra});
+            return prevented;
+        };
+        document.change({target: {type: "file", files: []}});
+        assert.equal(click(other), false);
+        if (selection === "drop") slots.drop();
+        else {
+            // ROM pickers clear their native input in the bubble phase.
+            assert.equal(document.capture, true);
+            const target = {type: "file", files: [{}], id: selection + "-file"};
+            document.change({target});
+            target.files.length = 0;
+        }
+        assert.equal(click(current), true);
+        assert.equal(click(other, {ctrlKey: true}), false);
+        assert.equal(messages.length, 0);
+        assert.equal(click(other), true);
+        assert.match(messages[0], lang === "de" ? /Dateiauswahl.*Prüfergebnisse/ : /selected files.*results/);
+        confirmation = true;
+        assert.equal(click(other), false);
+        assert.equal(messages.length, 2);
+    }
+}
+""")
+
     def test_gallery_keys_cannot_reveal_closed_spoilers(self):
         self.run_node(r"""
 import assert from "node:assert/strict";
@@ -815,6 +983,20 @@ for (open of [false, true, false]) {
     links[0].listeners.click({button: 0, preventDefault() {}});
     assert.equal(focus, nodes.get("[data-close]"));
     assert.equal(nodes.get("[data-count]").textContent, open ? "1 / 3" : "1 / 2");
+    const viewport = nodes.get("#lightbox-view"), zoom = nodes.get("[data-zoom]");
+    assert.equal(zoom["aria-pressed"], "false");
+    zoom.listeners.click();
+    assert.equal(focus, viewport);
+    assert.equal(zoom["aria-pressed"], "true");
+    assert.equal(viewport.dataset.zoomed, "true");
+    viewport.scrollTop = viewport.scrollLeft = 100;
+    dialog.listeners.keydown({key: "ArrowRight", target: viewport, preventDefault() {assert.fail("pan");}});
+    assert.equal(image.src, "title");
+    nodes.get("[data-next]").listeners.click();
+    assert.equal(image.src, "map");
+    assert.equal(zoom["aria-pressed"], "false");
+    assert.equal(viewport.scrollTop, 0);
+    assert.equal(viewport.scrollLeft, 0);
     for (const k of ["End", "Home", "ArrowLeft", "ArrowRight"]) {
         key(k);
         const last = k === "End" || k === "ArrowLeft";
@@ -1210,7 +1392,7 @@ class ReleaseKitTests(unittest.TestCase):
                 for name in sorted(expected - {"SHA256SUMS.txt"})
             ])
             notes = (first / "RELEASE_NOTES.md").read_text(encoding="utf-8")
-            self.assertIn("168 authentic Johto and Sinnoh tracks", notes)
+            self.assertIn("168 authentic tracks across all 634 maps in Johto and Sinnoh", notes)
             standalone = (first / "horizon-patcher.html").read_bytes()
             embedded = re.search(rb'<script id="horizon-bundle" [^>]+>([^<]+)</script>', standalone)[1]
             self.assertEqual(base64.b64decode(embedded, validate=True), (ROOT / HOSTED_PATCH).read_bytes())
@@ -1229,7 +1411,29 @@ class ReleaseKitTests(unittest.TestCase):
                         self.assertFalse(set(Path(member.filename.lower()).suffixes) & FORBIDDEN_SUFFIXES)
                     self.assertEqual(member.date_time, (1980, 1, 1, 0, 0, 0))
                     self.assertEqual(member.external_attr >> 16, stat.S_IFREG | 0o644)
-                    self.assertEqual(archive.read(member), (ROOT / member.filename).read_bytes())
+                    if member.filename == release_ci.SUMMARY:
+                        summary = json.loads(archive.read(member))
+                        self.assertEqual(summary["release_tag"], TAG)
+                        if (ROOT / ".git").exists():
+                            self.assertEqual(summary["source_sha"], gba_release.git(ROOT, "rev-parse", "HEAD"))
+                        self.assertIsNone(summary["public_tests"])
+                        manifest = json.loads((ROOT / release_ci.RELEASE_MANIFEST).read_bytes())
+                        self.assertEqual(summary["compiler"], manifest["compiler"])
+                        for key in ("rom", "elf", "patch"):
+                            self.assertEqual(summary["outputs"][key + "_sha256"], manifest[key]["sha256"])
+                        for field in ("rom", "iwram", "ewram", "save_block1", "save_block2", "save_block3",
+                                      "pokemon_storage"):
+                            self.assertLess(summary["static_used_bytes"][field], summary["static_limits_bytes"][field])
+                        inputs = json.loads((ROOT / release_ci.INPUT_MANIFEST).read_bytes())
+                        for pin in inputs["sources"]:
+                            self.assertEqual(summary["cartridge_sha1"][pin["id"]],
+                                             [pin["sha1"], *pin.get("alt_sha1s", [])])
+                        bundle = hzmp.read_hzmp_manifest(archive.read(HOSTED_PATCH))
+                        self.assertEqual(summary["normalized_cartridge_sha256"],
+                                         {pin["id"]: pin["sha256"] for pin in bundle["sources"]})
+                        self.assertNotRegex(archive.read(member), rb"[/\\]|\.gba|\.elf|\.sav|\.srm|\.nds")
+                    else:
+                        self.assertEqual(archive.read(member), (ROOT / member.filename).read_bytes())
                 archive.extractall(extracted)
 
             with tarfile.open(first / f"{ARCHIVE_STEM}.tar.gz", "r:gz") as archive:
@@ -1240,7 +1444,7 @@ class ReleaseKitTests(unittest.TestCase):
                     self.assertTrue(member.isfile())
                     self.assertEqual((member.uid, member.gid, member.mtime, member.mode), (0, 0, 0, 0o644))
                     with archive.extractfile(member) as content:
-                        self.assertEqual(content.read(), (ROOT / member.name).read_bytes())
+                        self.assertEqual(content.read(), (extracted / member.name).read_bytes())
 
             subprocess.run(
                 [sys.executable, "-B", "-S", "tools/gba_release.py", "verify-manifest"],
@@ -1260,8 +1464,9 @@ class ReleaseKitTests(unittest.TestCase):
             self.assertIn(metadata["elf_sha256"], notes)
             self.assertIn(metadata["patch_sha256"], notes)
             self.assertIn("Public Beta", notes)
-            for term in ("New Game", "Continue", "M18.1", "M18.2", "M18.3", "M18.4", "M18.5", "M18.6",
-                         "M17.4", "SourceCopy", "493/493", "211/211", "Career Options", "Expert", "nine Mythicals",
+            self.assertNotRegex(notes, INTERNAL_TERMS)
+            for term in ("New Game", "Continue", "36 adjusted prices (45 audited total)", "Aerodactyl",
+                         "verification-summary.json", "late-game spoilers", "SourceCopy", "493/493", "211/211", "Career Options", "Expert", "nine Mythicals",
                          "27 families", f"**{BUILD_LABELS[0]}**", "Play in your emulator", "guide.html#mythicals"):
                 self.assertIn(term, notes)
             self.assertNotRegex(notes, SPOILER_TERMS)
@@ -1269,7 +1474,7 @@ class ReleaseKitTests(unittest.TestCase):
             self.assertIn(OFFLINE_PATCHER_URL, notes)
             self.assertIn(SITE + "patcher.html", notes)
             self.assertNotRegex(notes, r"Assemble ROM|diagnostics only|development branch")
-            for term in (f"**{DOWNLOAD_LABELS[0]}**", "20–24 badges", "634 regional maps", SITE + "patcher.html#saves"):
+            for term in (f"**{DOWNLOAD_LABELS[0]}**", "20–24 badges", "all 634 maps in Johto and Sinnoh", SITE + "patcher.html#saves"):
                 self.assertIn(term, notes)
             for path in ("docs/multirom-patcher.md", "docs/build-and-release.md",
                          "docs/player-guide.md", "docs/save-compatibility.md", "CREDITS.md"):
@@ -1299,12 +1504,27 @@ class ReleaseKitTests(unittest.TestCase):
         text = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         self.assertRegex(text, r"(?m)^on:\n  push:\n    tags: \['v\[0-9\]\*'\]\n  workflow_dispatch:")
         self.assertRegex(text, r"(?m)^      publish:\n[^\n]*\n        default: false\n        type: boolean$")
-        package, publish = text.split("\n  publish:\n", 1)
+        preflight, publish = text.split("\n  publish:\n", 1)
+        package, gate = preflight.split("\n  verify-source:\n", 1)
+        self.assertIn("needs: package", gate)
+        self.assertIn("actions: read", gate)
+        self.assertNotIn("contents: write", gate)
+        self.assertIn('git merge-base --is-ancestor "$TAG_COMMIT" origin/main', gate)
+        self.assertIn('actions/workflows/check.yml/runs', gate)
+        self.assertIn('head_sha="$TAG_COMMIT"', gate)
+        self.assertIn('TAG_COMMIT: ${{ needs.package.outputs.commit }}', gate)
+        self.assertIn('environment: release', publish)
+        self.assertIn('repos/$GH_REPO/environments/release', gate)
+        self.assertIn('.protection_rules', gate)
+        self.assertIn('--test-log "$RUNNER_TEMP/public-tests.log"', package)
+        self.assertIn('tee "$RUNNER_TEMP/public-tests.log"', package)
+        self.assertIn('PYTHONUNBUFFERED=1 python3 -B -m unittest', package)
+        self.assertIn("set -euo pipefail", package)
         check = (ROOT / ".github/workflows/check.yml").read_text(encoding="utf-8")
         for workflow in (check, package):
             self.assertIn("persist-credentials: false", workflow)
             self.assertIn("node-version: '22'", workflow)
-            self.assertIn("Pillow==11.1.0", workflow)
+            self.assertIn("--only-binary=:all: --require-hashes -r config/ci-requirements.txt", workflow)
         for command in ("python-version: '3.12'", "python3 tools/gba_check.py",
                         "python3 -B -m unittest discover -s tests -v", "make patcher-check",
                         "python3 tools/gba_release.py verify-manifest", "tools/release_ci.py package",
@@ -1320,7 +1540,7 @@ class ReleaseKitTests(unittest.TestCase):
         self.assertIn('"$ref^{}"', publish)
         self.assertNotIn("--clobber", publish)
         self.assertNotIn("./*", publish)
-        self.assertIn("needs: package", publish)
+        self.assertIn("needs: [package, verify-source]", publish)
         self.assertIn("if: github.event_name == 'push' || inputs.publish == true", publish)
         self.assertNotIn("contents: write", package)
         self.assertIn("contents: write", publish)

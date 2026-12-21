@@ -1,6 +1,6 @@
 # Build and release beta-3.1.0
 
-The **beta-3.1.0 Public Beta** includes [168 regional tracks](player-guide.md#regional-music) and stricter Continue checks. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Compare your results with the [candidate verification](gba-beta-3-1-0-release-evidence.md).
+The **beta-3.1.0 Public Beta** includes [168 regional tracks](player-guide.md#regional-music) and stricter Continue checks. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Compare your results with the [technical verification (late-game spoilers)](gba-beta-3-1-0-release-evidence.md).
 
 Only pushes of `v[0-9]*` tags trigger automatic release runs. The manual
 workflow for alpha and beta releases defaults to a dry run.
@@ -111,6 +111,10 @@ Supply your US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
 Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. The [patcher guide](multirom-patcher.md) lists the cartridge pins, patch size and checksum.
 
+## Archived verification paths
+
+In earlier test reports, `$EVIDENCE_DIR` stands for the private directory that held captures, logs and build receipts. `$RAM_WORK_DIR` stands for a temporary RAM-backed workspace. These are local placeholders. Set them to your own scratch directories when following an archived command. Those files are excluded from release downloads.
+
 ## Verify the playtest kit
 
 Run the same packaging commands used by release CI. These commands create local
@@ -130,7 +134,16 @@ patcher are also available as separate files in the kit. The other four assets
 are `multirom-inputs.json`, `release-beta-3.1.0.json`, `RELEASE_NOTES.md` and
 `SHA256SUMS.txt`. Verify all seven listed hashes before distribution.
 
-The pinned GitHub Actions use Node 24. Project tests run on Node 22.
+Both archives include the same `verification-summary.json`. Its `source_sha` identifies the package checkout and is null outside Git. The `native_checks` section names the game source revision used for the private measurements. Before packaging a release, update the [recorded native checks (spoilers)](gba-beta-3-1-0-release-evidence.md#recorded-native-checks) from the verified ROM, ELF and patch. The packager checks those hashes against the manifest and verifies that static IWRAM, maximum sampled stack depth and minimum untouched margin fit below the initial stack pointer. A margin below the recorded guard fails packaging. The public job cannot repeat a private cartridge test.
+
+CI passes `--test-log` with the successful unittest log. Only the total, passed and skipped counts go into `public_tests`. A local package without a log records null. No test names, logs or private build paths are included in the summary.
+
+The pinned GitHub Actions use Node 24. Project tests run on Node 22. Both workflows install the approved Python 3.12 Linux wheels with `python3 -m pip install --only-binary=:all: --require-hashes -r config/ci-requirements.txt`.
+
+Before creating a draft, a read-only job verifies that the remote tag still points to the packaged commit, that the commit is an ancestor of `main` and that [check.yml](../.github/workflows/check.yml) succeeded on a push of that exact commit to `main`. Wait for that check to finish before publishing. Dry runs skip publication.
+
+Before the first publication, create the `release` environment in GitHub and [configure deployment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments). The read-only job checks for at least one protection rule before the write job requests that environment. A missing or unprotected environment stops publication. Configure the appropriate reviewers, and restrict who can create release tags in repository settings.
+
 The publish job keeps the ID returned when it creates the draft and attaches
 all eight assets to that draft. It compares
 GitHub's asset names, upload states and SHA-256 digests with the package, then
@@ -150,7 +163,7 @@ checksummed battery fixtures. If map geometry, warp events or scripted layouts c
 review the output of `--write-tables` and rerun without that flag.
 
 Each measured path must leave at least 1,024 bytes between static IWRAM and
-the system stack. The candidate left at least 1,440 bytes across 23 probes. The verifier samples the stack pointer after each instruction
+the system stack. The published build left at least 1,440 bytes across 23 probes. The verifier samples the stack pointer after each instruction
 and checks a byte pattern installed at boot. It measures selected controller
 sequences, including staged late-game battles and saves. Each phase also
 checks the lowest observed IRQ and supervisor stack pointers against their
@@ -188,4 +201,4 @@ make check
 make release-check
 ```
 
-[Credits](../CREDITS.md) · [Changelog](../CHANGELOG.md) · [beta-3.1.0 release verification](gba-beta-3-1-0-release-evidence.md)
+[Credits](../CREDITS.md) · [Changelog](../CHANGELOG.md) · [beta-3.1.0 release verification (late-game spoilers)](gba-beta-3-1-0-release-evidence.md)

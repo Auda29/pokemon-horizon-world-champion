@@ -189,7 +189,7 @@ The ordinary flag-pointer API cannot expose these bytes.
 ### Clean builds
 
 Two sequential runs of `python3 tools/gba_build.py build --profile m5 --reuse`
-used separate empty caches under `/tmp/hz153a` and `/tmp/hz153b`. Both
+used separate empty caches under `$EVIDENCE_DIR/hz153a` and `$EVIDENCE_DIR/hz153b`. Both
 direct `cmp` comparisons passed. The diagnostic linker maps match after
 normalizing GCC's temporary LTO filenames.
 

@@ -22,7 +22,10 @@
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; overflow-wrap: anywhere; color: var(--text); background: var(--ground); }
-    main { width: min(100% - 48px, 1000px); margin: 0 auto; padding: 48px 0; }
+    .page { width: min(100% - 48px, 1000px); margin: 0 auto; padding: 48px 0; }
+    .skip { position: absolute; top: .5rem; left: 1rem; padding: .5rem; background: var(--ground); }
+    .skip:not(:focus) { clip-path: inset(50%); }
+    main:focus { outline: none; }
     h1, h2, h3, p { margin: 0; }
     a { color: var(--accent); text-underline-offset: .22em; }
     header a { display: inline-block; padding-block: .6rem; }
@@ -89,6 +92,9 @@
     .patch-controls { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
     .output { padding-top: 16px; }
     .output p { margin: 6px 0 12px; }
+    progress { display: block; width: 100%; margin-bottom: .85rem; accent-color: var(--accent); }
+    #patcher-unsupported { margin-block: 1rem; color: var(--error); }
+    #use-included { margin-top: .75rem; }
     .primary { background: var(--accent); border-color: var(--accent); color: var(--ground); }
     .primary:hover:not(:disabled) { background: #ffe2a6; }
     .next-step { margin-top: 1.3rem; padding: 1rem; background: var(--raised); border-inline-start: .2rem solid var(--accent); }
@@ -103,9 +109,13 @@
     #saves { margin-top: 2rem; border-top: 1px solid var(--control); padding-top: 1rem; }
     #saves p, #saves input { margin-block: .8rem; max-width: 100%; }
     #save-report { font-variant-numeric: tabular-nums; }
+    #save-report[data-state="warning"] strong {
+      display: block; padding: .8rem 1rem; color: #4a2a03;
+      background: #ffe0a0; border-inline-start: .25rem solid #a45b00;
+    }
     noscript p { margin: 20px 0; color: var(--error); }
     @media (max-width: 680px) {
-      main { width: calc(100% - 32px); padding: 26px 0; }
+      .page { width: calc(100% - 32px); padding: 26px 0; }
       header { grid-template-columns: 1fr; }
       .release { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-top: 0; }
       .workspace { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 16px; }
@@ -119,7 +129,8 @@
   </style>
 </head>
 <body>
-  <main>
+  <a class="skip" href="#main" data-de="Zum Inhalt springen">Skip to content</a>
+  <div class="page">
     <header>
       <div>
         <h1 data-de="Horizon Offline-Patcher">Horizon Offline Patcher</h1>
@@ -127,66 +138,80 @@
         <a href="#saves" data-de="Spielstand prüfen und übernehmen">Inspect and copy a save</a>
       </div>
       <div class="release">
-        <strong>Public Beta · beta-3.1.0</strong>
+        <strong data-de="Öffentliche Beta · beta-3.1.0">Public Beta · beta-3.1.0</strong>
         <label><span data-de="Sprache">Language</span>
           <select id="diagnostic-language"><option lang="en" value="en">English</option><option lang="de" value="de">Deutsch</option></select>
         </label>
       </div>
     </header>
-    <noscript><p>Enable JavaScript to check and patch files offline. <span lang="de">Aktiviere JavaScript für den Offline-Patcher.</span></p></noscript>
-    <fieldset class="modes">
-      <legend class="visually-hidden" data-de="Patchformat">Patch format</legend>
-      <label><input class="visually-hidden" type="radio" name="mode" value="hzmp" checked>Multi-ROM (.hzmp)</label>
-      <label><input class="visually-hidden" type="radio" name="mode" value="bps">Single-ROM (.bps)</label>
-    </fieldset>
-    <div class="workspace">
-      <section aria-labelledby="rom-title">
-        <div class="panel-title"><h2 id="rom-title" data-de="Modulabbilder">Cartridge dumps</h2><span id="rom-count" aria-live="polite"></span></div>
-        <p class="drop-hint" id="multi-hint" data-de="Entpacke Emerald und FireRed (.gba) sowie die ungekürzten Abbilder von HeartGold und Platinum (.nds). Deutsche Module funktionieren nicht.">Unzip Emerald and FireRed (.gba) plus full, untrimmed HeartGold and Platinum (.nds). Choose or drop one file per slot.</p>
-        <p class="drop-hint" id="bps-hint" hidden data-de="Für einen eigenen BPS-Patch brauchst du nur Emerald. Der mitgelieferte Multi-ROM-Patch benötigt alle vier Spiele.">Use Emerald alone for a locally generated BPS patch. The release’s Multi-ROM patch needs all four games.</p>
-        <div id="rom-slots"></div>
-      </section>
-      <div class="patch-controls">
-        <section aria-labelledby="patch-title">
-          <h2 id="patch-title" data-de="Patchdatei">Patch file</h2>
-          <p class="verification" id="patch-status" role="status">Drop a patch here or choose a file.</p>
-          <details id="patch-options" open>
-            <summary data-de="Separate Patchdatei verwenden">Use a separate patch</summary>
-            <div class="drop-zone" id="patch-slot">
-              <div><strong id="patch-label">HZMP1</strong><span id="patch-hint" class="device">.hzmp</span></div>
-              <label class="picker"><span data-de="Patch wählen">Choose patch</span><input class="visually-hidden" id="patch-file" type="file" aria-describedby="patch-status"></label>
+    <main id="main" tabindex="-1">
+      <noscript><p>Enable JavaScript to check and patch files offline. <span lang="de">Aktiviere JavaScript für den Offline-Patcher.</span></p></noscript>
+      <p id="patcher-unsupported" role="alert" hidden data-de="Zum Prüfen der ROMs brauchst du einen Browser mit Web Crypto. Die Spielstandprüfung funktioniert auch ohne Web Crypto.">Use a browser with Web Crypto to verify ROMs. You can still inspect a save below.</p>
+      <fieldset class="modes" id="patch-modes" hidden>
+        <legend class="visually-hidden" data-de="Patchformat">Patch format</legend>
+        <label><input class="visually-hidden" type="radio" name="mode" value="hzmp" checked><span data-de="Vier ROMs (.hzmp)">Multi-ROM (.hzmp)</span></label>
+        <label><input class="visually-hidden" type="radio" name="mode" value="bps"><span data-de="Eine ROM (.bps)">Single-ROM (.bps)</span></label>
+      </fieldset>
+      <div class="workspace" id="patcher" hidden>
+        <section aria-labelledby="rom-title">
+          <div class="panel-title"><h2 id="rom-title" data-de="Modulabbilder">Cartridge dumps</h2><span id="rom-count" aria-live="polite"></span></div>
+          <p class="drop-hint" id="multi-hint" data-de="Entpacke Emerald und FireRed (.gba) sowie die ungekürzten Abbilder von HeartGold und Platinum (.nds). Deutsche Module funktionieren nicht.">Unzip Emerald and FireRed (.gba) plus full, untrimmed HeartGold and Platinum (.nds). Choose or drop one file per slot.</p>
+          <p class="drop-hint" id="bps-hint" hidden data-de="Für einen eigenen BPS-Patch brauchst du nur Emerald. Der mitgelieferte Multi-ROM-Patch benötigt alle vier Spiele.">Use Emerald alone for a locally generated BPS patch. The release’s Multi-ROM patch needs all four games.</p>
+          <div id="rom-slots"></div>
+        </section>
+        <div class="patch-controls">
+          <section aria-labelledby="patch-title">
+            <h2 id="patch-title" data-de="Patchdatei">Patch file</h2>
+            <p class="verification" id="patch-status" role="status">Drop a patch here or choose a file.</p>
+            <details id="patch-options" open>
+              <summary data-de="Separate Patchdatei verwenden">Use a separate patch</summary>
+              <div class="drop-zone" id="patch-slot">
+                <div><strong id="patch-label">HZMP1</strong><span id="patch-hint" class="device">.hzmp</span></div>
+                <label class="picker"><span data-de="Patch wählen">Choose patch</span><input class="visually-hidden" id="patch-file" type="file" aria-describedby="patch-status"></label>
+              </div>
+              <label id="custom-option"><input id="custom-patch" type="checkbox"> <span data-de="Eigener HZMP-Patch (offizielle Patch-Prüfsumme überspringen, ROM prüfen)">Custom HZMP (skip official bundle hash, verify ROM)</span></label>
+            </details>
+            <button type="button" id="use-included" hidden data-de="Mitgelieferten Patch verwenden">Use included patch</button>
+            <details class="device" id="patch-details">
+              <summary data-de="Offizieller Multi-ROM-Patch für beta-3.1.0">Official beta-3.1.0 Multi-ROM bundle details</summary>
+              <p><code>pokemon-horizon-world-champion-beta-3.1.0.hzmp</code> · <span data-de="9.775.330 Byte">9,775,330 bytes</span></p>
+              <p>SHA-256 <code>13b51f94538730ff37327e6e66db32804b22cee2773fa357c03e7a91598cf171</code></p>
+            </details>
+          </section>
+          <section class="output" aria-labelledby="output-title">
+            <h2 id="output-title" data-de="Spielbare ROM">Playable ROM</h2>
+            <p id="result" role="status" tabindex="-1">Choose the patch and verify the required ROMs to continue.</p>
+            <progress id="patch-progress" aria-labelledby="result" hidden></progress>
+            <button type="button" class="primary" id="assemble" aria-describedby="result" data-de="GBA-Spiel erstellen" disabled>Build my GBA game</button>
+            <a class="download" id="download" data-de="Geprüfte .gba herunterladen" hidden>Download verified .gba</a>
+            <div class="next-step">
+              <h3 data-de="Nächster Schritt: Im Emulator spielen">Next Step: Play in Your Emulator</h3>
+              <p data-de="Öffne die heruntergeladene .gba-Datei (32 MiB) in mGBA (getestet), Delta auf iOS oder RetroArch mit dem mGBA-Kern.">Open the downloaded 32 MiB .gba in standalone mGBA (tested), Delta on iOS or RetroArch with the mGBA core.</p>
+              <p data-de="Wähle für eine neue Reise New Game. Du spielst schon Horizon? Speichere im Spiel, schließe den Emulator und sichere deine .sav oder .srm.">Choose New Game for a fresh start. Already playing? Save in-game, close your emulator and back up your .sav or .srm.</p>
+              <a href="#saves" data-de="Vor Continue den Spielstand kopieren">Copy your save before choosing Continue</a>
             </div>
-            <label id="custom-option"><input id="custom-patch" type="checkbox"> <span data-de="Eigener HZMP-Patch (offizielle Patch-Prüfsumme überspringen, ROM prüfen)">Custom HZMP (skip official bundle hash, verify ROM)</span></label>
-          </details>
-          <details class="device" id="patch-details">
-            <summary data-de="Offizieller Multi-ROM-Patch für beta-3.1.0">Official beta-3.1.0 Multi-ROM bundle details</summary>
-            <p><code>pokemon-horizon-world-champion-beta-3.1.0.hzmp</code> · <span data-de="9.775.330 Byte">9,775,330 bytes</span></p>
-            <p>SHA-256 <code>13b51f94538730ff37327e6e66db32804b22cee2773fa357c03e7a91598cf171</code></p>
-          </details>
-        </section>
-        <section class="output" aria-labelledby="output-title">
-          <h2 id="output-title" data-de="Spielbare ROM">Playable ROM</h2>
-          <p id="result" role="status" tabindex="-1">Choose the patch and verify the required ROMs to continue.</p>
-          <button type="button" class="primary" id="assemble" aria-describedby="result" data-de="GBA-Spiel erstellen" disabled>Build my GBA game</button>
-          <a class="download" id="download" data-de="Geprüfte .gba herunterladen" hidden>Download verified .gba</a>
-          <div class="next-step">
-            <h3 data-de="Nächster Schritt: Im Emulator spielen">Next Step: Play in Your Emulator</h3>
-            <p data-de="Öffne die heruntergeladene .gba-Datei (32 MiB) in mGBA (getestet), Delta auf iOS oder RetroArch mit dem mGBA-Kern.">Open the downloaded 32 MiB .gba in standalone mGBA (tested), Delta on iOS or RetroArch with the mGBA core.</p>
-            <p data-de="Wähle für eine neue Reise New Game. Du spielst schon Horizon? Speichere im Spiel, schließe den Emulator und sichere deine .sav oder .srm.">Choose New Game for a fresh start. Already playing? Save in-game, close your emulator and back up your .sav or .srm.</p>
-            <a href="#saves" data-de="Vor Continue den Spielstand kopieren">Copy your save before choosing Continue</a>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
-    </div>
-    <section id="saves" aria-labelledby="inspector-title">
-      <h2 id="inspector-title" data-de="Spielstand prüfen">Save inspector</h2>
-      <p data-de="Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 oder beta-3.0.0. Für die Prüfung brauchst du keine ROM.">Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 or beta-3.0.0 in-game save. You can check a save without selecting a ROM.</p>
-      <label>FLASH1M · .sav/.srm · 128 KiB (+ 16 B RTC) <input type="file" id="save-file" accept=".sav,.srm" aria-describedby="save-report"></label>
-      <p id="save-report" role="status"></p>
-      <a class="download" id="save-download" data-de="Umbenannte .sav herunterladen" hidden>Download renamed .sav</a>
-      <p data-de="Die Kopie behält alle Bytes. Importiere sie oder lege sie neben die gleichnamige ROM. Wähle Continue und prüfe vor dem Speichern dein Team und deine Orden.">The copy preserves every byte. Import it or place it beside the matching ROM. Choose Continue and check your party and badges before saving again.</p>
-    </section>
-  </main>
+      <section id="saves" aria-labelledby="inspector-title">
+        <h2 id="inspector-title" data-de="Spielstand prüfen">Save inspector</h2>
+        <p data-de="Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 oder beta-3.0.0. Für die Prüfung brauchst du keine ROM.">Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 or beta-3.0.0 in-game save. You can check a save without selecting a ROM.</p>
+        <label><span data-de="FLASH1M · .sav/.srm · 128 KiB (+ 16 Byte RTC-Daten)">FLASH1M · .sav/.srm · 128 KiB (+ 16 B RTC)</span> <input type="file" id="save-file" accept=".sav,.srm" aria-describedby="save-report"></label>
+        <p id="save-report" role="status"></p>
+        <a class="download" id="save-download" data-de="Umbenannte .sav herunterladen" hidden>Download renamed .sav</a>
+        <p data-de="Die Kopie behält beide Speicherplätze. Wähle nach dem Import Continue. Stimmen Team oder Orden nicht, beende das Spiel ohne zu speichern und nutze deine Sicherung.">The copy preserves both slots. After importing, choose Continue. If your party or badges look wrong, quit without saving and use your backup.</p>
+        <details>
+          <summary data-de="So importierst du eine .sav oder .srm">How to import a .sav or .srm</summary>
+          <p data-de="Sichere zuerst das Original. Schließe das Spiel vor dem Import. Bei unklarem Dateinamen oder Speicherort speichere im Spiel mit einer anders benannten ROM, beende den Emulator und orientiere dich an der erzeugten Datei.">Back up the original first. Close the game before importing. If you are unsure of the name or folder, make an in-game save with a separately named ROM, quit the emulator and match the file it created.</p>
+          <ul class="import-steps">
+            <li><a href="https://mgba.io/" target="_blank" rel="noopener noreferrer">mGBA</a> · <span data-de="Öffne die .gba über File → Load ROM. Für Horizon.gba legst du die Kopie als Horizon.sav in den eingestellten Speicherordner, meist neben die ROM.">Open the .gba with File → Load ROM. For Horizon.gba, put the copy named Horizon.sav in the configured save folder, usually beside the ROM.</span></li>
+            <li><a href="https://faq.deltaemulator.com/" target="_blank" rel="noopener noreferrer">Delta</a> · <span data-de="Importiere die .gba unter iOS mit +. Halte das Spiel in der Bibliothek gedrückt. Wähle Manage Save File → Import Save File und dann die .sav-Kopie.">On iOS, import the .gba with +. Press and hold the game in your library, then choose Manage Save File → Import Save File and select the .sav copy.</span></li>
+            <li><a href="https://www.retroarch.com/" target="_blank" rel="noopener noreferrer">RetroArch</a> · <span data-de="Nutze den mGBA-Kern. Den Speicherordner findest du unter Settings → Directory → Save Files. Wenn Horizon.gba dort Horizon.srm anlegt, benenne nur die .sav-Kopie in Horizon.srm um und lege sie dort ab.">Use the mGBA core. Check Settings → Directory → Save Files for the save folder. If Horizon.gba creates Horizon.srm, rename only the .sav copy to Horizon.srm and put it there.</span></li>
+          </ul>
+        </details>
+      </section>
+    </main>
+  </div>
 
   <script id="horizon-bundle" type="application/octet-stream"></script>
   <script id="horizon-pins" type="application/json">
@@ -687,6 +712,35 @@ const HorizonCodecs = (() => {
     }
   }
 
+  // Only read the fixed HZMP header or the first three BPS integers here.
+  // Full integrity and target checks still run at assembly.
+  async function checkPatchFile(file, mode) {
+    checkPatchSize(file.size);
+    if (mode === "hzmp") {
+      require(file.size >= 53, "Truncated HZMP1 container", "invalidHzmp");
+      const header = await fileBytes(file, 12);
+      require(header.length === 12 && hasMagic(header, "HZMP1\0") && header[6] === 1 && header[7] <= 1,
+        "Invalid HZMP1 header", "invalidHzmp");
+      const size = view(header).getUint32(8, true);
+      require(size > 0 && size <= 2 ** 20 && size + 52 <= file.size, "Invalid HZMP1 manifest length", "invalidHzmp");
+    } else {
+      require(mode === "bps" && file.size >= 19, "Truncated BPS1 patch", "invalidBps");
+      const header = await fileBytes(file, Math.min(34, file.size - 12));
+      require(hasMagic(header, "BPS1"), "Invalid BPS1 header", "invalidBps");
+      const cursor = {position: 4};
+      try {
+        bpsInteger(header, cursor, header.length);
+        const target = bpsInteger(header, cursor, header.length);
+        const metadata = bpsInteger(header, cursor, header.length);
+        require(target <= BigInt(maxTarget) && metadata <= BigInt(file.size - 12 - cursor.position),
+          "Invalid BPS1 header");
+      } catch (error) {
+        error.code = "invalidBps";
+        throw error;
+      }
+    }
+  }
+
   async function verifyOfficialPatch(patch, spec = HOSTED_HZMP_PATCH) {
     checkPatchSize(patch.length);
     require(patch.length === spec.size_bytes && hasMagic(patch, "HZMP1\0") &&
@@ -937,7 +991,7 @@ const HorizonCodecs = (() => {
       const id = data.getUint16(4084, true);
       const generation = data.getUint32(4092, true);
       if (data.getUint32(4088, true) !== 0x08012025 || id > 13 || chunks[id] ||
-          (counter !== undefined && generation !== counter) || generation % 2 !== slot) return null;
+          (counter !== undefined && generation !== counter) || generation % 2 !== slot) return damagedSlot(flash, slot);
       counter = generation;
       const block = id === 0 ? 0 : id < 5 ? 1 : 2;
       const index = id - [0, 1, 5][block];
@@ -947,12 +1001,28 @@ const HorizonCodecs = (() => {
         for (let pos = 0; pos < size; pos += 4) sum = (sum + data.getUint32(pos, true)) >>> 0;
         return ((sum + (sum >>> 16)) & 65535) === data.getUint16(4086, true);
       });
-      if (!candidates.length) return null;
+      if (!candidates.length) return damagedSlot(flash, slot);
       chunks[id] = sector.subarray(0, chunkSize);
     }
     const block = new Uint8Array(4 * chunkSize);
     for (let id = 1; id <= 4; id++) block.set(chunks[id], (id - 1) * chunkSize);
     return {counter, block, candidates};
+  }
+
+  // Damaged sectors are never eligible for Continue. Use their signed footers
+  // only for a warning, and claim an order only for a consistent generation.
+  function damagedSlot(flash, slot) {
+    const data = view(flash);
+    const counters = new Set();
+    for (let i = 0; i < 14; i++) {
+      const footer = (14 * slot + i) * 4096 + 4084;
+      if (data.getUint32(footer + 4, true) === 0x08012025 && data.getUint16(footer, true) < 14) {
+        counters.add(data.getUint32(footer + 8, true));
+      }
+    }
+    if (!counters.size) return null; // Empty or erased slot.
+    const [counter] = counters;
+    return {status: "invalid", counter: counters.size === 1 && counter % 2 === slot ? counter : undefined};
   }
 
   // Generated by gba_m182_verify.py --write-tables. Index by group and map number.
@@ -1144,18 +1214,20 @@ const HorizonCodecs = (() => {
     const newest = predicate => slots.filter(predicate).reduce((a, b) => !a || newer(b, a) ? b : a, null);
     const eligible = save => save.status === "horizon" || save.status === "unsupported";
     const selected = newest(eligible);
-    const warning = newest(save => save.nativeInvalid);
-    if (!selected) return newest(save => save.status === "emerald") ?? warning ?? {status: "invalid"};
+    if (!selected) return newest(save => save.status === "emerald") ??
+      newest(save => save.nativeInvalid) ?? {status: "invalid"};
     if (selected.status !== "horizon") return selected;
     const result = {...selected};
-    if (warning && newer(warning, selected)) result.recovered = warning;
+    const damaged = slots.find(save => save.status === "invalid");
+    if (damaged && (damaged.counter === undefined || newer(damaged, selected))) result.recovered = damaged;
     const music = selected.savedMusic;
     if (!validSavedMusic(music)) result.musicRepair = music;
     return result;
   }
 
   function inspectSlot({counter, block, candidates}) {
-    const invalid = {status: "invalid"};
+    const invalid = {status: "invalid", counter};
+    if (!block) return invalid;
     const record = block.subarray(0x3340, 0x3340 + 1024);
     if (!hasMagic(record, "HZSV")) return candidates.includes("emerald") ? {status: "emerald", counter} : invalid;
     const data = view(record);
@@ -1198,15 +1270,30 @@ const HorizonCodecs = (() => {
       badges, total, qualifications: record[13], champion: Boolean(record[flags + 25] & 1), titles: record[flags + 26]};
   }
 
+  function saveWarning({recovered, counter}, de) {
+    if (!recovered) return "";
+    const discarded = recovered.counter;
+    const reason = discarded === undefined ?
+      (de ? `Der andere Speicherplatz ist beschädigt. Die Reihenfolge ist unklar. Gewählt wurde Speicherzähler ${counter}.` :
+        `The other slot is damaged. Its age is unknown. Selected save counter ${counter}.`) :
+      (de ? `Der neuere Spielstand (Speicherzähler ${discarded}) ist beschädigt und wurde verworfen. Gewählt wurde der ältere Spielstand (Speicherzähler ${counter}).` :
+        `Discarded the damaged newer save (counter ${discarded}). Selected the older save (counter ${counter}).`);
+    return de ? `Warnung: ${reason} Vergleiche den Fortschritt mit deiner Sicherung, bevor du im Spiel speicherst.` :
+      `Warning: ${reason} Compare your progress with your backup before saving in-game.`;
+  }
+
   function saveReport(save, de = false) {
+    return [saveWarning(save, de), saveDetails(save, de)].filter(Boolean).join("\n");
+  }
+
+  function saveDetails(save, de) {
     if (save.size !== undefined) {
       const size = save.size.toLocaleString(de ? "de-DE" : "en-US");
       return de ? `${size} Byte. Erwartet werden 131.072 oder 131.088 Byte. Exportiere den im Spiel gespeicherten Spielstand (.sav/.srm) aus mGBA, Delta oder RetroArch. Emulator-Savestates sind ungeeignet.` :
         `${size} bytes. Expected 131,072 or 131,088 bytes. Export a raw battery save (.sav/.srm) from mGBA, Delta or RetroArch. Emulator save states are unsupported.`;
     }
-    if (save.recovered) {
-      const prefix = de ? "Älterer gültiger Speicherstand" : "Older valid save";
-      return saveReport(save.recovered, de) + "\n" + prefix + "\n" + saveReport({...save, recovered: null}, de);
+    if (save.recovered?.nativeInvalid) {
+      return saveDetails(save.recovered, de) + "\n" + saveDetails({...save, recovered: null}, de);
     }
     if (save.nativeInvalid) {
       const details = (de ? "Speicherzähler " : "Save counter ") +
@@ -1247,13 +1334,22 @@ const HorizonCodecs = (() => {
     const report = root.querySelector("#save-report");
     const link = root.querySelector("#save-download");
     let selection = 0;
-    let lastSave, errorCode;
+    let lastSave, errorCode, source;
 
     function render() {
+      if (!lastSave && !errorCode) return;
       const de = isGerman();
-      if (lastSave) report.textContent = saveReport(lastSave, de);
-      else if (errorCode) report.textContent = patchDiagnostic({code: errorCode}, de) ??
+      const size = source.size.toLocaleString(de ? "de-DE" : "en-US") + (de ? " Byte" : " bytes");
+      const label = source.name + " · " + (lastSave?.size === undefined ? size + "\n" : "");
+      const message = lastSave ? saveDetails(lastSave, de) : patchDiagnostic({code: errorCode}, de) ??
         patchDiagnostic({code: "readError"}, de);
+      if (lastSave?.recovered) {
+        const banner = report.ownerDocument.createElement("strong");
+        banner.textContent = saveWarning(lastSave, de);
+        report.replaceChildren(banner, "\n" + label + message);
+      } else {
+        report.textContent = label + message;
+      }
     }
 
     input.addEventListener("change", async () => {
@@ -1268,13 +1364,14 @@ const HorizonCodecs = (() => {
       delete report.dataset.state;
       report.textContent = "";
       if (!file) return;
+      source = {name: (file.name || "FLASH1M").split(/[\\/]/).pop(), size: file.size};
       try {
         const bytes = file.size === flashSize || file.size === flashSize + 16 ?
           await fileBytes(file) : null;
         if (index !== selection) return;
         const save = bytes ? inspectSave(bytes) : {status: "invalid", size: file.size};
         lastSave = save;
-        report.dataset.state = save.status === "horizon" ? "ok" : "error";
+        report.dataset.state = save.recovered ? "warning" : save.status === "horizon" ? "ok" : "error";
         if (save.status === "horizon") {
           link.href = URL.createObjectURL(new Blob([bytes], {type: "application/octet-stream"}));
           link.download = filename.replace(/\.gba$/, ".sav");
@@ -1292,7 +1389,7 @@ const HorizonCodecs = (() => {
     return render;
   }
 
-  return {validateSelection, validateRomFile, dumpSpec, diagnoseRom, diagnoseFile, renderDiagnosis, inspectSave, saveReport, bindInspector, applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, validateRetailRom};
+  return {validateSelection, validateRomFile, dumpSpec, diagnoseRom, diagnoseFile, renderDiagnosis, inspectSave, saveReport, bindInspector, applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, checkPatchFile, validateRetailRom};
 })();
   </script>
   <script>
@@ -1301,6 +1398,11 @@ const HorizonCodecs = (() => {
 const pins = JSON.parse(document.querySelector("#horizon-pins").textContent);
 const filename = OUTPUT_FILENAME;
 const language = document.querySelector("#diagnostic-language");
+language.value = /^de(?:-|$)/i.test(globalThis.navigator?.language) ? "de" : "en";
+const canBuild = typeof globalThis.crypto?.subtle?.digest === "function";
+document.querySelector("#patcher-unsupported").hidden = canBuild;
+document.querySelector("#patch-modes").hidden = !canBuild;
+document.querySelector("#patcher").hidden = !canBuild;
 const inspector = document.querySelector("#saves");
 const refreshInspector = HorizonCodecs.bindInspector(inspector, filename, () => language.value === "de");
 const translate = (en, de) => language.value === "de" ? de : en;
@@ -1322,11 +1424,14 @@ const slotList = document.querySelector("#rom-slots");
 const count = document.querySelector("#rom-count");
 const patchInput = document.querySelector("#patch-file");
 const patchStatus = document.querySelector("#patch-status");
+const useIncluded = document.querySelector("#use-included");
+const progress = document.querySelector("#patch-progress");
 const assemble = document.querySelector("#assemble");
 const result = document.querySelector("#result");
 const download = document.querySelector("#download");
 const patches = new Map();
 const patchErrors = new Map();
+const pendingPatches = new Map();
 function loadEmbeddedBundle(element) {
   const encoded = element.textContent;
   if (!encoded) return;
@@ -1344,18 +1449,18 @@ function loadEmbeddedBundle(element) {
   patches.set("hzmp", new File([bytes], HOSTED_HZMP_PATCH.filename));
 }
 const customPatch = document.querySelector("#custom-patch");
-customPatch.addEventListener("change", changed);
+customPatch.addEventListener("change", () => updateMode());
 function diagnostic(error) {
   return HorizonCodecs.patchDiagnostic(error, language.value === "de") ?? error.message;
 }
 
 let embeddedError;
 try {
-  loadEmbeddedBundle(document.querySelector("#horizon-bundle"));
+  if (canBuild) loadEmbeddedBundle(document.querySelector("#horizon-bundle"));
 } catch (error) {
   embeddedError = error;
 }
-let includedPatch = patches.get("hzmp");
+const includedPatch = patches.get("hzmp");
 const roms = new Map();
 let mode = "hzmp";
 let working = false;
@@ -1380,8 +1485,9 @@ function visiblePins() {
 
 function bindPicker(zone, input, select) {
   input.addEventListener("change", () => {
-    if (input.files.length === 1 && !working) select(input.files[0]);
+    const file = input.files[0];
     input.value = "";
+    if (file && !working) return select(file);
   });
   zone.addEventListener("dragover", event => {
     event.preventDefault();
@@ -1407,8 +1513,11 @@ function updateReady() {
   const required = visiblePins();
   const verified = required.filter(pin => roms.get(pin.id).verified).length;
   count.textContent = verified + translate(" of ", " von ") + required.length + translate(" verified", " geprüft");
-  const ready = verified === required.length && patches.has(mode);
+  const ready = canBuild && verified === required.length && patches.has(mode) &&
+    !pendingPatches.has(mode) && !patchErrors.has(mode);
   language.disabled = working;
+  progress.hidden = !working;
+  useIncluded.disabled = working;
   assemble.disabled = working || !ready;
   return ready;
 }
@@ -1417,6 +1526,8 @@ function changed() {
   buildError = undefined;
   clearDownload();
   status(result, updateReady() ? translate("Ready to build and verify your game.", "Dein Spiel kann jetzt erstellt und geprüft werden.") :
+    pendingPatches.has(mode) ? translate("Checking patch…", "Patch wird geprüft …") :
+    patchErrors.has(mode) ? translate("Check the patch selection.", "Prüfe die Patchauswahl.") :
     patches.has(mode) ? translate("Verify the required ROMs to continue.", "Wähle die benötigten ROMs zur Prüfung aus.") :
     translate("Choose the patch and verify the required ROMs to continue.", "Wähle den Patch und die benötigten ROMs aus."));
 }
@@ -1487,8 +1598,11 @@ function updateMode(keepDownload = false) {
   document.querySelector("#patch-hint").textContent = patchInput.accept;
   document.querySelector("#custom-option").hidden = mode !== "hzmp";
   const file = patches.get(mode);
-  document.querySelector("#patch-options").open = !file || file !== includedPatch || customPatch.checked;
-  if (patchErrors.has(mode)) status(patchStatus, diagnostic({code: patchErrors.get(mode)}), "error");
+  const choosing = !file || file !== includedPatch || customPatch.checked || patchErrors.has(mode) || pendingPatches.has(mode);
+  document.querySelector("#patch-options").open = choosing;
+  useIncluded.hidden = !includedPatch || !choosing;
+  if (pendingPatches.has(mode)) status(patchStatus, translate("Checking patch…", "Patch wird geprüft …"));
+  else if (patchErrors.has(mode)) status(patchStatus, diagnostic({code: patchErrors.get(mode)}), "error");
   else if (!file && mode === "hzmp" && embeddedError) status(patchStatus, diagnostic(embeddedError), "error");
   else if (file && file === includedPatch) status(patchStatus, translate("Included", "Enthalten"), "ok");
   else status(patchStatus, file ? file.name : translate("Drop a patch here or choose a file.", "Lege hier einen Patch ab oder wähle eine Datei."));
@@ -1503,21 +1617,38 @@ function updateMode(keepDownload = false) {
   }
 }
 
-bindPicker(document.querySelector("#patch-slot"), patchInput, file => {
-  if (mode === "hzmp") includedPatch = undefined;
-  patches.delete(mode);
+bindPicker(document.querySelector("#patch-slot"), patchInput, async file => {
+  const format = mode;
+  pendingPatches.delete(format);
   if (!file) {
-    patchErrors.set(mode, "patchCount");
+    patchErrors.set(format, "patchCount");
   } else {
+    pendingPatches.set(format, file);
+    updateMode();
     try {
-      HorizonCodecs.checkPatchSize(file.size);
-      patches.set(mode, file);
-      patchErrors.delete(mode);
+      await HorizonCodecs.checkPatchFile(file, format);
+      if (pendingPatches.get(format) !== file) return;
+      patches.set(format, file);
+      patchErrors.delete(format);
     } catch (error) {
-      patchErrors.set(mode, error.code);
+      if (pendingPatches.get(format) !== file) return;
+      patchErrors.set(format, error.code || "resource");
     }
+    pendingPatches.delete(format);
   }
+  if (mode === format) updateMode();
+});
+
+useIncluded.addEventListener("click", () => {
+  if (!includedPatch || working) return;
+  mode = "hzmp";
+  for (const radio of document.querySelectorAll('input[name="mode"]')) radio.checked = radio.value === mode;
+  pendingPatches.delete(mode);
+  patchErrors.delete(mode);
+  patches.set(mode, includedPatch);
+  customPatch.checked = false;
   updateMode();
+  document.querySelector("#patch-options summary").focus();
 });
 
 for (const radio of document.querySelectorAll('input[name="mode"]')) {
@@ -1540,7 +1671,8 @@ assemble.addEventListener("click", async () => {
     HorizonCodecs.checkPatchSize(file.size);
     const sources = visiblePins().map(pin => roms.get(pin.id).file);
     const patch = await HorizonCodecs.fileBytes(file);
-    const apply = mode === "hzmp" && customPatch.checked ? HorizonCodecs.applyCustom : HorizonCodecs.applyOfficial;
+    const custom = mode === "hzmp" && file !== includedPatch && customPatch.checked;
+    const apply = custom ? HorizonCodecs.applyCustom : HorizonCodecs.applyOfficial;
     const output = await apply(mode, sources, patch, pins, filename).catch(error => {
       // Only uncoded decoder failures need a format-specific recovery hint.
       if (error.pin || error.code === "romZip" || HorizonCodecs.patchDiagnostic(error, false)) throw error;

@@ -22,6 +22,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install Pillow for graphics tests
-        run: python3 -m pip install --no-cache-dir --only-binary=":all:" Pillow==11.1.0
+        run: |
+          python3 -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r config/ci-requirements.txt
       - name: Check documentation, world metadata, source pins, and build safeguards
         run: make check

@@ -35,9 +35,13 @@ INPUT_MANIFEST = multirom_patcher.MANIFEST_PATH.relative_to(ROOT).as_posix()
 WEB_PATCHER_APP = "docs/patcher-app.js"
 WEB_PATCHER_PAGES = ("docs/patcher.html", "docs/patcher-de.html")
 CHECK_WORKFLOW = ".github/workflows/check.yml"
+CI_REQUIREMENTS = "config/ci-requirements.txt"
+EVIDENCE = f"docs/gba-{RELEASE_NOTES_TAG.replace('.', '-')}-release-evidence.md"
+SUMMARY = "verification-summary.json"
 # Keep the guides and their local link targets together without including an entire checkout.
 ARCHIVE_FILES = (
     CHECK_WORKFLOW,
+    CI_REQUIREMENTS,
     "CHANGELOG.md",
     "CREDITS.md",
     "LICENSE",
@@ -103,7 +107,7 @@ ARCHIVE_FILES = (
     "docs/gba-alpha-2-1-0-release-evidence.md",
     "docs/gba-alpha-2-2-0-release-evidence.md",
     "docs/gba-beta-3-0-0-release-evidence.md",
-    "docs/gba-beta-3-1-0-release-evidence.md",
+    EVIDENCE,
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
     "docs/gba-m12-playtest-polish-evidence.md",
@@ -295,33 +299,33 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
    - In the [{tag} offline download]({OFFLINE_PATCHER_URL}), choose **Build my GBA game**, then **Download verified .gba**. The patch is included.
 3. **Play in your emulator.** Open `{metadata['rom_filename']}` in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
 
-**Already playing Horizon?** Save in-game, close the emulator and back up your `.sav` or `.srm`. Use the [Web Patcher’s save inspector]({WEB_PATCHER_URL}#saves) or the offline inspector. Import the unchanged copy, choose **Continue** and check your party and badges before saving again.
+**Already playing Horizon?** Save in-game, close the emulator and back up your `.sav` or `.srm`. Use the [Web Patcher’s save inspector]({WEB_PATCHER_URL}#saves) or the offline inspector. If a warning names an older save, compare its progress with your backup. Import the unchanged copy, choose **Continue** and check your party and badges before saving again.
 
 [Report a bug]({REPOSITORY}/issues/new?template=bug_report.yml) · [Player guide]({site}/guide.html)
 
 ## What’s new in {tag}
 
-- **Regional music** · Hear 168 authentic Johto and Sinnoh tracks across all 634 regional maps. Johto has 63 tracks and Sinnoh has 105. Listen for the Sinnoh Gym Leader theme and Platinum’s daytime music in Sandgem and Pastoria. Occupied towns change music as the story progresses.
+- **Regional music** · Hear 168 authentic tracks across all 634 maps in Johto and Sinnoh. Johto has 63 tracks and Sinnoh has 105. Listen for the Sinnoh Gym Leader theme and Platinum’s daytime music in Sandgem and Pastoria. Occupied towns change music as the story progresses.
 - **The final stretch** · First-clear Gym levels rise more gradually at 20–24 badges. A late-game island encounter now shows the exact level for your difficulty.
 - **Continue** · The game and both save inspectors check the map and layout together, your position, four warp destinations and party size. An invalid music override reverts to the map theme in memory.
 - **Bilingual offline patcher** · Switch between English and German for controls, diagnostics and the save inspector. Both patchers read cartridge files one at a time.
 
 ## Public Beta features
 
-- **Complete the Pokédex solo (M18.6)** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find all nine Mythicals at your own pace. The [quest tracker]({site}/guide.html#mythicals) keeps clues hidden until you open it.
-- **Career Options (M18.3)** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Saves through alpha-2.2.0 start on Normal with the follower on. Saves from beta-3.0.0 retain your choices.
-- **Shopping and storage (M18.4)** · The beta adjusts 45 prices for special items and TMs. The PC protects 27 families from accidental release, including a special safeguard for one Mythical quest.
-- **Championship (M18.5)** · A full Bag no longer holds up your victory.
-- **Patch and save checks (M18.1–M18.2)** · Both patchers verify the official bundle and the output ROM. Inspect your battery save without uploading it or selecting a ROM.
+- **Complete the Pokédex solo** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find all nine Mythicals at your own pace. The [quest tracker]({site}/guide.html#mythicals) lets you check off each species and reveal just its hint.
+- **Career Options** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Saves through alpha-2.2.0 start on Normal with the follower on. Saves from beta-3.0.0 retain your choices.
+- **Shopping and storage** · There are 36 adjusted prices (45 audited total). The nine Incenses still cost ₽9,600 each. The PC checks 27 families before release. Aerodactyl is a family of one, so you can release your only one after reviving it.
+- **Championship** · A full Bag no longer holds up your victory.
+- **Patch and save checks** · Both patchers verify the official bundle and the output ROM. Inspect your battery save without uploading it or selecting a ROM.
 
 ## Verification and audit
 
-ROM version `{tag}`. [Pinned release manifest]({source}/{RELEASE_MANIFEST}) · [Verification evidence]({source}/docs/gba-beta-3-1-0-release-evidence.md)
+ROM version `{tag}`. [Pinned release manifest]({source}/{RELEASE_MANIFEST}) · [Technical verification (late-game spoilers)]({source}/{EVIDENCE})
 
-M17.4 uses more HZMP1 `SourceCopy` references to your cartridges. The audit found
+The HZMP1 patch uses `SourceCopy` references to your cartridges. The audit found
 zero matches of 16 bytes or longer inside individual `TargetInsert` literals
 across the four verified dumps. Shorter matches and adapted assets remain
-possible. A full human playthrough across all four regions is still pending.
+possible. The music tests did not assess the mix by ear. A full human playthrough across all four regions is still pending.
 
 | File | SHA-256 |
 | --- | --- |
@@ -332,6 +336,7 @@ possible. A full human playthrough across all four regions is still pending.
 ## Which files do I need?
 
 The Web Patcher fetches the patch for you. For offline use, download just the first file.
+Both tools archives include `verification-summary.json` with the source revision, cartridge and output hashes, memory limits and test counts.
 
 | File | Who needs it |
 | --- | --- |
@@ -359,7 +364,7 @@ def archive_members() -> dict[str, bytes]:
         path = ROOT / relative
         gba_release.require(not relative.is_absolute() and ".." not in relative.parts
                             and path.resolve() == path and path.is_file()
-                            and (name in {HOSTED_PATCH, "LICENSE"} or (
+                            and (name in {HOSTED_PATCH, "LICENSE", CI_REQUIREMENTS} or (
                                 relative.suffix.lower() in PUBLIC_SUFFIXES
                                 and not (set(Path(name.lower()).suffixes) & FORBIDDEN_SUFFIXES)))
                             and (name == CHECK_WORKFLOW or not any(part.startswith(".") for part in relative.parts)),
@@ -370,6 +375,77 @@ def archive_members() -> dict[str, bytes]:
             gba_release.require(b"\0" not in content, f"Binary data in release input: {name}")
         members[name] = content
     return members
+
+
+def public_test_counts(log: Path) -> dict[str, int]:
+    # Only read counts from a successful unittest footer. Runner paths, test names,
+    # diagnostics and timings must never become part of a public archive.
+    result = re.search(r"^Ran ([1-9][0-9]*) tests? in [0-9]+(?:\.[0-9]+)?s\s+"
+                       r"OK(?: \(skipped=([0-9]+)\))?\s*\Z", log.read_text(encoding="utf-8"), re.MULTILINE)
+    gba_release.require(result is not None, "Expected a successful unittest summary")
+    total, skipped = int(result[1]), int(result[2] or 0)
+    gba_release.require(skipped < total, "Expected at least one passing public test")
+    return {"total": total, "passed": total - skipped, "skipped": skipped}
+
+
+def verification_summary(members: dict[str, bytes], test_log: Path | None) -> bytes:
+    """Bind the reviewed native measurements to the artifacts being packaged."""
+    manifest = json.loads(members[RELEASE_MANIFEST])
+    sources = multirom_patcher.read_pins(json.loads(members[INPUT_MANIFEST]))
+    bundle = hzmp.read_hzmp_manifest(members[HOSTED_PATCH])
+    blocks = re.findall(r"^## Recorded native checks\n\n```json\n(.*?)\n```$",
+                        members[EVIDENCE].decode("utf-8"), re.MULTILINE | re.DOTALL)
+    gba_release.require(len(blocks) == 1, "Expected one recorded native verification summary")
+    native = json.loads(blocks[0])
+    outputs = {key + "_sha256": manifest[key]["sha256"] for key in ("rom", "elf", "patch")}
+    gba_release.require(all(native[key] == value for key, value in outputs.items()),
+                        "Native verification does not match release outputs")
+    counts = ("stack_probes", "stack_top_offset_bytes", "maximum_stack_depth_bytes",
+              "stack_guard_bytes", "minimum_stack_margin_bytes",
+              "battery_images", "map_layout_probes", "saved_music_ids", "music_tracks",
+              "literal_minimum_bytes")
+    gba_release.require(all(type(native[key]) is int and native[key] > 0 for key in counts)
+                        and type(native["literal_matches"]) is int and native["literal_matches"] == 0
+                        and native["minimum_stack_margin_bytes"] >= native["stack_guard_bytes"] >= 1024
+                        and native["stack_top_offset_bytes"] == 0x7E40
+                        and manifest["measured"]["iwram_used_bytes"] + native["maximum_stack_depth_bytes"]
+                        + native["minimum_stack_margin_bytes"] <= native["stack_top_offset_bytes"]
+                        and native["literal_minimum_bytes"] == 16
+                        and gba_release.valid_hex(native["game_source_sha"], 40)
+                        and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", native["libmgba_version"]),
+                        "Invalid native verification measurements")
+    revision = gba_release.git(ROOT, "rev-parse", "HEAD") if (ROOT / ".git").exists() else None
+    gba_release.require(revision is None or gba_release.valid_hex(revision, 40), "Invalid package revision")
+    gba_release.require(re.fullmatch(r"arm-none-eabi-gcc [A-Za-z0-9 .:()+-]+", manifest["compiler"]),
+                        "Unexpected toolchain version")
+    # Use an allowlist even for reviewed data, never copy a receipt or a log.
+    summary = {
+        "schema_version": 1,
+        "release_tag": manifest["version"],
+        "source_sha": revision,
+        "compiler": manifest["compiler"],
+        "docker_image_id": manifest["docker_image"]["id"],
+        "engine_commit": manifest["upstream_commit"],
+        "donor_commits": manifest["donor_commits"],
+        "cartridge_sha1": {entry["id"]: [entry["sha1"], *entry.get("alt_sha1s", [])] for entry in sources},
+        "normalized_cartridge_sha256": {entry["id"]: entry["sha256"] for entry in bundle["sources"]},
+        "outputs": outputs,
+        "static_limits_bytes": {
+            "rom": manifest["budgets"]["rom_ci_ceiling_bytes"],
+            **{name: manifest["ram_budgets"][name + "_ceiling_bytes"] for name in ("ewram", "iwram")},
+            **{name: manifest["budgets"][name + "_ceiling_bytes"]
+               for name in ("save_block1", "save_block2", "save_block3", "pokemon_storage")},
+        },
+        "static_used_bytes": {
+            **{name: manifest["measured"][name + "_used_bytes"] for name in ("rom", "ewram", "iwram")},
+            **{name: manifest["measured"][name + "_bytes"]
+               for name in ("save_block1", "save_block2", "save_block3", "pokemon_storage")},
+        },
+        "native_checks": {key: native[key] for key in (*counts, "game_source_sha", "libmgba_version",
+                                                       "literal_matches")},
+        "public_tests": public_test_counts(test_log) if test_log else None,
+    }
+    return gba_release.json_text(summary).encode("utf-8")
 
 
 def write_archives(directory: Path, stem: str, members: dict[str, bytes]) -> None:
@@ -390,7 +466,7 @@ def write_archives(directory: Path, stem: str, members: dict[str, bytes]) -> Non
             archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
 
 
-def package(tag: str, out_dir: Path, *, clean: bool = False) -> dict:
+def package(tag: str, out_dir: Path, *, clean: bool = False, test_log: Path | None = None) -> dict:
     metadata = prepare(tag)
     gba_release.require(not out_dir.is_symlink(), f"Output directory is a symbolic link: {out_dir}")
     out_dir = out_dir.resolve()
@@ -404,6 +480,7 @@ def package(tag: str, out_dir: Path, *, clean: bool = False) -> dict:
 
     members = archive_members()
     verify_hosted_patch(members[HOSTED_PATCH], metadata["patch_size_bytes"], metadata["patch_sha256"])
+    members[SUMMARY] = verification_summary(members, test_log)
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".release-kit-", dir=out_dir.parent) as work_dir:
         staging = Path(work_dir) / "kit"
@@ -418,7 +495,8 @@ def package(tag: str, out_dir: Path, *, clean: bool = False) -> dict:
         for name in (RELEASE_MANIFEST, INPUT_MANIFEST, HOSTED_PATCH):
             (staging / Path(name).name).write_bytes(members[name])
         (staging / "RELEASE_NOTES.md").write_bytes(release_notes(metadata).encode("utf-8"))
-        write_archives(staging, f"pokemon-horizon-world-champion-{metadata['release_tag']}-tools", members)
+        write_archives(staging, f"pokemon-horizon-world-champion-{metadata['release_tag']}-tools",
+                       dict(sorted(members.items())))
         assets = sorted(staging.iterdir())
         checksums = staging / "SHA256SUMS.txt"
         checksums.write_text(
@@ -442,11 +520,12 @@ def main() -> int:
     packaging = commands.add_parser("package", help="create the public release downloads")
     packaging.add_argument("--tag", required=True)
     packaging.add_argument("--out-dir", required=True, type=Path)
+    packaging.add_argument("--test-log", type=Path, help="include counts from a successful unittest log")
     packaging.add_argument("--clean", action="store_true", help="replace an existing output directory")
     args = parser.parse_args()
     try:
         if args.command == "package":
-            metadata = package(args.tag, args.out_dir, clean=args.clean)
+            metadata = package(args.tag, args.out_dir, clean=args.clean, test_log=args.test_log)
         else:
             metadata = prepare(args.tag)
     except (KeyError, OSError, TypeError, ValueError) as error:

@@ -18,7 +18,7 @@
   <meta property="og:description" content="Erstelle beta-3.1.0 aus deinen vier US-Modulabbildern (Rev. 0) und prüfe deinen Horizon-Spielstand lokal im Browser.">
   <meta property="og:locale" content="de_DE">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview-de.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -26,7 +26,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Web-Patcher · Pokémon Horizon: World Champion · Public Beta · beta-3.1.0">
   <meta name="twitter:description" content="Erstelle beta-3.1.0 aus deinen vier US-Modulabbildern (Rev. 0) und prüfe deinen Horizon-Spielstand lokal im Browser.">
-  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview-de.png">
   <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
@@ -87,7 +87,7 @@
                     <summary>Patchdatei und Prüfsummen</summary>
                     <p class="patch-file-detail"><a href="patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp" download>pokemon-horizon-world-champion-beta-3.1.0.hzmp</a> · 9.775.330 Byte</p>
                     <p class="patch-file-detail">SHA-256 des Patches <code>13b51f94538730ff37327e6e66db32804b22cee2773fa357c03e7a91598cf171</code></p>
-                    <p class="patch-file-detail">M17.4 nutzt mehr <code>SourceCopy</code>-Verweise. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p>
+                    <p class="patch-file-detail">Der Patch liest Daten über <code>SourceCopy</code> direkt aus deinen Modulabbildern. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p>
                     <p class="patch-file-detail">SHA-256 der ROM <code>2e8c965a72841bf952c024942f3f85c884e196ae3f7bdd1e0f062311097942d1</code></p>
                   </details>
                 </div>
@@ -138,16 +138,25 @@
           </label>
           <p id="save-report" role="status"></p>
           <a class="button" id="save-download" hidden>Umbenannte .sav herunterladen</a>
-          <p>Die Kopie enthält beide Speicherplätze unverändert. Durch Umbenennen lässt sich der ältere Stand nicht auswählen. Importiere die Kopie oder lege sie neben die gleichnamige ROM und wähle <strong lang="en">Continue</strong>. Stimmen Team oder Orden nicht, beende das Spiel ohne zu speichern und nutze deine Sicherung.</p>
+          <p>Die Kopie enthält beide Speicherplätze unverändert. Durch Umbenennen lässt sich der ältere Stand nicht auswählen. Wähle nach dem Import <strong lang="en">Continue</strong>. Stimmen Team oder Orden nicht, beende das Spiel ohne zu speichern und nutze deine Sicherung.</p>
+          <details class="encounter">
+            <summary>So importierst du eine .sav oder .srm</summary>
+            <p>Sichere zuerst das Original. Schließe das Spiel vor dem Import. Bei unklarem Dateinamen oder Speicherort speichere im Spiel mit einer anders benannten ROM, beende den Emulator und orientiere dich an der erzeugten Datei.</p>
+            <ul class="import-steps">
+              <li><a href="https://mgba.io/" target="_blank" rel="noopener noreferrer">mGBA</a> · Öffne die .gba über <strong lang="en">File → Load ROM</strong>. Für <code>Horizon.gba</code> legst du die Kopie als <code>Horizon.sav</code> in den eingestellten Speicherordner, meist neben die ROM.</li>
+              <li><a href="https://faq.deltaemulator.com/" target="_blank" rel="noopener noreferrer">Delta</a> · Importiere die .gba unter iOS mit +. Halte das Spiel in der Bibliothek gedrückt. Wähle <strong lang="en">Manage Save File → Import Save File</strong> und dann die .sav-Kopie.</li>
+              <li><a href="https://www.retroarch.com/" target="_blank" rel="noopener noreferrer">RetroArch</a> · Nutze den mGBA-Kern. Den Speicherordner findest du unter <strong lang="en">Settings → Directory → Save Files</strong>. Wenn <code>Horizon.gba</code> dort <code>Horizon.srm</code> anlegt, benenne nur die .sav-Kopie in <code>Horizon.srm</code> um und lege sie dort ab.</li>
+            </ul>
+          </details>
           <p><code>pokemon-horizon-world-champion-beta-3.1.0.sav</code></p>
-          <p>M17.3 schützt alle sieben Fossilien und den Spiritkern vor Verkauf und Wegwerfen. <a href="guide-de.html#pokedex">So hilft der Fossilienmaniac bei älteren Spielständen.</a></p>
+          <p>Du kannst die sieben Fossilien und den Spiritkern weder verkaufen noch wegwerfen. <a href="guide-de.html#pokedex">So hilft der Fossilienmaniac bei älteren Spielständen.</a></p>
           <ul class="patcher-links">
             <li><a href="guide-de.html#emulator">Spieler-Guide</a></li>
             <li><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/build-and-release.md">Aus dem Quellcode bauen</a></li>
           </ul>
         </div>
       </section>
-      <p class="patcher-tip"><a href="guide-de.html#quick-reference">Auf einen Blick</a> · Sammle 493/493 Pokémon im Einzelspiel, darunter neun Mysteriöse Pokémon. In den Career Options wählst du Story, Normal, Hard oder Expert.</p>
+      <p class="patcher-tip"><a href="guide-de.html#quick-reference">Auf einen Blick</a> · Sammle 493/493 Pokémon im Einzelspiel, darunter neun Mysteriöse Pokémon. In den <span lang="en">Career Options</span> wählst du <span lang="en">Story, Normal, Hard</span> oder <span lang="en">Expert</span>.</p>
     </div>
   </div>
 </main>

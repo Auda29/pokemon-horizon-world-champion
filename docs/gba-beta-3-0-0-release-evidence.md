@@ -1,6 +1,8 @@
 # beta-3.0.0 Public Beta verification
 
-The unpublished M18.10 candidate uses the M5 game sources at `a451aafa7b9dcd74c048b86216ed7d0351f4ca72` (`a451aaf`) on `beta-3.0.0-rc`. The patch, release pins, documentation and kit were refreshed locally after that commit. The English game spans 1,358 maps across four regions. Publication awaits owner approval. A complete four-region human playthrough remains pending.
+**Spoiler warning.** This technical report reveals late-game locations, encounters and story events.
+
+The published beta-3.0.0 release contains the English game with 1,358 maps across four regions. The checks below used game sources at `a451aafa7b9dcd74c048b86216ed7d0351f4ca72`. Packaging, release pins and documentation followed that source revision. The ROM and patch hashes below match the [published manifest](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.0.0/config/release-beta-3.0.0.json). A continuous human playthrough across all four regions remains pending.
 
 [Release manifest](../config/release-beta-3.0.0.json) · [Retail input pins](../config/multirom-inputs.json) · [Previous release](gba-alpha-2-2-0-release-evidence.md) · [Reproduction commands](build-and-release.md#build-offline-with-docker)
 
@@ -64,7 +66,20 @@ A separate one-slot Continue through Cynthia’s ten-part battle reached SP `0x0
 
 ## Four-ROM HZMP1
 
-The [official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,438,252 bytes. SHA-256 `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9`. The Python CLI created it with `custom_inputs=false` and verified the reconstructed target. The 11,947,091 action bytes compressed to a 9,436,838-byte zlib payload. The following US Rev 0 inputs passed before normalization.
+The [official beta-3.0.0 patch](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.0.0/docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,438,252 bytes. SHA-256 `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9`. The Python CLI created it with `custom_inputs=false` and verified the reconstructed target. The 11,947,091 action bytes compressed to a 9,436,838-byte zlib payload.
+
+<details>
+<summary>Original checksum record from the beta-3.0.0 kit</summary>
+
+This Markdown refers to the patch inside the original archive. On the web, use the tagged link above.
+
+```markdown
+The [official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,438,252 bytes. SHA-256 `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9`.
+```
+
+</details>
+
+The following US Rev 0 inputs passed before normalization.
 
 | Cartridge | Code | SHA-1 |
 | --- | --- | --- |

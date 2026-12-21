@@ -22,8 +22,14 @@ Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1
 Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. It checks your 128 KiB save locally and accepts an optional 16-byte RTC footer.
 Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.1.0.sav`.
-Place it beside the matching .gba or import it and choose **Continue**.
-Confirm your party and badges before saving again.
+Keep your backup separate. If the inspector warns about a damaged newer slot,
+compare the older progress with your backup before saving in-game. The download preserves both slots.
+
+- **[mGBA](https://mgba.io/)** · Open the game with File → Load ROM. For `Horizon.gba`, put `Horizon.sav` in the configured save folder, usually beside the ROM.
+- **[Delta](https://faq.deltaemulator.com/)** · Import the game with +, long-press it and choose **Manage Save File → Import Save File**. Select the `.sav` copy.
+- **[RetroArch](https://www.retroarch.com/)** · Use the mGBA core. Check **Settings → Directory → Save Files**. If the emulator creates `Horizon.srm`, rename the copy to match and place it in that folder with the game closed.
+
+Choose **Continue** and confirm your party and badges before saving again.
 
 ## Choose a home region
 
@@ -36,7 +42,7 @@ Both starts lead to the same four-region career.
 
 ## Regional music
 
-The native GBA soundtrack covers all **634 maps** with **168 authentic regional tracks**. Johto has 63 tracks across 217 maps and Sinnoh has 105 across 417. Stay in Jubilife City past dusk to hear the night arrangement. Sinnoh Gym Leaders have their own battle theme. Sandgem and Pastoria use Platinum’s daytime music. In occupied towns the music changes with the story. Surfing, cycling, trainer encounters and successful catches also follow the region.
+The native GBA soundtrack covers all **634 maps in Johto and Sinnoh** with **168 authentic regional tracks**. Johto has 63 tracks across 217 maps and Sinnoh has 105 across 417. Stay in Jubilife City past dusk to hear the night arrangement. Sinnoh Gym Leaders have their own battle theme. Sandgem and Pastoria use Platinum’s daytime music. In occupied towns the music changes with the story. Surfing, cycling, trainer encounters and successful catches also follow the region.
 
 - **Johto** · Step outside in New Bark Town, visit Goldenrod and Ecruteak, then challenge a Gym Leader. Listen for Team Rocket’s battle theme.
 - **Sinnoh** · Hear Twinleaf, Jubilife, Hearthome and Snowpoint, then climb Mt. Coronet. Listen for Team Galactic’s battle theme.
@@ -58,7 +64,7 @@ After starting or continuing a game, open **START → OPTION** and press
 change it. Press SELECT again for system settings or B to leave. Changes
 take effect immediately. Save in-game to keep them.
 
-- **Difficulty** changes the target level (T) used for trainer battles, experience and regional Poké Mart stock. Changing modes can change what you can buy immediately. Story lowers T by 3 with a minimum of 5. Normal uses the base target. Hard adds 4 and Expert adds 8. Expert opponents also choose moves more carefully. Stadium teams range from 77–87, 80–90, 84–94 and 88–98 respectively.
+- **Difficulty** changes the target level (T) used for trainer battles and battle experience. Regional Poké Marts and Day Care always use the base career T. Story lowers T by 3 with a minimum of 5. Normal uses the base target. Hard adds 4 and Expert adds 8. Expert opponents also choose moves more carefully. Stadium teams range from 77–87, 80–90, 84–94 and 88–98 respectively.
 - **Exp. Share All** shows LOCKED until you obtain the item. Switching it here or using it in the Bag changes the same setting.
 - **Follower** hides or shows your lead Pokémon. When you switch it back on, take a step in an open area to see it follow you.
 
@@ -118,7 +124,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 - **Target Level (`T`).** At 8, 16, 24 and 32 badges, the base target is 37, 47, 56 and 66. Your first two qualifications each add four levels. On Normal with 32 badges, the last qualification takes you from 74 to 78. Your team keeps its levels when traveling. [Full target table](progression-rules.md#target-and-story-state) (contains late-game spoilers)
 - **Trainer Hill.** The challenge on Hoenn Route 111 is closed. If you load an older save upstairs, you return to the lobby and can exit to the route.
 - **Training for the World Stadium.** Once you have a Gym's badge, challenge its Leader again. On Normal, the first-clear ceiling rises in steps to Lv. 63, 66, 69 and 72 at 20, 21, 22 and 23 badges. The actual level still depends on T. With two seals and 20–24 badges, the next Normal ace is Lv. 63, 65, 66, 67 or 68 respectively. On Normal, all 32 Leaders offer rematches at T + 3 up to Lv. 76, regional Champions top out at Lv. 85 and Stadium teams range from Lv. 80 to 90.
-- **Day Care.** Walking accrues Day Care experience. After a League win or later badge milestones, Pokémon below `T` can earn a full level on a walking interval, up to the target. At or above `T`, they earn one experience point per step. If a level-up move was held back to protect the current moveset, check the Move Reminder after withdrawing the Pokémon.
+- **Day Care.** Day Care uses the base career target T on every difficulty. After a League win or later badge milestones, Pokémon below `T` can earn a full level on a walking interval, up to the target. At or above `T`, they earn one experience point per step. If a level-up move was held back to protect the current moveset, check the Move Reminder after withdrawing the Pokémon.
 - **Exp. Share.** When you visit another region, the professor points you to the local source if you still need it. Turn it on in your Bag and check the setting on your Trainer Card. Keep new recruits healthy in the party while stronger teammates battle trainers. A Pokémon at least 15 levels below `T` gets triple catch-up experience on its share.
   - **Kanto** · Go upstairs in Route 15's west gate.
   - **Johto** · Visit Mr. Pokémon on Route 30 after the Lake of Rage event or once you have four Johto badges.
@@ -130,19 +136,21 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Completing the Pokédex
 
-**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [linked Pokédex audit](gba-beta-3-1-0-release-evidence.md#single-save-completion) checks all 81 starter combinations with both Dojo choices.
+**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [Pokédex audit (spoilers)](gba-beta-3-1-0-release-evidence.md#single-save-completion) checks all 81 starter combinations with both Dojo choices.
 
 - Talk to Bill and Bebe about Eevee, and leave room for the Riolu and Togepi Eggs. Revisit the labs later to adopt the other starters.
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
-- Regional Poké Marts stock the Linking Cord for trade evolutions once your adjusted target reaches T ≥ 21. Without League seals, that takes 5 badges on Story, 4 on Normal, 3 on Hard or 2 on Expert. The Celadon, Goldenrod and Veilstone Department Stores sell it immediately alongside trade-evolution items and stones. League Marts also carry it. Look for the Prism Scale at an evolution-item counter for Feebas.
-- **M17.3** protects all seven fossils and the Odd Keystone from sale and disposal. If you lost a Root or Claw Fossil on an older save, ask the Fossil Maniac in the tunnel behind his Route 114 house. He replaces one previously collected fossil per visit, unless Devon is reviving it or you already registered its Pokémon. Check items held by Pokémon in PC boxes and Day Care first.
-- **PC release protection.** The PC protects 27 families. The standard rule covers 26 of them, including the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines. Aerodactyl is a family of one, complete as soon as you catch it. For the other families, register every species as caught or keep a second member in your party, a PC box or Day Care. An Egg of the same family counts. For Tyrogue, remember all three Hitmon evolutions. The [Mythical quest clues](#mythical-quests) explain the special rule for the 27th family.
+- Regional Poké Marts stock the Linking Cord for trade evolutions at base career T ≥ 21. Without League seals, that takes four badges on every difficulty. The Celadon, Goldenrod and Veilstone Department Stores sell it immediately alongside trade-evolution items and stones. League Marts also carry it. Look for the Prism Scale at an evolution-item counter for Feebas.
+- You cannot sell or toss any of the seven fossils or the Odd Keystone. If you lost a Root or Claw Fossil on an older save, ask the Fossil Maniac in the tunnel behind his Route 114 house. He replaces one previously collected fossil per visit, unless Devon is reviving it or you already registered its Pokémon. Check items held by Pokémon in PC boxes and Day Care first.
+- **PC release protection.** The PC checks 27 families before release. The standard rule covers 26 of them, including the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines. Aerodactyl is a family of one. Once you revive it, you can release your only one. For the other families, register every species as caught or keep a second member in your party, a PC box or Day Care. An Egg of the same family counts. For Tyrogue, remember all three Hitmon evolutions. The [Mythical quest clues](#mythical-quests) explain the special rule for the 27th family.
 - If you lose a gift fossil before getting its Pokémon, ask the giver again at Mt. Moon (Helix or Dome), Pewter Museum (Old Amber) or Oreburgh Mining Museum (Skull or Armor). Return to Route 208 for a lost Odd Keystone while you still need Spiritomb. Celadon Department Store 4F sells all nine Incenses and the Ice Stone.
 - Level up Eevee in Eterna Forest for Leafeon or on Route 217 for Glaceon. The Moss Rock and Ice Rock take priority over friendship, even if Eevee would otherwise evolve into Espeon or Umbreon. Try Magneton and Nosepass at Mt. Coronet for Magnezone and Probopass.
 - Mindy’s Haunter in Snowpoint’s west house holds an Everstone. Remove it and use a Linking Cord to get Gengar.
-- For the National diploma, register all 484 non-Mythical species. The Game Designer has a special message for all 493 in M18.6. Visit the Game Designer on the second floor of the Cove Lily Motel in Lilycove. Choose **National** or **Hoenn** to view that diploma. **Cancel** or **B** takes you back.
+- For the National diploma, register all 484 non-Mythical species. The Game Designer has a special message for all 493. Visit the Game Designer on the second floor of the Cove Lily Motel in Lilycove. Choose **National** or **Hoenn** to view that diploma. **Cancel** or **B** takes you back.
 
 ### Shopping
+
+There are 36 adjusted prices (45 audited total). The nine Incenses still cost ₽9,600 each.
 
 | Item | Buy | Sell |
 |---|---:|---:|
@@ -180,9 +188,9 @@ Talk to Celebi or Jirachi after it appears. If a wild Mythical escapes, teleport
 
 ## Itemfinder and ground items
 
-M14 restores 767 trainers across Kanto, Johto and Sinnoh. Their teams scale with Target Level T. Bring two battle-ready Pokémon for the 21 double-battle pairs. Talk to the 581 residents and visit the six clerks on floors 1–3 of the Veilstone Department Store.
+Face 767 trainers across Kanto, Johto and Sinnoh. Their teams scale with Target Level T. Bring two battle-ready Pokémon for the 21 double-battle pairs. Talk to the 581 residents and visit the six clerks on floors 1–3 of the Veilstone Department Store.
 
-M15 restores 878 pickups. Look for visible item balls and use the **Itemfinder** to locate hidden items. You only need one for the entire journey.
+These three regions have 878 items to find. Look for visible item balls and use the **Itemfinder** to locate hidden items. You only need one for the entire journey.
 
 | Region | Visible balls restored | Hidden items | Where to get the Itemfinder |
 | --- | ---: | ---: | --- |
@@ -198,7 +206,7 @@ The three imports account for 492 visible and 386 hidden items. With Hoenn, ther
 <details>
 <summary>Show encounter levels and locations by region (spoilers)</summary>
 
-Model B uses your career Target Level T, based on badges and qualifications. Add the tier bonus, raise to the encounter minimum if needed, then apply the cap. Special encounters use T up to 65, with floors such as 20 for Rotom and 25 for Lapras. Birds, Beasts, lake guardians, the Regis, Latias, Latios and Cresselia use T + 3 up to 82. The Regis and roaming Lati start at 40, the others at 50.
+Your badges and qualifications set your base target level T for these encounters. Add the tier bonus, raise to the encounter minimum if needed, then apply the cap. Special encounters use T up to 65, with floors such as 20 for Rotom and 25 for Lapras. Birds, Beasts, lake guardians, the Regis, Latias, Latios and Cresselia use T + 3 up to 82. The Regis and roaming Lati start at 40, the others at 50.
 
 Ho-Oh uses T + 6 with a minimum of 45 and a maximum of 80. Giratina starts at 47. Lugia, the Hoenn weather trio, Dialga, Palkia, Regigigas and Heatran start at 70. Giratina and the Lv. 70 group use T + 6. On Normal, T reaches 78, so the highest encounter level is 84. On Hard and Expert the Lv. 85 cap applies. Mewtwo uses T + 10, minimum 70 and maximum 88.
 
@@ -260,7 +268,7 @@ A full Bag no longer delays the four professors’ salutes, your home professor�
 
 ### Why is my ROM rejected?
 
-Check the game code, US Rev 0, byte count and SHA-1 in the slot. Extract archives first. A correct header with a different hash calls for a fresh, unmodified dump. Both listed Platinum signatures work.
+Check the game code, US Rev 0, byte count and SHA-1 in the slot. Extract archives first. A correct header with a different hash calls for a fresh, unmodified dump. For both HeartGold and Platinum, either listed SHA-1 signature works (NTR or DSi-signed).
 
 ### Why does the patch fail?
 
@@ -272,7 +280,7 @@ Close the old emulator, check the save directory and remove any double extension
 
 ### Why is a field action locked?
 
-Check the destination badge in the D022 table and confirm you collected the action. Fly stays within a region. Use the Travel Pass for ferries and the separate Train Pass for the Magnet Train.
+Check the destination badge in the field action table and confirm you collected the action. Fly stays within a region. Use the Travel Pass for ferries and the separate Train Pass for the Magnet Train.
 
 ### Why is the Stadium locked?
 

@@ -61,7 +61,7 @@ This M4-only revision replaces the procedural renderer in **all 45 themed interi
 | Flower Shop | Route 104 Pretty Petal wall/display selections and intact pots on existing solid counters; florist `(3,5)` and approach `(3,6)` remain uncovered |
 | Exterior fixes | Complete Celadon fountain `(12,18,3,4)` over animated water; wide blue-roof Saffron dojo with an intact plain Lavaridge doorway and warm timber base |
 
-Donor IDs are interpreted through their declared source layout, rather than treated as universal graphics IDs. Silph Co shares Condominiums pixels/palettes but declares separate metatiles and attributes; the loader now resolves these declarations independently. Its uninterrupted glass pane is `343`; `2E8`/`2F0` are trim courses. Emerald Elite Four `346`/`347` supply the open arch/backing; the full closed double door uses the original first 16×32 frame of `graphics/door_anims/gym.png`, recolored violet and packed without scaling. The complete door frame and destination are recorded in `native_assembly.object_assemblies`. Source rectangles, original and assembled donor previews, and any retained source rows/columns remain in `native_assembly.assemblies`. The 213 current source/selection previews and original door frames are retained under `/tmp/m42d2b-captures/donors/`, indexed by `native-assemblies.json`.
+Donor IDs are interpreted through their declared source layout, rather than treated as universal graphics IDs. Silph Co shares Condominiums pixels/palettes but declares separate metatiles and attributes; the loader now resolves these declarations independently. Its uninterrupted glass pane is `343`; `2E8`/`2F0` are trim courses. Emerald Elite Four `346`/`347` supply the open arch/backing; the full closed double door uses the original first 16×32 frame of `graphics/door_anims/gym.png`, recolored violet and packed without scaling. The complete door frame and destination are recorded in `native_assembly.object_assemblies`. Source rectangles, original and assembled donor previews, and any retained source rows/columns remain in `native_assembly.assemblies`. The 213 current source/selection previews and original door frames are retained under `$EVIDENCE_DIR/m42d2b-captures/donors/`, indexed by `native-assemblies.json`.
 
 General's complete 60 primary DMA destinations remain reserved. Blackthorn additionally reserves secondary lava slots 672–675 and both unused steam ranges 800–807 before using `InitTilesetAnim_Lavaridge`. Palette harmonization can pin the native door palette without changing the default exterior palette selection. Mahogany's narrow established lanes, the single-column waterfall channel and the glass rooms' GBA bay shapes reflect the frozen movement geometry; these are native GBA adaptations, not claims of DS-identical room proportions or curvature.
 
@@ -85,7 +85,7 @@ The native test ROM and release ROM also contain **512 byte-identical linked art
 | Johto primary maxima: tiles / metatiles / palettes | 512 / 414 / 6 (limits 512 / 512 / 6) |
 | Johto secondary maxima: tiles / metatiles / palettes | 504 / 198 / 7 (limits 512 / 512 / 7) |
 
-The canonical ROM/ELF/receipt are retained in `/tmp/m42d2b-captures/bundle/`. Both clean M4 build receipts and the three fresh legacy receipts are retained under `receipts/`. Intermediate build trees are removed after verification; final evidence and the canonical release remain available.
+The canonical ROM/ELF/receipt are retained in `$EVIDENCE_DIR/m42d2b-captures/bundle/`. Both clean M4 build receipts and the three fresh legacy receipts are retained under `receipts/`. Intermediate build trees are removed after verification; final evidence and the canonical release remain available.
 
 ## Verification
 
@@ -110,14 +110,14 @@ The pre-M4.2c cartridge bundle was no longer present, so the verifier's existing
 
 All twelve DS pairs were critically inspected at native and 3× size, together with every indexed native scene in five contact sheets. `visual-inspection-final.json` records the observations and pixel identity of original DS/native panels in individual and grouped sheets. The recorded refinements include a clear charcoal cavern, balanced pink/mint floor, complete gold/crimson/purple Lance ensemble, an emblem-free theater entry, symmetric fountain and unobscured florist. The independent **29-pair Astra sign-off remains the next gate**.
 
-| Sheet | Panels | Files under `/tmp/m42d2b-captures/` |
+| Sheet | Panels | Files under `$EVIDENCE_DIR/m42d2b-captures/` |
 | --- | --- | --- |
 | 01 | Burned Tower B1F, shrine, Lance | `compare_01_1x.png`, `compare_01_3x.png` |
 | 02 | Goldenrod, Mahogany, Cianwood Gyms | `compare_02_1x.png`, `compare_02_3x.png` |
 | 03 | Blackthorn Gym, Observation Deck, Rocket HQ | `compare_03_1x.png`, `compare_03_3x.png` |
 | 04 | Lighthouse 6F, Park fountain, theater | `compare_04_1x.png`, `compare_04_3x.png` |
 
-The original DS scratch directory became unavailable during work. Its 29 original real-DS PNGs were recovered losslessly from archived 1× left panels; four previously recorded original PNG SHA-256 values match exactly. `ds-reference-backup/` and `/tmp/ds-vs-gba-johto/recovery-provenance.json` retain the recovery trail. The restored report is explicitly a recovery index, not a claim to reproduce the original audit prose verbatim.
+The original DS scratch directory became unavailable during work. Its 29 original real-DS PNGs were recovered losslessly from archived 1× left panels; four previously recorded original PNG SHA-256 values match exactly. `ds-reference-backup/` and `$EVIDENCE_DIR/ds-vs-gba-johto/recovery-provenance.json` retain the recovery trail. The restored report is explicitly a recovery index, not a claim to reproduce the original audit prose verbatim.
 
 Reproduction uses `tools/gba_build.py` for clean builds and native tests, the existing Johto/Hoenn release verifiers, `tools/gba_m42d2a_verify.py` for retained exterior animations and `tools/gba_m42d2b_verify.py --bundle <bundle> --metadata <m4-johto-conversion-maps.json>` for the new gameplay comparisons.
 
@@ -131,7 +131,7 @@ This M4-only rollout extends the approved `1e57cfcee7bf89bcffb3f14686843ef5be661
 
 ## Native architecture and regional banks
 
-The compiler records 157 intact source selections, including the approved city slice. Source rectangles, retained rows/columns, destination coordinates and unmodified source previews are archived in `/tmp/m42d2a-captures/native-assemblies.json` and `donors/`. Symmetric omission of repeated middle modules retains outer corners, complete roof courses, walls and doors. Placement rejects clipping, building overlaps and architectural cells over walkable floor, except the actual warp entrance. Connection reconciliation also rejects any cut through a native building.
+The compiler records 157 intact source selections, including the approved city slice. Source rectangles, retained rows/columns, destination coordinates and unmodified source previews are archived in `$EVIDENCE_DIR/m42d2a-captures/native-assemblies.json` and `donors/`. Symmetric omission of repeated middle modules retains outer corners, complete roof courses, walls and doors. Placement rejects clipping, building overlaps and architectural cells over walkable floor, except the actual warp entrance. Connection reconciliation also rejects any cut through a native building.
 
 | Region | Maps and native sources |
 | --- | --- |
@@ -167,7 +167,7 @@ Every primary stores 512 tiles, including 60 reserved animation destinations, an
 
 `geometry-proof.json` compares the final conversion against the approved native staging baseline for **all 149 maps**. Every collision/elevation word, object event, reciprocal warp and connection is identical. Map IDs, Route 36 `(63,22)` / Rock Smash `(74,22)`, Gyarados `(45,39)`, Lance `(48,51)`, SaveBlock1 headroom, HZSV v3 and the cold-Continue viewport guard retain their existing contracts. The compressed complete conversion manifest and actor manifest are archived with the captures.
 
-The final emulator capture index records setup checkpoints and hidden-player views. These are landmark comparisons, not registered camera overlays or substitutes for traversal tests. Real HeartGold DS screenshots remain under `/tmp/ds-vs-gba-johto/ds/`. Individual and grouped `compare_d2a_*_1x.png` / `*_3x.png` sheets cover all 19 exterior DS pairs, including all nine refreshed approved panels. Additional native views cover the other towns, cave mouths, farm, day care, routes, all four eddies and all three waterfalls. Full release verifiers separately exercise normal movement, interactions, battle outcomes, Surf, transitions, saves and cold Continue.
+The final emulator capture index records setup checkpoints and hidden-player views. These are landmark comparisons, not registered camera overlays or substitutes for traversal tests. Real HeartGold DS screenshots remain under `$EVIDENCE_DIR/ds-vs-gba-johto/ds/`. Individual and grouped `compare_d2a_*_1x.png` / `*_3x.png` sheets cover all 19 exterior DS pairs, including all nine refreshed approved panels. Additional native views cover the other towns, cave mouths, farm, day care, routes, all four eddies and all three waterfalls. Full release verifiers separately exercise normal movement, interactions, battle outcomes, Surf, transitions, saves and cold Continue.
 
 `visual-inspection.json` records all 19 pairs at both scales, with pixel identity checks between individual panels and their inspected grouped sheets. Six additional contact sheets cover 51 native views. Full-roof views confirm the theater, mansion and terrace dwelling assemblies beyond the entrance-camera framing. The native current rings retain a square 3×3 outline and bright foam center from their stock directional courses; this visual tradeoff is recorded for the planned Astra sign-off.
 
@@ -175,7 +175,7 @@ Every capture asserts its actual player coordinate. The southern Route 32 viewpo
 
 ## M4.2d-2a release verification
 
-The two clean M4 builds use the same frozen converter inputs and produce identical ROM and ELF bytes. The canonical release bundle is `/dev/shm/m42d-work/artifacts/gba/builds/51739fe985934c16a62fd96fc06b7cbd`. Its receipt and the other four full build receipts are retained under `/tmp/m42d2a-captures/receipts/`. Duplicate M4 and legacy images were discarded after their byte/hash checks to stay within the build computer's temporary-storage budget. Engine scratch trees and artifacts were redirected to `/dev/shm/m42d-work/` through `/tmp/m42d2a-build.py`, which invokes the unchanged `gba_build.py`; all four `.local/` repositories remained read only.
+The two clean M4 builds use the same frozen converter inputs and produce identical ROM and ELF bytes. The canonical release bundle is `$RAM_WORK_DIR/m42d-work/artifacts/gba/builds/51739fe985934c16a62fd96fc06b7cbd`. Its receipt and the other four full build receipts are retained under `$EVIDENCE_DIR/m42d2a-captures/receipts/`. Duplicate M4 and legacy images were discarded after their byte/hash checks to stay within the build computer's temporary-storage budget. Engine scratch trees and artifacts were redirected to `$RAM_WORK_DIR/m42d-work/` through `$EVIDENCE_DIR/m42d2a-build.py`, which invokes the unchanged `gba_build.py`; all four `.local/` repositories remained read only.
 
 | Measure | Final result |
 | --- | --- |
@@ -211,7 +211,7 @@ Fresh clean legacy receipts:
 - M2B: `cbadfeda7d944dccb5f1c88a377e0e05` — `b74778aef27875b3d57ab92917591a9d0289cdf2b897b4686677f98af752c4cc`
 - M3: `a5e18fc367ac4c9ab6a2fbe1500c64c5` — `d5f321c2c0fe70637eb7a9c9c9bb291ba82e7caaf7bfa991d655b8edbdfa9a98`
 
-Grouped comparison sheets under `/tmp/m42d2a-captures/`:
+Grouped comparison sheets under `$EVIDENCE_DIR/m42d2a-captures/`:
 
 | Sheet | Exterior panels | Files |
 | --- | --- | --- |
@@ -223,7 +223,7 @@ Grouped comparison sheets under `/tmp/m42d2a-captures/`:
 | 06 | Game Corner, coastal lighthouse and quay | `compare_d2a_06_1x.png`, `compare_d2a_06_3x.png` |
 | 07 | S.S. Aqua | `compare_d2a_07_1x.png`, `compare_d2a_07_3x.png` |
 
-`geometry-proof.json`, `native-input-proof.json`, `native-test-proof.json`, `host-test-proof.json`, `reproducibility-proof.json`, `release-verifier-proof.json`, `effects.json`, `bridge-proof.json`, `visual-inspection.json`, donor manifests/previews and compressed logs retain the detailed evidence. `tools/gba_m42d2a_verify.py --bundle <canonical-bundle> --out /tmp/m42d2a-captures` reproduces the exterior captures, effects and real-DS sheets. The planned M4.2d-2b interiors and independent Astra sign-off follow this local implementation commit.
+`geometry-proof.json`, `native-input-proof.json`, `native-test-proof.json`, `host-test-proof.json`, `reproducibility-proof.json`, `release-verifier-proof.json`, `effects.json`, `bridge-proof.json`, `visual-inspection.json`, donor manifests/previews and compressed logs retain the detailed evidence. `tools/gba_m42d2a_verify.py --bundle <canonical-bundle> --out "$EVIDENCE_DIR/m42d2a-captures`" reproduces the exterior captures, effects and real-DS sheets. The planned M4.2d-2b interiors and independent Astra sign-off follow this local implementation commit.
 
 
 ## M4.2d-1 — Approved vertical-slice evidence
@@ -232,7 +232,7 @@ Grouped comparison sheets under `/tmp/m42d2a-captures/`:
 
 This rebuild supersedes the visual claims for `8ce4fe7`. Its comparison review exposed procedural landmark decorations, stretched/spliced donor buildings, missing neighboring city blocks, and incorrect quay materials. `accent()`, its indexed-image importer, authored flower pots, facade stretching and individual-door replacement have been removed.
 
-Every building now comes from a decoded shipped Emerald/FRLG layout. Source PNGs, cleaned assembly PNGs, source rectangles, selected rows/columns and destination coordinates are recorded before compilation. The source previews and manifest are retained under `/tmp/m42d1-captures/donors/` and `native-assemblies.json`. Where a DS solid footprint is smaller than its GBA donor, repeating middle bays/story rows are omitted under the coordinator's explicit architectural ruling. Both outside edges, roof caps and complete entrances are retained. There is no pixel scaling, repeated sign stamping, facade clipping or architectural overlay drawing.
+Every building now comes from a decoded shipped Emerald/FRLG layout. Source PNGs, cleaned assembly PNGs, source rectangles, selected rows/columns and destination coordinates are recorded before compilation. The source previews and manifest are retained under `$EVIDENCE_DIR/m42d1-captures/donors/` and `native-assemblies.json`. Where a DS solid footprint is smaller than its GBA donor, repeating middle bays/story rows are omitted under the coordinator's explicit architectural ruling. Both outside edges, roof caps and complete entrances are retained. There is no pixel scaling, repeated sign stamping, facade clipping or architectural overlay drawing.
 
 | Landmark | Native source rectangle `(x,y,w,h)` | Destination modules |
 | --- | --- | --- |
@@ -261,7 +261,7 @@ All outdoor primaries retain `InitTilesetAnim_General` and its 60 reserved DMA s
 
 ## Release verification
 
-The rebuild is based on `8ce4fe703c055b67bff04cd73614b6927ab3ef4c`. Temporary engine builds were redirected to `/dev/shm/m42d-work/`; donor repositories were read only. Both clean M4 builds produce the same ROM and ELF bytes. Receipts and review bundles are archived under `/tmp/m42d1-builds/620c1d023d9b4ec48394993c0d444922/` and `/tmp/m42d1-builds/93afe33fb2af44328a4f2d479ea15d4a/`. Each receipt's converter hashes match the frozen source.
+The rebuild is based on `8ce4fe703c055b67bff04cd73614b6927ab3ef4c`. Temporary engine builds were redirected to `$RAM_WORK_DIR/m42d-work/`; donor repositories were read only. Both clean M4 builds produce the same ROM and ELF bytes. Receipts and review bundles are archived under `$EVIDENCE_DIR/m42d1-builds/620c1d023d9b4ec48394993c0d444922/` and `$EVIDENCE_DIR/m42d1-builds/93afe33fb2af44328a4f2d479ea15d4a/`. Each receipt's converter hashes match the frozen source.
 
 | Measure | Result |
 | --- | --- |
@@ -312,7 +312,7 @@ Fresh legacy receipts and exact pinned ROM SHA-256 values:
 
 All nine real DS / rebuilt GBA comparisons are captured from the release ROM with nearest-neighbor 1× and 3× output:
 
-| Sheet | Scenes | Paths under `/tmp/m42d1-captures/` |
+| Sheet | Scenes | Paths under `$EVIDENCE_DIR/m42d1-captures/` |
 | --- | --- | --- |
 | 01 | Pokémon Center, Department Store, Radio Tower | `compare_d1_01_1x.png`, `compare_d1_01_3x.png` |
 | 02 | Train Station, Flower Shop, Game Corner | `compare_d1_02_1x.png`, `compare_d1_02_3x.png` |
@@ -329,9 +329,9 @@ python3 tools/gba_build.py build --profile m4 --clean
 python3 tools/gba_build.py test --profile m4 --filter Horizon
 python3 tools/gba_build.py test --profile m4 --filter HZSV
 python3 tools/gba_build.py build --profile m4 --clean
-python3 tools/gba_m4_johto_verify.py --bundle <M4-bundle> --captures /tmp/m42d1-release-captures
+python3 tools/gba_m4_johto_verify.py --bundle <M4-bundle> --captures "$EVIDENCE_DIR/m42d1-release-captures"
 python3 tools/gba_m4_hoenn_verify.py --bundle <M4-bundle>
-python3 tools/gba_m42d1_verify.py --bundle <M4-bundle> --out /tmp/m42d1-captures --ds /tmp/ds-vs-gba-johto/ds
+python3 tools/gba_m42d1_verify.py --bundle <M4-bundle> --out "$EVIDENCE_DIR/m42d1-captures" --ds "$EVIDENCE_DIR/ds-vs-gba-johto/ds"
 python3 tools/gba_build.py build --profile m2a --clean
 python3 tools/gba_build.py build --profile m2b --clean
 python3 tools/gba_build.py build --profile m3 --clean
@@ -369,7 +369,7 @@ The audit covered all 149 generated Johto map scripts and block arrays. Cianwood
 - Olivine Harbor loads a surfing FLASH1M save at `(30, 24)` from the same ROM. The west hull metatiles match the new ROM layout, and holding Right leaves the player surfing outside the hull.
 - Cianwood Gym saves at `(13, 11)` after operating the switch, with the running-waterfall metatiles and lever restored to the viewport before Save. Cold Continue clears the saved viewport, redraws the dry channel and lever through the on-load script, and lets the player defeat Chuck for the Storm Badge.
 
-Each case runs Save and Continue in separate mGBA processes and compares FLASH1M and HZSV across Continue. Without a legacy bundle, the two upgraded-ROM cases inject dry floor or open water into the live grid before the native Save menu serializes it. Reproduce the legacy checks and live frames with `tools/gba_m4_johto_verify.py --bundle <fixed-M4-bundle> --legacy-bundle <6ec83cd-M4-bundle> --captures /tmp/m42c2-captures`.
+Each case runs Save and Continue in separate mGBA processes and compares FLASH1M and HZSV across Continue. Without a legacy bundle, the two upgraded-ROM cases inject dry floor or open water into the live grid before the native Save menu serializes it. Reproduce the legacy checks and live frames with `tools/gba_m4_johto_verify.py --bundle <fixed-M4-bundle> --legacy-bundle <6ec83cd-M4-bundle> --captures "$EVIDENCE_DIR/m42c2-captures`."
 
 | Round 2 release measure | Result |
 | --- | --- |
@@ -395,7 +395,7 @@ Each case runs Save and Continue in separate mGBA processes and compares FLASH1M
 | Pre-fix release controls | The Mahogany slide and Aqua hull checks failed on the reported stale tiles |
 | Fresh M2a, M2b and M3 clean builds | All three matched the pinned ROM hashes below |
 | Donor worktrees | All four clean at their pinned commits |
-| Cold Continue captures | Seven 720×480 PNGs indexed under `/tmp/m42c2-captures/` and visually inspected |
+| Cold Continue captures | Seven 720×480 PNGs indexed under `$EVIDENCE_DIR/m42c2-captures/` and visually inspected |
 
 The clean M4 build receipts are `656e07d299d3460181038d1a474c3ab4` and `3f74d87a8977433ea7893e65fd45e0ca`. The fresh legacy receipts are `0bc1ff921b2147e59998a59258993ba6` (M2a), `ef5afaaa78e546bb8e3ed9b9b4717f21` (M2b) and `976cee0d1bd1492ea7232adedc4b9308` (M3).
 
@@ -437,13 +437,13 @@ The review fixes build on `6c55f0cef0cbd3f52905ebb10263514c5a007905`. All canoni
 
 The two clean M4 build receipts are `675cdadd75164491b042b44670d745e1` and `285d4da22197443f96600f7b1feeeeb6`. The fresh legacy build receipts are `706ff5bcd31941f3818b0525592eee96` (M2a), `083a93a98c1143f288cc718825f6a44d` (M2b) and `bef97937fb4b4d889f52a5c44c672e7f` (M3).
 
-The refreshed gallery is in `/tmp/m42c2-captures/`, with positions and capture sources in `index.json`. The gameplay frames show Mahogany mid-slide and stopped, Pryce's approach, Cianwood before and after switching off the waterfall, the upper lever, and the three blocked Surf approaches. To reproduce those frames, run `tools/gba_m4_johto_verify.py --bundle <M4-bundle> --legacy-bundle <6ec83cd-M4-bundle> --captures /tmp/m42c2-captures`. The legacy option starts each save in the old ROM and compares the FLASH1M and HZSV data after Continue in the new ROM.
+The refreshed gallery is in `$EVIDENCE_DIR/m42c2-captures/`, with positions and capture sources in `index.json`. The gameplay frames show Mahogany mid-slide and stopped, Pryce's approach, Cianwood before and after switching off the waterfall, the upper lever, and the three blocked Surf approaches. To reproduce those frames, run `tools/gba_m4_johto_verify.py --bundle <M4-bundle> --legacy-bundle <6ec83cd-M4-bundle> --captures "$EVIDENCE_DIR/m42c2-captures`." The legacy option starts each save in the old ROM and compares the FLASH1M and HZSV data after Continue in the new ROM.
 
 ## Original M4.2c-2 scenery acceptance
 
 The 149 authored map arrays match their block data in the linked release. Their collision and elevation bits match M4.2c-1. The generated actor manifest matches the linked baseline receipt, including all coordinates, approach tiles and interaction paths. Host tests validate compiled metatile art, wall faces, Goldenrod paving, the timber shrine and the Route 36 barrier. The native checks also inspect linked tile banks and the Goldenrod and shrine layouts.
 
-Land-cell material inventory and prop transform references come from HeartGold `708163e10169173d2bbab252538231721d983155`. Field art uses original indexed patterns with native Emerald components where retained. The audit sources are under `/tmp/johto-fidelity/`. Projected material roles and prop model counts are recorded in the generated `m4-johto-conversion-maps.json`.
+Land-cell material inventory and prop transform references come from HeartGold `708163e10169173d2bbab252538231721d983155`. Field art uses original indexed patterns with native Emerald components where retained. The audit sources are under `$EVIDENCE_DIR/johto-fidelity/`. Projected material roles and prop model counts are recorded in the generated `m4-johto-conversion-maps.json`.
 
 | Scene | Donor references used by the scenery compiler |
 | --- | --- |
@@ -481,7 +481,7 @@ Clean bundles `ab39a8aa1322497d8639d5b5486b94ec` and `7279393c4bca4423b572d723b7
 
 ## M4.2c-2 capture coverage
 
-The 131 visually inspected mGBA frames and their map/coordinate index are in `/tmp/m42c2-captures/`. Every field PNG is 720×480 at 3× nearest-neighbor scale. Frames cover the city frontages, shores, cave mouths, eight Gyms, Rocket HQ, Radio Tower, lighthouse, caves and six League rooms. The views include all four Route 41 whirlpools, all three Route 45 waterfalls and the two Lake of Rage story positions. The index records staged camera positions and the views where the avatar was hidden for clarity. The release verifier separately exercises ordinary scene approach movement, battle and obstacle outcomes, map transitions, Hall of Fame and cold Continue.
+The 131 visually inspected mGBA frames and their map/coordinate index are in `$EVIDENCE_DIR/m42c2-captures/`. Every field PNG is 720×480 at 3× nearest-neighbor scale. Frames cover the city frontages, shores, cave mouths, eight Gyms, Rocket HQ, Radio Tower, lighthouse, caves and six League rooms. The views include all four Route 41 whirlpools, all three Route 45 waterfalls and the two Lake of Rage story positions. The index records staged camera positions and the views where the avatar was hidden for clarity. The release verifier separately exercises ordinary scene approach movement, battle and obstacle outcomes, map transitions, Hall of Fame and cold Continue.
 
 ## M4.2c-1 placement and progression evidence
 
@@ -517,7 +517,7 @@ python3 tools/gba_build.py test --profile m4 --filter HZSV
 python3 tools/gba_build.py build --profile m4 --clean
 python3 tools/gba_m4_johto_verify.py --bundle <M4-bundle>
 python3 tools/gba_m4_hoenn_verify.py --bundle <M4-bundle>
-python3 tools/gba_m4_johto_story_preview.py --bundle <M4-bundle> --out /tmp/m42c1-captures
+python3 tools/gba_m4_johto_story_preview.py --bundle <M4-bundle> --out "$EVIDENCE_DIR/m42c1-captures"
 python3 tools/gba_build.py build --profile m2a --clean
 python3 tools/gba_build.py build --profile m2b --clean
 python3 tools/gba_build.py build --profile m3 --clean
@@ -551,7 +551,7 @@ Two clean builds, `56d25bd3779a4c8b933fa9022c90a331` and `d1858b7ff80c4cdf8c6b32
 
 The release cases include native Surf from the lake shore, ordinary movement from the Violet landing to the blocked tree, and the Goldenrod-side walk through the Park door while Sudowoodo still blocks Violet, actual flee/win battles, injected loss/capture continuations, map re-entry and cold Continue. A separate capture-ending continuation run confirms that the completion bits and hidden objects also survive cold Continue after capture. Scene approaches check both controller movement and that the target NPC is active and visible; player/follower objects are excluded from the NPC visibility checks. Indigo performs two full consecutive League clears with confirmed native Save prompts and cold Continue.
 
-The 37 frames in `/tmp/m42c1-captures/` were visually inspected. They include Sudowoodo before/after; all seven moved Gym Leaders; Gyarados and shore Lance; Jasmine and Amphy; all three beasts; both three-Electrode banks, Ariana, HQ Lance and Petrel; Observation Deck Archer; the Waterfall ball; all three guards; all four Elite Four, champion Lance, the Indigo Center Save prompt and the repaired Violet-side landing. All requested actors are visible, unclipped, and their interaction text is readable. Captures use setup checkpoints; the separate movement verifier proves approaches through ordinary controller movement. Native runtime regression now catches the old beast/generator offscreen sprite failure.
+The 37 frames in `$EVIDENCE_DIR/m42c1-captures/` were visually inspected. They include Sudowoodo before/after; all seven moved Gym Leaders; Gyarados and shore Lance; Jasmine and Amphy; all three beasts; both three-Electrode banks, Ariana, HQ Lance and Petrel; Observation Deck Archer; the Waterfall ball; all three guards; all four Elite Four, champion Lance, the Indigo Center Save prompt and the repaired Violet-side landing. All requested actors are visible, unclipped, and their interaction text is readable. Captures use setup checkpoints; the separate movement verifier proves approaches through ordinary controller movement. Native runtime regression now catches the old beast/generator offscreen sprite failure.
 
 ## Legacy byte identity and donor discipline
 

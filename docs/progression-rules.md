@@ -52,15 +52,17 @@ still apply after the ace cap. The Stadium shifts every team member by the
 listed modifier. Expert also enables checks for ineffective moves, potential
 knockouts and move viability for opposing campaign trainers.
 
-The Trainer Card, Envoy, trainer levels, legendary scaling, Exp. damping,
-Day Care catch-up and shops that use T all read the same adjusted target.
-Legendary encounters retain their individual floors and caps. The Follower
+The Trainer Card, Envoy, trainer levels and battle EXP damping use the
+difficulty-adjusted target. Legendary encounters retain their individual floors and caps.
+Regional Poké Marts and Day Care catch-up use the **base career T** from badges
+and qualifications, before applying difficulty. The Linking Cord unlocks in regional
+Marts at `T >= 21` (four badges without seals) on every difficulty. The Follower
 switch hides the lead Pokémon while leaving story companions and normal
 indoor restrictions intact.
 
 ## Mythical encounters in M18.6
 
-The [seven wild quests](player-guide.md#mythical-quests) use Model B. Start with the Normal target including qualifications, add the bonus, clamp to the tier, then apply the difficulty modifier once (Story −3, Normal 0, Hard +4, Expert +8). The final level cannot exceed 100.
+The [seven wild quests](player-guide.md#mythical-quests) scale with your career. Start with the Normal target including qualifications, add the bonus, clamp to the tier, then apply the difficulty modifier once (Story −3, Normal 0, Hard +4, Expert +8). The final level cannot exceed 100.
 
 | Encounter | Minimum | Bonus | Normal cap |
 | --- | ---: | ---: | ---: |
@@ -163,13 +165,15 @@ species' level-100 cumulative EXP; excess is discarded. Eggs, fainted Pokémon a
 level 100 receive zero. Native learning/evolution and EXP-bar tasks remain in use.
 This is damping, not a cap below 100. Native EV awards follow eligible recipients.
 
-The normally acquired **Exp. Share** item has a new bag **Use** action. It toggles
-party sharing and reports ON/OFF without consuming the item. Sharing defaults to
-OFF and requires ownership in the bag or as a party-held item. The setting lives
-in byte 400 of the **1,024-byte GBA HZSV v3** record. Moving every copy out
-of the Bag and party suspends sharing but preserves the preference in the Public Beta.
-In M18.3 the Career page uses the same switch as the Bag. It shows LOCKED
-until the Bag, a party-held item or the shared gift receipt confirms ownership.
+Use **Exp. Share** in the Bag or toggle **Exp. Share All** in Career Options.
+Both controls change the same setting without consuming the item. Sharing defaults
+to OFF. Byte 400 of the **1,024-byte GBA HZSV v3** record stores the preference.
+
+The shared gift receipt permanently confirms ownership. Once you receive the gift,
+boxing the holder or moving the item to the PC leaves sharing available. On a save
+without the receipt, the Bag or a party-held copy also proves ownership. Only on
+those saves does moving every copy out of the Bag and party suspend sharing and
+show LOCKED in Career Options. The preference is preserved.
 
 The global progression fields use zero-based offsets from the start of HZSV.
 
@@ -222,7 +226,7 @@ field is restored and explicitly faded in after the reminder closes.
 
 The [shop price table](player-guide.md#shopping) sets standard and rare stones at ₽3,000 and ₽5,000. The Linking Cord and earlier trade items cost ₽6,000, including the Prism Scale. The seven advanced evolution items cost ₽8,000. Incenses cost ₽9,600. Department store TMs cost ₽6,000 or ₽12,000. Marts pay half the purchase price. Only the ten repeatably sold TMs bypass the reusable machine sale restriction. The seven fossils and Odd Keystone retain their sale and disposal protection.
 
-When a family still has an uncaught National Pokédex entry, the PC blocks release of its last member. This covers the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines, including every Hitmon branch. A second member or Egg in any party, box or Day Care slot satisfies this check. Completing the family also clears the restriction. The PC checks cursor-held Pokémon even after they leave their original slot. A separate rule protects the last Manaphy until Phione is registered as caught. A Phione Egg cannot replace Manaphy. Native party, Egg, mail and required move checks still apply. The six NPC trades request wild species outside these families.
+When a family still has an uncaught National Pokédex entry, the PC blocks release of its last member. This covers the 12 starter families, seven fossil families and the Porygon, Riolu, Togepi, Tyrogue, Beldum, Drifloon and Eevee lines, including every Hitmon branch. A second member or Egg in any party, box or Day Care slot satisfies this check. Completing the family also clears the restriction. Aerodactyl is a family of one, so reviving it immediately clears that restriction. The PC checks cursor-held Pokémon even after they leave their original slot. A separate rule protects the last Manaphy until Phione is registered as caught. A Phione Egg cannot replace Manaphy. Native party, Egg, mail and required move checks still apply. The six NPC trades request wild species outside these families.
 
 ## Reusable Machines and Scope
 
@@ -236,24 +240,9 @@ Run `make check` for the portable M5 and frozen rule matrices. After a clean M5
 build, use the M17.2 verifier `tools/gba_m172_verify.py` with `--bundle`,
 `--out` and an M17.1 bundle as `--previous` to test the original Silver Wing save.
 
-### Archived DS fixtures
+For the current GBA checks, run the focused rules suite with
+`python3 -m unittest tests/test_gba_rules.py`. It uses synthetic inputs.
 
-```sh
-make check
-make rules
-python3 tools/rules_fixtures.py share-on .local/artifacts/rules-share-on.sav
-python3 tools/emulator.py run rules --case share-on
-```
-
-Other isolated fixture cases are `share-off`, `bonuses`, `regular`, `gym`,
-`gym-late`, `daycare`, and `tutor`. They visibly
-identify trainer **RUN14**, declare artificial progression and preserve all seed
-files. They are not normal-play evidence. `rules` composes only world/save
-and these rules, independently of entry/travel/map-lab archive appends. Source
-overlays restore only owned bytes; changed inputs or concurrent source edits
-block a build pass. ROMs, resources, screenshots and saves stay private.
-
-Run 15 also binds the first, still-anonymous Silver encounter (`PASSERBY`
-class 119) to the Silver archetype (class 23) for rule lookup. The native trainer
-name and sprite retain their original class; the alias applies the existing T+2
-role and native counterstarter policy without revealing his identity early.
+The archived DS rules also mapped the anonymous PASSERBY encounter (class 119)
+to the Silver archetype (class 23). That lookup applied the T+2 role and native
+counterstarter policy while preserving the original trainer name and sprite.

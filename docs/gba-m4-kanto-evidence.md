@@ -36,13 +36,13 @@ the live viewport, and immediate controller movement on the migrated save.
 | Locked checkouts | All four donors match their pins and have clean working trees before and after qualification |
 
 The two clean M4 bundles, compiler and input manifests, native and release
-logs, and linked-bank audit are under `/tmp/m43c-qualification/`.
+logs, and linked-bank audit are under `$EVIDENCE_DIR/m43c-qualification/`.
 The build used Arm GNU Toolchain 13.2.1 and the release verifiers used libmGBA
 0.10.2. Reproduce the full Kanto run with the candidate and frozen M4.3b
 receipt directories.
 
 ```sh
-python3 tools/gba_m4_kanto_verify.py --bundle <M4.3c-bundle> --baseline <M4.3b-bundle> --out /tmp/m43c-captures
+python3 tools/gba_m4_kanto_verify.py --bundle <M4.3c-bundle> --baseline <M4.3b-bundle> --out "$EVIDENCE_DIR/m43c-captures"
 ```
 
 The release verifier records a two-frame directional press with no input
@@ -104,7 +104,7 @@ the re-Save and second Continue receipts.
 | M3 Johto guest | `88457d6b25761ba5c274061e0dc0ea86465fdd1797db7bd3359581abc8df9e18` |
 | M4.2 Johto guest | `3f4acb0efc08dc49cf4d32990f4a1f36ad168c930291195f59eceb9cf219d288` |
 
-The capture directory is `/tmp/m43c-captures/`. The comparison index ties
+The capture directory is `$EVIDENCE_DIR/m43c-captures/`. The comparison index ties
 each original and candidate native panel to its map, camera position and frame
 hash. `review-1.png` through `review-5.png` show the 41 FireRed pairs.
 The FireRed Tower 7F and old Cinnabar Gym are archived from the active graph.
@@ -166,8 +166,8 @@ headroom. HZSV v3 remains 1,024 bytes with four 128-byte trainer banks.
 | ROM | `b24d8208334268a6985e1c81da34bf4fb259faa914866e337c5495238eaf7f5d` |
 | ELF | `b62295180dffc7895838cf5969a2f36cec28459484fb0c7543ac387f374513eb` |
 
-The independent build bundles are under `/tmp/m43b-remediation-gates/final/m4-a/`
-and `/tmp/m43b-remediation-gates/final/m4-b/`. The same parent directory holds
+The independent build bundles are under `$EVIDENCE_DIR/m43b-remediation-gates/final/m4-a/`
+and `$EVIDENCE_DIR/m43b-remediation-gates/final/m4-b/`. The same parent directory holds
 the qualification logs and the three frozen-profile build receipts. The
 release verifiers used the ROM and ELF hashes listed above.
 
@@ -198,11 +198,11 @@ Waterfall pickup and checks a duplicate handoff with a full Bag. Freeing Bag
 space allows the retry to grant one Rare Candy.
 
 The machine-readable registry and release verification are at
-`/tmp/m43b-captures/campaign-registry.json` and
-`/tmp/m43b-captures/verification.json`. The inspected frames in that directory
+`$EVIDENCE_DIR/m43b-captures/campaign-registry.json` and
+`$EVIDENCE_DIR/m43b-captures/verification.json`. The inspected frames in that directory
 are `Mt-Silver-RockClimb-3x.png`, `Mt-Silver-Red-3x.png`, and
 `Seafoam-Waterfall-NPC-3x.png`. The reviewed contact sheet is
-`/tmp/m43b-captures/visual-review/contact-sheet.png`.
+`$EVIDENCE_DIR/m43b-captures/visual-review/contact-sheet.png`.
 
 ## M4.3a remediation
 
@@ -250,11 +250,11 @@ SaveBlock1 uses 14,144 B with 1,728 B of headroom. HZSV v3 uses 1,024 B.
 EWRAM and IWRAM use 223,774 B and 28,288 B respectively.
 
 The two release bundles, gate logs and aggregate receipt are under
-`/tmp/m43a-remediation/`. The release captures and `verification.json` are in
-`/tmp/m43a-captures/`. The three rebuilt lobby captures, their `extra-review.png`
+`$EVIDENCE_DIR/m43a-remediation/`. The release captures and `verification.json` are in
+`$EVIDENCE_DIR/m43a-captures/`. The three rebuilt lobby captures, their `extra-review.png`
 sheet, Lavender 2F and the Seafoam boulder captures were inspected from the
 release ROM. The archived guest battery and its snapshot are under
-`/tmp/horizon-m43a/pallet/m3-johto-guest/`. Use the verifier's
+`$EVIDENCE_DIR/horizon-m43a/pallet/m3-johto-guest/`. Use the verifier's
 `--archive-guest-from` option with the pinned M3 bundle to generate the fixture.
 
 ## M4.3a runtime activation
@@ -346,21 +346,21 @@ Archived save SHA-256 values are unchanged:
 | M4.2 Pallet | `222bdb73dbcbfb809955e04a11b2efea4f8285301be922f3988dffc574a0be3c` |
 
 Temporary build trees and obsolete development bundles were removed after
-receipts were archived. Disk free space is 51 GB; `/tmp/kanto-audit/` is intact.
-Builds and logs are under `/tmp/m43a-activation/`; final clean bundles are under
-`/tmp/m43a-activation/frozenwork/artifacts/gba/builds/`. The first clean bundle is
+receipts were archived. Disk free space is 51 GB; `$EVIDENCE_DIR/kanto-audit/` is intact.
+Builds and logs are under `$EVIDENCE_DIR/m43a-activation/`; final clean bundles are under
+`$EVIDENCE_DIR/m43a-activation/frozenwork/artifacts/gba/builds/`. The first clean bundle is
 `e17c3fcf56344608b1635a3694677fab`; the second is
 `8351ad3b86f64ac1b9a6edd48ce144d0`. Runner, converter, overlay and patch
 fingerprints match. `reproducibility.json` records both receipts.
 `native-qualified-final2.log`, `host-final.log`, `legacy.log`, `johto-dev.log` and
 `hoenn-dev.log` retain their complete output. The latter verifiers ran the same
 ROM bytes as the clean release. `kanto-qualified-final.log` records the final
-Kanto run, with its machine-readable result at `/tmp/m43a-captures/verification.json`.
-Build with `HORIZON_GBA_WORK_ROOT=/tmp/m43a-work python3 tools/gba_build.py build --profile m4`
+Kanto run, with its machine-readable result at `$EVIDENCE_DIR/m43a-captures/verification.json`.
+Build with `HORIZON_GBA_WORK_ROOT="$EVIDENCE_DIR/m43a-work" python3 tools/gba_build.py build --profile m4`
 to keep every intermediate outside `.local/`.
 
-Original frames remain in `/tmp/kanto-audit/original-captures/`. The comparison
-sheets are `/tmp/m43a-captures/*-comparison-1x.png` and `*-comparison-3x.png`;
+Original frames remain in `$EVIDENCE_DIR/kanto-audit/original-captures/`. The comparison
+sheets are `$EVIDENCE_DIR/m43a-captures/*-comparison-1x.png` and `*-comparison-3x.png`;
 `review-1.png` through `review-5.png` index all 41 pairs.
 `comparison-index.json` records the per-landmark visual review and both image
 hashes; each 3× sheet was also checked against its exact nearest-neighbor 1×
@@ -418,7 +418,7 @@ The existing Johto tileset budgets are unchanged. Peak allocated tile, metatile,
 | Archived M3 and M4.2 Pallet saves | Saved through the native menu at `0x2500`, tile `(10, 20)`. Candidate cold Continue preserved the position, badges, starters, Pallet discovery and all FLASH1M and HZSV bytes. |
 | Pinned donor checkouts | All four clean after verification |
 
-The retained M4 bundle, five build receipts, native test output, and Pallet save fixtures are under `/tmp/horizon-m43a/`. Staging directories and duplicate build artifacts were removed.
+The retained M4 bundle, five build receipts, native test output, and Pallet save fixtures are under `$EVIDENCE_DIR/horizon-m43a/`. Staging directories and duplicate build artifacts were removed.
 
 ## Historical M4.3a packing prerequisite
 
@@ -460,7 +460,7 @@ No new Kanto release captures or playable-import sign-off are claimed here.
 ### Packing-prerequisite verification
 
 All staging and artifacts for this prerequisite are outside `.local/`, under
-`/dev/shm/m43a-adapter-*` and `/tmp/m43a-adapter/`. The build runner uses the same
+`$RAM_WORK_DIR/m43a-adapter-*` and `$EVIDENCE_DIR/m43a-adapter/`. The build runner uses the same
 production entry points with an external staging/publication root.
 
 | Check | Result |
@@ -482,7 +482,7 @@ ELF SHA-256 remains `91ca24b59b94d9a89a990628a1e20ef351a38a2961e5598e9cf6b29dc19
 
 All four private donor/base repositories remained spotless (`git status --short` empty).
 Only the verified M4 bundle, six receipts, packing budgets, and logs were retained
-under `/tmp/m43a-adapter/`; the prerequisite’s staging trees were removed.
+under `$EVIDENCE_DIR/m43a-adapter/`; the prerequisite’s staging trees were removed.
 
 ## Historical translation prerequisite (`f94ddfa`)
 
@@ -509,7 +509,7 @@ probe. Existing foundation verifiers cannot substitute for those missing gates.
 ### Translation-probe verification
 
 All staging and publication for this probe are outside `.local/`, under
-`/dev/shm/m43a-runtime-probe-*` and `/tmp/m43a-runtime-probe/`.
+`$RAM_WORK_DIR/m43a-runtime-probe-*` and `$EVIDENCE_DIR/m43a-runtime-probe/`.
 
 | Check | Result |
 | --- | --- |
@@ -529,8 +529,8 @@ ROM SHA-256 is `8a41f24498a431108769250ba4636610c43378d86f7a319ff86220a70abe6f1d
 ELF SHA-256 is `91ca24b59b94d9a89a990628a1e20ef351a38a2961e5598e9cf6b29dc1923acc`.
 
 The retained M4 bundle, six receipts, static/translation budgets, generated-C test
-log, and verification logs are under `/tmp/m43a-runtime-probe/`. The original
-`/tmp/kanto-audit/` material is untouched. No original-vs-port comparison sheets
+log, and verification logs are under `$EVIDENCE_DIR/m43a-runtime-probe/`. The original
+`$EVIDENCE_DIR/kanto-audit/` material is untouched. No original-vs-port comparison sheets
 exist for this probe, because the mainland maps remain uninstalled.
 
 All four pinned donor/base repositories remained spotless after verification.

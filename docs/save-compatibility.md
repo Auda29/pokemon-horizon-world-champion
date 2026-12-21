@@ -4,11 +4,11 @@
 
 Horizon uses **FLASH1M**, a 1-Mbit battery save with **131,072 bytes (128 KiB)** of raw flash. Save using the in-game **START → SAVE** command, then close the emulator or let the flashcart flush the save to storage. Keep the battery file with the same basename as the playable ROM, or import it using the emulator's save-file controls.
 
-The game alternates between two Flash save slots. Each generation carries native sector checksums and a **1,024-byte HZSV v3** record with its own CRC32. HZSV holds the shared career state, including regional badges, qualifications, and field-action ownership. If the newest generation fails the native checksum or the HZSV CRC32, Continue can recover the older valid generation. That recovery restores progress as it stood at the earlier save, so keep an external backup as well. Both corruption paths were tested with a cold restart. [Gold-Master save verification](gba-m5-9-gold-master-evidence.md#2-live-gold-master-stress-and-unaudited-visual-dimensions)
+The game alternates between two Flash save slots. Each generation carries native sector checksums and a **1,024-byte HZSV v3** record with its own CRC32. HZSV holds the shared career state, including regional badges, qualifications, and field-action ownership. If the newest generation fails the native checksum or the HZSV CRC32, Continue can recover the older valid generation. That recovery restores progress as it stood at the earlier save, so keep an external backup as well. Both corruption paths were tested with a cold restart. If either inspector warns that a newer slot was discarded, compare the selected older progress with your backup before saving. Downloading a copy preserves both slots and any RTC footer. [Gold-Master save verification (spoilers)](gba-m5-9-gold-master-evidence.md#2-live-gold-master-stress-and-unaudited-visual-dimensions)
 
 ## Bring an older Horizon save forward
 
-**v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 and beta-3.0.0 → beta-3.1.0** all support cold Continue. The [M16.8 gate](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification](gba-beta-3-1-0-release-evidence.md) covers fresh saves from the reconstructed Public Beta ROM, beta-3.0.0 and alpha-2.2.0. SaveBlock sizes are unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
+**v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 and beta-3.0.0 → beta-3.1.0** all support cold Continue. The [historical compatibility checks (spoilers)](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification (spoilers)](gba-beta-3-1-0-release-evidence.md) covers fresh saves from the reconstructed Public Beta ROM, beta-3.0.0 and alpha-2.2.0. SaveBlock sizes are unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
 
 HZSV v3 retains 1,216 item flags and 61 zero-reserved bytes. The [493/493 National and 211/211 Hoenn goals](player-guide.md#completing-the-pokédex) include all nine Mythicals. Existing progress and encounter choices carry forward.
 
@@ -19,7 +19,7 @@ A Silver Wing already earned still opens Lugia’s chamber. If you lack it, win 
 
 </details>
 
-M14 keeps existing trainer victories and assigns 163 new Johto opponents to HZSV slots 512–674. M15 uses 152 previously reserved bytes in HZSV v3 for virtual item flags `0x1000–0x14BF`. SaveBlock1 stays at 14,144 bytes. If a new item ball occupies your tile, step off it to reveal the ball. A previously collected item stays collected when its replacement reuses the same flag. All four Itemfinder handoffs check the shared receipt (`0x10FF`), Bag and PC before issuing one.
+The game retains existing trainer victories and assigns 163 additional Johto opponents to HZSV slots 512–674. It uses 152 previously reserved bytes in HZSV v3 for virtual item flags `0x1000–0x14BF`. SaveBlock1 stays at 14,144 bytes. If a new item ball occupies your tile, step off it to reveal the ball. A previously collected item stays collected when its replacement reuses the same flag. All four Itemfinder handoffs check the shared receipt (`0x10FF`), Bag and PC before issuing one.
 
 Historically, v1.1.0 accepted v1.0.0 battery saves. Cold Continue was verified with five
 v1.0.0 saves across Kanto, Johto, Hoenn, Sinnoh and World Stadium, including
@@ -83,14 +83,14 @@ After selecting a slot, beta-3.1.0 validates the restored `savedMusic` value bef
 
 ## Save inspector and troubleshooting
 
-The inspector needs no ROM. It checks both rotating 14-sector generations and their counters, including rollover. The 1,024-byte HZSV v3 block has a separate CRC32. Regional badge totals, the three qualifications and World Championship titles come from that record. The saved map determines the current region. A valid HZSV checksum alone cannot verify the Continue location. The inspector checks the map, layout, player position bounds, warp destinations and party size separately. It cannot verify every tile or story event.
+The inspector needs no ROM. Check the displayed filename and byte count before comparing saves. It checks both rotating 14-sector generations and their counters, including rollover. The 1,024-byte HZSV v3 block has a separate CRC32. Regional badge totals, the three qualifications and World Championship titles come from that record. The saved map determines the current region. A valid HZSV checksum alone cannot verify the Continue location. The inspector checks the map, layout, player position bounds, warp destinations and party size separately. It cannot verify every tile or story event.
 
-- **Older valid save** — If the newest slot fails a location check, beta-3.1.0 may recover an earlier generation than beta-3.0.0. Check the reported progress before saving. Keep the original file for rollback.
+- **Older valid save** — An amber warning identifies a damaged newer generation and the older counter selected for Continue. It flags uncertain order if the sector counters disagree. Compare the reported progress with your backup before saving in-game. Keep the original file for rollback.
 - **Saved music repair** — Continue keeps the chosen generation and replaces an invalid music override with the map theme in memory. The downloaded copy retains every byte.
 - **No Continue** — Check that the emulator is loading the correct file. Some emulators use a dedicated save folder. Remove browser-added suffixes such as ` (1)` or a second extension. Import the file through the emulator if needed.
 - **Invalid or corrupt** — Use a backup or export a raw battery save. Supported lengths are 131,072 and 131,088 bytes. A damaged newer slot can leave an earlier valid save available. Verify the counter and progress before saving again.
 - **Non-Horizon Emerald or unsupported HZSV** — Renaming cannot convert the file. The inspector only offers a download for a valid Horizon v3 career.
-- **Need help after moving regions?** The [player guide](player-guide.md) lists the D022 badge requirements, Legendary encounters and their retry rules.
+- **Need help after moving regions?** The [player guide](player-guide.md) lists the field action badge requirements, Legendary encounters and their retry rules.
 
 ## Emulator and flashcart settings
 

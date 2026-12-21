@@ -30,7 +30,7 @@ The clean release build linked **16,870,128 bytes** of the 30 MiB budget. SaveBl
 
 All four release cases passed in separate save and Continue processes. The Hoenn case checked qualification after the initial win and rematch. The other cases saved in Johto, Kanto, and Sinnoh. Each restart preserved the full 128 KiB cartridge save.
 
-The preview tool writes private 720×480 nearest-neighbor PNGs to `/tmp/m4-hoenn-preview/` by default. The handoff captures from the audited release are under `.local/evidence/gba-m4-hoenn/`.
+The preview tool writes private 720×480 nearest-neighbor PNGs to a temporary `m4-hoenn-preview/` directory by default. The handoff captures from the audited release are under `.local/evidence/gba-m4-hoenn/`.
 
 ## Legacy ROMs
 

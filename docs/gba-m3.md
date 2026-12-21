@@ -111,6 +111,6 @@ second mGBA process and compare the party, location, and 1,024-byte HZSV v3
 record. [M3 Evidence](gba-m3-evidence.md)
 
 Run `python3 tools/gba_m3_preview.py PATH/TO/pokeemerald-release.gba` for map
-and story captures in `/tmp/m3-visual-preview/`. The 720×480 captures use 3×
+and story captures in `$EVIDENCE_DIR/m3-visual-preview/`. The 720×480 captures use 3×
 nearest-neighbor scaling and include Oak’s welcome, both pages of the Travel Pass
 dialogue, and Barry’s arrival upstairs in Twinleaf.

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Guide zu beta-3.1.0. Wähle die Schwierigkeit, übernimm deinen Spielstand und finde alle neun Mysteriösen Pokémon für 493/493 Einträge.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#112923">
   <title>Spieler-Guide · Pokémon Horizon: World Champion · Public Beta · beta-3.1.0</title>
   <link rel="canonical" href="https://auda29.github.io/pokemon-horizon-world-champion/guide-de.html">
@@ -17,7 +18,7 @@
   <meta property="og:description" content="Guide zu beta-3.1.0. Wähle die Schwierigkeit, übernimm deinen Spielstand und finde alle neun Mysteriösen Pokémon für 493/493 Einträge.">
   <meta property="og:locale" content="de_DE">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview-de.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -25,7 +26,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Spieler-Guide · Pokémon Horizon: World Champion · Public Beta · beta-3.1.0">
   <meta name="twitter:description" content="Guide zu beta-3.1.0. Wähle die Schwierigkeit, übernimm deinen Spielstand und finde alle neun Mysteriösen Pokémon für 493/493 Einträge.">
-  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview-de.png">
   <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
@@ -89,9 +90,9 @@
       <div class="guide-content">
         <section id="quick-reference" aria-labelledby="quick-title">
           <h2 id="quick-title">Auf einen Blick</h2>
-          <p>Wähle die Schwierigkeit unter <strong lang="en">START → OPTION → SELECT</strong>. Die Änderung gilt für dein Ziellevel (T). Mit dem dritten Siegel steigt der Basiswert auf 78.</p>
+          <p>Wähle die Schwierigkeit unter <strong lang="en">START → OPTION → SELECT</strong>. Sie ändert das Ziellevel für Kämpfe (T). Mit dem dritten Siegel steigt der Basiswert auf 78.</p>
           <table class="career-table">
-            <caption>Career Options · Ziellevel und Stadionlevel</caption>
+            <caption><span lang="en">Career Options</span> · Ziellevel und Stadionlevel</caption>
             <thead>
               <tr><th scope="col">Modus</th><th scope="col">Änderung</th><th scope="col">3 Siegel</th><th scope="col">Stadion</th></tr>
             </thead>
@@ -102,7 +103,7 @@
               <tr><th scope="row">Expert</th><td>+8</td><td>86</td><td>88–98</td></tr>
             </tbody>
           </table>
-          <p>Auf Story bleibt T bei mindestens 5. Auf Expert wählen Gegner ihre Attacken gezielter. <a href="#training">Training und Attacken</a></p>
+          <p>Auf <span lang="en">Story</span> bleibt T bei mindestens 5. Auf <span lang="en">Expert</span> wählen Gegner ihre Attacken gezielter. <a href="#training">Training und Attacken</a></p>
           <h3>Vier Orden, vier Fährhäfen</h3>
           <p>Hol dir nach insgesamt vier Orden den Reisepass (Travel Pass) beim Professor deiner Heimatregion.</p>
           <dl class="ports">
@@ -113,7 +114,7 @@
           </dl>
           <p><a href="#travel">Fähren, Fliegen und Magnetzug</a> · <a href="#actions">Orden für Feldaktionen</a></p>
           <h3>PC-Schutz für 27 Familien</h3>
-          <p>Bei 26 Familien kannst du das letzte Pokémon freilassen, sobald du alle Arten der Familie als gefangen registriert hast. Auch ein zweites Pokémon oder Ei der Familie im Team, in einer Box oder in der Pension genügt. Die Sonderregel für die 27. Familie steht in der Checkliste.</p>
+          <p>Bei 26 Familien kannst du das letzte Pokémon freilassen, sobald du alle Arten der Familie als gefangen registriert hast. Auch ein zweites Pokémon oder Ei der Familie im Team, in einer Box oder in der Pension genügt. Aerodactyl ist die einzige Art seiner Familie. Nach der Wiederbelebung kannst du selbst dein einziges Aerodactyl freilassen. Die Sonderregel für die 27. Familie steht in der Checkliste.</p>
           <ul class="quick-links">
             <li><a href="#pokedex">Geschützte Familien und Entwicklungsitems</a></li>
             <li><a href="#mythicals">Mysteriöse Pokémon und PC-Ausnahme (Spoiler)</a></li>
@@ -132,10 +133,17 @@
           <ol class="checklist">
             <li><strong>Speichere im Spiel</strong> über <span lang="en">START → SAVE</span>. Schließe den Emulator.</li>
             <li><strong>Sichere das Original</strong> (.sav oder .srm) außerhalb des Speicherordners. Emulator-Schnellstände lassen sich nicht übertragen.</li>
-            <li>Nutze die <a href="patcher-de.html#saves">Spielstandprüfung im Web-Patcher</a> oder im Offline-Patcher. Lade die unveränderte Kopie als <code>pokemon-horizon-world-champion-beta-3.1.0.sav</code> herunter.</li>
-            <li><strong>Importiere die Kopie</strong> oder lege sie mit demselben Basisnamen wie die .gba im Speicherordner des Emulators ab.</li>
+            <li>Nutze die <a href="patcher-de.html#saves">Spielstandprüfung im Web-Patcher</a> oder im Offline-Patcher. Warnt die Prüfung vor einem älteren Spielstand, vergleiche ihn vor dem nächsten Speichern im Spiel mit deiner Sicherung. Lade die unveränderte Kopie als <code>pokemon-horizon-world-champion-beta-3.1.0.sav</code> herunter.</li>
+            <li><strong>Importiere die Kopie</strong> wie unten für deinen Emulator beschrieben.</li>
             <li>Wähle <strong lang="en">Continue</strong>. Prüfe vor dem Speichern dein Team und deine Orden. Bewahre das Original für die alte Version auf.</li>
           </ol>
+          <h3>So importierst du eine .sav oder .srm</h3>
+          <p>Sichere zuerst das Original. Schließe das Spiel vor dem Import. Bei unklarem Dateinamen oder Speicherort speichere im Spiel mit einer anders benannten ROM, beende den Emulator und orientiere dich an der erzeugten Datei.</p>
+          <ul class="import-steps">
+            <li><a href="https://mgba.io/" target="_blank" rel="noopener noreferrer">mGBA</a> · Öffne die .gba über <strong lang="en">File → Load ROM</strong>. Für <code>Horizon.gba</code> legst du die Kopie als <code>Horizon.sav</code> in den eingestellten Speicherordner, meist neben die ROM.</li>
+            <li><a href="https://faq.deltaemulator.com/" target="_blank" rel="noopener noreferrer">Delta</a> · Importiere die .gba unter iOS mit +. Halte das Spiel in der Bibliothek gedrückt. Wähle <strong lang="en">Manage Save File → Import Save File</strong> und dann die .sav-Kopie.</li>
+            <li><a href="https://www.retroarch.com/" target="_blank" rel="noopener noreferrer">RetroArch</a> · Nutze den mGBA-Kern. Den Speicherordner findest du unter <strong lang="en">Settings → Directory → Save Files</strong>. Wenn <code>Horizon.gba</code> dort <code>Horizon.srm</code> anlegt, benenne nur die .sav-Kopie in <code>Horizon.srm</code> um und lege sie dort ab.</li>
+          </ul>
           <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/save-compatibility.md">Kompatibilität und Übernahme von Spielständen (Englisch)</a></p>
         </section>
 
@@ -150,11 +158,11 @@
 
         <section id="travel" aria-labelledby="travel-title">
           <h2 id="travel-title">Reisen und Karten</h2>
-          <p><strong>Musik auf Reisen.</strong> Die Public Beta bietet auf allen 634 Karten 168 Originalmelodien (63 für Johto und 105 für Sinnoh). Tagsüber hörst du in Sandgemme und Weideburg die Melodien aus Platin. In besetzten Städten ändert sich die Musik mit der Handlung. Achte auf die Nachtmusik in Jubelstadt und die Kampfmusik der Arenaleiter in Sinnoh. Hör in Neuborkia, Teak City und Dukatia City genau hin. In Sinnoh begleiten dich vertraute Stücke von Zweiblattdorf über Jubelstadt, Herzhofen und Blizzach bis zum Kraterberg.</p>
+          <p><strong>Musik auf Reisen.</strong> Die Public Beta bietet auf allen 634 Karten in Johto und Sinnoh 168 Originalmelodien (63 für Johto und 105 für Sinnoh). Tagsüber hörst du in Sandgemme und Weideburg die Melodien aus Platin. In besetzten Städten ändert sich die Musik mit der Handlung. Achte auf die Nachtmusik in Jubelstadt und die Kampfmusik der Arenaleiter in Sinnoh. Hör in Neuborkia, Teak City und Dukatia City genau hin. In Sinnoh begleiten dich vertraute Stücke von Zweiblattdorf über Jubelstadt, Herzhofen und Blizzach bis zum Kraterberg.</p>
           <ul>
           <li><strong>Fähren.</strong> Hol nach insgesamt vier Orden den Reisepass beim Professor deiner Heimatregion. Die Fähren fahren ab Oliviana (Olivine City), Orania (Vermilion City), Graphitport (Slateport City) und Fleetburg (Canalave City). Deine erste Überfahrt führt dich in den Auftakt der Zielregion. Sprich dort beim ersten Besuch mit dem Hafenpersonal, damit die Fähre dich später direkt zum Hafen bringt. Solange ein lokaler Weg versperrt ist, kann dir der Gastgeber im Gästehaus bei der Rückreise in eine bereits erreichte Region helfen.</li>
           <li><strong>Magnetzug.</strong> Der Zug fährt in beide Richtungen zwischen Dukatia City (Goldenrod City) und Saffronia City (Saffron City). Repariere das Kraftwerk in Kanto und bring der Nachahmerin eine Poképuppe aus dem Kaufhaus von Prismania City (Celadon City). Dafür erhältst du den separaten Zugpass (Train Pass).</li>
-          <li><strong>Weltkarte und Fliegen.</strong> Öffne jederzeit <strong lang="en">START → WORLD MAP</strong>. Drücke <strong>SELECT</strong> in der PokéNav-Regionskarte oder der Flugkarte, um zur Weltkarte zu wechseln. Von dort kannst du alle vier Regionskarten öffnen. Fliegen funktioniert mit der Feldaktion, dem passenden Orden und einem freigeschalteten Ziel in deiner aktuellen Region.</li>
+          <li><strong>Weltkarte und Fliegen.</strong> Öffne jederzeit <strong lang="en">START → WORLD MAP</strong>. Drücke <strong lang="en">SELECT</strong> in der PokéNav-Regionskarte oder der Flugkarte, um zur Weltkarte zu wechseln. Von dort kannst du alle vier Regionskarten öffnen. Fliegen funktioniert mit der Feldaktion, dem passenden Orden und einem freigeschalteten Ziel in deiner aktuellen Region.</li>
           </ul>
           <p>Der Trainerpass zählt alle 32 Orden. Auf der Rückseite siehst du die regionalen Zahlen und deinen Karrierefortschritt.</p>
           <figure class="guide-photo">
@@ -205,24 +213,24 @@
             </table>
           </div>
           <p>Ein Strich bedeutet, dass es in dieser Region keinen passenden Orden gibt. Auf den gemeinsamen Grenzkarten von Johto und Kanto, darunter Routen 26–28, Tohjo-Fälle, Siegesstraße und Indigo-Plateau, reicht der passende Orden aus einer der beiden Regionen. Dort erlaubt auch Johtos Drachenorden (Rising Badge) den Einsatz von Kraxler. Auf gewöhnlichen Johto-Karten brauchst du dafür den Erdorden aus Kanto (Earth Badge). Du musst Kraxler zuerst finden.</p>
-          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/decisions.md#d022-eleven-team-slot-free-unified-field-actions">Feldaktionsregeln (D022, Englisch)</a></p>
+          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/decisions.md#d022-eleven-team-slot-free-unified-field-actions">Feldaktionsregeln (Englisch)</a></p>
         </section>
 
         <section id="training" aria-labelledby="training-title">
           <h2 id="training-title">Training und Attacken</h2>
           <p><strong>Kampfmusik.</strong> Achte in Kämpfen gegen die Arenaleiter von Johto und Sinnoh, Team Rocket und Team Galaktik auf die vertrauten Melodien. Auch die Champions der Regionen und Legendäre Pokémon haben eigene Kampfthemen.</p>
-          <p><strong>Career Options</strong> · Drücke unter START → OPTION die SELECT-Taste. Wähle Story (−3 Level, mindestens 5), Normal (+0), Hard (+4) oder Expert (+8 und stärkere Gegner-KI). Sobald du den EP-Teiler hast, kannst du Exp. Share All einschalten. Mit Follower ON/OFF bestimmst du, ob dein erstes Pokémon mitläuft. Speichere im Spiel. Spielstände bis alpha-2.2.0 starten auf Normal mit aktivem Begleiter.</p>
+          <p><strong lang="en">Career Options</strong> · Drücke unter <span lang="en">START → OPTION</span> die <span lang="en">SELECT</span>-Taste. Wähle <span lang="en">Story</span> (−3 Level, mindestens 5), <span lang="en">Normal</span> (+0), <span lang="en">Hard</span> (+4) oder <span lang="en">Expert</span> (+8 und stärkere Gegner-KI). Sobald du den EP-Teiler hast, kannst du <span lang="en">Exp. Share All</span> einschalten. Mit <span lang="en">Follower ON/OFF</span> bestimmst du, ob dein erstes Pokémon mitläuft. Speichere im Spiel. Spielstände bis alpha-2.2.0 starten auf Normal mit aktivem Begleiter.</p>
           <figure class="guide-photo">
             <a class="gallery-photo" data-gallery href="images/screenshots/33-career-options-difficulty.png" aria-label="Bild vergrößern · Career Options">
-              <img class="pixel" src="images/screenshots/33-career-options-difficulty.png" width="720" height="480" loading="lazy" decoding="async" alt="Career Options · Wähle Story, Normal, Hard oder Expert und schalte EP-Teiler und Begleiter ein oder aus.">
+              <img class="pixel" src="images/screenshots/33-career-options-difficulty.png" width="720" height="480" loading="lazy" decoding="async" alt="Normal ist ausgewählt, der EP-Teiler ist aus und der Begleiter ist an.">
             </a>
-            <figcaption><strong>Career Options</strong> · Wähle Story, Normal, Hard oder Expert und schalte EP-Teiler und Begleiter ein oder aus.</figcaption>
+            <figcaption><strong lang="en">Career Options</strong> · Wähle <span lang="en">Story, Normal, Hard</span> oder <span lang="en">Expert</span> und schalte EP-Teiler und Begleiter ein oder aus.</figcaption>
           </figure>
           <p>Fahre im Kaufhaus von Dukatia City mit dem Aufzug zu den Etagen 2F–6F und B1F. Attacken-Lehrer bieten insgesamt 42 verschiedene Attacken an. Attacken-Verlerner schaffen Platz für neue. Kurt in Azalea City fertigt aus Aprikokos sieben Ballarten. In Sinnoh kannst du auf 38 Beeten Beeren pflanzen und gießen. Fang vor dem Blumenladen in Flori an.</p>
           <ul>
-          <li><strong>M17 · Ziellevel T.</strong> Das Basislevel steigt über alle vier Regionen hinweg gleichmäßig an. Mit 8, 16, 24 und 32 Orden liegt es bei 37, 47, 56 und 66. Die ersten beiden Qualifikationen bringen je vier Level dazu. Auf Normal setzt die dritte T auf 78. Dein Team behält beim Reisen seine Level.</li>
+          <li><strong>Ziellevel T.</strong> Das Basislevel steigt über alle vier Regionen hinweg gleichmäßig an. Mit 8, 16, 24 und 32 Orden liegt es bei 37, 47, 56 und 66. Die ersten beiden Qualifikationen bringen je vier Level dazu. Auf Normal setzt die dritte T auf 78. Dein Team behält beim Reisen seine Level.</li>
           <li><strong>Training fürs Stadion.</strong> Beim ersten Arenakampf steigt das Level des nächsten Arena-Asses auf Normal mit zwei Siegeln bei 20–24 Orden schrittweise auf Lv. 63, 65, 66, 67 und 68. Auf Normal erreichen alle 32 Arenaleiter bei Rückkämpfen bis zu Lv. 76 und die regionalen Champs bis zu Lv. 85. Trainer Hill auf Route 111 bleibt geschlossen.</li>
-          <li><strong>Pension.</strong> Deine Schritte bringen Pokémon in der Pension EP. Nach einem Ligasieg oder späteren Ordensmeilensteinen können Pokémon unter T nach einer bestimmten Anzahl Schritte einen ganzen Level bis zum Ziellevel aufsteigen. Ab T gibt es einen EP pro Schritt. Schau nach dem Abholen beim Attacken-Erinnerer vorbei, falls eine Levelaufstiegsattacke zum Schutz der bestehenden Attacken ausgelassen wurde.</li>
+          <li><strong>Pension.</strong> Die Pension richtet sich nach dem Basiswert T deiner Karriere. Die Schwierigkeit hat darauf keinen Einfluss. Deine Schritte bringen den Pokémon EP. Nach einem Ligasieg oder späteren Ordensmeilensteinen können Pokémon unter T nach einer bestimmten Anzahl Schritte einen ganzen Level bis zum Ziellevel aufsteigen. Ab T gibt es einen EP pro Schritt. Schau nach dem Abholen beim Attacken-Erinnerer vorbei, falls eine Levelaufstiegsattacke zum Schutz der bestehenden Attacken ausgelassen wurde.</li>
           <li><strong>EP-Teiler.</strong> Beim Besuch einer neuen Region verrät dir der Professor, wo du ihn findest, falls er dir noch fehlt. Sobald du ihn hast, schaltest du das Teilen der EP für das ganze Team im Beutel ein oder aus. Der Trainerpass zeigt die aktuelle Einstellung.</li>
           <li><strong>Attacken-Erinnerer und Attacken-Lehrer.</strong> Der Erinnerer bringt geeignete Levelaufstiegs- und Ei-Attacken kostenlos zurück. Lehrer haben eigene Attackenlisten. In der Stadionlobby findest du einen kostenlosen Erinnerer und Lehrer, die pro Attacke 4.000 Pokédollar verlangen.</li>
           </ul>
@@ -234,44 +242,102 @@
           <p><strong>Jetzt erhältlich sind 493/493 Pokémon der Generationen I–IV und 211/211 Einträge im Hoenn-Dex.</strong> Beide Ziele sind mit einem Spielstand erreichbar. Das gilt für alle 81 Starterkombinationen und beide Entscheidungen im Kampf-Dojo.</p>
           <ul>
             <li>Besuche die Labore später erneut, um die anderen Starter zu adoptieren. Halte Plätze für Geschenke und Eier anderer Trainer frei. Zu den sechs Tauschangeboten im Spiel gehört Abra gegen Pantimos.</li>
-            <li>Regionale Pokémon-Märkte verkaufen das Verbindungskabel (Linking Cord) für Tauschentwicklungen ab einem angepassten Ziellevel von T ≥ 21. Ohne Liga-Siegel brauchst du dafür 5 Orden auf Story, 4 auf Normal, 3 auf Hard oder 2 auf Expert. In den Kaufhäusern von Prismania City, Dukatia City und Schleiede gibt es das Kabel sofort neben Tauschitems und Entwicklungssteinen. Auch die Liga-Märkte führen es. Suche für Barschwa am Schalter für Entwicklungsitems nach der Schönschuppe (Prism Scale).</li>
-            <li><strong>Ab M17.3</strong> sind alle sieben Fossilien und der Spiritkern vor Verkauf und Wegwerfen geschützt. Bring das Wurzel- und das Klauenfossil zu Devon in Metarost City (2F), die anderen fünf ins Museum in Marmoria City oder Erzelingen.</li>
+            <li>Regionale Pokémon-Märkte verkaufen das Verbindungskabel (Linking Cord) für Tauschentwicklungen ab dem Basiswert T ≥ 21 deiner Karriere. Ohne Liga-Siegel brauchst du dafür auf jeder Schwierigkeitsstufe vier Orden. In den Kaufhäusern von Prismania City, Dukatia City und Schleiede gibt es das Kabel sofort neben Tauschitems und Entwicklungssteinen. Auch die Liga-Märkte führen es. Suche für Barschwa am Schalter für Entwicklungsitems nach der Schönschuppe (Prism Scale).</li>
+            <li>Alle sieben Fossilien und der Spiritkern sind vor Verkauf und Wegwerfen geschützt. Bring das Wurzel- und das Klauenfossil zu Devon in Metarost City (2F), die anderen fünf ins Museum in Marmoria City oder Erzelingen.</li>
             <li>Auf einem älteren Spielstand ein Wurzel- oder Klauenfossil verloren? Der Fossilienmaniac im Tunnel hinter seinem Haus auf Route 114 ersetzt dir pro Gespräch ein bereits eingesammeltes Fossil, solange Devon es nicht gerade wiederbelebt und du das Pokémon noch nicht im Pokédex als gefangen registriert hast. Prüfe auch die getragenen Items in PC-Boxen und in der Pension.</li>
-            <li>Ein Verbindungskabel kostet ₽6.000, ein gewöhnlicher Entwicklungsstein ₽3.000.</li>
+            <li>Von 45 geprüften Preisen wurden 36 angepasst. Die neun Rauch-Items kosten weiterhin je ₽9.600. Ein Verbindungskabel kostet ₽6.000, ein gewöhnlicher Entwicklungsstein ₽3.000.</li>
             <li>Die <a href="#quick-reference">übliche PC-Regel</a> gilt für die 12 Starter- und sieben Fossilfamilien sowie die Reihen von Porygon, Riolu, Togepi, Rabauz (Tyrogue), Tanhel (Beldum), Driftlon (Drifloon) und Evoli (Eevee). Denk an alle drei Entwicklungen von Rabauz.</li>
             <li>Hast du den Spiritkern oder ein geschenktes Fossil vor Abschluss der Aufgabe verloren? Hol dir Ersatz beim ursprünglichen Geber. Alle neun Rauch-Items und den Eisstein kannst du im Kaufhaus von Prismania City (4F) nachkaufen.</li>
             <li>Lass Evoli im Ewigwald für Folipurba oder auf Route 217 für Glaziola ein Level aufsteigen. Moos- und Eisfelsen haben auch bei maximaler Freundschaft Vorrang. Am Kraterberg entwickeln sich Magneton und Nasgnet weiter.</li>
           </ul>
           <details class="spoilers" id="mythicals">
-            <summary>Spoiler · Checkliste für Mysteriöse Pokémon, Lösungen und PC-Ausnahme</summary>
-            <p><strong>PC-Sonderregel.</strong> Der PC schützt dein einziges Manaphy, bis Phione als gefangen registriert ist. Nur ein zweites Manaphy zählt als Ersatz. Ein Phione-Ei allein reicht nicht.</p>
+            <summary>Spoiler · Checkliste für Mysteriöse Pokémon mit einzelnen Hinweisen</summary>
+            <p>Hake deine Fänge ab. Öffne nur die Hinweise, die du lesen möchtest.</p>
             <fieldset class="tracker" data-tracker>
               <legend>Registrierte Mysteriöse Pokémon <output data-total></output></legend>
               <p data-storage>Hake jedes registrierte Pokémon ab. Die Liste ist unabhängig von deinem Spielstand.</p>
-              <label><input type="checkbox" value="mew"><span><strong>Mew</strong> · Sammle acht Kanto-Orden und gewinne die Indigo-Liga. Untersuche die Asche westlich des Pokémon-Centers auf der Zinnoberinsel und sprich mit dem Forscher in den Ruinen.</span></label>
-              <label><input type="checkbox" value="celebi"><span><strong>Celebi</strong> · Sammle acht Johto-Orden und gewinne die Indigo-Liga. Frag Kurt in Azalea City nach dem GS-Ball und besuche den Schrein im Steineichenwald.</span></label>
-              <label><input type="checkbox" value="jirachi"><span><strong>Jirachi</strong> · Besiege Wassili und frag den Forscher im Raumfahrtzentrum von Moosbach City nach dem Kometen. Wünsche dir draußen etwas.</span></label>
-              <label><input type="checkbox" value="deoxys"><span><strong>Deoxys</strong> · Besiege Wassili und sprich am Hafen von Seegrasulb City links mit dem Seemann, um zur Entstehungsinsel zu fahren. Die Warnung zeigt das Level für deinen Schwierigkeitsgrad.</span></label>
-              <label><input type="checkbox" value="manaphy"><span><strong>Manaphy</strong> · Besiege Cynthia. Lass für den Boten am Hafen von Fleetburg einen Platz im Team frei und brüte das blaue Ei aus.</span></label>
-              <label><input type="checkbox" value="phione"><span><strong>Phione</strong> · Gib Manaphy und Ditto zusammen in die Pension und brüte ihr Ei aus.</span></label>
-              <label><input type="checkbox" value="darkrai"><span><strong>Darkrai</strong> · Besiege Cynthia und heile den Sohn des Seemanns mit der Lunarfeder. Übernachte im Hafengasthof von Fleetburg.</span></label>
-              <label><input type="checkbox" value="shaymin"><span><strong>Shaymin</strong> · Besiege Cynthia und untersuche den weißen Felsen am Nordende von Route 224.</span></label>
-              <label><input type="checkbox" value="arceus"><span><strong>Arceus</strong> · Gewinne deinen ersten WM-Titel. Untersuche den nördlichen Altar auf der Speersäule und folge der Azurflöte.</span></label>
+              <div class="quest">
+                <label><input type="checkbox" value="mew"><strong>Mew</strong></label>
+                <details>
+                  <summary>Hinweis<span class="sr-only"> für Mew</span></summary>
+                  <p>Sammle acht Kanto-Orden und gewinne die Indigo-Liga. Untersuche die Asche westlich des Pokémon-Centers auf der Zinnoberinsel und sprich mit dem Forscher in den Ruinen.</p>
+                </details>
+              </div>
+              <div class="quest">
+                <label><input type="checkbox" value="celebi"><strong>Celebi</strong></label>
+                <details>
+                  <summary>Hinweis<span class="sr-only"> für Celebi</span></summary>
+                  <p>Sammle acht Johto-Orden und gewinne die Indigo-Liga. Frag Kurt in Azalea City nach dem GS-Ball und besuche den Schrein im Steineichenwald.</p>
+                </details>
+              </div>
+              <div class="quest">
+                <label><input type="checkbox" value="jirachi"><strong>Jirachi</strong></label>
+                <details>
+                  <summary>Hinweis<span class="sr-only"> für Jirachi</span></summary>
+                  <p>Besiege Wassili und frag den Forscher im Raumfahrtzentrum von Moosbach City nach dem Kometen. Wünsche dir draußen etwas.</p>
+                </details>
+              </div>
+              <div class="quest">
+                <label><input type="checkbox" value="deoxys"><strong>Deoxys</strong></label>
+                <details>
+                  <summary>Hinweis<span class="sr-only"> für Deoxys</span></summary>
+                  <p>Besiege Wassili und sprich am Hafen von Seegrasulb City links mit dem Seemann, um zur Entstehungsinsel zu fahren. Die Warnung zeigt das Level für deinen Schwierigkeitsgrad.</p>
+                </details>
+              </div>
+              <div class="quest">
+                <label><input type="checkbox" value="manaphy"><strong>Manaphy</strong></label>
+                <details>
+                  <summary>Hinweis<span class="sr-only"> für Manaphy</span></summary>
+                  <p>Besiege Cynthia. Lass für den Boten am Hafen von Fleetburg einen Platz im Team frei und brüte das blaue Ei aus.</p>
+                </details>
+              </div>
+              <div class="quest">
+                <label><input type="checkbox" value="phione"><strong>Phione</strong></label>
+                <details>
+                  <summary>Hinweis<span class="sr-only"> für Phione</span></summary>
+                  <p>Gib Manaphy und Ditto zusammen in die Pension und brüte ihr Ei aus.</p>
+                </details>
+              </div>
+              <div class="quest">
+                <label><input type="checkbox" value="darkrai"><strong>Darkrai</strong></label>
+                <details>
+                  <summary>Hinweis<span class="sr-only"> für Darkrai</span></summary>
+                  <p>Besiege Cynthia und heile den Sohn des Seemanns mit der Lunarfeder. Übernachte im Hafengasthof von Fleetburg.</p>
+                </details>
+              </div>
+              <div class="quest">
+                <label><input type="checkbox" value="shaymin"><strong>Shaymin</strong></label>
+                <details>
+                  <summary>Hinweis<span class="sr-only"> für Shaymin</span></summary>
+                  <p>Besiege Cynthia und untersuche den weißen Felsen am Nordende von Route 224.</p>
+                </details>
+              </div>
+              <div class="quest">
+                <label><input type="checkbox" value="arceus"><strong>Arceus</strong></label>
+                <details>
+                  <summary>Hinweis<span class="sr-only"> für Arceus</span></summary>
+                  <p>Gewinne deinen ersten WM-Titel. Untersuche den nördlichen Altar auf der Speersäule und folge der Azurflöte.</p>
+                  <figure class="guide-photo">
+                    <a class="gallery-photo" data-gallery href="images/screenshots/35-hall-of-origin-arceus.png" aria-label="Bild vergrößern · Halle des Beginns">
+                      <img class="pixel" src="images/screenshots/35-hall-of-origin-arceus.png" width="720" height="480" loading="lazy" decoding="async" alt="Eine goldene Treppe führt zu Arceus auf einer runden Plattform in den Wolken.">
+                    </a>
+                    <figcaption><strong>Halle des Beginns</strong> · Arceus wartet am Altar über den Wolken.</figcaption>
+                  </figure>
+                </details>
+              </div>
             </fieldset>
-            <p>Ein wildes Pokémon ist entkommen? Verlasse die Karte und kehre zurück. Untersuche bei Bedarf erneut den Schrein oder Felsen.</p>
-            <figure class="guide-photo">
-              <a class="gallery-photo" data-gallery href="images/screenshots/35-hall-of-origin-arceus.png" aria-label="Bild vergrößern · Halle des Beginns">
-                <img class="pixel" src="images/screenshots/35-hall-of-origin-arceus.png" width="720" height="480" loading="lazy" decoding="async" alt="Halle des Beginns · Arceus wartet am Altar über den Wolken.">
-              </a>
-              <figcaption><strong>Halle des Beginns</strong> · Arceus wartet am Altar über den Wolken.</figcaption>
-            </figure>
+            <details class="encounter">
+              <summary>Sonderregel für das Freilassen am PC</summary>
+              <p><strong>PC-Sonderregel.</strong> Der PC schützt dein einziges Manaphy, bis Phione als gefangen registriert ist. Nur ein zweites Manaphy zählt als Ersatz. Ein Phione-Ei allein reicht nicht.</p>
+            </details>
+            <p>Ein wildes Pokémon ist entkommen? Verlasse die Karte und kehre zurück, um es noch einmal zu versuchen.</p>
           </details>
         </section>
 
         <section id="itemfinder" aria-labelledby="itemfinder-title">
           <h2 id="itemfinder-title">Itemradar und Fundstücke</h2>
-          <p>Seit M14 triffst du auf 767 Trainer, deren Teams sich nach dem Ziellevel T richten. Nimm für die 21 Doppelkampfpaare zwei kampffähige Pokémon mit. Sprich mit den 581 Bewohnern und besuche die sechs Verkäufer im Kaufhaus von Schleiede.</p>
-          <p>Mit M15 kehren 492 sichtbare und 386 versteckte Items zurück. Zusammen mit den 112 versteckten Items in Hoenn gibt es 498 Verstecke. Ein Itemradar (<span lang="en">Itemfinder</span>) reicht für alle vier Regionen.</p>
+          <p>Die Teams von 767 Trainern richten sich nach deinem Ziellevel T. Nimm für die 21 Doppelkampfpaare zwei kampffähige Pokémon mit. Sprich mit den 581 Bewohnern und besuche die sechs Verkäufer im Kaufhaus von Schleiede.</p>
+          <p>In Kanto, Johto und Sinnoh findest du 492 sichtbare und 386 versteckte Items. Zusammen mit den 112 versteckten Items in Hoenn gibt es 498 Verstecke. Ein Itemradar (<span lang="en">Itemfinder</span>) reicht für alle vier Regionen.</p>
           <ul>
             <li><strong>Kanto</strong> · Route 11, im Obergeschoss des östlichen Durchgangshauses. 77 sichtbare und 99 versteckte Items.</li>
             <li><strong>Johto</strong> · Pokémon-Center in Teak City, im Obergeschoss. 150 sichtbare und 66 versteckte Items.</li>
@@ -286,7 +352,7 @@
           <p>Erst der Fang schließt eine legendäre Begegnung ab. Verlasse nach K. o., Flucht oder Teleport die Karte und betrete sie erneut. Die Handlung kann dabei weitergehen und Wege freigeben. Ältere Spielstände können solche Ereignisse bereits als abgeschlossen führen.</p>
           <details class="spoilers">
             <summary>Spoiler · Level und Obergrenzen</summary>
-            <p>Auf Normal nutzt Model B den Ziellevel T aus Orden und Qualifikationen. Zum Ziellevel kommt der Bonus. Dann greifen Mindestlevel und Obergrenze. Besondere Begegnungen nutzen T bis 65, etwa Rotom ab 20 und Lapras ab 25. Die drei Vögel, Bestien, See-Pokémon, Regis, Latias, Latios und Cresselia nutzen T + 3 bis 82. Die Regis und das wandernde Latias oder Latios starten bei 40, die übrigen bei 50.</p>
+            <p>Auf Normal bestimmen deine Orden und Qualifikationen das Ziellevel T für diese Begegnungen. Zum Ziellevel kommt der Bonus. Dann greifen Mindestlevel und Obergrenze. Besondere Begegnungen nutzen T bis 65, etwa Rotom ab 20 und Lapras ab 25. Die drei Vögel, Bestien, See-Pokémon, Regis, Latias, Latios und Cresselia nutzen T + 3 bis 82. Die Regis und das wandernde Latias oder Latios starten bei 40, die übrigen bei 50.</p>
             <p>Für Ho-Oh gilt T + 6 mit mindestens Lv. 45 und höchstens Lv. 80. Giratina startet bei 47. Lugia, das Wetter-Trio aus Hoenn, Dialga, Palkia, Regigigas und Heatran starten bei 70. Für Giratina und die Gruppe ab Lv. 70 gilt T + 6. Da T auf Normal höchstens 78 erreicht, triffst du sie maximal auf Lv. 84 an. Auf Hard und Expert gilt die Obergrenze von Lv. 85. Mewtu nutzt T + 10 mit mindestens 70 und höchstens 88.</p>
           </details>
           <details class="spoilers"><summary>Spoiler · Kanto – Begegnungen</summary>
@@ -350,7 +416,7 @@
             <p>Die Krönung findet auch bei vollem Beutel statt. Schaffe Platz für Items und Pokébälle und hole beide Geschenke am Anmeldeschalter in der Lobby ab.</p>
             <figure class="guide-photo">
               <a class="gallery-photo" data-gallery href="images/screenshots/34-grand-final-sunset-battle.png" aria-label="Bild vergrößern · Großes Finale">
-                <img class="pixel" src="images/screenshots/34-grand-final-sunset-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Großes Finale · Rot schickt Relaxo im Abendlicht des World Stadium in den Kampf.">
+                <img class="pixel" src="images/screenshots/34-grand-final-sunset-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Tornupto und Relaxo stehen auf goldenen Ringen unter einem orangefarbenen Himmel.">
               </a>
               <figcaption><strong>Großes Finale</strong> · Rot schickt Relaxo im Abendlicht des World Stadium in den Kampf.</figcaption>
             </figure>
@@ -359,10 +425,10 @@
 
         <section id="faq" aria-labelledby="faq-title">
           <h2 id="faq-title">Häufige Fragen</h2>
-          <details class="encounter"><summary>Warum wird das Abbild abgelehnt?</summary><p>Prüfe Spielcode, US Rev 0, Größe und SHA-1 im Steckplatz. Entpacke Archive. Stimmt der Header, aber nicht der Hash, lies das Modul neu und unverändert aus. Beide angegebenen Platin-Signaturen funktionieren.</p></details>
-          <details class="encounter"><summary>Was hat sich am Patch geändert?</summary><p>M17.4 nutzt mehr <code>SourceCopy</code>-Verweise. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p></details>
+          <details class="encounter"><summary>Warum wird das Abbild abgelehnt?</summary><p>Prüfe Spielcode, US Rev 0, Größe und SHA-1 im Steckplatz. Entpacke Archive. Stimmt der Header, aber nicht der Hash, lies das Modul neu und unverändert aus. Für HeartGold und Platinum akzeptiert der Patcher jeweils beide angegebenen SHA-1-Prüfsummen (NTR und DSi).</p></details>
+          <details class="encounter"><summary>Was hat sich am Patch geändert?</summary><p>Der Patch liest Daten über <code>SourceCopy</code> direkt aus deinen Modulabbildern. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p></details>
           <details class="encounter"><summary>Warum scheitert der Patch?</summary><p>Patcher und HZMP1 müssen beide beta-3.1.0 anzeigen. Nutze die Dateien im Release-Paket, wenn die öffentliche Seite eine andere Version zeigt. Verwende einen aktuellen Desktop-Browser mit Web Crypto und Deflate.</p></details>
-          <details class="encounter"><summary>Warum fehlt Continue?</summary><p>Schließe den alten Emulator und prüfe den Speicherordner und doppelte Endungen wie .sav.sav. Importiere bei Bedarf die Speicherdatei. Bewahre Sicherungen auf. Emulator-Schnellstände und Smaragd-Spielstände enthalten keine übertragbare Horizon-Karriere.</p></details>
+          <details class="encounter"><summary>Warum fehlt <span lang="en">Continue</span>?</summary><p>Schließe den alten Emulator und prüfe den Speicherordner und doppelte Endungen wie .sav.sav. Importiere bei Bedarf die Speicherdatei. Bewahre Sicherungen auf. Emulator-Schnellstände und Smaragd-Spielstände enthalten keine übertragbare Horizon-Karriere.</p></details>
           <details class="encounter"><summary>Warum ist eine Feldaktion gesperrt?</summary><p>Prüfe den Orden der Zielregion in der <a href="#actions">Ordenstabelle</a> und ob du die Aktion erhalten hast. Fliegen bleibt regional. Nutze den Reisepass für Fähren und den separaten Zugpass für den Magnetzug.</p></details>
           <details class="encounter"><summary>Warum ist das Stadion gesperrt?</summary><p>Prüfe die drei Siegel auf der Rückseite des Trainerpasses. Für die Indigo-Liga allein erhältst du kein Siegel. Besuche nach allen drei Siegen einen Gesandten im Hafen oder am Indigo-Plateau. <a href="#championship">Qualifikationen (Spoiler)</a></p></details>
         </section>
@@ -378,10 +444,13 @@
       <button type="button" data-next aria-keyshortcuts="ArrowRight" aria-label="Nächstes Bild">→</button>
     </div>
     <span class="lightbox-count" data-count aria-hidden="true"></span>
+    <button type="button" data-zoom aria-pressed="false" aria-controls="lightbox-view">Zoom</button>
     <button type="button" data-close autofocus>Schließen</button>
   </div>
   <figure>
-    <img class="pixel" width="720" height="480" alt="">
+    <div id="lightbox-view" role="region" aria-label="Bildausschnitt" tabindex="0">
+      <img class="pixel" width="720" height="480" alt="">
+    </div>
     <figcaption id="lightbox-caption" aria-live="polite" aria-atomic="true"><span class="sr-only" data-position></span><span data-caption></span></figcaption>
   </figure>
   <p id="lightbox-keys">Blättern mit ← und →, zum ersten oder letzten Bild mit Pos1 und Ende, schließen mit Esc.</p>

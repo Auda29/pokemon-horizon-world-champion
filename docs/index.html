@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Play beta-3.1.0 on Game Boy Advance. Earn 32 badges and collect 493/493 Pokémon across four regions, including all nine Mythicals.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#112923">
   <title>Pokémon Horizon: World Champion · Public Beta · beta-3.1.0</title>
   <link rel="canonical" href="https://auda29.github.io/pokemon-horizon-world-champion/">
@@ -55,13 +56,13 @@
     <div class="wrap hero-grid home-intro">
       <div class="hero-heading">
         <a class="release-badge" href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.1.0">Public Beta · beta-3.1.0</a>
-        <h1 id="title">Four regions.<br>One team. 32 badges.</h1>
+        <h1 id="title">Four regions.<br>One team. <span>32 badges.</span></h1>
       </div>
       <figure class="hero-photo">
         <a class="gallery-photo" data-gallery href="images/screenshots/00-horizon-title.png" aria-label="Enlarge image · Pokémon Horizon: World Champion title screen" data-caption="Pokémon Horizon: World Champion title screen">
           <img class="pixel" src="images/screenshots/00-horizon-title.png" width="720" height="480" fetchpriority="high" alt="Pokémon Horizon: World Champion logo above a coastline at dusk">
         </a>
-        <figcaption><a href="#showcase">38 screenshots</a> · <a href="#legends">21 behind a spoiler warning</a></figcaption>
+        <figcaption><a href="#showcase">38 screenshots</a> <a href="#legends">21 behind a spoiler warning</a></figcaption>
       </figure>
       <div class="hero-copy">
         <p>Start in Kanto or Johto. Take your first partner through Hoenn and Sinnoh to compete for the world title.</p>
@@ -112,7 +113,7 @@
         <p>Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0 or beta-3.0.0 save, <a href="patcher.html#saves">check and copy your .sav/.srm</a>, then choose Continue.</p>
         <p><a href="patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp" download>beta-3.1.0 HZMP1</a></p>
         <h3>Multi-ROM CLI</h3>
-        <p>The Python CLI checks dumps of Emerald, FireRed, HeartGold and Platinum. It can create, inspect and apply HZMP1 bundles. M17.4 uses more <code>SourceCopy</code> references. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
+        <p>The Python CLI checks dumps of Emerald, FireRed, HeartGold and Platinum. It can create, inspect and apply HZMP1 bundles. The patch uses <code>SourceCopy</code> to read data directly from your dumps. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
         <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md">Command-line guide</a></p>
         <h3>Build from source</h3>
         <p>Set up the pinned dependencies and run <code>make release-repro</code> from the beta-3.1.0 tag. It builds twice and compares the ROM and ELF byte for byte. The build also runs in Docker.</p>
@@ -125,7 +126,7 @@
   <section id="showcase" class="wrap section" aria-labelledby="showcase-title">
     <div class="section-head">
       <h2 id="showcase-title">Your team on the road</h2>
-      <p>Collect 493/493 Gen I–IV species and 211/211 Hoenn entries in one save with any starters. All nine Mythicals have solo quests. The Public Beta covers all 634 maps with 168 authentic tracks (63 for Johto and 105 for Sinnoh) and smooths first-clear Gym levels at 20–24 badges. <a href="guide.html#pokedex">Plan your Pokédex</a></p>
+      <p>Collect 493/493 Gen I–IV species and 211/211 Hoenn entries in one save with any starters. All nine Mythicals have solo quests. <a href="guide.html#pokedex">Plan your Pokédex</a></p>
     </div>
     <div class="gallery">
       <figure class="gallery-lead">
@@ -136,19 +137,19 @@
       </figure>
       <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/33-career-options-difficulty.png" aria-label="Enlarge image · Career Options">
-          <img class="pixel" src="images/screenshots/33-career-options-difficulty.png" width="720" height="480" loading="lazy" decoding="async" alt="Career Options · Press SELECT in START → OPTION for Story, Normal, Hard or Expert, Exp. Share All and Follower ON/OFF.">
+          <img class="pixel" src="images/screenshots/33-career-options-difficulty.png" width="720" height="480" loading="lazy" decoding="async" alt="Normal difficulty is selected, with Exp. Share off and the follower on.">
         </a>
         <figcaption><strong>Career Options</strong> · Press SELECT in START → OPTION for Story, Normal, Hard or Expert, Exp. Share All and Follower ON/OFF.</figcaption>
       </figure>
       <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/30-battle-route217-snow.png" aria-label="Enlarge image · Route 217">
-          <img class="pixel" src="images/screenshots/30-battle-route217-snow.png" width="720" height="480" loading="lazy" decoding="async" alt="Route 217 · A snowy encounter on the climb to Snowpoint.">
+          <img class="pixel" src="images/screenshots/30-battle-route217-snow.png" width="720" height="480" loading="lazy" decoding="async" alt="Infernape faces Snover on snow-covered ground.">
         </a>
         <figcaption><strong>Route 217</strong> · A snowy encounter on the climb to Snowpoint.</figcaption>
       </figure>
       <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/31-steelix-cave-follower.png" aria-label="Enlarge image · Maniac Tunnel">
-          <img class="pixel" src="images/screenshots/31-steelix-cave-follower.png" width="720" height="480" loading="lazy" decoding="async" alt="Maniac Tunnel · Even Steelix can follow you underground.">
+          <img class="pixel" src="images/screenshots/31-steelix-cave-follower.png" width="720" height="480" loading="lazy" decoding="async" alt="Steelix towers over the trainer in a narrow rock passage.">
         </a>
         <figcaption><strong>Maniac Tunnel</strong> · Even Steelix can follow you underground.</figcaption>
       </figure>
@@ -223,7 +224,7 @@
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/32-floaroma-berry-plot.png" aria-label="Enlarge image · Floaroma Town">
-          <img class="pixel" src="images/screenshots/32-floaroma-berry-plot.png" width="720" height="480" loading="lazy" decoding="async" alt="Floaroma Town · The first Oran Berries are ready to pick.">
+          <img class="pixel" src="images/screenshots/32-floaroma-berry-plot.png" width="720" height="480" loading="lazy" decoding="async" alt="A tree bears blue berries beside a flower shop.">
         </a>
         <figcaption><strong>Floaroma Town</strong> · The first Oran Berries are ready to pick.</figcaption>
       </figure>
@@ -258,7 +259,7 @@
         </figure>
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/29-battle-distortion-world.png" aria-label="Enlarge image · Distortion World">
-            <img class="pixel" src="images/screenshots/29-battle-distortion-world.png" width="720" height="480" loading="lazy" decoding="async" alt="Distortion World · Face Giratina in the indigo rift.">
+            <img class="pixel" src="images/screenshots/29-battle-distortion-world.png" width="720" height="480" loading="lazy" decoding="async" alt="Lucario faces Giratina across a glowing blue rift.">
           </a>
           <figcaption><strong>Distortion World</strong> · Face Giratina in the indigo rift.</figcaption>
         </figure>
@@ -315,19 +316,19 @@
       <div class="gallery">
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/36-flower-paradise-shaymin.png" aria-label="Enlarge image · Flower Paradise">
-            <img class="pixel" src="images/screenshots/36-flower-paradise-shaymin.png" width="720" height="480" loading="lazy" decoding="async" alt="Flower Paradise · Shaymin stands on a round stone clearing beyond Route 224.">
+            <img class="pixel" src="images/screenshots/36-flower-paradise-shaymin.png" width="720" height="480" loading="lazy" decoding="async" alt="Shaymin sits among rows of pink and yellow flowers.">
           </a>
           <figcaption><strong>Flower Paradise</strong> · Shaymin stands on a round stone clearing beyond Route 224.</figcaption>
         </figure>
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/37-newmoon-island-darkrai.png" aria-label="Enlarge image · Newmoon Island">
-            <img class="pixel" src="images/screenshots/37-newmoon-island-darkrai.png" width="720" height="480" loading="lazy" decoding="async" alt="Newmoon Island · Darkrai at the edge of the forest lake.">
+            <img class="pixel" src="images/screenshots/37-newmoon-island-darkrai.png" width="720" height="480" loading="lazy" decoding="async" alt="The trainer faces Darkrai beside a lake surrounded by trees.">
           </a>
           <figcaption><strong>Newmoon Island</strong> · Darkrai at the edge of the forest lake.</figcaption>
         </figure>
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/35-hall-of-origin-arceus.png" aria-label="Enlarge image · Hall of Origin">
-            <img class="pixel" src="images/screenshots/35-hall-of-origin-arceus.png" width="720" height="480" loading="lazy" decoding="async" alt="Hall of Origin · Arceus waits at the altar above the clouds.">
+            <img class="pixel" src="images/screenshots/35-hall-of-origin-arceus.png" width="720" height="480" loading="lazy" decoding="async" alt="A golden staircase leads to Arceus on a circular platform in the clouds.">
           </a>
           <figcaption><strong>Hall of Origin</strong> · Arceus waits at the altar above the clouds.</figcaption>
         </figure>
@@ -350,23 +351,23 @@
           <a class="gallery-photo" data-gallery href="images/screenshots/03-world-stadium-battle.png" aria-label="Enlarge image · Grand Final against Red">
             <img class="pixel" src="images/screenshots/03-world-stadium-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Champion Red raises a Poké Ball at the beginning of the battle">
           </a>
-          <figcaption><strong>Grand Final against Red</strong> · Champion Red steps onto the field at Horizon World Stadium.</figcaption>
+          <figcaption><strong>Grand Final against Red</strong> · Archive image from v1.0.0 showing the original battle backdrop.</figcaption>
         </figure>
         <figure class="gallery-lead">
           <a class="gallery-photo" data-gallery href="images/screenshots/34-grand-final-sunset-battle.png" aria-label="Enlarge image · Grand Final">
-            <img class="pixel" src="images/screenshots/34-grand-final-sunset-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Grand Final · The sun sets over the World Stadium as Red sends out Snorlax.">
+            <img class="pixel" src="images/screenshots/34-grand-final-sunset-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Typhlosion faces Snorlax on gold rings beneath an orange sky.">
           </a>
           <figcaption><strong>Grand Final</strong> · The sun sets over the World Stadium as Red sends out Snorlax.</figcaption>
         </figure>
         <figure class="gallery-lead">
           <a class="gallery-photo" data-gallery href="images/screenshots/28-grand-final-red-aside.png" aria-label="Enlarge image · Grand Final">
-            <img class="pixel" src="images/screenshots/28-grand-final-red-aside.png" width="720" height="480" loading="lazy" decoding="async" alt="Grand Final · Red steps aside. The path to the Hall is yours.">
+            <img class="pixel" src="images/screenshots/28-grand-final-red-aside.png" width="720" height="480" loading="lazy" decoding="async" alt="Red stands to the right of the stairs in a turquoise chamber.">
           </a>
           <figcaption><strong>Grand Final</strong> · Red steps aside. The path to the Hall is yours.</figcaption>
         </figure>
         <figure class="gallery-lead">
           <a class="gallery-photo" data-gallery href="images/screenshots/27-world-coronation-professors.png" aria-label="Enlarge image · Hall of Champions">
-            <img class="pixel" src="images/screenshots/27-world-coronation-professors.png" width="720" height="480" loading="lazy" decoding="async" alt="Hall of Champions · Oak, Elm, Birch and Rowan gather for your coronation.">
+            <img class="pixel" src="images/screenshots/27-world-coronation-professors.png" width="720" height="480" loading="lazy" decoding="async" alt="Four professors flank the trainer on a reflective purple floor.">
           </a>
           <figcaption><strong>Hall of Champions</strong> · Oak, Elm, Birch and Rowan gather for your coronation.</figcaption>
         </figure>
@@ -379,8 +380,9 @@
       <div class="section-copy">
         <h2 id="journey-title">Your trainer journey</h2>
         <p>Your first badge counts all the way to the finish. Keep your walking companion, PC boxes, Bag and save as you cross regions.</p>
-        <p>M14 restores 767 trainers in Kanto, Johto and Sinnoh, including 21 double-battle pairs. M15 brings back 878 items to find. You can pick up the Itemfinder in any of the four regions.</p>
-        <p>M17.3 protects all seven fossils and the Odd Keystone from sale or disposal. Lost a Root or Claw Fossil on an older save? Visit the Fossil Maniac behind his Route 114 house.</p>
+        <p>The Public Beta covers all 634 maps in Johto and Sinnoh with 168 authentic tracks (63 for Johto and 105 for Sinnoh) and smooths first-clear Gym levels at 20–24 badges.</p>
+        <p>Face 767 trainers in Kanto, Johto and Sinnoh, including 21 double-battle pairs. Find 878 items across those three regions. You can pick up the Itemfinder in any of the four regions.</p>
+        <p>You cannot sell or toss any of the seven fossils or the Odd Keystone. Lost a Root or Claw Fossil on an older save? Visit the Fossil Maniac behind his Route 114 house.</p>
         <p><a href="guide.html#itemfinder">Where to get the Itemfinder</a></p>
         <p><a href="guide.html#travel">Travel routes in the guide</a></p>
       </div>
@@ -395,17 +397,11 @@
 
   <section id="championship" class="section stadium" aria-labelledby="championship-title">
     <div class="wrap split">
+      <h2 id="championship-title">The World Championship</h2>
       <div class="section-copy">
-        <h2 id="championship-title">The World Championship</h2>
         <p>On Normal, your target reaches 78 after your third qualification. Prepare your team in the Stadium lobby and register for the bracket.</p>
         <p><a href="guide.html#championship">Qualifications and Stadium travel (spoilers)</a></p>
       </div>
-      <figure class="feature-photo">
-        <a class="gallery-photo" data-gallery-open href="images/screenshots/01-world-map.png" aria-label="Enlarge image · World Map">
-          <img class="pixel" src="images/screenshots/01-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="World Map showing four regions, the open Stadium route and START for help">
-        </a>
-        <figcaption><strong>World Map</strong> · All four regions, the Indigo League and the Stadium on the Japanese archipelago.</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -417,10 +413,13 @@
       <button type="button" data-next aria-keyshortcuts="ArrowRight" aria-label="Next image">→</button>
     </div>
     <span class="lightbox-count" data-count aria-hidden="true"></span>
+    <button type="button" data-zoom aria-pressed="false" aria-controls="lightbox-view">Zoom</button>
     <button type="button" data-close autofocus>Close</button>
   </div>
   <figure>
-    <img class="pixel" width="720" height="480" alt="">
+    <div id="lightbox-view" role="region" aria-label="Screenshot" tabindex="0">
+      <img class="pixel" width="720" height="480" alt="">
+    </div>
     <figcaption id="lightbox-caption" aria-live="polite" aria-atomic="true"><span class="sr-only" data-position></span><span data-caption></span></figcaption>
   </figure>
   <p id="lightbox-keys">Use ← and → to browse, Home and End to jump, Esc to close.</p>
