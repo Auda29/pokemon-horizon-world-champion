@@ -2,151 +2,2000 @@
   "schema_version": 1,
   "lang": "de",
   "bucket": "ui_horizon",
-  "notes": "M19.1 verified smoke overlay for Oak's intro and Career Options.",
+  "group": "bucket2",
+  "count": 150,
   "entries": {
-    "c_sym:src/main_menu.c:gHorizonM3Text_OakWelcome": {
-      "file": "src/main_menu.c",
+    "c_sym:src/battle_message.c:sText_SpearCommandersChallenge": {
+      "file": "src/battle_message.c",
       "kind": "c_symbol",
+      "container": "battle_message",
+      "en": "{B_TRAINER1_NAME_WITH_CLASS} and\\n{B_TRAINER2_NAME_WITH_CLASS} challenge you!\\p",
+      "symbol": "sText_SpearCommandersChallenge",
+      "tr": "{B_TRAINER1_NAME_WITH_CLASS} und\\n{B_TRAINER2_NAME_WITH_CLASS}\\lfordern dich heraus!\\p"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_JOHTO": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
       "container": "dialogue",
-      "symbol": "gHorizonM3Text_OakWelcome",
-      "en": "Ah, hello there! I'm PROFESSOR OAK.\\nWelcome to the world of POKéMON!\\p",
-      "tr": "Ah, hallo! Ich bin PROF. EICH. Grüße\\naus der „Welt der POKéMON“!\\p"
+      "en": "Johto",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "Johto"
     },
-    "c_sym:src/main_menu.c:sHorizonText_OakPokemon": {
-      "file": "src/main_menu.c",
-      "kind": "c_symbol",
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_KANTO": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
       "container": "dialogue",
-      "symbol": "sHorizonText_OakPokemon",
-      "en": "Come on out, PIKACHU!{PAUSE 96}\\p",
-      "tr": "Komm heraus, PIKACHU!{PAUSE 96}\\p"
+      "en": "Kanto",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "Kanto"
     },
-    "c_sym:src/main_menu.c:sHorizonText_OakTrainer": {
-      "file": "src/main_menu.c",
-      "kind": "c_symbol",
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_HOENN": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
       "container": "dialogue",
-      "symbol": "sHorizonText_OakTrainer",
-      "en": "Every journey begins somewhere.\\nFirst, let me get to know you.\\p",
-      "tr": "Jede Reise beginnt irgendwo.\\nLass mich dich zuerst kennenlernen.\\p"
+      "en": "Hoenn",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "Hoenn"
     },
-    "c_sym:src/main_menu.c:sHorizonText_OakPlayer": {
-      "file": "src/main_menu.c",
-      "kind": "c_symbol",
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_SINNOH": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
       "container": "dialogue",
-      "symbol": "sHorizonText_OakPlayer",
-      "en": "Good to meet you, {PLAYER}!\\nI'll be glad to hear where you go.\\p",
-      "tr": "Schön dich zu treffen, {PLAYER}!\\nWohin deine Reise wohl führt?\\p"
+      "en": "Sinnoh",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "Sinnoh"
     },
-    "c_inline:src/option_menu.c:DrawHeaderText:0": {
-      "file": "src/option_menu.c",
-      "kind": "c_inline",
-      "container": "career_header",
-      "symbol": "DrawHeaderText",
-      "en": "SELECT: CAREER",
-      "tr": "SELECT: KARRIERE"
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_JOHTO#1": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Zephyr",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "Flügel"
     },
-    "c_inline:src/option_menu.c:SwitchOptionsPage:0": {
-      "file": "src/option_menu.c",
-      "kind": "c_inline",
-      "container": "career_label",
-      "symbol": "SwitchOptionsPage",
-      "en": "CAREER",
-      "tr": "KARRIERE"
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_JOHTO#2": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Hive",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "Insekt"
     },
-    "c_inline:src/option_menu.c:SwitchOptionsPage:1": {
-      "file": "src/option_menu.c",
-      "kind": "c_inline",
-      "container": "career_header",
-      "symbol": "SwitchOptionsPage",
-      "en": "SELECT: SYSTEM",
-      "tr": "SELECT: SYSTEM"
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_JOHTO#3": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Plain",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "Basis"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:0": {
-      "file": "src/option_menu.c",
-      "kind": "c_inline",
-      "container": "career_label",
-      "symbol": "DrawCareerOptions",
-      "en": "DIFFICULTY",
-      "tr": "SCHWIERIGKEIT"
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_JOHTO#4": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Fog",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "Phantom"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:1": {
-      "file": "src/option_menu.c",
-      "kind": "c_inline",
-      "container": "career_label",
-      "symbol": "DrawCareerOptions",
-      "en": "EXP. SHARE",
-      "tr": "EP-TEILER"
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_JOHTO#5": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Storm",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "Faust"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:2": {
-      "file": "src/option_menu.c",
-      "kind": "c_inline",
-      "container": "career_label",
-      "symbol": "DrawCareerOptions",
-      "en": "FOLLOWER",
-      "tr": "BEGLEITER"
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_JOHTO#6": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Mineral",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "Stahl"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:3": {
-      "file": "src/option_menu.c",
-      "kind": "c_inline",
-      "container": "career_label",
-      "symbol": "DrawCareerOptions",
-      "en": "DONE",
-      "tr": "FERTIG"
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_JOHTO#7": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Glacier",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "Eis"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:8": {
-      "file": "src/option_menu.c",
-      "kind": "c_inline",
-      "container": "career_value",
-      "symbol": "DrawCareerOptions",
-      "en": "ON",
-      "tr": "AN"
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_JOHTO#8": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Rising",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "Drachen"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:9": {
-      "file": "src/option_menu.c",
-      "kind": "c_inline",
-      "container": "career_value",
-      "symbol": "DrawCareerOptions",
-      "en": "OFF",
-      "tr": "AUS"
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_KANTO#1": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Boulder",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "Fels"
     },
-    "c_inline:src/option_menu.c:DrawCareerOptions:10": {
-      "file": "src/option_menu.c",
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_KANTO#2": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Cascade",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "Quell"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_KANTO#3": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Thunder",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "Donner"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_KANTO#4": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Rainbow",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "Farb"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_KANTO#5": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Soul",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "Seelen"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_KANTO#6": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Marsh",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "Sumpf"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_KANTO#7": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Volcano",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "Vulkan"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_KANTO#8": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Earth",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "Erd"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_HOENN#1": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Stone",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "Stein"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_HOENN#2": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Knuckle",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "Knöchel"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_HOENN#3": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Dynamo",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "Dynamo"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_HOENN#4": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Heat",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "Hitze"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_HOENN#5": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Balance",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "Balance"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_HOENN#6": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Feather",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "Feder"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_HOENN#7": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Mind",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "Mental"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_HOENN#8": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Rain",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "Schauer"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_SINNOH#1": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Coal",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "Kohle"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_SINNOH#2": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Forest",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "Wald"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_SINNOH#3": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Relic",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "Relikt"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_SINNOH#4": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Cobble",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "Berg"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_SINNOH#5": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Fen",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "Fenn"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_SINNOH#6": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Mine",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "Minen"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_SINNOH#7": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Icicle",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "Firn"
+    },
+    "c_enum:src/horizon/horizon_gba_field_actions.c:HORIZON_REGION_SINNOH#8": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "Beacon",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "Licht"
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:AppendBadgeName:0": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
       "kind": "c_inline",
-      "container": "career_value",
-      "symbol": "DrawCareerOptions",
-      "en": "LOCKED",
-      "tr": "GESPERRT"
+      "container": "dialogue",
+      "en": "'s ",
+      "symbol": "AppendBadgeName",
+      "tr": ": "
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:AppendBadgeName:1": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": " Badge",
+      "symbol": "AppendBadgeName",
+      "tr": "orden"
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:0": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "This action isn't authorized here.",
+      "symbol": "HorizonField_FormatMissingBadge",
+      "tr": "Diese Aktion ist hier nicht erlaubt."
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:1": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "You need ",
+      "symbol": "HorizonField_FormatMissingBadge",
+      "tr": "Benötigt: "
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:2": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "\\nor ",
+      "symbol": "HorizonField_FormatMissingBadge",
+      "tr": "\\noder "
+    },
+    "c_inline:src/horizon/horizon_gba_field_actions.c:HorizonField_FormatMissingBadge:3": {
+      "file": "src/horizon/horizon_gba_field_actions.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": ".",
+      "symbol": "HorizonField_FormatMissingBadge",
+      "tr": "."
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_GiveKenya:0": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "KENYA",
+      "symbol": "HorizonM5_GiveKenya",
+      "tr": "KENYA"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_RegionName:0": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "WORLD STADIUM",
+      "symbol": "HorizonM5_RegionName",
+      "tr": "WELTSTADION"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_RegionName:1": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "JOHTO",
+      "symbol": "HorizonM5_RegionName",
+      "tr": "JOHTO"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_RegionName:2": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "KANTO",
+      "symbol": "HorizonM5_RegionName",
+      "tr": "KANTO"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_RegionName:3": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "SINNOH",
+      "symbol": "HorizonM5_RegionName",
+      "tr": "SINNOH"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_RegionName:4": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "HOENN",
+      "symbol": "HorizonM5_RegionName",
+      "tr": "HOENN"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_JOHTO": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "JOHTO",
+      "symbol": "HORIZON_M5_LANDMARK_JOHTO",
+      "tr": "JOHTO"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_KANTO": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "KANTO",
+      "symbol": "HORIZON_M5_LANDMARK_KANTO",
+      "tr": "KANTO"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_HOENN": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "HOENN",
+      "symbol": "HORIZON_M5_LANDMARK_HOENN",
+      "tr": "HOENN"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_SINNOH": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "SINNOH",
+      "symbol": "HORIZON_M5_LANDMARK_SINNOH",
+      "tr": "SINNOH"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_INDIGO": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "INDIGO LEAGUE",
+      "symbol": "HORIZON_M5_LANDMARK_INDIGO",
+      "tr": "INDIGO-LIGA"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_STADIUM": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "WORLD STADIUM",
+      "symbol": "HORIZON_M5_LANDMARK_STADIUM",
+      "tr": "WELTSTADION"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_JOHTO": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "OLIVINE",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "OLIVIANA"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_KANTO": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "VERMILION",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "ORANIA"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_HOENN": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "SLATEPORT",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "GRAPHITPORT"
+    },
+    "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_SINNOH": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_enum",
+      "container": "world_map_line",
+      "en": "CANALAVE",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "FLEETBURG"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": " OK",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": " OK"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": " --",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": " --"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:2": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "  J+K ",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "  J+K "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:3": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "/16",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "/16"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:4": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "RED",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "ROT"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:5": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "  OPEN",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "  OFFEN"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:6": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "  LOCKED",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "  GESPERRT"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:7": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "QUALS ",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "QUALIF. "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:8": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "/3  TITLES ",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "/3  TITEL "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "  BADGES ",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "  ORDEN "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:10": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "/8",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "/8"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:11": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "HARBOR",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "HAFEN"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:12": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "  ",
+      "symbol": "HorizonM5_FormatWorldMapStatus",
+      "tr": "  "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:0": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_right",
+      "en": "L/R   START: HELP",
+      "symbol": "DrawWorldMapStatus",
+      "tr": "L/R  START: HILFE"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:1": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_right",
+      "en": "B: BACK",
+      "symbol": "DrawWorldMapStatus",
+      "tr": "B: ZURÜCK"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:2": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_right",
+      "en": "A: MAP   B: BACK",
+      "symbol": "DrawWorldMapStatus",
+      "tr": "A: KARTE  B: ZURÜCK"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:3": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_right",
+      "en": "Port OK = visited. Badges count Gym wins.",
+      "symbol": "DrawWorldMapStatus",
+      "tr": "Hafen OK = besucht. Orden = Arenasieg."
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:4": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_right",
+      "en": "Red or region OK = Stadium seal.  START: back",
+      "symbol": "DrawWorldMapStatus",
+      "tr": "Rot/Region OK = Siegel.  START: zurück"
     },
     "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_DIFFICULTY_NORMAL": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_enum",
       "container": "career_value",
-      "symbol": "HORIZON_DIFFICULTY_NORMAL",
       "en": "NORMAL",
+      "symbol": "HORIZON_DIFFICULTY_NORMAL",
       "tr": "NORMAL"
     },
     "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_DIFFICULTY_STORY": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_enum",
       "container": "career_value",
-      "symbol": "HORIZON_DIFFICULTY_STORY",
       "en": "STORY",
+      "symbol": "HORIZON_DIFFICULTY_STORY",
       "tr": "STORY"
     },
     "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_DIFFICULTY_HARD": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_enum",
       "container": "career_value",
-      "symbol": "HORIZON_DIFFICULTY_HARD",
       "en": "HARD",
+      "symbol": "HORIZON_DIFFICULTY_HARD",
       "tr": "SCHWER"
     },
     "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_DIFFICULTY_EXPERT": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_enum",
       "container": "career_value",
-      "symbol": "HORIZON_DIFFICULTY_EXPERT",
       "en": "EXPERT",
+      "symbol": "HORIZON_DIFFICULTY_EXPERT",
       "tr": "EXPERTE"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerBadges:0": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "BADGES  ",
+      "symbol": "HorizonM5_FormatCareerBadges",
+      "tr": "ORDEN  "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerBadges:1": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "/32",
+      "symbol": "HorizonM5_FormatCareerBadges",
+      "tr": "/32"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:0": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "/8",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "/8"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:1": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "OK",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "OK"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:2": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "--",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "--"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:3": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "JOHTO ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "JOHTO "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:4": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "   KANTO ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "   KANTO "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:5": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "HOENN ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "HOENN "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:6": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "   SINNOH ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "   SINNOH "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:7": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "TARGET LEVEL   T = ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "ZIEL-LEVEL   T = "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:8": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "QUALIFICATIONS  ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "QUALIFIKATION  "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:9": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "/3",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "/3"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:10": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "RED ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "ROT "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:11": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "   HOENN ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "   HOENN "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:12": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "   SINNOH ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "   SINNOH "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:13": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "WORLD TITLES  ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "WELTTITEL  "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:14": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "EXP. SHARE  ",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "EP-TEILER  "
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:15": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "LOCKED",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "GESPERRT"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:16": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "ON",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "AN"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:17": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "OFF",
+      "symbol": "HorizonM5_FormatCareerSummary",
+      "tr": "AUS"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_SpecialQualificationStatus:0": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "earned",
+      "symbol": "HorizonM5_SpecialQualificationStatus",
+      "tr": "errungen"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_SpecialQualificationStatus:1": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "missing",
+      "symbol": "HorizonM5_SpecialQualificationStatus",
+      "tr": "fehlt"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_SpecialHomeProfessor:0": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_line",
+      "en": "your partner",
+      "symbol": "HorizonM5_SpecialHomeProfessor",
+      "tr": "dein Partner"
+    },
+    "c_inline:src/hall_of_fame.c:Task_Hof_WaitAndPrintPlayerInfo:0": {
+      "file": "src/hall_of_fame.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "WORLD CHAMPION!\\nCONGRATULATIONS!",
+      "symbol": "Task_Hof_WaitAndPrintPlayerInfo",
+      "tr": "WELTMEISTER!\\nHERZLICHEN GLÜCKWUNSCH!"
+    },
+    "c_sym:src/main_menu.c:gHorizonM3Text_OakWelcome": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "en": "Ah, hello there! I'm PROFESSOR OAK.\\nWelcome to the world of POKéMON!\\p",
+      "symbol": "gHorizonM3Text_OakWelcome",
+      "tr": "Ah, hallo! Ich bin PROF. EICH.\\nWillkommen in der „Welt der POKéMON“!\\p"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakPokemon": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "en": "Come on out, PIKACHU!{PAUSE 96}\\p",
+      "symbol": "sHorizonText_OakPokemon",
+      "tr": "Komm heraus, PIKACHU!{PAUSE 96}\\p"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakMainSpeech": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "en": "Some POKéMON live right beside us.\\nOthers make their homes in the wild.\\pA partner can make a familiar road\\nfeel like a brand-new place.\\pYour travels will take you through\\nJOHTO, KANTO, HOENN and SINNOH.\\pEarn badges, take on the LEAGUES,\\nand test your skill at MT. SILVER.\\pThe WORLD CHAMPIONSHIP awaits\\nthose who complete the journey.\\p",
+      "symbol": "sHorizonText_OakMainSpeech",
+      "tr": "Manche POKéMON leben direkt bei uns.\\nAndere sind in der Wildnis zu Hause.\\pMit einem Partner wirkt selbst ein\\nbekannter Weg wie ganz neues Land.\\pDeine Reise führt dich quer durch\\nJOHTO, KANTO, HOENN und SINNOH.\\pSammle Orden, meistere die LIGEN und\\nbeweise dein Können am SILBERBERG.\\pAuf alle, die diesen Weg vollenden,\\nwartet die WELTMEISTERSCHAFT.\\p"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakTrainer": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "en": "Every journey begins somewhere.\\nFirst, let me get to know you.\\p",
+      "symbol": "sHorizonText_OakTrainer",
+      "tr": "Jede Reise hat ihren Anfang.\\nLass mich dich zuerst kennenlernen.\\p"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakPlayer": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "en": "Good to meet you, {PLAYER}!\\nI'll be glad to hear where you go.\\p",
+      "symbol": "sHorizonText_OakPlayer",
+      "tr": "Freut mich sehr, {PLAYER}!\\nIch bin gespannt, wohin es dich zieht.\\p"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakHome": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "en": "In Johto, choose Chikorita,\\nCyndaquil or Totodile.\\pIn Kanto, choose Bulbasaur,\\nCharmander or Squirtle.\\pEither path unites all four regions.\\nWhere will you make your home?",
+      "symbol": "sHorizonText_OakHome",
+      "tr": "In Johto wählst du Endivie,\\nFeurigel oder Karnimani.\\pIn Kanto wählst du Bisasam,\\nGlumanda oder Schiggy.\\pBeide Wege verbinden alle Regionen.\\nWo soll dein Zuhause sein?"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakReady": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "en": "Find a partner you can count on.\\nThe first step is yours, {PLAYER}.\\p",
+      "symbol": "sHorizonText_OakReady",
+      "tr": "Finde einen verlässlichen Partner.\\nDer erste Schritt gehört dir, {PLAYER}.\\p"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:0": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "en": "DIFFICULTY",
+      "symbol": "DrawCareerOptions",
+      "tr": "SCHWIERIGKEIT"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:1": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "en": "EXP. SHARE",
+      "symbol": "DrawCareerOptions",
+      "tr": "EP-TEILER"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:2": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "en": "FOLLOWER",
+      "symbol": "DrawCareerOptions",
+      "tr": "BEGLEITER"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:3": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "en": "DONE",
+      "symbol": "DrawCareerOptions",
+      "tr": "FERTIG"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:4": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_hint",
+      "en": "Adjust battle levels and Exp. scaling.",
+      "symbol": "DrawCareerOptions",
+      "tr": "Passt Kampflevel und EP-Skalierung an."
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:5": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_hint",
+      "en": "Give Exp. to the rest of your team.",
+      "symbol": "DrawCareerOptions",
+      "tr": "Teilt EP mit dem Rest deines Teams."
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:6": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_hint",
+      "en": "Let your lead Pokémon follow you.",
+      "symbol": "DrawCareerOptions",
+      "tr": "Dein erstes Pokémon folgt dir nach."
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:7": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_hint",
+      "en": "Changes apply now. Save to keep them.",
+      "symbol": "DrawCareerOptions",
+      "tr": "Sofort aktiv. Zum Behalten speichern."
+    },
+    "c_enum:src/option_menu.c:HORIZON_DIFFICULTY_NORMAL": {
+      "file": "src/option_menu.c",
+      "kind": "c_enum",
+      "container": "career_hint",
+      "en": "T +0",
+      "symbol": "HORIZON_DIFFICULTY_NORMAL",
+      "tr": "T +0"
+    },
+    "c_enum:src/option_menu.c:HORIZON_DIFFICULTY_STORY": {
+      "file": "src/option_menu.c",
+      "kind": "c_enum",
+      "container": "career_hint",
+      "en": "T -3",
+      "symbol": "HORIZON_DIFFICULTY_STORY",
+      "tr": "T -3"
+    },
+    "c_enum:src/option_menu.c:HORIZON_DIFFICULTY_HARD": {
+      "file": "src/option_menu.c",
+      "kind": "c_enum",
+      "container": "career_hint",
+      "en": "T +4",
+      "symbol": "HORIZON_DIFFICULTY_HARD",
+      "tr": "T +4"
+    },
+    "c_enum:src/option_menu.c:HORIZON_DIFFICULTY_EXPERT": {
+      "file": "src/option_menu.c",
+      "kind": "c_enum",
+      "container": "career_hint",
+      "en": "T +8",
+      "symbol": "HORIZON_DIFFICULTY_EXPERT",
+      "tr": "T +8"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:8": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_value",
+      "en": "ON",
+      "symbol": "DrawCareerOptions",
+      "tr": "AN"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:9": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_value",
+      "en": "OFF",
+      "symbol": "DrawCareerOptions",
+      "tr": "AUS"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:10": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_value",
+      "en": "LOCKED",
+      "symbol": "DrawCareerOptions",
+      "tr": "GESPERRT"
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:11": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_hint",
+      "en": "T +8 and smarter battle AI.",
+      "symbol": "DrawCareerOptions",
+      "tr": "T +8 und schlauere Kampf-KI."
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:12": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_hint",
+      "en": "Find the Exp. Share to unlock this.",
+      "symbol": "DrawCareerOptions",
+      "tr": "Finde den EP-Teiler zum Freischalten."
+    },
+    "c_inline:src/option_menu.c:DrawCareerOptions:13": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_hint",
+      "en": "LEFT/RIGHT: Change     B: Exit",
+      "symbol": "DrawCareerOptions",
+      "tr": "LINKS/RECHTS: Ändern   B: Zurück"
+    },
+    "c_inline:src/option_menu.c:SwitchOptionsPage:0": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_label",
+      "en": "CAREER",
+      "symbol": "SwitchOptionsPage",
+      "tr": "KARRIERE"
+    },
+    "c_inline:src/option_menu.c:SwitchOptionsPage:1": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_header",
+      "en": "SELECT: SYSTEM",
+      "symbol": "SwitchOptionsPage",
+      "tr": "SELECT: SYSTEM"
+    },
+    "c_inline:src/option_menu.c:DrawHeaderText:0": {
+      "file": "src/option_menu.c",
+      "kind": "c_inline",
+      "container": "career_header",
+      "en": "SELECT: CAREER",
+      "symbol": "DrawHeaderText",
+      "field": "savedCallback",
+      "tr": "SELECT: KARRIERE"
+    },
+    "c_inline:src/pokenav_main_menu.c:DrawM5RegionMapHeader:0": {
+      "file": "src/pokenav_main_menu.c",
+      "kind": "c_inline",
+      "container": "regional_banner",
+      "en": "JOHTO MAP",
+      "symbol": "DrawM5RegionMapHeader",
+      "tr": "JOHTO"
+    },
+    "c_inline:src/pokenav_main_menu.c:DrawM5RegionMapHeader:1": {
+      "file": "src/pokenav_main_menu.c",
+      "kind": "c_inline",
+      "container": "regional_banner",
+      "en": "KANTO MAP",
+      "symbol": "DrawM5RegionMapHeader",
+      "tr": "KANTO"
+    },
+    "c_inline:src/pokenav_main_menu.c:DrawM5RegionMapHeader:2": {
+      "file": "src/pokenav_main_menu.c",
+      "kind": "c_inline",
+      "container": "regional_banner",
+      "en": "SINNOH MAP",
+      "symbol": "DrawM5RegionMapHeader",
+      "tr": "SINNOH"
+    },
+    "c_inline:src/region_map.c:DrawM5RegionalStatus:0": {
+      "file": "src/region_map.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "FLY",
+      "symbol": "DrawM5RegionalStatus",
+      "tr": "FLIEGEN"
+    },
+    "c_inline:src/region_map.c:DrawM5RegionalStatus:1": {
+      "file": "src/region_map.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "L/R REGION  B BACK",
+      "symbol": "DrawM5RegionalStatus",
+      "tr": "L/R REGION  B ZURÜCK"
+    },
+    "c_inline:src/region_map.c:DrawM5RegionalStatus:2": {
+      "file": "src/region_map.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "{SELECT_BUTTON} WORLD MAP",
+      "symbol": "DrawM5RegionalStatus",
+      "tr": "{SELECT_BUTTON} WELTKARTE"
+    },
+    "c_inline:src/region_map.c:DrawM5RegionalStatus:3": {
+      "file": "src/region_map.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "LEAGUE NORTH",
+      "symbol": "DrawM5RegionalStatus",
+      "tr": "LIGA NORD"
+    },
+    "c_inline:src/region_map.c:DrawM5RegionalStatus:4": {
+      "file": "src/region_map.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "LEAGUE SOUTH",
+      "symbol": "DrawM5RegionalStatus",
+      "tr": "LIGA SÜD"
+    },
+    "c_enum:src/start_menu.c:MENU_ACTION_WORLD_MAP": {
+      "file": "src/start_menu.c",
+      "kind": "c_enum",
+      "container": "dialogue",
+      "en": "WORLD MAP",
+      "symbol": "MENU_ACTION_WORLD_MAP",
+      "tr": "WELTKARTE"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:0": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "HORIZON CAREER",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "HORIZON-KARRIERE"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:1": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "CAREER GUIDE     SELECT: BACK",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "KARRIERE-HILFE  SELECT: ZURÜCK"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:2": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "T sets battle levels and Exp. scaling.",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "T regelt Kampflevel und EP-Skalierung."
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:3": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "Earn three seals to enter the Stadium.",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "Drei Siegel öffnen das Weltstadion."
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:4": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "Beat Red, Wallace and Cynthia.",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "Besiege Rot, Wassili & Cynthia."
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:5": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "Harbor OK means you visited the port.",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "Hafen OK = Hafen bereits besucht."
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:6": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "Change difficulty in Options (SELECT).",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "Schwierigkeit: Optionen (SELECT)."
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:7": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "SELECT: HELP",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "SELECT: HILFE"
     }
-  }
+  },
+  "assembled_buffers": [
+    {
+      "name": "world_map.title.INDIGO",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_INDIGO"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:2"
+        },
+        {
+          "literal": "16"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:3"
+        }
+      ]
+    },
+    {
+      "name": "world_map.detail.INDIGO",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:4"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "world_map.title.STADIUM",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_STADIUM"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:5"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "world_map.detail.STADIUM",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:7"
+        },
+        {
+          "literal": "3"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:8"
+        },
+        {
+          "literal": "255"
+        }
+      ]
+    },
+    {
+      "name": "world_map.title.JOHTO",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_JOHTO"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:10"
+        }
+      ]
+    },
+    {
+      "name": "world_map.detail.JOHTO",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:11"
+            },
+            {
+              "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_JOHTO"
+            }
+          ]
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "world_map.title.KANTO",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_KANTO"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:10"
+        }
+      ]
+    },
+    {
+      "name": "world_map.detail.KANTO",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_KANTO"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "world_map.title.HOENN",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_HOENN"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:10"
+        }
+      ]
+    },
+    {
+      "name": "world_map.detail.HOENN",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_HOENN"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:12"
+        },
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_HOENN"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "world_map.title.SINNOH",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_SINNOH"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:10"
+        }
+      ]
+    },
+    {
+      "name": "world_map.detail.SINNOH",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_SINNOH"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:12"
+        },
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_SINNOH"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "career.BADGES",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerBadges:0"
+        },
+        {
+          "literal": "32"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerBadges:1"
+        }
+      ]
+    },
+    {
+      "name": "career.JOHTO_KANTO",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:3"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:0"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:4"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:0"
+        }
+      ]
+    },
+    {
+      "name": "career.HOENN_SINNOH",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:5"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:0"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:6"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:0"
+        }
+      ]
+    },
+    {
+      "name": "career.TARGET",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:7"
+        },
+        {
+          "literal": "99"
+        }
+      ]
+    },
+    {
+      "name": "career.QUALIFICATIONS",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:8"
+        },
+        {
+          "literal": "3"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:9"
+        }
+      ]
+    },
+    {
+      "name": "career.EARNED",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:10"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:1"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:2"
+            }
+          ]
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:11"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:1"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:2"
+            }
+          ]
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:12"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:1"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "career.WORLD_TITLES",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:13"
+        },
+        {
+          "literal": "255"
+        }
+      ]
+    },
+    {
+      "name": "career.EXP_SHARE",
+      "max_bytes": 31,
+      "parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:14"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:15"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:16"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatCareerSummary:17"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "world_map_rows": [
+    {
+      "name": "world_map.row.INDIGO.title",
+      "left_parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_INDIGO"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:2"
+        },
+        {
+          "literal": "16"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:3"
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:0"
+        }
+      ],
+      "left_font": "FONT_NORMAL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.INDIGO.detail",
+      "left_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:4"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:2"
+        }
+      ],
+      "left_font": "FONT_SMALL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.STADIUM.title",
+      "left_parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_STADIUM"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:5"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:6"
+            }
+          ]
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:0"
+        }
+      ],
+      "left_font": "FONT_NORMAL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.STADIUM.detail",
+      "left_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:7"
+        },
+        {
+          "literal": "3"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:8"
+        },
+        {
+          "literal": "255"
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:1"
+        }
+      ],
+      "left_font": "FONT_SMALL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.JOHTO.title",
+      "left_parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_JOHTO"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:10"
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:0"
+        }
+      ],
+      "left_font": "FONT_NORMAL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.JOHTO.detail",
+      "left_parts": [
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:11"
+            },
+            {
+              "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_JOHTO"
+            }
+          ]
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:2"
+        }
+      ],
+      "left_font": "FONT_SMALL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.KANTO.title",
+      "left_parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_KANTO"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:10"
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:0"
+        }
+      ],
+      "left_font": "FONT_NORMAL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.KANTO.detail",
+      "left_parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_KANTO"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:2"
+        }
+      ],
+      "left_font": "FONT_SMALL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.HOENN.title",
+      "left_parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_HOENN"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:10"
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:0"
+        }
+      ],
+      "left_font": "FONT_NORMAL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.HOENN.detail",
+      "left_parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_HOENN"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:12"
+        },
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_HOENN"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:2"
+        }
+      ],
+      "left_font": "FONT_SMALL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.SINNOH.title",
+      "left_parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_SINNOH"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:9"
+        },
+        {
+          "literal": "8"
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:10"
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:0"
+        }
+      ],
+      "left_font": "FONT_NORMAL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    },
+    {
+      "name": "world_map.row.SINNOH.detail",
+      "left_parts": [
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_REGION_SINNOH"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        },
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:12"
+        },
+        {
+          "key": "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_M5_LANDMARK_SINNOH"
+        },
+        {
+          "any_of": [
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:0"
+            },
+            {
+              "key": "c_inline:src/horizon/horizon_gba_m5.c:HorizonM5_FormatWorldMapStatus:1"
+            }
+          ]
+        }
+      ],
+      "right_parts": [
+        {
+          "key": "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:2"
+        }
+      ],
+      "left_font": "FONT_SMALL",
+      "right_font": "FONT_SMALL",
+      "gap_px": 6,
+      "max_px": 218
+    }
+  ]
 }
