@@ -22,6 +22,8 @@ def _write_synthetic_charmap_and_fonts(tree: Path, *, include_german_quote: bool
     """Create 100% synthetic charmap.txt, src/fonts.c, and indexed 256x256 font PNGs (no .local/)."""
     # Build charmap.txt from l10n_lint's compact Latin spec table (omitting 0x18 unless requested).
     cm_lines = []
+    for code, ch in l10n_lint._BUILTIN_EXTRA_CHARMAP:
+        cm_lines.append(f"'{ch}'         = {code:02X}\n")
     for code, ch, _wn, _ws, _wsn in l10n_lint._BUILTIN_LATIN_SPECS:
         if code == l10n_fonts_m5.GERMAN_OPEN_QUOTE_CODE and not include_german_quote:
             continue
