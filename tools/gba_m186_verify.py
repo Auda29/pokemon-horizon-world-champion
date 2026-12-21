@@ -244,7 +244,7 @@ def wild(g, shot, out, name):
     unlocked = bit(g, name+"_Unlocked")
     species = g.symbols["SPECIES_"+name.upper()]
     floor, offset, cap = WILD[name][2]
-    for outcome, mode, delta in ((WON, 0, 0), (RAN, 1, -3), (RAN, 2, 4), (CAUGHT, 3, 8)):
+    for outcome, mode in ((WON, 0), (RAN, 1), (RAN, 2), (CAUGHT, 3)):
         g.write(g.blocks()[0]+HZSV_OFFSET+406, bytes([mode]))
         g.prepare_campaign_party()
         approach = name in ("Darkrai", "Shaymin", "Deoxys", "Mew") and outcome == WON
@@ -283,7 +283,7 @@ def wild(g, shot, out, name):
         g.wait(lambda: g.callback("CB2_InitBattle"), name+" battle", 4000, A)
         g.wait(lambda: g.read("gBattle_BG0_Y", 16) == 160, name+" action menu", 6000, A)
         mon = g.party(0, enemy=True)
-        level = min(cap, max(floor, 78+offset)) + delta
+        level = min(cap, max(floor, 78+offset))
         require((unpack_mon(mon)[5], mon[84]) == (species, level), (name, mon[84], level))
         if outcome == CAUGHT:
             g.gba.step(30)

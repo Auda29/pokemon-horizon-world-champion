@@ -82,7 +82,9 @@ def options(g, shot=None, out=None):
     task = "Task_OptionMenuProcessInput"
     g.wait(lambda: g.task(task) is not None, "native Options", 900)
     if shot:
-        picture(shot, out, "options-system")
+        system = picture(shot, out, "options-system")
+        check_contrast(system, "System Career prompt", (126, 10, 206, 25), (41, 57, 107))
+        check_contrast(system, "System inactive label", (21, 58, 100, 72), (31, 42, 80))
     g.gba.press(MAP_SELECT, 10)
     require(g.read("gTasks", 16, g.task(task) + 8 + 7*2) == 1, "SELECT did not open Career")
 

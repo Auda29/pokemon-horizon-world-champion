@@ -19,8 +19,8 @@ class BeastArc(unittest.TestCase):
         for enc in content.ENCOUNTERS:
             with self.subTest(beast=enc.name):
                 self.assertEqual(enc.graphics, f"SPECIES({enc.species})")
-                self.assertEqual(enc.tier, (50, 3, 82))
-                self.assertEqual([verify.expect_level(enc.tier, t) for t in (17, 78, 100)], [50, 81, 82])
+                self.assertEqual(enc.tier, (28, 5, 50))
+                self.assertEqual([verify.expect_level(enc.tier, t) for t in (17, 37, 46, 78)], [28, 42, 50, 50])
                 self.assertIn("returning", enc.withdrawal)
 
     def test_receipt_and_visibility_slots_are_distinct(self):

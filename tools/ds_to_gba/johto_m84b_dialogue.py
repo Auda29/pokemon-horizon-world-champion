@@ -201,7 +201,7 @@ OPENING = {
                      "Elm will call you when we're ready to open it.",
     "AssistantEgg": "AIDE: There it goes again. It rocks whenever your Pokémon "
                     "come close. Elm asked me to let you take it along.\n"
-                    "You received a Togepi Egg! Keep it in your party "
+                    "You received an Egg! Keep it in your party "
                     "while you walk so it can hatch.",
     "AssistantRevisit": "AIDE: Route 32 is a good long walk. "
                         "A few miles with your party should keep the egg warm.",

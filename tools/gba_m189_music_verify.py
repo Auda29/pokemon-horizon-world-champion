@@ -167,10 +167,8 @@ def decode_part(rom, clocks, start, target, after, intro, end, label, *, first_p
                         gate += rom[pc]
                         pc += 1
             voices.add(state[VOICE])
-            if first_pass is not None and cycle == 0:
-                # Count the command even during a fade. TIE (zero gate)
-                # can hold a channel until the track becomes audible.
-                first_pass.append((tick, state[VOICE]))
+            if first_pass is not None and cycle == 0 and velocity and state[VOL]:
+                first_pass.append((tick, state[VOICE], key))
             if entered:
                 require(restored, label+" first attack precedes loop VOL")
                 cycles[cycle].append((tick-intro-cycle*length, key, velocity, gate, tuple(state.values())))
@@ -192,8 +190,17 @@ def decode_part(rom, clocks, start, target, after, intro, end, label, *, first_p
     return first, voices, (ticks, [events[0, t] for t in ticks])
 
 
-def check_polyphony(first_pass, direct_programs, name):
-    attacks = Counter(tick for tick, program in first_pass if program in direct_programs)
+def is_sample(rom, group, program, key):
+    """Match ply_note. Split and drum pointers already include the native key bias."""
+    kind, bank, table = read(rom, "<B3xII", group + 12 * program)
+    if kind in (64, 128):
+        index = read(rom, "<B", table + key)[0] if kind == 64 else key
+        kind = read(rom, "<B", bank + 12 * index)[0]
+    return kind in (0, 8)
+
+
+def check_polyphony(first_pass, direct, name):
+    attacks = Counter(tick for tick, program, key in first_pass if direct(program, key))
     tick, peak = attacks.most_common(1)[0] if attacks else (0, 0)
     require(peak <= 6, f"{name} has {peak} direct-sample attacks at tick {tick}")
     return peak
@@ -208,12 +215,9 @@ def audit(maps, ids, manifest):
                and not name.endswith("_wind")}
     splits = {ids["voicegroup_"+name+"_keysplit"]: ids["keysplit_"+name]
               for name in ("piano", "strings", "trumpet", "french_horn", "tuba")}
-    direct_programs = set()
     for slot in range(MIXED):
         kind, data, tail = read(rom, "<B3xII", group + 12*slot)
-        if kind == 0:
-            direct_programs.add(slot)
-        require((kind == 0 and data in samples) or (kind == 64 and splits.get(data) == tail)
+        require((kind in (0, 8) and data in samples) or (kind == 64 and splits.get(data) == tail)
                 or (kind in (1, 2) and data == 2) or (kind == 11 and data == ids["ProgrammableWaveData_7"]),
                 f"Invalid native voice {slot}")
     for slot, kit in ((MIXED, "horizon_drums"), (126, "rs_drumset"), (127, "frlg_drumset")):
@@ -269,7 +273,7 @@ def audit(maps, ids, manifest):
         if number in (684, 688):
             expected = (9, 9, "SEQ_TOWN02_D") if number == 684 else (10, 11, "SEQ_CITY06_D")
             require((count, len(voices - {MIXED}), Path(row["path"]).stem) == expected, name+" arrangement")
-        direct = check_polyphony(first_pass, direct_programs, name)
+        direct = check_polyphony(first_pass, lambda v, k: is_sample(rom, group, v, k), name)
         peak = max(peak, direct)
         print("PASS linked", number, name, row["original"], "->", count, "parts,", direct, "direct peak,",
               ptr + 8 + count*4 - starts[0], "bytes", flush=True)

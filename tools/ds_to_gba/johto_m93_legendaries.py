@@ -30,16 +30,17 @@ class BeastEncounter(Encounter):
         return f"FLAG_HORIZON_M93_HIDE_{self.species}"
 
 
+BEAST_TIER = (28, 5, 50)
 ENCOUNTERS = (
     BeastEncounter("Suicune", "Johto_CianwoodCity", (18, 20), "SPECIES(SUICUNE)", 0x1E1, 0x472,
                    "The spray settles.\nSUICUNE steps toward you.",
-                   "SUICUNE leaves fresh tracks in the sand.\nTry returning to the overlook."),
+                   "SUICUNE leaves fresh tracks in the sand.\nTry returning to the overlook.", BEAST_TIER),
     BeastEncounter("Raikou", "Johto_Route42", (51, 20), "SPECIES(RAIKOU)", 0x1E2, 0x2D9,
                    "The hair on your arms rises.\nRAIKOU turns away from the lake.",
-                   "RAIKOU disappears behind the ridge.\nTry returning to the alcove."),
+                   "RAIKOU disappears behind the ridge.\nTry returning to the alcove.", BEAST_TIER),
     BeastEncounter("Entei", "Johto_Route37", (14, 17), "SPECIES(ENTEI)", 0x1E3, 0x470,
                    "The grass bends in a rush of warm air.\nENTEI watches you from the glade.",
-                   "ENTEI bounds into the trees.\nTry returning to the glade."),
+                   "ENTEI bounds into the trees.\nTry returning to the glade.", BEAST_TIER),
 )
 GUIDE_SCRIPT = "HorizonM93_Eusine"
 GUIDE_POSITION = (16, 23)

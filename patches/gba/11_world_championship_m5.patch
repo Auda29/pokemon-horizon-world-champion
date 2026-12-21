@@ -6427,7 +6427,7 @@ diff --git a/src/option_menu.c b/src/option_menu.c
  #include "bg.h"
  #include "gpu_regs.h"
  #include "international_string_util.h"
-@@ -277,8 +283,131 @@
+@@ -277,8 +283,129 @@
          gTasks[taskId].func = Task_OptionMenuProcessInput;
  }
  
@@ -6523,8 +6523,6 @@ diff --git a/src/option_menu.c b/src/option_menu.c
 +    HighlightOptionMenuItem(0);
 +    if (gTasks[taskId].tCareerPage)
 +    {
-+        static const u16 colors[] = {RGB(5, 7, 13), RGB(24, 26, 29), RGB(18, 4, 4), RGB(29, 23, 22)};
-+        LoadPalette(colors, BG_PLTT_ID(1) + TEXT_COLOR_DARK_GRAY, sizeof(colors));
 +        FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(1));
 +        AddTextPrinterParameterized(WIN_HEADER, FONT_NORMAL, COMPOUND_STRING("CAREER"), 8, 1, TEXT_SKIP_DRAW, NULL);
 +        AddTextPrinterParameterized(WIN_HEADER, FONT_SMALL, COMPOUND_STRING("SELECT: SYSTEM"), 113, 2, TEXT_SKIP_DRAW, NULL);
@@ -6559,11 +6557,13 @@ diff --git a/src/option_menu.c b/src/option_menu.c
      if (JOY_NEW(A_BUTTON))
      {
          if (gTasks[taskId].tMenuSelection == MENUITEM_CANCEL)
-@@ -635,6 +762,10 @@
+@@ -635,6 +760,12 @@
  {
      FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(1));
      AddTextPrinterParameterized(WIN_HEADER, FONT_NORMAL, gText_Option, 8, 1, TEXT_SKIP_DRAW, NULL);
 +#ifdef HORIZON_M5_WORLD
++    static const u16 colors[] = {RGB(5, 7, 13), RGB(24, 26, 29), RGB(18, 4, 4), RGB(29, 23, 22)};
++    LoadPalette(colors, BG_PLTT_ID(1) + TEXT_COLOR_DARK_GRAY, sizeof(colors));
 +    if (gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu)
 +        AddTextPrinterParameterized(WIN_HEADER, FONT_SMALL, COMPOUND_STRING("SELECT: CAREER"), 113, 2, TEXT_SKIP_DRAW, NULL);
 +#endif

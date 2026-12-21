@@ -283,7 +283,6 @@ def voice_slots():
     return tuple(slots)
 
 
-DIRECT_PROGRAMS = frozenset(i for i, slot in enumerate(voice_slots()) if slot.startswith("voice_directsound "))
 DIRECT_LIMIT = 6
 
 
@@ -525,18 +524,58 @@ def score_part(family, group, loop, end, channel, division):
     return list(schedule_voices(ordered, division, loop)), controls + loop_controls(controls, channel, loop)
 
 
-def thin_direct_samples(parts, division):
-    """Reserve each native tick for the lead, bass and distinct chord tones.
+def sample_keys(tree):
+    """Expand the pinned m4a split ranges (exclusive end) and native kit offsets."""
+    sound = tree / "sound"
+    groups = sound / "voicegroups"
+    splits = {}
+    for line in (sound / "keysplit_tables.inc").read_text().splitlines():
+        fields = line.replace(",", "").split()
+        if not fields or fields[0].startswith("@"):
+            continue
+        op, value, limit = fields
+        if op == "keysplit":
+            tones = (groups / "keysplits" / (value + ".inc")).read_text().splitlines()[1:]
+            table = splits["keysplit_" + value] = {}
+        elif op == "split":
+            for key in range(start, int(limit)):
+                table[key] = tones[int(value)]
+        else:
+            raise ValueError(line)
+        start = int(limit)
+    kits = {"voicegroup_horizon_drums": drumset(tree)}
+    for kit in ("rs", "frlg"):
+        kits[f"voicegroup_{kit}_drumset"] = (groups / "drumsets" / (kit + ".inc")).read_text()
+    direct = set()
+    for voice, slot in enumerate(voice_slots()):
+        fields = slot.split()
+        if fields[0] == "voice_keysplit":
+            tones_by_key = splits[fields[2]]
+        elif fields[0] == "voice_keysplit_all":
+            tones_by_key = dict(enumerate(kits[fields[1]].splitlines()[1:], 36))
+        else:
+            tones_by_key = dict.fromkeys(range(128), slot)
+        for key in range(128):
+            tone = tones_by_key.get(key)
+            # Reserve a voice conservatively outside a partial native table.
+            if not tone or tone.split()[0] in ("voice_directsound", "voice_directsound_no_resample"):
+                direct.add((voice, key))
+    return direct
 
-    Choose after folding and VOICE scheduling, before emitting MIDI. A cut
-    removes a whole note including its release, leaving all other gates,
-    controllers and loop points untouched. Kits, keysplits and PSG have
-    different tone records and are outside the direct-program budget.
-    """
+
+def thin_direct_samples(parts, division, direct):
+    """Cut complete supporting notes at native ticks, preserving loop and gate timing."""
     batches = defaultdict(list)
-    for channel, (notes, _) in enumerate(parts):
+    for channel, (notes, controls) in enumerate(parts):
+        volumes = iter(sorted(((t, msg[2]) for t, msg in controls if msg[0] >> 4 == 11 and msg[1] == 7),
+                              key=lambda row: row[0]))
+        change = next(volumes, None)
+        volume = 127
         for i, (start, voice, key, velocity, _) in enumerate(notes):
-            if voice in DIRECT_PROGRAMS:
+            while change and change[0] * 24 // division <= start * 24 // division:
+                volume = change[1]
+                change = next(volumes, None)
+            if volume and velocity and (voice, key) in direct:
                 batches[start * 24 // division].append((channel, i, voice, key, velocity))
     cuts = defaultdict(set)
     for hits in batches.values():
@@ -546,10 +585,11 @@ def thin_direct_samples(parts, division):
 
         def priority(hit):
             channel, _, voice, key, velocity = hit
-            core = channel == 0 or 32 <= voice <= 39
+            core = channel == 0 or 32 <= voice <= 39 or voice >= MIXED
             # Keep a lead and a bass even in a dense chord on track zero.
             # Prefer primary harmony over octave doubling and quiet echoes.
-            return (core and channel not in channels, core, key not in pitches, key % 12 not in degrees,
+            return (core and channel not in channels, voice >= MIXED and key in (36, 38, 40),
+                    core, key not in pitches, key % 12 not in degrees,
                     velocity >= 32, channel not in channels, -channel, velocity)
 
         for _ in range(DIRECT_LIMIT):
@@ -594,7 +634,7 @@ def chunk(rows):
     return b"MTrk" + struct.pack(">I", len(data)) + data
 
 
-def arrange(stem, raw):
+def arrange(stem, raw, direct):
     division, conductor, parts = parse(raw, nitro=stem in PLATINUM)
     markers = [(t, m[3:]) for t, m in conductor if m[1] == 6 and m[3:] in (b"[", b"]")]
     if [m for _, m in markers] != [b"[", b"]"]:
@@ -623,7 +663,7 @@ def arrange(stem, raw):
     groups.sort(key=priority)
     score = [score_part(family, [parts[i] for i in group], loop, end, channel, division)
              for channel, group in enumerate(groups)]
-    thinned = thin_direct_samples(score, division)
+    thinned = thin_direct_samples(score, division, direct)
     for channel, (notes, controls) in enumerate(score):
         part = encode_part(notes, controls, loop, channel)
         rows.append(chunk(part + [(end, b"\xff\x2f\0")]))
@@ -639,6 +679,7 @@ def install(tree):
     from .donor_parity_m5 import archive
     from .regional_services_m5 import replace
 
+    direct = sample_keys(tree)
     report = {}
     midi = tree / "sound/songs/midi"
     sources = defaultdict(dict)
@@ -652,7 +693,7 @@ def install(tree):
         with archive(donor, paths.values()) as (root, pin):
             for stem, path in paths.items():
                 raw = (root / path).read_bytes()
-                data, stats = arrange(stem, raw)
+                data, stats = arrange(stem, raw, direct)
                 name = symbol(stem)
                 (midi / f"{name}.mid").write_bytes(data)
                 report[name] = dict(id=SONGS[name.upper()], donor=donor, commit=pin, path=path,

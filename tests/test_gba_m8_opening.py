@@ -17,6 +17,31 @@ from tools.ds_to_gba import title_m8_m5 as title
 from tools.ds_to_gba.johto import constant
 
 
+class LabReminders(unittest.TestCase):
+    script = Path(opening.__file__).with_suffix(".inc").read_text()
+
+    def test_continue_rearms_only_home_labs_with_supplies_pending(self):
+        for lab, flags in (("Oak", ["VAR_HORIZON_OAK_BALLS"]),
+                           ("Elm", ["HORIZON_M2B_FLAG_SUPPLIES_BALLS", "HORIZON_M2B_FLAG_SUPPLIES_POTIONS"])):
+            transition = self.script.split(f"HorizonM8_{lab}TableOnTransition::")[1].split("\tend")[0]
+            steps = ["setvar VAR_TEMP_F, 0", "HorizonM3_StarterState", "FALSE, HorizonM8_TableReady",
+                     "HorizonM3_IsGuestHere", "TRUE, HorizonM8_TableReady", *flags, "setvar VAR_TEMP_F, 1"]
+            positions = [transition.index(step) for step in steps]
+            self.assertEqual(positions, sorted(positions))
+            self.assertIn(f"HorizonM8_{lab}Exit::\n\tsetvar VAR_TEMP_F, 0", self.script)
+
+    def test_shoe_hints_and_egg_directions(self):
+        oak = self.script.split("HorizonKanto_Text_OakAfterSilver::")[1].split("$")[0]
+        self.assertIn("Shoes Mom", oak)
+        self.assertLess(oak.index("Running"), oak.index("ROUTE 1"))
+        aide = self.script.split("HorizonM8_Text_AideShoes::")[1].split("$")[0]
+        for hint in ("old guide", "CHERRYGROVE CITY", "Running Shoes"):
+            self.assertIn(hint, aide)
+        source = Path(opening.__file__).read_text()
+        self.assertLess(source.index("HORIZON_ENTRY_PROLOGUE, HorizonM8_AideViolet"),
+                        source.index("HORIZON_M2B_FLAG_MYSTERY_EGG, HorizonM8_AideEgg"))
+
+
 class HorizonTitleTest(unittest.TestCase):
     @unittest.skipIf(Image is None, "Pillow is required to stage title artwork")
     def test_title_tiles_roundtrip_and_fit_in_vram(self):

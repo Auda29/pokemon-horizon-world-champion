@@ -31,7 +31,7 @@ WILD = {
     "Mew": (MEW, (14, 17), TIER, "A pink tail flicks above the grass. Mew is watching you!"),
     "Celebi": (SHRINE, (32, 36), TIER, "The leaves hang still in midair. Celebi calls from the shrine!"),
     "Jirachi": (WHITE, (57, 21), TIER, "The tags on Jirachi's head flutter in a breeze you cannot feel."),
-    "Deoxys": (DEOXYS, (15, 12), (70, 6, 85), "The meteorite splits. Two strands twist into the shape of Deoxys!"),
+    "Deoxys": (DEOXYS, (15, 12), (52, 6, 70), "The meteorite splits. Two strands twist into the shape of Deoxys!"),
     "Darkrai": (FOREST, (11, 10), (60, 5, 84), "Your shadow slips away across the water. Darkrai rises in its place!"),
     "Shaymin": (FLOWERS, (15, 13), TIER, "A flower sneezes. Two bright eyes peek out of the petals!"),
     "Arceus": (HALL, (8, 7), (80, 10, 90), "The last note of the flute still hangs in the air. Arceus opens its eyes."),
@@ -198,7 +198,7 @@ def install(tree, budget):
     start("Meteor")
     eligible("Deoxys")
     set_bit("Deoxys_Unlocked")
-    # Preview the same Model B tier and difficulty as the battle, without
+    # Preview the same base-target tier as the battle, without
     # generating a Pokémon or consuming RNG.
     floor, offset, cap = WILD["Deoxys"][2]
     emit(f"setvar VAR_0x8005, {floor}", f"setvar VAR_0x8006, {offset}", f"setvar VAR_0x8007, {cap}",

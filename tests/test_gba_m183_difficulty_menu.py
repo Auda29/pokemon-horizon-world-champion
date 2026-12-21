@@ -84,7 +84,7 @@ class Difficulty(unittest.TestCase):
                     self.assertEqual(target, base)
                     self.assertEqual(starter(badges, seals, False), 5)
                     self.assertEqual(starter(badges, seals, True), max(5, min(30, base-20)))
-                    for row, floor, offset in ((BOX_ENCOUNTERS[1], 45, 5), (ENCOUNTERS[0], 52, 6)):
+                    for row, floor, offset in ((BOX_ENCOUNTERS[1], 45, 5), (ENCOUNTERS[0], 53, 6)):
                         self.assertEqual(rules.HorizonRules_BoundedLevel(target, *row.tier),
                                          min(70, max(floor, base+offset)))
             for badges, unlocked in ((2, False), (3, False), (4, True)):

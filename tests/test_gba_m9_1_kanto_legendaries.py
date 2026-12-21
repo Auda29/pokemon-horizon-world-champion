@@ -13,7 +13,7 @@ from tools.ds_to_gba import kanto_legendaries_m5 as content
 class KantoLegendaries(unittest.TestCase):
     def test_encounters_have_explicit_locations_tiers_and_distinct_flags(self):
         expected = {
-            "Mewtwo": ("CeruleanCave_B1F_Frlg", (7, 12), 52, 70),
+            "Mewtwo": ("CeruleanCave_B1F_Frlg", (7, 12), 53, 70),
             "Articuno": ("SeafoamIslands_B4F_Frlg", (9, 2), 50, 81),
             "Zapdos": ("PowerPlant_Frlg", (5, 11), 50, 81),
             "Moltres": ("Johto_VictoryRoad_2F", (6, 10), 50, 81),

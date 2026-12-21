@@ -12,6 +12,7 @@ import tempfile
 from ds_to_gba.opening_m8_m5 import ELM_TABLE, JOHTO_THEFT, NEW_BARK_SIGNS, OAK_TABLE
 from ds_to_gba.title_m8_m5 import STAR_LIGHT, START_INK, SUN_GLINT, WATER_GLINT, pack_layer, title_layers
 from gba_m3_verify import A, ARRIVALS, B, DOWN, HOENN, JOHTO, KANTO, LEFT, PROFESSORS, REGIONS, RIGHT, SINNOH, START, UP
+from gba_m4_sinnoh_battery import native_save
 from gba_m4_kanto_verify import DIRECTIONS, fresh_process, symbols
 from gba_m5_verify import (
     BIRCH_LAB, EXTRA, FOLLOWER, GUEST_HOUSES, ROM_NAME, ROWAN_LAB, WorldGame, add, assert_dialogue_width, dialogue_bytes,
@@ -74,7 +75,7 @@ M82_TEXT = {
         "KantoMomOpening", "JohtoMomOpening", "KantoMomRest", "JohtoMomRest", "KantoGuest", "KantoHarbor",
         "MomChampion", "MomWorldChampion", "OakRemaining", "ElmRemaining", "LakeConfirm", "Stored", "Shoes",
         "GuideShoes", "MomShoes", "OakSupplies", "OakFull", "OakReminder", "ElmReminder", "PotionsReminder",
-        "Rest", "BirchPending",
+        "Rest", "BirchPending", "AideShoes", "AideEgg", "AideViolet",
         "OakWelcome", "OakPartners", "ElmWelcome", "ElmPartners", "OakWelcomeGuest", "ElmWelcomeGuest",
         "PalletGuard", "SilverChallenge", "JohtoGuest", "TwinleafTV", "BarryRetry", "RowanRedirect",
         "BirchMay", "BirchBrendan", "BirchRoad", "HoennHostLab", "HoennHostRoad",
@@ -818,6 +819,21 @@ def opening_town(game, data, shot, out, home, checks):
         add(checks, f"{location} resident has distinct art, dialogue and an open exit")
 
 
+def check_elm_continue(private, ids, out):
+    """Cold boot a save made before speaking to the aide and walk onto the trigger."""
+    game, shot = open_game(private, ids, driver=OpeningGame)
+    try:
+        Game.continue_game(game)
+        game.wait(lambda: game.field_control() and no_fade(game), "visible Elm lab Continue", 900)
+        require(game.map_is(LABS[JOHTO]) and game.save_variable(0x400F) == 1, "Elm reminder not restored")
+        game.walk_to((6, 10))
+        game.gba.step(18, DOWN)
+        capture_field_dialogue(game, shot, out, "elm-continue-reminder", "HorizonM8_Text_ElmReminder", key=0)
+        require(game.save_variable(0x400F) == 0, "Elm reminder still blocks the door")
+    finally:
+        game.gba.close()
+
+
 def walk_ceremony(rom, ids, out, home):
     checks = []
     data = rom.read_bytes()
@@ -867,6 +883,13 @@ def walk_ceremony(rom, ids, out, home):
             capture_field_dialogue(game, shot, out, f"{label}-remaining-ball", f"HorizonM8_Text_{professor}Remaining")
             add(checks, f"{label} remaining ball gives lab dialogue", visible=visible)
             if home == JOHTO:
+                native_save(game)
+                with tempfile.TemporaryDirectory(dir=out) as replay:
+                    copy = Path(replay) / ROM_NAME
+                    shutil.copyfile(private, copy)
+                    shutil.copyfile(private.with_suffix(".sav"), copy.with_suffix(".sav"))
+                    fresh_process(check_elm_continue, copy, ids, out)
+                add(checks, "Elm's supply reminder survives Continue and clears after one step")
                 face_target(game, data, LABS[home], (3, 10))
                 supplies = ((ids["POCKET_POKE_BALLS"], ids["ITEM_POKE_BALL"], 5),
                             (ids["POCKET_ITEMS"], ids["ITEM_POTION"], 3))
@@ -874,7 +897,9 @@ def walk_ceremony(rom, ids, out, home):
                 game.gba.press(A)
                 capture_pages(game, shot, out, "johto-aide-supplies", "HorizonM8_Text_AidePack")
                 game.gba.press(A)
-                capture_field_dialogue(game, shot, out, "johto-aide-directions", "HorizonM2b_Text_Aide")
+                capture_pages(game, shot, out, "johto-aide-shoes", "HorizonM8_Text_AideShoes", key=A)
+                game.gba.press(A)
+                capture_field_dialogue(game, shot, out, "johto-aide-directions", "HorizonM2b_Text_Aide", key=0)
                 require(game.flag(JOHTO, 184) and game.flag(JOHTO, 185), "Aide did not deliver both supply gifts")
                 require(all(game.item_count(pocket, item) == previous + count
                             for (pocket, item, count), previous in zip(supplies, before, strict=True)),

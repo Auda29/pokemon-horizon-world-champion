@@ -51,19 +51,19 @@ class Mythicals(unittest.TestCase):
 
     def test_all_tiers_and_modes(self):
         self.assertEqual(set(quests.WILD), {"Mew", "Celebi", "Jirachi", "Deoxys", "Darkrai", "Shaymin", "Arceus"})
-        tiers = {"Darkrai": (60, 5, 84), "Deoxys": (70, 6, 85), "Arceus": (80, 10, 90)}
+        tiers = {"Darkrai": (60, 5, 84), "Deoxys": (52, 6, 70), "Arceus": (80, 10, 90)}
         self.lib.HorizonSave_InitNewGame(0)
         for name, (_, _, tier, _) in quests.WILD.items():
             self.assertEqual(tier, tiers.get(name, (50, 3, 82)))
             floor, offset, cap = tier
-            for mode, delta in enumerate((0, -3, 4, 8)):
+            for mode in range(4):
                 for badges in range(33):
                     for qualifications in range(4):
                         self.lib.HorizonSave_SetDifficulty(0)
                         base = self.lib.HorizonRules_Target(badges, qualifications)
                         self.lib.HorizonSave_SetDifficulty(mode)
                         actual = self.lib.HorizonRules_MythicalLevel(badges, qualifications, *tier)
-                        self.assertEqual(actual, min(100, min(cap, max(floor, base+offset)) + delta))
+                        self.assertEqual(actual, min(cap, max(floor, base+offset)))
 
     def test_map_suffix(self):
         self.assertEqual(max(PREVIOUS.values())+1, 0x543B)

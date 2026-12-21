@@ -70,6 +70,41 @@ static void StartWorldFixture(void)
     HorizonM5_AbortOrLoseBracket();
 }
 
+u16 HorizonM5_PrepareLegendaryBattle(void);
+
+TEST("Horizon early Beasts and the Birth Island preview ignore difficulty changes")
+{
+    static const u16 beasts[] = {SPECIES_ENTEI, SPECIES_RAIKOU, SPECIES_SUICUNE};
+    for (u8 mode = 0; mode < 4; mode++)
+    {
+        HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+        EXPECT(HorizonSave_SetDifficulty(mode));
+        for (u8 badge = 0; badge < 3; badge++)
+            EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, badge));
+        gSpecialVar_0x8005 = 28;
+        gSpecialVar_0x8006 = 5;
+        gSpecialVar_0x8007 = 50;
+        for (u8 i = 0; i < ARRAY_COUNT(beasts); i++)
+        {
+            gSpecialVar_0x8004 = beasts[i];
+            EXPECT_EQ(HorizonM5_PrepareLegendaryBattle(), 28);
+        }
+        for (u8 badge = 3; badge < 8; badge++)
+            EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, badge));
+        EXPECT_EQ(HorizonM5_PrepareLegendaryBattle(), 42);
+        for (u8 badge = 0; badge < 4; badge++)
+            EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_HOENN, badge));
+        EXPECT(HorizonSave_GrantQualification(HORIZON_QUALIFICATION_HOENN));
+        gSpecialVar_0x8004 = SPECIES_DEOXYS;
+        gSpecialVar_0x8005 = 52;
+        gSpecialVar_0x8006 = 6;
+        gSpecialVar_0x8007 = 70;
+        EXPECT_EQ(HorizonM5_MythicalLevel(), 52);
+        EXPECT_EQ(HorizonM5_PrepareMythicalBattle(), 52);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LEVEL), 52);
+    }
+}
+
 static bool32 BossKnows(struct Pokemon *mon, enum Move move)
 {
     for (u8 i = 0; i < MAX_MON_MOVES; i++)

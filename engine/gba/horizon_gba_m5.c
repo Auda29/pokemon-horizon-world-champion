@@ -2338,9 +2338,10 @@ static u16 PrepareLegendaryBattle(enum Item item)
     u16 species = gSpecialVar_0x8004;
     u8 badges = HorizonSave_GetTotalBadges();
     u8 seals = HorizonSave_GetQualificationCount();
-    // Both can join the party before the next regional campaign. Switching
-    // difficulty must not raise the permanent level of either early catch.
-    u32 target = species == SPECIES_LUGIA || species == SPECIES_MEWTWO
+    // Keep early permanent catches independent of the difficulty setting.
+    bool8 early = species == SPECIES_LUGIA || species == SPECIES_MEWTWO
+               || species == SPECIES_ENTEI || species == SPECIES_RAIKOU || species == SPECIES_SUICUNE;
+    u32 target = early
                ? HorizonRules_BaseTarget(badges, seals) : HorizonRules_Target(badges, seals);
     u32 level = HorizonRules_BoundedLevel(target, gSpecialVar_0x8005, gSpecialVar_0x8006, gSpecialVar_0x8007);
     if (level == HORIZON_RULES_INVALID || !HorizonRules_IsAllowedSpecies(species))

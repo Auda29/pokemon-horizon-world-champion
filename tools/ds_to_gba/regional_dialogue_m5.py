@@ -206,14 +206,14 @@ def install(tree):
            "\tspecialvar VAR_RESULT, HorizonM2b_HasZephyrBadge\n"
            "\tgoto_if_eq VAR_RESULT, TRUE, HorizonM97_ElmRoost\n")
     branch("ElmRoost", "ELM: Make room in your Bag and see Falkner for the Roost TM.", leave, "DEFAULT")
-    branch("ElmTogepi", "ELM: How is the Egg my aide gave you? Togepi will know your voice by the time it hatches!", leave, "DEFAULT")
+    branch("ElmTogepi", "ELM: How is the Egg my aide gave you? Do you ever hear it move inside?", leave, "DEFAULT")
     branch("ElmBadge", "ELM: A Zephyr Badge already! My aide has an Egg for you at Violet City's Poké Mart.", leave, "DEFAULT")
     before("johto_alpha", "\tsetvar VAR_0x8004, HORIZON_M2B_FLAG_MYSTERY_EGG\n"
            "\tspecialvar VAR_RESULT, HorizonM2b_GetStoryFlag\n\tgoto_if_eq VAR_RESULT, FALSE, HorizonM2b_OakWait\n",
            "\tjohto_if_flag HORIZON_M2B_FLAG_TOGEPI_EGG, HorizonM97_OakTogepi\n"
            "\tjohto_if_flag HORIZON_ENTRY_PROLOGUE, HorizonM97_OakDelivered\n")
     branch("OakDelivered", "OAK: Elm has the Mystery Egg now. I can't wait to read his notes on that shell.", "return", "DEFAULT")
-    branch("OakTogepi", "OAK: Elm tells me his aide trusted you with Togepi's Egg. You've given us quite a story to tell!", "return", "DEFAULT")
+    branch("OakTogepi", "OAK: Elm tells me his aide trusted you with an Egg. You've given us quite a story to tell!", "return", "DEFAULT")
     before("johto_story", "\tjohto_if_flag HORIZON_M4_FLAG_RAGE, HorizonM4_RageDone\n",
            "\tjohto_if_flag HORIZON_M4_FLAG_SIGNAL, HorizonM97_QuietLake\n")
     branch("QuietLake", "LANCE: Listen. Just the waves. The transmitter is silent and Mahogany Gym is open again.", leave, "DEFAULT")

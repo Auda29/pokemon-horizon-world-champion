@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from tools.ds_to_gba import nitro_m189 as nitro, regional_bgm_m5 as bgm, regional_music_m189 as music
-from tools.gba_m189_music_verify import (battle_intro, budgets, check_polyphony, decode_part, has_voice,
+from tools.gba_m189_music_verify import (battle_intro, budgets, check_polyphony, decode_part, has_voice, is_sample,
                                          observe_controls, track_position)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,7 +96,7 @@ class RegionalSoundtrack(unittest.TestCase):
         self.assertEqual([(t, m[3:]) for t, m in conductor if m[1] == 6], [(4, b"["), (24, b"]")])
         self.assertEqual([(t, m[0]) for t, m in parts[0][1] if m[0] != 192],
                          [(4, 144), (12, 144), (16, 128), (24, 128)])
-        data, stats = music.arrange("pl_vs_sinnoh_gym", raw)
+        data, stats = music.arrange("pl_vs_sinnoh_gym", raw, set())
         self.assertEqual(stats["loop"], [4, 24])
         self.assertNotIn(b"CALL", data)
         self.assertNotIn(b"LABEL", data)
@@ -249,14 +249,14 @@ class RegionalSoundtrack(unittest.TestCase):
             pitch = 38 if i == 8 else 60+i
             data += music.chunk([(0, bytes([192, program])), (i, bytes([144, pitch, 100])),
                                  (240, bytes([128, pitch, 0])), (480, b"\xff\x2f\0")])
-        result, stats = music.arrange("hg_route30", data)
+        result, stats = music.arrange("hg_route30", data, set())
         self.assertEqual((stats["original"], stats["tracks"]), (14, 10))
-        self.assertEqual(music.arrange("hg_route30", data)[0], result)
+        self.assertEqual(music.arrange("hg_route30", data, set())[0], result)
         division, markers, parts = music.parse(result)
         self.assertEqual((division, markers, len(parts)), (480, conductor, 10))
         self.assertEqual(sum(m[0] >> 4 == 9 for _, part in parts for _, m in part), 14)
         self.assertIn((8, bytes([193, music.RS])), parts[1][1])
-        self.assertRaises(ValueError, music.arrange, "hg_route30", data.replace(b"[", b"!"))
+        self.assertRaises(ValueError, music.arrange, "hg_route30", data.replace(b"[", b"!"), set())
 
     def test_retrigger_cannot_be_cut_short_by_earlier_note_off(self):
         def phrase(start, end):
@@ -282,13 +282,14 @@ class RegionalSoundtrack(unittest.TestCase):
         score = [([(0, v, k, vel, 12)], []) for v, k, vel in
                  [(73, 72, 10), (32, 36, 20), (4, 52, 70), (4, 55, 74), (4, 58, 75), (4, 62, 70)]]
         score.extend([([(1, 73, 72, 127, 3), (4, 73, 72, 80, 8)], []), ([(1, 4, 55, 127, 12)], [])])
-        for voice in (0, 80, music.RS):
+        for voice in (0, 80, music.MIXED):
             score.append(([(0, voice, 60, 127, 12)], []))
-        self.assertEqual(music.thin_direct_samples(score, 48), 2)
-        self.assertEqual([len(notes) for notes, _ in score], [1]*7 + [0] + [1]*3)
+        direct = {(v, k) for notes, _ in score for _, v, k, *_ in notes if v != 80}
+        self.assertEqual(music.thin_direct_samples(score, 48, direct), 4)
+        self.assertEqual([len(notes) for notes, _ in score], [1]*5 + [0, 1, 0, 0, 1, 1])
         self.assertEqual([(t, m[0] >> 4) for t, m in music.encode_part(*score[6], 0, 6)],
                          [(4, 12), (4, 9), (8, 8)])
-        self.assertEqual(music.thin_direct_samples(score, 48), 0)
+        self.assertEqual(music.thin_direct_samples(score, 48, direct), 0)
 
     def test_linked_direct_attack_cap_counts_intro_and_ties_once(self):
         start = 0x08000000
@@ -297,10 +298,51 @@ class RegionalSoundtrack(unittest.TestCase):
         events = []
         decode_part(intro+loop, tuple(range(49)), start, start+len(intro), start+len(intro+loop),
                     1, 2, "fixture", first_pass=events)
-        self.assertEqual(events, [(0, 73), (1, 73)])
-        self.assertEqual(check_polyphony(events*6 + [(0, 80), (1, 0)], {73}, "fixture"), 6)
-        with self.assertRaisesRegex(ValueError, "7 direct-sample attacks at tick 0"):
-            check_polyphony(events*6 + [(0, 73)], {73}, "fixture")
+        self.assertEqual(events, [(1, 73, 72)])  # Intro TIE has zero track volume.
+        direct = lambda program, key: program == 73
+        self.assertEqual(check_polyphony(events*6 + [(1, 80, 72)], direct, "fixture"), 6)
+        with self.assertRaisesRegex(ValueError, "7 direct-sample attacks at tick 1"):
+            check_polyphony(events*7, direct, "fixture")
+
+    def test_arranger_follows_split_boundaries_and_kit_key_bias(self):
+        with tempfile.TemporaryDirectory() as work:
+            sound = Path(work) / "sound"
+            groups = sound / "voicegroups"
+            (groups / "keysplits").mkdir(parents=True)
+            (groups / "drumsets").mkdir()
+            (sound / "keysplit_tables.inc").write_text("keysplit piano, 36\nsplit 1, 60\nsplit 0, 108\n")
+            (groups / "keysplits/piano.inc").write_text(
+                "voice_group piano_keysplit\nvoice_square_1 60\nvoice_directsound 60\n")
+            for kit in ("rs", "frlg"):
+                (groups / f"drumsets/{kit}.inc").write_text(
+                    f"voice_group {kit}_drumset, 36\nvoice_directsound_no_resample 60\nvoice_square_1 60\n")
+            with patch.object(music, "voice_slots", return_value=[
+                    "voice_keysplit voicegroup_piano_keysplit, keysplit_piano",
+                    "voice_keysplit_all voicegroup_rs_drumset"]), patch.object(music, "drumset", return_value=""):
+                samples = music.sample_keys(Path(work))
+            self.assertIn((0, 59), samples)
+            self.assertNotIn((0, 60), samples)
+            self.assertIn((1, 36), samples)
+            self.assertNotIn((1, 37), samples)
+
+    def test_zero_volume_and_velocity_do_not_cost_an_attack(self):
+        score = [([(0, 0, 60, 127, 12)], []) for _ in range(6)]
+        score.extend([([(0, 0, 60, 0, 12)], []), ([(0, 0, 60, 90, 12)], [(0, bytes([176, 7, 0]))])])
+        self.assertEqual(music.thin_direct_samples(score, 24, {(0, 60)}), 0)
+
+    def test_resolved_key_split_and_drum_attacks_share_the_native_budget(self):
+        base = 0x08000000
+        rom = bytearray(1024)
+        struct.pack_into("<B3xII", rom, 0, 64, base + 48, base + 800)
+        struct.pack_into("<B3xI", rom, 12, 128, base + 96)
+        rom[800 + 60] = 1
+        rom[48], rom[60] = 2, 8
+        rom[96 + 36*12], rom[96 + 37*12] = 0, 1
+        direct = lambda program, key: is_sample(rom, base, program, key)
+        hits = [(0, 0, 60), (0, 1, 36), (0, 2, 72)] * 2
+        self.assertEqual(check_polyphony(hits + [(0, 0, 61), (0, 1, 37)], direct, "fixture"), 6)
+        with self.assertRaisesRegex(ValueError, "7 direct-sample"):
+            check_polyphony(hits + [(0, 0, 60)], direct, "fixture")
 
     def test_special_areas_and_routes(self):
         for route, number in ((29, 616), (30, 617), (33, 617), (34, 618), (37, 618), (45, 618), (46, 618)):
@@ -354,6 +396,9 @@ class RegionalSoundtrack(unittest.TestCase):
                          "sound/song_table.inc", "sound/songs/midi/midi.cfg"):
                 (tree / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(BASE / path, tree / path)
+            shutil.copyfile(BASE / "sound/keysplit_tables.inc", tree / "sound/keysplit_tables.inc")
+            shutil.copytree(BASE / "sound/voicegroups/keysplits", tree / "sound/voicegroups/keysplits")
+            direct = music.sample_keys(tree)
             rows = music.install(tree)
             self.assertEqual(len(rows), len(music.STEMS))
             # The Johto capture message skips the wild victory introduction.
@@ -387,16 +432,20 @@ class RegionalSoundtrack(unittest.TestCase):
                     for _, part in parts:
                         playing = {}
                         patch = None
+                        volume = 127
                         for t, msg in part:
+                            if msg[0] >> 4 == 11 and msg[1] == 7:
+                                volume = msg[2]
                             if msg[0] >> 4 == 12:
                                 patch = msg[1]
                             elif msg[0] >> 4 == 9 and msg[2]:
                                 self.assertIsNotNone(patch)
                                 self.assertEqual(playing.setdefault(t*24 // division, patch), patch)
-                                hits.append((t*24 // division, patch))
+                                if volume:
+                                    hits.append((t*24 // division, patch, msg[1]))
                                 if patch == music.MIXED:
                                     self.assertIn(msg[1], music.RS_KEYS + music.FRLG_KEYS)
-                    check_polyphony(hits, music.DIRECT_PROGRAMS, name)
+                    check_polyphony(hits, lambda v, k: (v, k) in direct, name)
                     if row["donor"] == "sinnoh":
                         self.assertTrue(row["path"].startswith("res/sound/SEQ/"))
                         self.assertTrue(all(m[1] in (6, 47, 81) for _, m in conductor))

@@ -44,7 +44,7 @@ class Encounter:
 ENCOUNTERS = (
     Encounter("Mewtwo", "CeruleanCave_B1F_Frlg", (7, 12), "SPECIES(MEWTWO)", 0x4BC, 0xC,
               "The cavern falls silent.\nMEWTWO meets your gaze.",
-              "MEWTWO recedes into the cavern.\nIt may return on your next visit.", (52, 6, 70)),
+              "MEWTWO recedes into the cavern.\nIt may return on your next visit.", (53, 6, 70)),
     Encounter("Articuno", "SeafoamIslands_B4F_Frlg", (9, 2), "SPECIES(ARTICUNO)", 0x4BD, 8,
               "Frost gathers on the still water.\nARTICUNO spreads its wings.",
               "ARTICUNO slips into the mist.\nIt may return on your next visit."),

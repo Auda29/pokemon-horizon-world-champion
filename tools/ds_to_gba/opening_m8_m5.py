@@ -240,6 +240,12 @@ def install_indigo_dialogue(tree, path):
     for label, pending in (("AideBalls", 1), ("AideDirections", 0)):
         anchor = f"HorizonM2b_{label}:\n"
         replace_text(johto, anchor, anchor + f"\tsetvar VAR_TEMP_F, {pending}\n")
+    replace_text(johto, "\tmsgbox HorizonM2b_Text_Aide, MSGBOX_DEFAULT\n",
+                 "\tjohto_if_flag HORIZON_ENTRY_PROLOGUE, HorizonM8_AideViolet\n"
+                 "\tjohto_if_flag HORIZON_M2B_FLAG_MYSTERY_EGG, HorizonM8_AideEgg\n"
+                 "\tspecialvar VAR_RESULT, HorizonM3_IsGuestHere\n"
+                 "\tcall_if_eq VAR_RESULT, FALSE, HorizonM8_AideShoes\n"
+                 "\tmsgbox HorizonM2b_Text_Aide, MSGBOX_DEFAULT\n")
     # Fall through to the Potions check on the first handoff. Only a
     # partial pickup should play the reminder on the next visit.
     replace_text(johto, "\tjohto_if_flag HORIZON_M2B_FLAG_SUPPLIES_BALLS, HorizonM2b_AidePotions\n",

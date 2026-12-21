@@ -109,13 +109,13 @@ u8 HorizonRules_StarterLevel(u32 badges, u32 qualifications, bool8 guest)
     return target >= 50 ? 30 : target - 20;
 }
 
-// Apply the career modifier once, after both bounds of the quest tier.
+// A wild quest reward keeps its level when the player changes difficulty.
 u32 HorizonRules_MythicalLevel(u32 badges, u32 qualifications, u8 floor, u8 offset, u8 cap)
 {
     u32 target = HorizonRules_BaseTarget(badges, qualifications);
     if (target == HORIZON_RULES_INVALID || !floor || floor > cap || cap > 100)
         return HORIZON_RULES_INVALID;
-    return AdjustLevel(HorizonRules_BoundedLevel(target, floor, offset, cap), 0);
+    return HorizonRules_BoundedLevel(target, floor, offset, cap);
 }
 
 u32 HorizonRules_LegendaryLevel(u32 badges, u32 qualifications, u32 canonicalFloor, u32 tierOffset, u32 cap)

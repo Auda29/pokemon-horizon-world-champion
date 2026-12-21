@@ -57,6 +57,7 @@ HorizonM8_Text_ElmRemaining::
 	.string "The machine is keeping ELM's\nremaining POKé BALLS warm.$"
 
 HorizonM8_OakTableOnTransition::
+	setvar VAR_TEMP_F, 0
 	clearflag FLAG_TEMP_1B
 	setflag FLAG_HIDE_HORIZON_KANTO_SILVER
 	clearflag FLAG_HIDE_HORIZON_BULBASAUR
@@ -68,6 +69,9 @@ HorizonM8_OakTableOnTransition::
 	call HorizonM8_HideOakChoice
 	specialvar VAR_RESULT, HorizonM3_IsGuestHere
 	goto_if_eq VAR_RESULT, TRUE, HorizonM8_TableReady
+	goto_if_eq VAR_HORIZON_OAK_BALLS, TRUE, HorizonM8_OakCheckTheft
+	setvar VAR_TEMP_F, 1
+HorizonM8_OakCheckTheft:
 	setvar VAR_0x8004, HORIZON_KANTO_SILVER_THEFT
 	specialvar VAR_RESULT, HorizonKanto_GetStoryFlag
 	goto_if_eq VAR_RESULT, FALSE, HorizonM8_TableReady
@@ -76,6 +80,7 @@ HorizonM8_OakTableOnTransition::
 	end
 
 HorizonM8_ElmTableOnTransition::
+	setvar VAR_TEMP_F, 0
 	clearflag FLAG_TEMP_1B
 	clearflag FLAG_HIDE_HORIZON_CHIKORITA
 	clearflag FLAG_HIDE_HORIZON_CYNDAQUIL
@@ -86,6 +91,13 @@ HorizonM8_ElmTableOnTransition::
 	call HorizonM8_HideElmChoice
 	specialvar VAR_RESULT, HorizonM3_IsGuestHere
 	goto_if_eq VAR_RESULT, TRUE, HorizonM8_TableReady
+	johto_if_flag HORIZON_M2B_FLAG_SUPPLIES_BALLS, HorizonM8_ElmCheckPotions
+	goto HorizonM8_ElmPending
+HorizonM8_ElmCheckPotions:
+	johto_if_flag HORIZON_M2B_FLAG_SUPPLIES_POTIONS, HorizonM8_ElmCheckTheft
+HorizonM8_ElmPending:
+	setvar VAR_TEMP_F, 1
+HorizonM8_ElmCheckTheft:
 	johto_if_flag HORIZON_M8_JOHTO_SILVER_THEFT, HorizonM8_ElmHideStolen
 	// A won Cherrygrove duel records the theft in v1.0.0 saves.
 	goto_if_defeated TRAINER_SILVER, HorizonM8_ElmHideStolen
@@ -161,7 +173,8 @@ HorizonM172_ShareTip:
 	return
 
 HorizonM172_ShareText::
-	.string "Turn on Exp. Share in your Bag.\n"
+	.string "Once you have it, turn on the\n"
+	.string "Exp. Share in your Bag.\p"
 	.string "New partners catch up faster!$"
 HorizonM172_OakSource::
 	.string "My aide has an Exp. Share for you.\n"
@@ -171,8 +184,10 @@ HorizonM172_ElmSource::
 	.string "Mr. Pokémon on Route 30.\p"
 	.string "He has an Exp. Share for you!$"
 HorizonM172_BirchSource::
-	.string "Ask for an Exp. Share on the third\n"
-	.string "floor of Devon Corp. in Rustboro.$"
+	.string "Deliver the letter to Steven.\n"
+	.string "Then return to Mr. Stone on 3F\p"
+	.string "of Devon Corp. in Rustboro for\n"
+	.string "your Exp. Share!$"
 HorizonM172_RowanSource::
 	.string "A scientist at Route 206's south\n"
 	.string "gate has an Exp. Share for you.$"
@@ -324,6 +339,23 @@ HorizonM8_Text_ElmGuestHandoff::
 	.string "you and that partner a long way.\p"
 	.string "Before you try the first Gym,\n"
 	.string "could you help with my research?$"
+HorizonM8_AideShoes:
+	goto_if_set FLAG_SYS_B_DASH, HorizonM8_Return
+	msgbox HorizonM8_Text_AideShoes, MSGBOX_DEFAULT
+	return
+HorizonM8_Text_AideShoes::
+	.string "AIDE: Say hello to the old guide\nin CHERRYGROVE CITY.\p"
+	.string "He has Running Shoes for you!$"
+HorizonM8_AideEgg:
+	msgbox HorizonM8_Text_AideEgg, MSGBOX_DEFAULT
+	goto HorizonM2b_Release
+HorizonM8_AideViolet:
+	msgbox HorizonM8_Text_AideViolet, MSGBOX_DEFAULT
+	goto HorizonM2b_Release
+HorizonM8_Text_AideEgg::
+	.string "AIDE: Show that Mystery Egg to\nPROF. ELM!$"
+HorizonM8_Text_AideViolet::
+	.string "AIDE: Try SPROUT TOWER in VIOLET\nbefore challenging the Gym.$"
 HorizonM8_AideRetry:
 	johto_if_flag HORIZON_M2B_FLAG_SUPPLIES_POTIONS, HorizonM2b_AideDirections
 	msgbox HorizonM8_Text_AideRetry, MSGBOX_DEFAULT
@@ -434,6 +466,8 @@ HorizonKanto_Text_OakAfterSilver::
 	.string "all it takes to beat a rival.\p"
 	.string "I'll report the theft. CERULEAN\n"
 	.string "CAPE can wait. Train together.\p"
+	.string "Stop by home for the Running\n"
+	.string "Shoes Mom has for you.\p"
 	.string "Take ROUTE 1 to VIRIDIAN CITY.\n"
 	.string "Go north through VIRIDIAN FOREST\p"
 	.string "to PEWTER CITY. BROCK is your\n"
