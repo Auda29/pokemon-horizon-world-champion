@@ -411,7 +411,8 @@ def validate_charmap(text: str, env: FontEnv) -> list[str]:
                     or inner.startswith("CLEAR ")
                     or inner.startswith("CLEAR_TO ")
                     or inner.startswith(ZERO_WIDTH_PREFIXES)
-                    or ICON_TOKEN_RE.match(inner)):
+                    or ICON_TOKEN_RE.match(inner)
+                    or re.fullmatch(r"(?:0[xX])?[0-9A-Fa-f]{2}", inner)):
                 continue
             head = inner.split()[0]
             if head in env.named_tokens:
@@ -636,8 +637,9 @@ def check_glossary_consistency(
     issues: list[LintIssue] = []
     # Match longer multi-word glossary phrases first so canonical compounds like
     # "Adamant Orb" -> "Adamant-Orb" are not flagged by shorter single-word terms ("Adamant" -> "Hart").
-    covered_tr = tr_text
-    covered_en = en_text
+    # Strip GBA {...} control tokens (e.g. {COLOR BLUE}) before matching natural-language glossary words.
+    covered_tr = re.sub(r"\{[^{}]+\}", " ", tr_text)
+    covered_en = re.sub(r"\{[^{}]+\}", " ", en_text)
     for en_term, tr_term in sorted(glossary.items(), key=lambda kv: len(kv[0]), reverse=True):
         if len(en_term) < 4:
             continue

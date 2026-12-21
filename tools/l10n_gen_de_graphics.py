@@ -854,19 +854,19 @@ FONT_BOLD_5X8: dict[str, list[str]] = {
 
 def load_indexed(path: Path) -> tuple[Image.Image, list[int], dict]:
     """Load an indexed PNG and return a writable copy, exact palette list, and save kwargs."""
-    src = Image.open(path)
-    if src.mode != "P":
-        raise ValueError(f"Expected indexed 'P' PNG for {path}, got {src.mode!r}")
-    pal = src.getpalette()
-    if not pal:
-        raise ValueError(f"Source PNG {path} has empty palette")
-    dst = Image.new("P", src.size)
-    dst.putpalette(pal)
-    dst.paste(src)
-    save_kwargs: dict = {"format": "PNG"}
-    if "transparency" in src.info:
-        save_kwargs["transparency"] = src.info["transparency"]
-    return dst, pal, save_kwargs
+    with Image.open(path) as src:
+        if src.mode != "P":
+            raise ValueError(f"Expected indexed 'P' PNG for {path}, got {src.mode!r}")
+        pal = src.getpalette()
+        if not pal:
+            raise ValueError(f"Source PNG {path} has empty palette")
+        dst = Image.new("P", src.size)
+        dst.putpalette(pal)
+        dst.paste(src)
+        save_kwargs: dict = {"format": "PNG"}
+        if "transparency" in src.info:
+            save_kwargs["transparency"] = src.info["transparency"]
+        return dst, pal, save_kwargs
 
 
 def save_verified(
@@ -879,15 +879,14 @@ def save_verified(
     """Write an indexed PNG and verify exact dimensions, mode, and palette RGB parity."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     im.save(out_path, **save_kwargs)
-    check = Image.open(out_path)
-    src = Image.open(src_path)
-    assert check.mode == "P", f"{out_path}: mode {check.mode} != P"
-    assert check.size == src.size, f"{out_path}: size {check.size} != {src.size}"
-    assert check.width % 8 == 0 and check.height % 8 == 0, f"{out_path}: non-8x8 size {check.size}"
-    assert check.getpalette() == expected_pal, f"{out_path}: palette mismatch against {src_path}"
-    max_idx = len(expected_pal) // 3 - 1
-    lo, hi = check.getextrema()
-    assert 0 <= lo and hi <= max_idx, f"{out_path}: pixel index out of bounds ({lo}, {hi}) vs {max_idx}"
+    with Image.open(out_path) as check, Image.open(src_path) as src:
+        assert check.mode == "P", f"{out_path}: mode {check.mode} != P"
+        assert check.size == src.size, f"{out_path}: size {check.size} != {src.size}"
+        assert check.width % 8 == 0 and check.height % 8 == 0, f"{out_path}: non-8x8 size {check.size}"
+        assert check.getpalette() == expected_pal, f"{out_path}: palette mismatch against {src_path}"
+        max_idx = len(expected_pal) // 3 - 1
+        lo, hi = check.getextrema()
+        assert 0 <= lo and hi <= max_idx, f"{out_path}: pixel index out of bounds ({lo}, {hi}) vs {max_idx}"
 
 
 def measure_text(text: str, font: dict[str, list[str]], spacing: int = 1) -> tuple[int, int]:
