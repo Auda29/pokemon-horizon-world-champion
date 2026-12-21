@@ -615,7 +615,7 @@ def load_glossary_terms(glossary_path: Path) -> dict[str, str]:
     data = json.loads(glossary_path.read_text(encoding="utf-8"))
     flat: dict[str, str] = {}
     for section_key, value in data.items():
-        if section_key in ("schema_version", "lang", "notes", "style"):
+        if section_key in ("schema_version", "lang", "notes", "style", "exceptions"):
             continue
         if isinstance(value, dict):
             for k, v in value.items():
@@ -634,11 +634,21 @@ def check_glossary_consistency(
 ) -> list[LintIssue]:
     """Flag untranslated English glossary terms that appear in both EN and target text."""
     issues: list[LintIssue] = []
-    for en_term, tr_term in glossary.items():
-        if len(en_term) < 4 or en_term.lower() == tr_term.lower():
+    # Match longer multi-word glossary phrases first so canonical compounds like
+    # "Adamant Orb" -> "Adamant-Orb" are not flagged by shorter single-word terms ("Adamant" -> "Hart").
+    covered_tr = tr_text
+    covered_en = en_text
+    for en_term, tr_term in sorted(glossary.items(), key=lambda kv: len(kv[0]), reverse=True):
+        if len(en_term) < 4:
             continue
-        if re.search(rf"\b{re.escape(en_term)}\b", en_text, re.I):
-            if re.search(rf"\b{re.escape(en_term)}\b", tr_text, re.I) and tr_term.lower() not in tr_text.lower():
+        if re.search(rf"\b{re.escape(en_term)}\b", covered_en, re.I):
+            if tr_term.lower() in covered_tr.lower():
+                covered_en = re.sub(rf"\b{re.escape(en_term)}\b", "", covered_en, flags=re.I)
+                covered_tr = re.sub(re.escape(tr_term), "", covered_tr, flags=re.I)
+                continue
+            if en_term.lower() == tr_term.lower():
+                continue
+            if re.search(rf"\b{re.escape(en_term)}\b", covered_tr, re.I):
                 issues.append(LintIssue(
                     severity="warning",
                     code="glossary_drift",
