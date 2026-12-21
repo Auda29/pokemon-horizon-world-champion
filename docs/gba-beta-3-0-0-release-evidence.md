@@ -66,20 +66,7 @@ A separate one-slot Continue through Cynthia’s ten-part battle reached SP `0x0
 
 ## Four-ROM HZMP1
 
-The [official beta-3.0.0 patch](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.0.0/docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,438,252 bytes. SHA-256 `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9`. The Python CLI created it with `custom_inputs=false` and verified the reconstructed target. The 11,947,091 action bytes compressed to a 9,436,838-byte zlib payload.
-
-<details>
-<summary>Original checksum record from the beta-3.0.0 kit</summary>
-
-This Markdown refers to the patch inside the original archive. On the web, use the tagged link above.
-
-```markdown
-The [official patch](patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,438,252 bytes. SHA-256 `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9`.
-```
-
-</details>
-
-The following US Rev 0 inputs passed before normalization.
+The [official beta-3.0.0 patch](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.0.0/docs/patches/pokemon-horizon-world-champion-beta-3.0.0.hzmp) is 9,438,252 bytes. SHA-256 `30dd532b09e344e3131fd9f57e6181eb3413315db2998670aec6d82aef0342e9`. The Python CLI created it with `custom_inputs=false` and verified the reconstructed target. The 11,947,091 action bytes compressed to a 9,436,838-byte zlib payload. The following US Rev 0 inputs passed before normalization.
 
 | Cartridge | Code | SHA-1 |
 | --- | --- | --- |

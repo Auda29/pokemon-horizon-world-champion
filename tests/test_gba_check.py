@@ -31,7 +31,7 @@ class MarkdownLinkTests(unittest.TestCase):
             manifest = Path("config/release-beta-3.0.0.json")
             (root / manifest).write_bytes((gba_check.ROOT / manifest).read_bytes())
             text = (gba_check.ROOT / evidence).read_text()
-            citation = next(line for line in text.splitlines() if "[official patch]" in line)
+            citation = next(line for line in text.splitlines() if "[official beta-3.0.0 patch]" in line)
             report = root / evidence
             report.write_text(citation)
             gba_check.check_markdown_files(root, [report])
@@ -39,6 +39,6 @@ class MarkdownLinkTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "incorrect historical patch citation"):
                 gba_check.check_markdown_files(root, [report])
             active = root / "README.md"
-            active.write_text(citation)
+            active.write_text(citation.replace("https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.0.0/docs/", ""))
             with self.assertRaisesRegex(SystemExit, "missing link target"):
                 gba_check.check_markdown_files(root, [active])

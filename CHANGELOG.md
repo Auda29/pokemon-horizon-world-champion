@@ -1,19 +1,19 @@
 # Changelog
 
-## beta-3.1.0 (2026-12-21) · Public Beta candidate
+## beta-3.1.0 (2026-12-21) · Public Beta
 
-- **Music** · 168 authentic tracks cover all 634 Johto and Sinnoh maps. Listen for Sinnoh Gym Leaders, Giratina, the Distortion World, daytime themes in Sandgem and Pastoria, and music that changes during the occupation. The arrangements use existing GBA instruments with no new WAV files.
-- **Progression** · First-clear Gym levels rise more gradually at 20–24 badges. The Birth Island warning gives the exact Deoxys level for your difficulty. Career Options still offers Story, Normal, Hard and Expert. All 493 National and 211 Hoenn entries remain obtainable solo, with 27 protected PC families and 45 rebalanced special prices.
+- **Music** · 168 authentic tracks cover all 634 maps in Johto and Sinnoh. Listen for Sinnoh Gym Leaders, Giratina, the Distortion World, daytime themes in Sandgem and Pastoria, and music that changes during the occupation. The arrangements use existing GBA instruments with no new WAV files.
+- **Progression** · First-clear Gym levels rise more gradually at 20–24 badges. The Birth Island warning gives the exact Deoxys level for your difficulty. Career Options still offers Story, Normal, Hard and Expert. All 493 National and 211 Hoenn entries remain obtainable solo, with 27 PC family checks and 36 adjusted prices (45 audited total).
 - **Continue** · The game and both save inspectors check the map and layout together, player position, four warp destinations and party size. Continue restores the map theme in memory for invalid music IDs. Back up your in-game save before upgrading from beta-3.0.0 or earlier.
-- **Release** · The bilingual offline patcher includes the four-ROM bundle. Static IWRAM falls by 392 bytes. CI uses Node 24 actions and follows the original draft ID through release verification. [Candidate evidence](docs/gba-beta-3-1-0-release-evidence.md)
+- **Release** · The bilingual offline patcher includes the four-ROM bundle. Static IWRAM falls by 392 bytes. CI uses Node 24 actions and follows the original draft ID through release verification. [Technical verification (late-game spoilers)](docs/gba-beta-3-1-0-release-evidence.md)
 
-## beta-3.0.0 (2026-12-18) · Public Beta candidate
+## beta-3.0.0 (2026-12-18) · Public Beta
 
 - **M18.1–M18.2** · Updated onboarding, CI, patch verification and bounded downloads. Continue checks save locations and party sizes before restoring a career.
 - **M18.3** · Press SELECT in START → OPTION for Career Options. Choose Story, Normal, Hard or Expert and toggle Exp. Share All and follower visibility. Saves through alpha-2.2.0 start on Normal with the follower on.
 - **M18.4** · Rebalanced evolution items and TM prices. PC release checks protect the last specimen in incomplete starter, fossil and other rare families.
 - **M18.5** · First-clear Gym battles scale beyond badge 24. New battle art frames the Distortion World and Grand Final. A full Bag no longer delays coronation or the Hall save. The Lobby registrar holds both gifts.
-- **M18.6** · Complete 493/493 Gen I–IV National and 211/211 Hoenn entries solo. Seven wild encounters, the Manaphy Egg and breeding Phione account for all nine Mythicals. [Quest guide](docs/player-guide.md#mythical-quests) · [Verification](docs/gba-beta-3-0-0-release-evidence.md)
+- **M18.6** · Complete 493/493 Gen I–IV National and 211/211 Hoenn entries solo. Seven wild encounters, the Manaphy Egg and breeding Phione account for all nine Mythicals. [Quest guide](docs/player-guide.md#mythical-quests) · [Technical verification (late-game spoilers)](docs/gba-beta-3-0-0-release-evidence.md)
 - **M18.9** · Hear 31 authentic Johto and Sinnoh signature tracks arranged for the native GBA soundfont, from Goldenrod and Jubilife to the battles with Lugia and Arceus. The music uses no extra RAM or save space.
 - **M18.10** · Rebuilt the beta candidate, refreshed the four-ROM HZMP1 patch and bundled it in the offline patcher.
 

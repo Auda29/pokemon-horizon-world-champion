@@ -70,7 +70,7 @@ def check_markdown_files(root: Path, md_files: list[Path]) -> tuple[int, int]:
         # bundle ships. Verify the historical citation against the archived pin.
         if md == root / "docs/gba-beta-3-0-0-release-evidence.md":
             patch = json.loads((root / "config/release-beta-3.0.0.json").read_text())["patch"]
-            citation = f"[official patch](patches/{patch['filename']}) is {patch['size_bytes']:,} bytes. SHA-256 `{patch['sha256']}`"
+            citation = f"[official beta-3.0.0 patch](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.0.0/docs/patches/{patch['filename']}) is {patch['size_bytes']:,} bytes. SHA-256 `{patch['sha256']}`"
             if citation not in text:
                 errors.append(f"{md.relative_to(root)}: incorrect historical patch citation")
             text = text.replace(citation, "", 1)
