@@ -491,8 +491,8 @@ def locations(world, maps):
 
 def story_music(g, reset, maps):
     """Observe genuine map entries, battle returns, RTC changes and campaign receipts."""
-    from gba_m3_verify import A, JOHTO, KANTO, SINNOH, UP
-    from gba_m9_verify import RAN, escape_or_catch
+    from gba_m3_verify import A, JOHTO, KANTO, RIGHT, SINNOH, UP
+    from gba_m9_verify import RAN, WON, escape_or_catch
     from gba_m95_verify import LANDMARK_CUES, open_floor
     from gba_m162_verify import playing
     from gba_m163_verify import talk
@@ -508,6 +508,14 @@ def story_music(g, reset, maps):
             return playing(g, number)
 
         g.wait(lambda: g.read("sCurrentMapMusic", 16) == number and active(), f"{label} BGM {number}", 900)
+
+    def flee(room, context):
+        g.start_fixture(wild)
+        g.wait(lambda: g.callback("CB2_InitBattle"), context+" battle", 2400, A)
+        g.wait(lambda: g.read("gBattle_BG0_Y", 16) == 160, context+" menu", 6000, A)
+        escape_or_catch(g, RAN)
+        g.settle(context+" battle return", 6000)
+        require(g.read("gBattleOutcome", 8) == RAN and g.map_is(room), context+" did not return")
 
     # These are independently pinned donor cues, not calls to track_for.
     for room, (day, night) in LANDMARK_CUES.items():
@@ -549,6 +557,49 @@ def story_music(g, reset, maps):
         expect(cleared, event+" immediate return")
         print("PASS actual story completion", event, cleared)
 
+    # The Lakefront routes to low water until the trio is freed, even after
+    # Mars leaves. Walk the actual portal in both directions on one save.
+    reset()
+    set_hour(g, 12)
+    g.grant_campaign_badges(SINNOH, 6)
+    g.campaign_flag(SINNOH, 147, True)
+    g.campaign_flag(SINNOH, 148, True)
+    lakefront = "MAP_SINNOH_VERITY_LAKEFRONT"
+    low_water = "MAP_SINNOH_LAKE_VERITY_LOW_WATER"
+    g.place(lakefront, 3, 5, UP)
+    require(g.flag(SINNOH, 217) and not g.flag(SINNOH, 149) and not g.flag(SINNOH, 159), "Verity crisis")
+    g.through(low_water, (3, 4))
+    require(g.map_id == 0x515F and g.tile() == (39, 43), "Wrong Lakefront arrival")
+    expect(729, "occupied Verity entry")
+    set_hour(g, 22)
+    expect(729, "occupied Verity dusk")
+    flee(low_water, "occupied Verity")
+    expect(729, "occupied Verity after fleeing")
+    print("PASS Verity Lakefront (3,4) to 0x515F, entry, dusk and wild battle return", 729)
+    g.walk((40, 42))
+    g.face_for_step(RIGHT)
+    g.gba.press(A)
+    g.wait(lambda: g.callback("CB2_InitBattle"), "Verity Mars entry", 3600, A)
+    require(g.read("gTrainerBattleParameter", 16, 2) == 1923, "Wrong Verity trainer")
+    g.wait(lambda: g.flag(SINNOH, 149), "Verity Mars receipt", 24000, A)
+    g.settle("Verity Mars return", 6000)
+    require(g.read("gBattleOutcome", 8) == WON and g.map_is(low_water) and not g.flag(SINNOH, 159),
+            "Expected Mars victory at low water before freeing the trio")
+    require(g.read("sCurrentMapMusic", 16) == 632 and playing(g, 632),
+            "Lake music did not resume immediately after Mars")
+    print("PASS actual story completion VerityMars 1923, flag 149, immediate return", 632)
+    for released, room in ((False, low_water), (True, "MAP_SINNOH_LAKE_VERITY")):
+        if released:
+            g.campaign_flag(SINNOH, 159, True)
+        g.through(lakefront, (39, 43))
+        require(g.flag(SINNOH, 217) != released, "Wrong Verity water level")
+        g.walk((3, 5))
+        g.through(room, (3, 4))
+        expect(632, room+" re-entry after Mars")
+        set_hour(g, 22 if released else 12)
+        expect(632, room+" cleared")
+        print("PASS Lakefront re-entry", room, f"flag 159={int(released)}", 632)
+
     # Prerequisite flags, transition flag, occupied day/night, cleared day/night.
     # HQ Hall intentionally retains its own music. Valor plays Lake Caverns before
     # the explosion, then changes to the occupied theme until Saturn leaves.
@@ -564,6 +615,7 @@ def story_music(g, reset, maps):
         ("VALOR_CAVERN", (147,), 148, 729, 714, 714),
         ("LAKE_VALOR_DRAINED", (147,), 148, 729, 632, 632),
         ("LAKE_VERITY", (147, 148), 149, 729, 632, 632),
+        ("LAKE_VERITY_LOW_WATER", (147, 148), 149, 729, 632, 632),
         ("LAKE_ACUITY", (147, 149), 150, 729, 632, 632),
         ("LAKE_ACUITY_LOW_WATER", (147, 149), 150, 729, 632, 632),
     ]
@@ -579,12 +631,7 @@ def story_music(g, reset, maps):
             context = f"{room} flag {flag}={int(enabled)}"
             g.place(room, *point)
             expect(noon, context+" entry")
-            g.start_fixture(wild)
-            g.wait(lambda: g.callback("CB2_InitBattle"), context+" battle", 2400, A)
-            g.wait(lambda: g.read("gBattle_BG0_Y", 16) == 160, context+" menu", 6000, A)
-            escape_or_catch(g, RAN)
-            g.settle(context+" battle return", 6000)
-            require(g.read("gBattleOutcome", 8) == RAN and g.map_is(room), context+" did not return")
+            flee(room, context)
             expect(noon, context+" return")
             set_hour(g, 22)
             expect(dusk, context+" dusk")

@@ -583,10 +583,11 @@ u16 HorizonM5_FieldMusic(u16 map, const struct MapHeader *header, bool8 night)
     case MAP_SINNOH_LAKE_VALOR_DRAINED:
     case MAP_SINNOH_VALOR_CAVERN:
     case MAP_SINNOH_LAKE_VERITY:
+    case MAP_SINNOH_LAKE_VERITY_LOW_WATER:
     case MAP_SINNOH_LAKE_ACUITY:
     case MAP_SINNOH_LAKE_ACUITY_LOW_WATER:
     {
-        u8 cleared = map == MAP_SINNOH_LAKE_VERITY ? 149
+        u8 cleared = (map == MAP_SINNOH_LAKE_VERITY || map == MAP_SINNOH_LAKE_VERITY_LOW_WATER) ? 149
                    : (map == MAP_SINNOH_LAKE_ACUITY || map == MAP_SINNOH_LAKE_ACUITY_LOW_WATER) ? 150 : 148;
         if ((map == MAP_SINNOH_LAKE_VALOR_DRAINED || HorizonSave_GetFlag(HORIZON_REGION_SINNOH, 147))
          && !HorizonSave_GetFlag(HORIZON_REGION_SINNOH, cleared)

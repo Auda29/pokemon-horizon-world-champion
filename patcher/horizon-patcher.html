@@ -661,6 +661,7 @@ const HorizonCodecs = (() => {
       transport: ["Patch download interrupted. Check your connection and retry.",
         "Patch-Download unterbrochen. Prüfe deine Verbindung und versuche es erneut."],
       patchSize: ["Patch exceeds the 64 MiB stored size limit.", "Der Patch ist größer als 64 MiB."],
+      patchCount: ["Drop one patch at a time.", "Lege nur einen Patch ab."],
       oversized: ["The download exceeds the official patch size.", "Der Download ist größer als der offizielle Patch."],
       patchHash: ["Official bundle SHA-256 mismatch.", "Die SHA-256-Prüfsumme des offiziellen Pakets stimmt nicht."],
       crypto: ["Web Crypto is unavailable in this browser.", "Web Crypto ist in diesem Browser nicht verfügbar."],
@@ -1234,15 +1235,25 @@ const HorizonCodecs = (() => {
     const report = root.querySelector("#save-report");
     const link = root.querySelector("#save-download");
     let selection = 0;
-    let lastSave;
+    let lastSave, errorCode;
+
+    function render() {
+      const de = isGerman();
+      if (lastSave) report.textContent = saveReport(lastSave, de);
+      else if (errorCode) report.textContent = patchDiagnostic({code: errorCode}, de) ??
+        patchDiagnostic({code: "readError"}, de);
+    }
+
     input.addEventListener("change", async () => {
       const index = ++selection;
       const file = input.files[0];
       input.value = "";
       lastSave = undefined;
+      errorCode = undefined;
       if (!link.hidden) URL.revokeObjectURL(link.href);
       link.hidden = true;
       link.removeAttribute("href");
+      delete report.dataset.state;
       report.textContent = "";
       if (!file) return;
       try {
@@ -1251,7 +1262,6 @@ const HorizonCodecs = (() => {
         if (index !== selection) return;
         const save = bytes ? inspectSave(bytes) : {status: "invalid", size: file.size};
         lastSave = save;
-        report.textContent = saveReport(save, isGerman());
         report.dataset.state = save.status === "horizon" && !save.conflict && !save.musicWarning ? "ok" : "error";
         if (save.status === "horizon" || save.conflict) {
           link.href = URL.createObjectURL(new Blob([bytes], {type: "application/octet-stream"}));
@@ -1259,13 +1269,15 @@ const HorizonCodecs = (() => {
           link.hidden = false;
         }
       } catch (error) {
-        if (index === selection) report.textContent = patchDiagnostic(error, isGerman()) ??
-          patchDiagnostic({code: "readError"}, isGerman());
+        if (index !== selection) return;
+        lastSave = undefined;
+        errorCode = resourceFailure(error) ? "resource" : error?.code || "readError";
+        report.dataset.state = "error";
+        link.hidden = true;
       }
+      render();
     });
-    return () => {
-      if (lastSave) report.textContent = saveReport(lastSave, isGerman());
-    };
+    return render;
   }
 
   return {validateSelection, validateRomFile, dumpSpec, diagnoseRom, diagnoseFile, inspectSave, saveReport, bindInspector, applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, validateRetailRom};
@@ -1307,6 +1319,7 @@ const assemble = document.querySelector("#assemble");
 const result = document.querySelector("#result");
 const download = document.querySelector("#download");
 const patches = new Map();
+const patchErrors = new Map();
 function loadEmbeddedBundle(element) {
   const encoded = element.textContent;
   if (!encoded) return;
@@ -1456,7 +1469,8 @@ function updateMode(keepDownload = false) {
   document.querySelector("#custom-option").hidden = mode !== "hzmp";
   const file = patches.get(mode);
   document.querySelector("#patch-options").open = !file || file !== includedPatch || customPatch.checked;
-  if (!file && mode === "hzmp" && embeddedError) status(patchStatus, diagnostic(embeddedError), "error");
+  if (patchErrors.has(mode)) status(patchStatus, diagnostic({code: patchErrors.get(mode)}), "error");
+  else if (!file && mode === "hzmp" && embeddedError) status(patchStatus, diagnostic(embeddedError), "error");
   else if (file && file === includedPatch) status(patchStatus, translate("Included", "Enthalten"), "ok");
   else status(patchStatus, file ? file.name : translate("Drop a patch here or choose a file.", "Lege hier einen Patch ab oder wähle eine Datei."));
   if (keepDownload && buildError) {
@@ -1473,15 +1487,18 @@ function updateMode(keepDownload = false) {
 bindPicker(document.querySelector("#patch-slot"), patchInput, file => {
   if (mode === "hzmp") includedPatch = undefined;
   patches.delete(mode);
-  try {
-    if (!file) throw new Error(translate("Drop one patch at a time.", "Lege nur einen Patch ab."));
-    HorizonCodecs.checkPatchSize(file.size);
-    patches.set(mode, file);
-    status(patchStatus, file.name);
-  } catch (error) {
-    status(patchStatus, diagnostic(error), "error");
+  if (!file) {
+    patchErrors.set(mode, "patchCount");
+  } else {
+    try {
+      HorizonCodecs.checkPatchSize(file.size);
+      patches.set(mode, file);
+      patchErrors.delete(mode);
+    } catch (error) {
+      patchErrors.set(mode, error.code);
+    }
   }
-  changed();
+  updateMode();
 });
 
 for (const radio of document.querySelectorAll('input[name="mode"]')) {

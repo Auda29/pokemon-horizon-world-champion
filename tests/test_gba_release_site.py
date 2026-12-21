@@ -396,24 +396,33 @@ class SiteTests(unittest.TestCase):
                     self.assertIn(term, public)
 
     def test_refreshed_gallery_frames_have_development_provenance(self):
+        refreshed = {1, 13, 36, 37}
         notes = (DOCS / "images/screenshots/README.md").read_text(encoding="utf-8")
         development, history = notes.split("## beta-3.0.0 showcase")
         self.assertIn("## Development build", development)
-        for i in (1, 13, 36):
+        self.assertIn("four frames from 20 December 2026", development)
+        for i in refreshed:
             self.assertIn(SCREENSHOTS[i], development)
             self.assertNotIn(SCREENSHOTS[i], history)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("World Map, Trainer Card and two encounters show the development build", readme)
+        table = next(block for block in readme.split("\n\n") if SCREENSHOTS[37] in block)
+        self.assertIn("| Newmoon Island (development build) |", table.splitlines()[0])
         for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
             with self.subTest(page=name):
                 html = (DOCS / name).read_text(encoding="utf-8")
                 label = "(Entwicklungsversion)" if Page(DOCS / name).lang == "de" else "(development build)"
                 figures = re.findall(r"<figure\b[^>]*>(.*?)</figure>", html, re.S)
-                for i in (1, 13, 36):
-                    captures = [figure for figure in figures if SCREENSHOTS[i] in figure]
-                    self.assertEqual(len(captures), html.count(f'src="images/screenshots/{SCREENSHOTS[i]}"'))
+                for i in refreshed:
+                    source = f'src="images/screenshots/{SCREENSHOTS[i]}"'
+                    captures = [figure for figure in figures if source in figure]
+                    if name in PAGE_PAIRS[0]:
+                        self.assertTrue(captures, SCREENSHOTS[i])
+                    self.assertEqual(len(captures), html.count(source))
                     for figure in captures:
                         caption = re.search(r"<figcaption>(.*?)</figcaption>", figure, re.S)
                         self.assertIsNotNone(caption, SCREENSHOTS[i])
-                        self.assertIn(label, caption[1], SCREENSHOTS[i])
+                        self.assertIn(f"</strong> {label}", caption[1], SCREENSHOTS[i])
         for name in PAGE_PAIRS[0]:
             page = Page(DOCS / name)
             descriptions = {Path(a["src"]).name: a["alt"] for tag, a in page.tags if tag == "img" and "src" in a}

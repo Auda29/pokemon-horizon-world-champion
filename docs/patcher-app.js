@@ -1110,15 +1110,25 @@ function bindInspector(root, filename, isGerman) {
   const report = root.querySelector("#save-report");
   const link = root.querySelector("#save-download");
   let selection = 0;
-  let lastSave;
+  let lastSave, errorCode;
+
+  function render() {
+    const de = isGerman();
+    if (lastSave) report.textContent = saveReport(lastSave, de);
+    else if (errorCode) report.textContent = patchDiagnostic({code: errorCode}, de) ??
+      patchDiagnostic({code: "readError"}, de);
+  }
+
   input.addEventListener("change", async () => {
     const index = ++selection;
     const file = input.files[0];
     input.value = "";
     lastSave = undefined;
+    errorCode = undefined;
     if (!link.hidden) URL.revokeObjectURL(link.href);
     link.hidden = true;
     link.removeAttribute("href");
+    delete report.dataset.state;
     report.textContent = "";
     if (!file) return;
     try {
@@ -1127,7 +1137,6 @@ function bindInspector(root, filename, isGerman) {
       if (index !== selection) return;
       const save = bytes ? inspectSave(bytes) : {status: "invalid", size: file.size};
       lastSave = save;
-      report.textContent = saveReport(save, isGerman());
       report.dataset.state = save.status === "horizon" && !save.conflict && !save.musicWarning ? "ok" : "error";
       if (save.status === "horizon" || save.conflict) {
         link.href = URL.createObjectURL(new Blob([bytes], {type: "application/octet-stream"}));
@@ -1135,13 +1144,15 @@ function bindInspector(root, filename, isGerman) {
         link.hidden = false;
       }
     } catch (error) {
-      if (index === selection) report.textContent = patchDiagnostic(error, isGerman()) ??
-        patchDiagnostic({code: "readError"}, isGerman());
+      if (index !== selection) return;
+      lastSave = undefined;
+      errorCode = resourceFailure(error) ? "resource" : error?.code || "readError";
+      report.dataset.state = "error";
+      link.hidden = true;
     }
+    render();
   });
-  return () => {
-    if (lastSave) report.textContent = saveReport(lastSave, isGerman());
-  };
+  return render;
 }
 
 export {validateRomFile, validateSelection, dumpSpec, diagnoseRom, diagnoseFile, inspectSave, saveReport, bindInspector};

@@ -53,7 +53,7 @@ as you earn each badge. [Level caps by difficulty](docs/progression-rules.md#dif
 ## In-game screenshots
 
 [Browse all 38 screenshots](https://auda29.github.io/pokemon-horizon-world-champion/#showcase) at 3× native resolution.
-The World Map, Trainer Card and one encounter show the development build.
+The World Map, Trainer Card and two encounters show the development build.
 Story scenes, Legendary locations and the finale stay hidden until you expand the gallery.
 
 | Snow on Route 217 | Steelix follows you underground |
@@ -74,7 +74,7 @@ Toggle Exp. Share All after obtaining the item, or let your follower rest.
 | --- | --- |
 | ![Giratina and Cynthia at the summit](docs/images/screenshots/11-sinnoh-spear-pillar.png) | ![Lucario faces Giratina against the indigo rift](docs/images/screenshots/29-battle-distortion-world.png) |
 
-| Flower Paradise (development build) | Newmoon Island |
+| Flower Paradise (development build) | Newmoon Island (development build) |
 | --- | --- |
 | ![Shaymin on a round stone clearing among the flowers](docs/images/screenshots/36-flower-paradise-shaymin.png) | ![Darkrai at the lake](docs/images/screenshots/37-newmoon-island-darkrai.png) |
 

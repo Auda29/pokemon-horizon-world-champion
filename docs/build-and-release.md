@@ -138,7 +138,9 @@ The current publish job attaches all eight assets to a new draft. It compares
 GitHub's asset names, upload states and SHA-256 digests with the package, then
 downloads and hashes every file again. The package job supplies the separate
 digest for `SHA256SUMS.txt`. The publish job rechecks the tag and draft inventory
-immediately before publication. A failed check leaves the draft unpublished.
+immediately before publication.
+
+If a pre-publication check fails, the workflow stops before sending the publish request. If the request or the final response check fails, the release may already be public. Check the release by its original ID, the tag and all eight assets before retrying.
 
 ## Development checks after beta-3.0.0
 

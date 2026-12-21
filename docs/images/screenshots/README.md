@@ -5,15 +5,16 @@ The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filterin
 
 ## Development build
 
-These three frames from 20 December 2026 replace the v1.0.0 map and card
-and the beta-3.0.0 Flower Paradise scene. The M18.3 and M18.6 checks capture
-the full game screen with no overlays.
+These four frames from 20 December 2026 replace the v1.0.0 map and card
+and the beta-3.0.0 scenes at Flower Paradise and Newmoon Island. The M18.3
+and M18.6 checks capture the full game screen with no overlays.
 
 | Screenshot | Scene |
 | --- | --- |
 | [01 · World Map](01-world-map.png) | All four regions, the open Stadium route, three seals and the START help prompt. |
 | [13 · Trainer Card](13-trainer-card-32-badges.png) | Expert with 32 badges, three seals, target level 86 and Exp. Share on. |
 | [36 · Flower Paradise](36-flower-paradise-shaymin.png) | Shaymin on the round stone clearing with an open path through the flowers beyond Route 224. |
+| [37 · Newmoon Island](37-newmoon-island-darkrai.png) | The trainer stands one tile farther west, leaving a clear tile before Darkrai beside the forest lake. The map and sprites are unchanged from beta-3.0.0. |
 
 ## beta-3.0.0 showcase
 
@@ -25,7 +26,6 @@ Captured on 18 December 2026 from the [Public Beta candidate](../../../config/re
 | [33 · Career Options](33-career-options-difficulty.png) | START → OPTION → SELECT. The screen shows one difficulty at a time. Cycle through Story, Normal, Hard and Expert with Left and Right. |
 | [34 · Grand Final](34-grand-final-sunset-battle.png) | Typhlosion faces Red’s Snorlax in the gold and navy World Stadium. |
 | [35 · Hall of Origin](35-hall-of-origin-arceus.png) | Arceus on the sky altar above Spear Pillar. |
-| [37 · Newmoon Island](37-newmoon-island-darkrai.png) | Darkrai beside the forest lake. |
 
 ## alpha-2.0.0 showcase
 
