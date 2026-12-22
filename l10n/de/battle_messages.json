@@ -2059,7 +2059,7 @@
       "container": "battle_message",
       "en": "{B_BUFF1}'s wish came true!",
       "symbol": "STRINGID_COUNT",
-      "tr": "Der Wunsch von {B_BUFF1}\\ngeht in Erfüllung!"
+      "tr": "Der Wunsch von\\n{B_BUFF1}\\lgeht in Erfüllung!"
     },
     "c_inline:src/battle_message.c:STRINGID_COUNT:136": {
       "file": "src/battle_message.c",

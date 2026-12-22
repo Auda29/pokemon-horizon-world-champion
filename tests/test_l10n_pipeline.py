@@ -1139,6 +1139,42 @@ class L10nLinterTests(unittest.TestCase):
             self.env,
         )
         self.assertTrue(any(i.code == "placeholder_mismatch" for i in pp_unrelated_missing))
+        # R2-3 regression: duplicated, trailing, or mixed AP+{PP} MUST fail!
+        for bad_ap in (
+            "APAP{DYNAMIC 0}/{DYNAMIC 1}",
+            "{DYNAMIC 0}/{DYNAMIC 1}AP",
+            "AP{PP}{DYNAMIC 0}/{DYNAMIC 1}",
+        ):
+            with self.subTest(bad_ap=bad_ap):
+                bad_res = l10n_lint.lint_entry(
+                    pp_key,
+                    {"en": "{PP}{DYNAMIC 0}/{DYNAMIC 1}", "tr": bad_ap},
+                    self.env,
+                )
+                self.assertTrue(any(i.code == "placeholder_mismatch" for i in bad_res), bad_res)
+
+        # R2-1 regression: Wish ({B_BUFF1} carries B_BUFF_MON_NICK_WITH_PREFIX = 144 px)
+        wish_key = "c_inline:src/battle_message.c:STRINGID_COUNT:135"
+        wish_over = l10n_lint.lint_entry(
+            wish_key,
+            {
+                "container": "battle_message",
+                "en": "{B_BUFF1}'s wish came true!",
+                "tr": "Der Wunsch von {B_BUFF1}\\ngeht in Erfüllung!",
+            },
+            self.env,
+        )
+        self.assertTrue(any(i.code == "pixel_overflow" for i in wish_over), wish_over)
+        wish_ok = l10n_lint.lint_entry(
+            wish_key,
+            {
+                "container": "battle_message",
+                "en": "{B_BUFF1}'s wish came true!",
+                "tr": "Der Wunsch von\\n{B_BUFF1}\\lgeht in Erfüllung!",
+            },
+            self.env,
+        )
+        self.assertEqual(wish_ok, [])
 
         # Dialogue <= 208 px
         self.assertEqual(l10n_lint.lint_entry("d1", {"container": "dialogue", "tr": "Willkommen in Alabastia!"}, self.env), [])

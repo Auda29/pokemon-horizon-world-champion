@@ -415,9 +415,17 @@ def load_font_env(tree: Path) -> FontEnv:
     return FontEnv(charmap=charmap, named_tokens=named_tokens, widths=widths)
 
 
-# Keyed English-only ligature glyph substitutions (e.g. single {PP} -> AP on summary PP layout).
+# Keyed English-only ligature glyph substitutions (e.g. exact leading {PP} -> AP on summary PP layout).
 KEYED_GLYPH_SUBSTITUTIONS: dict[str, tuple[str, str]] = {
     "c_sym:src/pokemon_summary_screen.c:sMovesPPLayout": ("{PP}", "AP"),
+}
+
+# Context-scoped placeholder width overrides for battle strings whose generic
+# buffer ({B_BUFF1}/{B_BUFF2}) is populated via B_BUFF_MON_NICK_WITH_PREFIX
+# ("Gegnerisches " 72 px + 12-char nickname 72 px = 144 px).
+KEYED_PLACEHOLDER_WIDTH_OVERRIDES: dict[str, dict[str, int]] = {
+    "c_inline:src/battle_message.c:STRINGID_COUNT:135": {"B_BUFF1": 144},
+    "c_sym:src/battle_message.c:gText_PkmnsXPreventsSwitching": {"B_BUFF1": 144, "B_BUFF2": 144},
 }
 
 
@@ -528,7 +536,12 @@ def encoded_byte_length(text: str, env: FontEnv) -> int:
     return total
 
 
-def measure_line_px(line: str, font: str, env: FontEnv) -> int:
+def measure_line_px(
+    line: str,
+    font: str,
+    env: FontEnv,
+    placeholder_overrides: dict[str, int] | None = None,
+) -> int:
     """Measure rendered pixel width of a single line in the given GBA font."""
     table = env.widths[font]
     x = 0
@@ -550,6 +563,10 @@ def measure_line_px(line: str, font: str, env: FontEnv) -> int:
                     pass
             elif inner.startswith(ZERO_WIDTH_PREFIXES):
                 continue
+            elif placeholder_overrides and inner in placeholder_overrides:
+                w_px = table[env.charmap["W"]]
+                base_w = env.widths["FONT_NORMAL"][env.charmap["W"]] or 6
+                x += (placeholder_overrides[inner] * w_px + base_w - 1) // base_w
             elif inner in PLACEHOLDER_PIXEL_WIDTHS:
                 if inner in ("PKMN", "PK", "LV", "POKEBLOCK"):
                     x += PLACEHOLDER_PIXEL_WIDTHS[inner]
@@ -568,14 +585,19 @@ def measure_line_px(line: str, font: str, env: FontEnv) -> int:
     return x
 
 
-def measure_max_line_px(text: str, font: str, env: FontEnv) -> tuple[int, str]:
+def measure_max_line_px(
+    text: str,
+    font: str,
+    env: FontEnv,
+    placeholder_overrides: dict[str, int] | None = None,
+) -> tuple[int, str]:
     """Return (max_px, widest_line) across all lines split by \\n, \\l, \\p."""
     stripped = text[:-1] if text.endswith("$") else text
     lines = re.split(r"\\[nlp]|\n", stripped)
     widest_px = 0
     widest_line = ""
     for line in lines:
-        w = measure_line_px(line, font, env)
+        w = measure_line_px(line, font, env, placeholder_overrides=placeholder_overrides)
         if w > widest_px:
             widest_px = w
             widest_line = line
@@ -749,11 +771,30 @@ def lint_entry(
         en_ph = extract_placeholders(en_text)
         tr_ph = extract_placeholders(tr_text)
         sub = KEYED_GLYPH_SUBSTITUTIONS.get(key)
+        sub_error: str | None = None
         if sub is not None:
             src_tok, repl_literal = sub
-            if en_ph[src_tok] == 1 and tr_ph[src_tok] == 0 and repl_literal in tr_text:
-                del en_ph[src_tok]
-        if en_ph != tr_ph:
+            if en_text.startswith(src_tok) and en_ph[src_tok] == 1:
+                expected_rest = en_text[len(src_tok):]
+                if tr_ph[src_tok] == 0:
+                    if (
+                        tr_text.startswith(repl_literal)
+                        and tr_text.count(repl_literal) == 1
+                        and tr_text[len(repl_literal):] == expected_rest
+                    ):
+                        del en_ph[src_tok]
+                    else:
+                        sub_error = (
+                            f"Invalid {src_tok} -> {repl_literal} substitution: "
+                            f"expected {repl_literal + expected_rest!r}, got {tr_text!r}"
+                        )
+                elif repl_literal in tr_text:
+                    sub_error = (
+                        f"Retained {src_tok} alongside {repl_literal!r} in {tr_text!r}"
+                    )
+        if sub_error is not None:
+            issues.append(LintIssue("error", "placeholder_mismatch", key, sub_error))
+        elif en_ph != tr_ph:
             missing = list((en_ph - tr_ph).elements())
             extra = list((tr_ph - en_ph).elements())
             issues.append(LintIssue(
@@ -776,7 +817,8 @@ def lint_entry(
         font, max_px = None, None
 
     if font is not None and max_px is not None and not unmapped:
-        measured, widest = measure_max_line_px(text, font, env)
+        overrides = KEYED_PLACEHOLDER_WIDTH_OVERRIDES.get(key)
+        measured, widest = measure_max_line_px(text, font, env, placeholder_overrides=overrides)
         if measured > max_px:
             issues.append(LintIssue(
                 "error",

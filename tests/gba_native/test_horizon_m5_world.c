@@ -3018,8 +3018,8 @@ TEST("HZSV v3 FLASH round-trips the World Champion title, reward, and active bra
 
 TEST("Horizon M5 EvolutionRenameMon updates EN and DE default names while preserving custom and foreign nicknames")
 {
-    static const u8 sDeChikorita[] = _("Endivie");
-    static const u8 sCustomBlatt[] = _("Blatt");
+    static const u8 sDeChikorita[POKEMON_NAME_LENGTH + 1] = _("Endivie");
+    static const u8 sCustomBlatt[POKEMON_NAME_LENGTH + 1] = _("Blatt");
     struct Pokemon mon;
     u8 nickname[POKEMON_NAME_LENGTH + 6];
     u8 lang;
