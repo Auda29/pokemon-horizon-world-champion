@@ -75,7 +75,9 @@ class ContinueProbeTests(unittest.TestCase):
         for index in range(14):
             offset = ((index + 3) % 14 + 14)*4096
             sector = memoryview(flash)[offset:offset+4096]
-            if index == 1:
+            if index == 0:
+                sector[:2] = b"\xbb\xff"
+            elif index == 1:
                 # Petalburg, layout 1, all auxiliary warps inactive.
                 struct.pack_into("<H", sector, 0x32, 1)
             elif index == 4:

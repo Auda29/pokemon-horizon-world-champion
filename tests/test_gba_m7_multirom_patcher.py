@@ -768,6 +768,7 @@ if (api === hosted) {
         def slot(counter, *, retail=False, change=None, bad_crc=False, version=3, length=1024):
             lengths = (0xf2c, 0x3d88, 0x83d0) if retail else (2544, 14144, 34144)
             blocks = [bytearray([i+1]) * size for i, size in enumerate(lengths)]
+            blocks[0][:2] = b"\xbb\xff"
             blocks[1][:0x2c] = bytes(44)  # Valid position and unused warps, including padding.
             blocks[1][4:6] = bytes([83, 6])
             struct.pack_into("<H", blocks[1], 0x32, 1307)

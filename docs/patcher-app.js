@@ -614,6 +614,17 @@ async function verifyOfficialPatch(patch, specOrPatches = HOSTED_HZMP_PATCH) {
   return matched;
 }
 
+async function knownPatchTarget(file, specs) {
+  const candidates = Object.values(specs).filter(spec => spec.size_bytes === file.size);
+  if (!candidates.length) return null;
+  try {
+    return await verifyOfficialPatch(await fileBytes(file), candidates);
+  } catch (error) {
+    if (error.code === "patchHash") return null;
+    throw error;
+  }
+}
+
 async function applyOfficial(mode, sources, patch, pins, filename, options = {}) {
   let nextOptions = options;
   if (mode === "hzmp") {
@@ -654,7 +665,7 @@ async function applyCustom(mode, sources, patch, pins, filename, options = {}) {
 }
 
 
-export {applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, validateRetailRom, officialTargets, romLanguageName};
+export {applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, knownPatchTarget, checkPatchSize, validateRetailRom, officialTargets, romLanguageName};
 
 const patchMagic = {hzmp: "HZMP1\0", bps: "BPS1"};
 
@@ -942,7 +953,7 @@ function readSlot(flash, slot) {
   }
   const block = new Uint8Array(4 * chunkSize);
   for (let id = 1; id <= 4; id++) block.set(chunks[id], (id - 1) * chunkSize);
-  return {counter, block, candidates};
+  return {counter, block, candidates, sb2: chunks[0].subarray(0, layouts.horizon[0])};
 }
 
 // Damaged sectors are never eligible for Continue. Use their signed footers
@@ -1153,6 +1164,11 @@ function inspectSave(flash) {
   if (!selected) return newest(save => save.status === "emerald") ??
     newest(save => save.nativeInvalid) ?? {status: "invalid"};
   if (selected.status !== "horizon") return selected;
+  // beta-3.2.0 selects the slot before reading the player name. Never suggest
+  // an older slot that the game would skip in the unchanged copy.
+  if (selected.issue) {
+    return {status: "invalid", issue: selected.issue, counter: selected.counter};
+  }
   const result = {...selected};
   const damaged = slots.find(save => save.status === "invalid");
   if (damaged && (damaged.counter === undefined || newer(damaged, selected))) result.recovered = damaged;
@@ -1161,7 +1177,16 @@ function inspectSave(flash) {
   return result;
 }
 
-function inspectSlot({counter, block, candidates}) {
+function playerIssue(sb2) {
+  const name = sb2.subarray(0, 8);
+  const end = name.indexOf(0xff);
+  if (end < 0) return "eos";
+  if (end === 0) return "empty";
+  if (name.subarray(0, end).some(b => b >= 0xf7)) return "control";
+  if (sb2[8] > 1) return "gender";
+}
+
+function inspectSlot({counter, block, candidates, sb2}) {
   const invalid = {status: "invalid", counter};
   if (!block) return invalid;
   const record = block.subarray(0x3340, 0x3340 + 1024);
@@ -1201,7 +1226,8 @@ function inspectSlot({counter, block, candidates}) {
   }
   const extended = Boolean(record[406] || record.subarray(479, 483).some(Boolean));
   const flags = 16 + 2 * 96 + 4; // Hoenn story flags 200 and 208..215.
-  return {status: "horizon", extended, counter, crc, savedMusic: view(block).getUint16(0x2c, true),
+  return {status: "horizon", issue: playerIssue(sb2), extended, counter, crc,
+    savedMusic: view(block).getUint16(0x2c, true),
     home: regions[record[12]], current: mapRegion(block[4], block[5]),
     badges, total, qualifications: record[13], champion: Boolean(record[flags + 25] & 1), titles: record[flags + 26]};
 }
@@ -1227,6 +1253,17 @@ function saveDetails(save, de) {
     const size = save.size.toLocaleString(de ? "de-DE" : "en-US");
     return de ? `${size} Byte. Erwartet werden 131.072 oder 131.088 Byte. Exportiere den im Spiel gespeicherten Spielstand (.sav/.srm) aus mGBA, Delta oder RetroArch. Emulator-Savestates sind ungeeignet.` :
       `${size} bytes. Expected 131,072 or 131,088 bytes. Export a raw battery save (.sav/.srm) from mGBA, Delta or RetroArch. Emulator save states are unsupported.`;
+  }
+  if (save.issue) {
+    const reason = {
+      eos: de ? "Im Spielernamen fehlt die Endmarke." : "The player name has no terminator.",
+      empty: de ? "Der Spielername ist leer." : "The player name is empty.",
+      control: de ? "Der Spielername enthält ein Steuerzeichen." : "The player name contains a control code.",
+      gender: de ? "Das Geschlecht der Spielfigur ist ungültig." : "The player gender value is invalid.",
+    }[save.issue];
+    return de ?
+      `Spielstand #${save.counter} · ${reason} Beim Fortsetzen kann Fortschritt verloren gehen. Bewahre das Original auf und prüfe eine andere Sicherung.` :
+      `Save #${save.counter} · ${reason} Continuing may corrupt progress. Keep the original and check another backup.`;
   }
   if (save.recovered?.nativeInvalid) {
     return saveDetails(save.recovered, de) + "\n" + saveDetails({...save, recovered: null}, de);
@@ -1263,6 +1300,8 @@ function saveDetails(save, de) {
     ...(save.musicRepair ? [de ?
       `Continue ersetzt die Musik-ID ${save.musicRepair} im Arbeitsspeicher durch die Kartenmusik. Die Kopie bleibt unverändert.` :
       `Continue replaces saved music ID ${save.musicRepair} with the map theme in memory. The copy stays unchanged.`] : []),
+    de ? "Spielername und Geschlecht geprüft. Die Einschätzung gilt nur für die geprüften Felder." :
+      "Checked player name and gender. Compatibility applies only to the fields checked.",
     de ? "Kompatibel mit beta-3.2.0 über Continue" : "Compatible with beta-3.2.0 via Continue",
     ...(save.extended ? [de ? "Enthält Beta-Daten. Bewahre die Sicherung für ältere Versionen auf." :
       "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
@@ -1283,25 +1322,73 @@ function bindInspector(root, filename, isGerman, options = {}) {
     return currentRomFilename.replace(/\.gba$/i, ".sav");
   }
 
-  function setTargetFilename(romFilename, lang = null) {
-    if (!romFilename) return;
+  let targetFilename, targetLang;
+  let pendingTarget = false;
+  let manualTarget = false;
+  let notice, match;
+  if (saveRadios.length) {
+    notice = report.ownerDocument.createElement("p");
+    notice.className = "verification patch-file-badge";
+    notice.setAttribute("role", "status");
+    match = report.ownerDocument.createElement("button");
+    match.type = "button";
+    match.className = "patch-file-clear";
+    match.addEventListener("click", () => setTargetFilename(targetFilename, targetLang));
+    report.before(notice, match);
+  }
+
+  function renderTarget() {
+    if (!notice) return;
+    const de = isGerman();
+    const mismatch = targetFilename && currentRomFilename !== targetFilename;
+    notice.hidden = Boolean(targetFilename && !mismatch);
+    match.hidden = !mismatch;
+    if (notice.hidden) return;
+    if (mismatch) {
+      notice.textContent = de ?
+        `Warnung · Der Name der Kopie ${saveCopyName()} passt nicht zur ROM ${targetFilename}.` :
+        `Warning · The save name ${saveCopyName()} does not match the ROM ${targetFilename}.`;
+      match.textContent = de ? "ROM-Namen übernehmen" : "Match ROM filename";
+    } else if (pendingTarget) {
+      notice.textContent = de ? "Ziel-ROM wird ermittelt …" : "Checking the patch for a known ROM…";
+    } else {
+      notice.textContent = de ? "Ziel-ROM unbekannt. Wähle die Sprache deiner ROM für die Kopie." :
+        "ROM target unknown. Choose your ROM language for the save copy.";
+    }
+  }
+
+  function setTargetFilename(romFilename, lang = null, {preserveOverride = false, pending = false} = {}) {
+    targetFilename = romFilename;
+    targetLang = lang;
+    pendingTarget = pending;
+    if (!preserveOverride) manualTarget = false;
+    if (romFilename && !manualTarget) updateCopyName(romFilename, lang);
+    if (lastSave?.status === "horizon") link.hidden = pending;
+    renderTarget();
+  }
+
+  function updateCopyName(romFilename, lang) {
     currentRomFilename = romFilename;
     const copyName = saveCopyName();
     if (exampleEl) exampleEl.textContent = copyName;
     const inferredLang = lang ?? (/-de\.gba$/i.test(romFilename) ? "de" : "en");
     for (const radio of saveRadios) radio.checked = radio.value === inferredLang;
-    if (!link.hidden) link.download = copyName;
+    if (lastSave?.status === "horizon") link.download = copyName;
   }
 
   for (const radio of saveRadios) {
     radio.addEventListener("change", () => {
       if (!radio.checked) return;
       const spec = patchesMap[radio.value];
-      if (spec?.rom_filename) setTargetFilename(spec.rom_filename, radio.value);
+      if (!spec?.rom_filename) return;
+      manualTarget = true;
+      updateCopyName(spec.rom_filename, radio.value);
+      renderTarget();
     });
   }
 
   function render() {
+    renderTarget();
     if (!lastSave && !errorCode) return;
     const de = isGerman();
     const size = source.size.toLocaleString(de ? "de-DE" : "en-US") + (de ? " Byte" : " bytes");
@@ -1323,7 +1410,7 @@ function bindInspector(root, filename, isGerman, options = {}) {
     input.value = "";
     lastSave = undefined;
     errorCode = undefined;
-    if (!link.hidden) URL.revokeObjectURL(link.href);
+    if (link.href) URL.revokeObjectURL(link.href);
     link.hidden = true;
     link.removeAttribute("href");
     delete report.dataset.state;
@@ -1340,7 +1427,7 @@ function bindInspector(root, filename, isGerman, options = {}) {
       if (save.status === "horizon") {
         link.href = URL.createObjectURL(new Blob([bytes], {type: "application/octet-stream"}));
         link.download = saveCopyName();
-        link.hidden = false;
+        link.hidden = pendingTarget;
       }
     } catch (error) {
       if (index !== selection) return;
@@ -1515,6 +1602,7 @@ export function startPatcher(root, options = {}) {
   let customPatchError = false;
   let pendingCustomRead = false;
   let customSelection = 0;
+  let selectedPackageTarget = null;
   let lastCustomMatchedSpec = null;
   let lastCustomPatchHash = null;
   const cachedHostedHzmp = new Map();
@@ -1524,7 +1612,7 @@ export function startPatcher(root, options = {}) {
   }
 
   function displaySpec() {
-    return lastCustomMatchedSpec ?? currentSpec();
+    return lastCustomMatchedSpec ?? selectedPackageTarget ?? currentSpec();
   }
 
   function errorMessage(error, fallback) {
@@ -1577,8 +1665,9 @@ export function startPatcher(root, options = {}) {
     download.hidden = true;
   }
 
-  function syncHostedPatchUi() {
+  function syncHostedPatchUi(preserveOverride = false) {
     const spec = displaySpec();
+    const unknown = pendingCustomRead || customPatchError || (customPatchFile && !selectedPackageTarget && !lastCustomMatchedSpec);
     const activeLang = spec.lang ?? selectedLang;
     const referenceSpec = hostedPatches[activeLang] ?? spec;
     if (patchLink && referenceSpec.url) {
@@ -1616,10 +1705,11 @@ export function startPatcher(root, options = {}) {
       }
     }
     const activeFilename = spec.rom_filename ?? referenceSpec.rom_filename ?? options.outputFilename ?? OUTPUT_FILENAME;
-    if (outputFilenameEl) outputFilenameEl.textContent = activeFilename;
+    if (outputFilenameEl) outputFilenameEl.textContent = unknown
+      ? (de ? "die erstellte .gba-Datei" : "the downloaded .gba file") : activeFilename;
     const isDeRom = activeLang === "de";
-    if (outputNewGameEl) outputNewGameEl.textContent = isDeRom ? "NEUES SPIEL" : "New Game";
-    if (outputContinueEl) outputContinueEl.textContent = isDeRom ? "WEITER" : "Continue";
+    if (outputNewGameEl) outputNewGameEl.textContent = unknown ? "New Game / NEUES SPIEL" : isDeRom ? "NEUES SPIEL" : "New Game";
+    if (outputContinueEl) outputContinueEl.textContent = unknown ? "Continue / WEITER" : isDeRom ? "WEITER" : "Continue";
     if (patchBadge) {
       if (pendingCustomRead) {
         patchBadge.textContent = ui.patchBadgeChecking;
@@ -1633,7 +1723,7 @@ export function startPatcher(root, options = {}) {
       }
     }
     for (const radio of langRadios) radio.checked = radio.value === activeLang;
-    options.onTargetChange?.(activeFilename, activeLang);
+    options.onTargetChange?.(unknown ? null : activeFilename, activeLang, {preserveOverride, pending: pendingCustomRead});
   }
 
   function clearCustomPatch() {
@@ -1641,6 +1731,7 @@ export function startPatcher(root, options = {}) {
     pendingCustomRead = false;
     customPatchFile = null;
     customPatchError = false;
+    selectedPackageTarget = null;
     lastCustomMatchedSpec = null;
     lastCustomPatchHash = null;
     if (customName) customName.textContent = "";
@@ -1690,6 +1781,7 @@ export function startPatcher(root, options = {}) {
       pendingCustomRead = true;
       customPatchFile = null;
       customPatchError = false;
+      selectedPackageTarget = null;
       lastCustomMatchedSpec = null;
       lastCustomPatchHash = null;
       if (customName) customName.textContent = file.name;
@@ -1703,11 +1795,16 @@ export function startPatcher(root, options = {}) {
       try {
         await checkPatchFile(file, "hzmp");
         if (selection !== customSelection) return;
+        const spec = await knownPatchTarget(file, hostedPatches);
+        if (selection !== customSelection) return;
+        selectedPackageTarget = spec;
         pendingCustomRead = false;
         customPatchFile = file;
         customPatchError = false;
         if (customStatus) {
-          customStatus.textContent = ui.patchSelected;
+          customStatus.textContent = spec
+            ? (de ? "Offizieller Patch erkannt · " : "Official patch recognized · ") + romLanguageName(spec, de)
+            : ui.patchSelected;
           customStatus.dataset.state = "ok";
         }
       } catch (error) {
@@ -1720,7 +1817,7 @@ export function startPatcher(root, options = {}) {
           customStatus.dataset.state = "error";
         }
       }
-      syncHostedPatchUi();
+      syncHostedPatchUi(true);
       updateAction();
     });
   }
@@ -1844,9 +1941,10 @@ export function startPatcher(root, options = {}) {
       if (customPatchFile) {
         lastCustomMatchedSpec = targetSpec;
         lastCustomPatchHash = customHash;
-        syncHostedPatchUi();
+        syncHostedPatchUi(true);
       } else {
-        options.onTargetChange?.(targetSpec.rom_filename ?? options.outputFilename ?? OUTPUT_FILENAME, targetSpec.lang ?? selectedLang);
+        options.onTargetChange?.(targetSpec.rom_filename ?? options.outputFilename ?? OUTPUT_FILENAME,
+          targetSpec.lang ?? selectedLang, {preserveOverride: true});
       }
       const targetName = targetSpec.rom_filename ?? options.outputFilename ?? OUTPUT_FILENAME;
       downloadUrl = URL.createObjectURL(new Blob([output], {type: "application/octet-stream"}));
@@ -1890,7 +1988,7 @@ if (typeof document !== "undefined") {
   const root = document.querySelector("#patcher");
   if (root && globalThis.crypto?.subtle) {
     startPatcher(root, {
-      onTargetChange: (romFilename, lang) => inspectorApi?.setTargetFilename(romFilename, lang),
+      onTargetChange: inspectorApi?.setTargetFilename,
     });
   } else if (root) {
     document.querySelector("#patcher-unsupported").hidden = false;

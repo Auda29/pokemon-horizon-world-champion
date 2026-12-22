@@ -282,7 +282,11 @@ class MockElement {
   }
 }
 
-function makeHorizonSave({ group = 75, number = 0, layout = 786, x = 5, y = 5, counter = 1, rtcFooter = false } = {}) {
+function makeHorizonSave({
+  group = 75, number = 0, layout = 786, x = 5, y = 5, counter = 1, rtcFooter = false,
+  name, gender = 0, rotation = 0, trainerId = 0,
+} = {}) {
+  if (name) assert.equal(name.length, 8);
   const flash = new Uint8Array(131072 + (rtcFooter ? 16 : 0));
   const block1 = new Uint8Array(4 * 3968);
   const dv = new DataView(block1.buffer);
@@ -319,11 +323,16 @@ function makeHorizonSave({ group = 75, number = 0, layout = 786, x = 5, y = 5, c
     return ((sum + (sum >>> 16)) & 0xffff);
   };
   for (let id = 0; id < 14; id++) {
-    const sec = flash.subarray((14 * slot + id) * 4096, (14 * slot + id + 1) * 4096);
+    const offset = (14 * slot + (id + rotation) % 14) * 4096;
+    const sec = flash.subarray(offset, offset + 4096);
     const blockIdx = id === 0 ? 0 : id < 5 ? 1 : 2;
     const chunkIdx = id - [0, 1, 5][blockIdx];
     const usedLen = Math.min(3968, layoutSizes[blockIdx] - chunkIdx * 3968);
-    if (id >= 1 && id <= 4) {
+    if (id === 0) {
+      sec.set(name ?? [0xbb, 0xff], 0);
+      sec[8] = gender;
+      new DataView(sec.buffer, sec.byteOffset).setUint32(10, trainerId, true);
+    } else if (id <= 4) {
       const start = (id - 1) * 3968;
       sec.set(block1.subarray(start, start + usedLen), 0);
     }
@@ -338,6 +347,95 @@ function makeHorizonSave({ group = 75, number = 0, layout = 786, x = 5, y = 5, c
   }
   return flash;
 }
+
+async function testPlayerGuard(api, saves, switchLanguage) {
+  const noEnd = Array(8).fill(0xbb);
+  const vectors = [
+    [{ name: Array(8).fill(0) }, "eos"],
+    [{ name: noEnd }, "eos"],
+    [{ name: noEnd, gender: 0xff }, "eos"],
+    [{ name: noEnd, trainerId: 0xff }, "eos"],
+    [{ name: Array(8).fill(0xff) }, "empty"],
+    [{ name: [...noEnd.slice(1), 0xff] }],
+    [{ name: [0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xff, 0] }],
+    [{ name: [0xbb, 0, 0xbc, 0xff, 0, 0, 0, 0] }],
+    [{ gender: 0 }], [{ gender: 1 }],
+    [{ gender: 2 }, "gender"], [{ gender: 255 }, "gender"],
+  ];
+  for (let b = 0xf7; b <= 0xfe; b++) {
+    vectors.push([{ name: [0xbb, b, 0xff, 0, 0, 0, 0, 0] }, "control"],
+      [{ name: [0xbb, 0xff, b, 0, 0, 0, 0, 0] }]);
+  }
+  const slotSize = 14 * 4096;
+  for (const [profile, issue] of vectors) {
+    for (const [counter, other, selected] of [[2, 1, 2], [0, 0xffffffff, 0], [0, 1, 1]]) {
+      const flash = makeHorizonSave({ ...profile, counter, rotation: 13, rtcFooter: true });
+      const original = flash.slice();
+      const check = (expected, reason) => {
+        const save = api.inspectSave(flash);
+        assert.equal(save.counter, expected);
+        assert.equal(save.status, reason ? "invalid" : "horizon");
+        assert.equal(save.issue, reason);
+        assert.equal(save.recovered, undefined);
+        assert.ok(!("sb2" in save));
+        if (reason) assert.deepEqual({ ...save }, { status: "invalid", issue: reason, counter: expected });
+      };
+      check(counter, issue);
+      assert.deepEqual(flash, original);
+      const second = makeHorizonSave({ counter: other, rotation: 3 });
+      flash.set(second.subarray(slotSize, 2 * slotSize), slotSize);
+      check(selected, selected === counter ? issue : undefined);
+    }
+  }
+
+  const input = saves.querySelector("#save-file");
+  const report = saves.querySelector("#save-report");
+  const link = saves.querySelector("#save-download");
+  const select = bytes => {
+    input.files = [new File([bytes], "career.sav")];
+    return input.handlers.change();
+  };
+  for (const [issue, en, de] of [
+    ["eos", /player name has no terminator/, /Spielernamen fehlt die Endmarke/],
+    ["empty", /player name is empty/, /Spielername ist leer/],
+    ["control", /player name contains a control code/, /Spielername enthält ein Steuerzeichen/],
+    ["gender", /player gender value is invalid/, /Geschlecht der Spielfigur ist ungültig/],
+  ]) {
+    await select(makeHorizonSave());
+    assert.equal(report.dataset.state, "ok");
+    assert.ok(!link.hidden && link.href);
+    const [profile] = vectors.find(([, reason]) => reason === issue);
+    const broken = makeHorizonSave({ ...profile, rotation: 5, counter: 2 });
+    broken.set(makeHorizonSave().subarray(slotSize, 2 * slotSize), slotSize);
+    await select(broken);
+    for (const lang of ["en", "de", "en"]) {
+      switchLanguage(lang);
+      assert.equal(report.dataset.state, "error");
+      assert.match(report.textContent, lang === "en" ? en : de);
+      assert.match(report.textContent, lang === "en" ? /Save #2.*another backup/ : /Spielstand #2.*andere Sicherung/);
+      assert.doesNotMatch(report.textContent, /Compatible|Kompatibel|Warning|Warnung|layout|Layout/);
+      assert.equal(link.hidden, true);
+      assert.equal(link.href, undefined);
+    }
+  }
+}
+
+// Hold the full package read after the cheap header check has succeeded.
+function delayedPatch(bytes) {
+  const file = new File([bytes], "delayed.hzmp");
+  let release, started;
+  const reading = new Promise(resolve => { started = resolve; });
+  const gate = new Promise(resolve => { release = resolve; });
+  file.arrayBuffer = async () => {
+    started();
+    await gate;
+    return bytes.slice().buffer;
+  };
+  return { file, reading, release };
+}
+
+const tamperedDe = Uint8Array.from(dePatchBytes);
+tamperedDe[tamperedDe.length - 1] ^= 1;
 
 function createWebPatcherDom(lang) {
   const root = new MockElement("div");
@@ -425,6 +523,7 @@ function createWebPatcherDom(lang) {
     createElement: tag => new MockElement(tag),
   };
   saveReport.ownerDocument = doc;
+  saveReport.before = (notice, match) => saves.append(notice, match);
   return { root, saves, doc, byId };
 }
 
@@ -444,6 +543,74 @@ async function testWebPatcherDualLanguageFlow() {
   };
 
   try {
+    for (const [pageLang, targetLang, bytes] of [["en", "de", dePatchBytes], ["de", "en", enPatchBytes]]) {
+      const { root, saves, doc, byId } = createWebPatcherDom(pageLang);
+      const original = dualHostedPatches[pageLang];
+      const target = dualHostedPatches[targetLang];
+      const refresh = hosted.bindInspector(saves, original.rom_filename, () => doc.documentElement.lang === "de",
+        { patches: dualHostedPatches });
+      if (pageLang === "en") {
+        await testPlayerGuard(hosted, saves, lang => {
+          doc.documentElement.lang = lang;
+          refresh();
+        });
+      }
+      const ctrl = hosted.startPatcher(root, {
+        doc, pins: fixturePins, patches: dualHostedPatches, onTargetChange: refresh.setTargetFilename,
+        fetcher: () => assert.fail("Local patch lookup must not fetch"),
+      });
+      const choose = file => {
+        byId["custom-hzmp-file"].files = [file];
+        return byId["custom-hzmp-file"].handlers.change();
+      };
+      const bytesRtc = makeHorizonSave({ rtcFooter: true });
+      byId["save-file"].files = [new File([bytesRtc], "career.sav")];
+      await byId["save-file"].handlers.change();
+      const link = byId["save-download"];
+      const href = link.href;
+      const delayed = delayedPatch(bytes);
+      const reading = choose(delayed.file);
+      await delayed.reading;
+      assert.equal(link.hidden, true);
+      byId["custom-hzmp-clear"].handlers.click();
+      delayed.release();
+      await reading;
+      assert.equal(link.download, original.rom_filename.replace(".gba", ".sav"));
+      assert.equal(link.hidden, false);
+      assert.equal(byId["custom-hzmp-clear"].hidden, true);
+      if (pageLang === "en") {
+        await choose(new File([tamperedDe], dePatchName));
+        assert.equal(link.download, enRomName.replace(".gba", ".sav"));
+        assert.equal(byId["output-continue"].textContent, "Continue / WEITER");
+      }
+      await choose(new File([bytes], "umbenannt.hzmp"));
+      assert.equal(byId["patch-download"].hidden, true);
+      assert.doesNotMatch(byId["hosted-patch-badge"].textContent, /ROM verified|Ziel-ROM .*bestätigt/);
+      assert.equal(byId["output-rom-filename"].textContent, target.rom_filename);
+      assert.equal(byId["hosted-patch-sha256"].textContent, target.sha256);
+      assert.equal(byId["output-new-game"].textContent, targetLang === "de" ? "NEUES SPIEL" : "New Game");
+      assert.equal(byId["output-continue"].textContent, targetLang === "de" ? "WEITER" : "Continue");
+      assert.equal(ctrl.langRadios.find(r => r.value === targetLang).checked, true);
+      assert.equal(byId["save-radio-" + targetLang].checked, true);
+      assert.equal(link.download, target.rom_filename.replace(".gba", ".sav"));
+      assert.equal(byId["save-filename-example"].textContent, link.download);
+      assert.equal(link.href, href);
+      assert.deepEqual(new Uint8Array(await createdBlobs.get(href).arrayBuffer()), bytesRtc);
+      const manual = byId["save-radio-" + pageLang];
+      manual.checked = true;
+      manual.handlers.change();
+      const match = saves.querySelector("button");
+      assert.equal(link.download, original.rom_filename.replace(".gba", ".sav"));
+      assert.equal(match.hidden, false);
+      assert.equal(match.textContent, pageLang === "de" ? "ROM-Namen übernehmen" : "Match ROM filename");
+      match.handlers.click();
+      assert.equal(link.download, target.rom_filename.replace(".gba", ".sav"));
+      assert.equal(link.href, href);
+      byId["custom-hzmp-clear"].handlers.click();
+      assert.equal(byId["output-rom-filename"].textContent, original.rom_filename);
+      assert.equal(link.download, original.rom_filename.replace(".gba", ".sav"));
+    }
+
     // 1. EN page (patcher.html): defaults to EN, lazy fetches ONLY selected language,
     //    preserves verified retail inputs across EN<->DE switches, clears stale blob on switch.
     {
@@ -589,7 +756,7 @@ async function testWebPatcherDualLanguageFlow() {
         pins: fixturePins,
         patches: dualHostedPatches,
         fetcher,
-        onTargetChange: (romFilename, lang) => inspectorApi.setTargetFilename(romFilename, lang),
+        onTargetChange: inspectorApi.setTargetFilename,
       });
 
       assert.equal(byId["rom-language-picker"].hidden, false);
@@ -753,7 +920,7 @@ async function testWebPatcherDualLanguageFlow() {
         pins: fixturePins,
         patches: dualHostedPatches,
         fetcher: async () => new Response(dePatchBytes),
-        onTargetChange: (romFilename, lang) => inspectorApi.setTargetFilename(romFilename, lang),
+        onTargetChange: inspectorApi.setTargetFilename,
       });
 
       const stadiumSaveRtc = makeHorizonSave({ group: 83, number: 0, layout: 1301, x: 5, y: 5, counter: 7, rtcFooter: true });
@@ -858,6 +1025,8 @@ async function testOfflinePatcherDualLanguageAutoDetect() {
     createElement: () => new OfflineEl(),
   };
   page.querySelector("#saves").querySelector("#save-report").ownerDocument = doc;
+  let notice, match;
+  page.querySelector("#saves").querySelector("#save-report").before = (...nodes) => { [notice, match] = nodes; };
   doc.querySelector("#horizon-pins").textContent = JSON.stringify(fixturePins);
   doc.querySelector("#horizon-bundle").textContent = Buffer.from(enPatchBytes).toString("base64");
 
@@ -926,10 +1095,139 @@ globalThis.__offlineTest = {
   assert.equal(ctx.outputContinueEl.textContent, "Continue");
   ctx.switchLanguage("en");
 
+  await testPlayerGuard(ctx.HorizonCodecs, ctx.saves, ctx.switchLanguage);
+  for (const api of [hosted, ctx.HorizonCodecs]) {
+    assert.equal(await api.knownPatchTarget({ size: 1, arrayBuffer: () => assert.fail("Wrong size read") }, dualHostedPatches), null);
+    await assert.rejects(api.knownPatchTarget({
+      size: dePatchBytes.length, arrayBuffer: () => { throw new Error("unreadable"); },
+    }, dualHostedPatches), { code: "readError" });
+  }
+
+  const stadiumSaveRtc = makeHorizonSave({ group: 83, number: 0, layout: 1301, x: 5, y: 5, counter: 4, rtcFooter: true });
+  const saveFileInput = ctx.saves.querySelector("#save-file");
+  const saveDownload = ctx.saves.querySelector("#save-download");
+  const saveReportEl = ctx.saves.querySelector("#save-report");
+  const saveExampleEl = ctx.saves.querySelector("#save-filename-example");
+  saveFileInput.files = [new File([stadiumSaveRtc], "stadium.sav")];
+  await saveFileInput.handlers.change();
+  const href = saveDownload.href;
+  const checkSave = lang => {
+    const name = dualHostedPatches[lang].rom_filename.replace(".gba", ".sav");
+    assert.equal(ctx.refreshInspector.getTargetFilename(), name);
+    assert.equal(saveDownload.hidden, false);
+    assert.equal(saveDownload.download, name);
+    assert.equal(saveExampleEl.textContent, name);
+    assert.equal(saveDownload.href, href);
+    for (const radio of saveRadios) assert.equal(radio.checked, radio.value === lang);
+  };
+  const chooseDe = () => ctx.choosePatch(new File([dePatchBytes], "umbenannt.hzmp"));
+  const chooseEn = () => ctx.choosePatch(new File([enPatchBytes], dePatchName));
+  const overrideEn = () => {
+    saveRadios[0].checked = true;
+    saveRadios[0].handlers.change();
+    checkSave("en");
+  };
+  checkSave("en");
+  await chooseDe();
+  checkSave("de");
+  assert.equal(ctx.assemble.disabled, true);
+  assert.equal(ctx.outputNewGameEl.textContent, "NEUES SPIEL");
+  assert.equal(ctx.outputContinueEl.textContent, "WEITER");
+  assert.equal(blobs.get(href).size, 131088);
+  assert.deepEqual(new Uint8Array(await blobs.get(href).arrayBuffer()), stadiumSaveRtc);
+  overrideEn();
+  assert.equal(notice.hidden, false);
+  assert.ok(notice.textContent.includes(deRomName) && notice.textContent.includes(saveDownload.download));
+  assert.match(notice.textContent, /does not match/);
+  assert.equal(match.hidden, false);
+  assert.equal(match.textContent, "Match ROM filename");
+  ctx.switchLanguage("de");
+  checkSave("en");
+  assert.match(notice.textContent, /passt nicht/);
+  assert.equal(match.textContent, "ROM-Namen übernehmen");
+  match.handlers.click();
+  checkSave("de");
+  assert.ok(match.hidden && notice.hidden);
+  ctx.switchLanguage("en");
+  checkSave("de");
+  await chooseEn();
+  checkSave("en");
+  assert.equal(ctx.outputContinueEl.textContent, "Continue");
+  await chooseDe();
+  ctx.useIncluded.handlers.click();
+  checkSave("en");
+
+  await ctx.choosePatch(new File([tamperedDe], dePatchName));
+  checkSave("en");
+  assert.match(notice.textContent, /unknown/);
+  assert.equal(ctx.outputContinueEl.textContent, "Continue / WEITER");
+  await chooseDe();
+  await ctx.choosePatch(new File(["bad"], dePatchName));
+  assert.equal(ctx.patchStatus.dataset.state, "error");
+  assert.equal(ctx.outputContinueEl.textContent, "Continue / WEITER");
+  assert.ok(!notice.hidden && match.hidden);
+  ctx.useIncluded.handlers.click();
+
+  for (const replace of [chooseEn, () => ctx.useIncluded.handlers.click(), () => radios[1].handlers.change()]) {
+    const delayed = delayedPatch(dePatchBytes);
+    const reading = ctx.choosePatch(delayed.file);
+    await delayed.reading;
+    assert.equal(saveDownload.hidden, true);
+    await replace();
+    delayed.release();
+    await reading;
+    checkSave("en");
+    assert.notEqual(ctx.outputContinueEl.textContent, "WEITER");
+  }
+  assert.ok(!notice.hidden && match.hidden);
+  radios[0].handlers.change();
+  checkSave("en");
+  assert.equal(notice.hidden, true);
+
+  // Same File object, two reads. The first must not settle the second selection.
+  const first = delayedPatch(dePatchBytes);
+  const second = delayedPatch(dePatchBytes);
+  const stale = ctx.choosePatch(first.file);
+  await first.reading;
+  first.file.arrayBuffer = second.file.arrayBuffer;
+  const latest = ctx.choosePatch(first.file);
+  await second.reading;
+  first.release();
+  await stale;
+  assert.equal(saveDownload.hidden, true);
+  second.release();
+  await latest;
+  checkSave("de");
+  radios[1].handlers.change();
+  assert.equal(ctx.outputContinueEl.textContent, "Continue / WEITER");
+  assert.ok(!notice.hidden && match.hidden);
+  radios[0].handlers.change();
+  assert.equal(ctx.outputContinueEl.textContent, "WEITER");
+
+  // A manual selection during the hash read survives recognition and ROM selection.
+  const delayed = delayedPatch(dePatchBytes);
+  const reading = ctx.choosePatch(delayed.file);
+  await delayed.reading;
+  saveRadios[0].checked = true;
+  saveRadios[0].handlers.change();
+  delayed.release();
+  await reading;
+  checkSave("en");
+  assert.equal(match.hidden, false);
+
   // Verify all 4 retail dumps once.
   for (const [i, pin] of fixturePins.sources.entries()) {
     await ctx.roms.get(pin.id).check(new File([retailSources[i]], `${pin.id}.${pin.platform}`));
+    checkSave("en");
+    assert.equal(ctx.outputContinueEl.textContent, "WEITER");
   }
+  await ctx.assemble.handlers.click();
+  assert.equal(ctx.download.download, deRomName);
+  checkSave("en");
+  match.handlers.click();
+  checkSave("de");
+  ctx.useIncluded.handlers.click();
+  checkSave("en");
   assert.equal(ctx.assemble.disabled, false);
 
   // 1. Embedded official EN patch builds EN ROM and re-translates on EN <-> DE toggle.
@@ -963,11 +1261,6 @@ globalThis.__offlineTest = {
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(deRomBytes));
 
   // U3 + U5 (offline): Inspect World Stadium save with 16-byte RTC footer after DE build -> -de.sav & Weltstadion in DE!
-  const stadiumSaveRtc = makeHorizonSave({ group: 83, number: 0, layout: 1301, x: 5, y: 5, counter: 4, rtcFooter: true });
-  const saveFileInput = ctx.saves.querySelector("#save-file");
-  const saveDownload = ctx.saves.querySelector("#save-download");
-  const saveReportEl = ctx.saves.querySelector("#save-report");
-  const saveExampleEl = ctx.saves.querySelector("#save-filename-example");
   saveFileInput.files = [new File([stadiumSaveRtc], "stadium.sav")];
   await saveFileInput.handlers.change();
   assert.equal(saveDownload.hidden, false);
@@ -1135,6 +1428,7 @@ async function testOfflinePatcherTemplateGuidanceStates() {
       createElement: () => new El(),
     };
     page.querySelector("#saves").querySelector("#save-report").ownerDocument = doc;
+    page.querySelector("#saves").querySelector("#save-report").before = () => {};
     doc.querySelector("#horizon-pins").textContent = JSON.stringify(fixturePins);
     doc.querySelector("#horizon-bundle").textContent = bundleBase64;
 
