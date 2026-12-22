@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "campaign_py",
   "group": "bucket3",
-  "count": 3278,
+  "count": 3280,
   "entries": {
     "inc:data/scripts/horizon_hoenn_alpha.inc:HorizonM2a_Text_Frontier": {
       "file": "data/scripts/horizon_hoenn_alpha.inc",
@@ -26228,6 +26228,22 @@
       "en": "The chamber hangs quiet. The way to\\nSendoff Spring is open.$",
       "symbol": "HorizonSinnoh_GiratinaDoneText",
       "tr": "In der Kammer herrscht Stille. Der Weg\\nzur Scheidequelle ist offen.$"
+    },
+    "inc:data/event_scripts.s:HorizonM4Johto_FrontierText": {
+      "file": "data/event_scripts.s",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "The route ahead is being prepared.\\nPlease return another day.$",
+      "symbol": "HorizonM4Johto_FrontierText",
+      "tr": "Die Route voraus wird noch\\nvorbereitet. Komm später wieder.$"
+    },
+    "inc:data/event_scripts.s:HorizonM4_Text_IndigoGateRefusal": {
+      "file": "data/event_scripts.s",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Show all eight JOHTO BADGES or\\nall eight KANTO BADGES to pass.$",
+      "symbol": "HorizonM4_Text_IndigoGateRefusal",
+      "tr": "Zeige alle acht JOHTO-ORDEN oder\\nalle acht KANTO-ORDEN zum Passieren.$"
     }
   }
 }

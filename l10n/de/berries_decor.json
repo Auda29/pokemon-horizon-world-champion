@@ -1740,7 +1740,7 @@
       "en": "Rowap",
       "symbol": "BERRY_ID_ROWAP",
       "field": "name",
-      "tr": "Esch"
+      "tr": "Rosel"
     },
     "berry:BERRY_ID_ROWAP:description1": {
       "file": "src/berry.c",

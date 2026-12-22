@@ -507,7 +507,7 @@
       "container": "battle_message",
       "en": "The opposing ",
       "symbol": "sText_FoePkmnPrefix",
-      "tr": "Gegner. "
+      "tr": "Gegnerisches "
     },
     "c_sym:src/battle_message.c:sText_WildPkmnPrefixLower": {
       "file": "src/battle_message.c",
@@ -523,7 +523,7 @@
       "container": "battle_message",
       "en": "the opposing ",
       "symbol": "sText_FoePkmnPrefixLower",
-      "tr": "gegner. "
+      "tr": "gegnerisches "
     },
     "c_sym:src/battle_message.c:sText_EmptyString8": {
       "file": "src/battle_message.c",

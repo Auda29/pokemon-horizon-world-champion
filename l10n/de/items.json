@@ -11333,7 +11333,7 @@
       "en": "Wepear Berry",
       "symbol": "ITEM_WEPEAR_BERRY",
       "field": "name",
-      "tr": "Nirbeere"
+      "tr": "Nirbebeere"
     },
     "item:ITEM_WEPEAR_BERRY:pluralName": {
       "file": "src/data/items.h",
@@ -11342,7 +11342,7 @@
       "en": "Wepear Berries",
       "symbol": "ITEM_WEPEAR_BERRY",
       "field": "pluralName",
-      "tr": "Nirbeeren"
+      "tr": "Nirbebeeren"
     },
     "item:ITEM_WEPEAR_BERRY:description": {
       "file": "src/data/items.h",
@@ -12575,7 +12575,7 @@
       "en": "Rowap Berry",
       "symbol": "ITEM_ROWAP_BERRY",
       "field": "name",
-      "tr": "Eschbeere"
+      "tr": "Roselbeere"
     },
     "item:ITEM_ROWAP_BERRY:pluralName": {
       "file": "src/data/items.h",
@@ -12584,7 +12584,7 @@
       "en": "Rowap Berries",
       "symbol": "ITEM_ROWAP_BERRY",
       "field": "pluralName",
-      "tr": "Eschbeeren"
+      "tr": "Roselbeeren"
     },
     "item:ITEM_ROWAP_BERRY:description": {
       "file": "src/data/items.h",

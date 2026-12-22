@@ -1264,17 +1264,17 @@ def gen_battle_move_info_window(im: Image.Image) -> None:
 
 def gen_naming_back_button(im: Image.Image) -> None:
     """Localize graphics/naming_screen/back_button.png (40x24): BACK->ZURÜCK, B BUTTON->B-KNOPF."""
-    # Upper yellow button pill interior: x=6..33, y=4..12.
-    # In Emerald's palette, 12=rich gold (high contrast behind white 1), 13=pale highlight.
+    # Upper gold button pill interior: x=6..33, y=4..12.
+    # In buttons.pal, 12=gold (189,164,32) and 14=dark charcoal (57,57,57) -> 4.67:1 contrast!
     # Keep y=4 and y=12 clean gold padding (except 1px umlaut dots on y=4) so text never
-    # merges into the white button border at y=3, and omit bright-yellow shadow washout.
+    # merges into the white button border at y=3.
     fill_rect(im, (6, 4, 34, 13), 12)
     draw_centered(
         im,
         (6, 5, 34, 12),
         "ZURÜCK",
         FONT_3X5,
-        fg=1,
+        fg=14,
         spacing=1,
         dy=0,
     )
@@ -1550,7 +1550,10 @@ def gen_pokemon_storage_menu(im: Image.Image) -> None:
     )
     write_tile_grid(im, g_cancel, cancel_rows)
 
-    # 4. CLOSE BOX (selected: fg=14, shadow=8, bg=9; unselected: fg=8, shadow=11, bg=9)
+    # 4. CLOSE BOX (interface.pal bank 0: bg=9 sky blue (123,180,213), bg=8 pale blue (164,205,246),
+    # 14=white (255,255,255), 3=dark slate (82,82,90), 7=black (0,0,0), 11=ice highlight (213,230,255)).
+    # Normal state (shown in box view): crisp white fg=14 with dark slate outline=3 (7.64:1 fg/outline)
+    # on sky-blue bg=9. Alternate flash state: dark slate fg=3 (4.66:1) with highlight shadow=11 on bg=8.
     close_sel_rows = [[76, 77, 78, 79, 112, 113, 114, 115, 116], [92, 93, 94, 95, 128, 129, 130, 131, 132]]
     g_csel = extract_tile_grid(im, close_sel_rows)
     fill_rect(g_csel, (5, 3, 67, 13), 9)
@@ -1560,21 +1563,20 @@ def gen_pokemon_storage_menu(im: Image.Image) -> None:
         "SCHLIESSEN",
         FONT_4X7,
         fg=14,
-        shadow=8,
-        shadow_offsets=((1, 1),),
+        outline=3,
         spacing=1,
     )
     write_tile_grid(im, g_csel, close_sel_rows)
 
     close_unsel_rows = [[117, 118, 119, 120, 121, 122, 123, 124, 125], [133, 134, 135, 136, 137, 138, 139, 140, 141]]
     g_cunsel = extract_tile_grid(im, close_unsel_rows)
-    fill_rect(g_cunsel, (5, 3, 67, 13), 9)
+    fill_rect(g_cunsel, (5, 3, 67, 13), 8)
     draw_centered(
         g_cunsel,
         (5, 3, 67, 13),
         "SCHLIESSEN",
         FONT_4X7,
-        fg=8,
+        fg=3,
         shadow=11,
         shadow_offsets=((1, 1),),
         spacing=1,

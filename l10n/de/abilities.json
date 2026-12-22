@@ -579,7 +579,7 @@
       "en": "Draws Electr. to up Sp. Atk.",
       "symbol": "ABILITY_LIGHTNING_ROD",
       "field": "description",
-      "tr": "Zieht Elektro an, Sp.-Ang.+."
+      "tr": "Zieht Elektro-Attacken an."
     },
     "ability:ABILITY_SERENE_GRACE:name": {
       "file": "src/data/abilities.h",
@@ -1191,7 +1191,7 @@
       "en": "Ups Grass moves at low HP.",
       "symbol": "ABILITY_OVERGROW",
       "field": "description",
-      "tr": "Not: stärkt Pflanze."
+      "tr": "In Not mehr Pflanzenkraft."
     },
     "ability:ABILITY_BLAZE:name": {
       "file": "src/data/abilities.h",
@@ -1209,7 +1209,7 @@
       "en": "Ups Fire moves at low HP.",
       "symbol": "ABILITY_BLAZE",
       "field": "description",
-      "tr": "Not: stärkt Feuer."
+      "tr": "In Not mehr Feuerkraft."
     },
     "ability:ABILITY_TORRENT:name": {
       "file": "src/data/abilities.h",
@@ -1227,7 +1227,7 @@
       "en": "Ups Water moves at low HP.",
       "symbol": "ABILITY_TORRENT",
       "field": "description",
-      "tr": "Not: stärkt Wasser."
+      "tr": "In Not mehr Wasserkraft."
     },
     "ability:ABILITY_SWARM:name": {
       "file": "src/data/abilities.h",
@@ -1245,7 +1245,7 @@
       "en": "Ups Bug moves at low HP.",
       "symbol": "ABILITY_SWARM",
       "field": "description",
-      "tr": "Not: stärkt Käfer."
+      "tr": "In Not mehr Käferkraft."
     },
     "ability:ABILITY_ROCK_HEAD:name": {
       "file": "src/data/abilities.h",
@@ -2019,7 +2019,7 @@
       "en": "Weakens “supereffective”.",
       "symbol": "ABILITY_FILTER",
       "field": "description",
-      "tr": "Schwächt „sehr effektive“."
+      "tr": "Dämpft effektive Treffer."
     },
     "ability:ABILITY_SLOW_START:name": {
       "file": "src/data/abilities.h",
@@ -2073,7 +2073,7 @@
       "en": "Draws Water to up Sp. Atk.",
       "symbol": "ABILITY_STORM_DRAIN",
       "field": "description",
-      "tr": "Zieht Wasser an, Sp.-Ang.+."
+      "tr": "Zieht Wasser-Attacken an."
     },
     "ability:ABILITY_ICE_BODY:name": {
       "file": "src/data/abilities.h",
@@ -2109,7 +2109,7 @@
       "en": "Weakens “supereffective”.",
       "symbol": "ABILITY_SOLID_ROCK",
       "field": "description",
-      "tr": "Schwächt „sehr effektive“."
+      "tr": "Dämpft effektive Treffer."
     },
     "ability:ABILITY_SNOW_WARNING:name": {
       "file": "src/data/abilities.h",

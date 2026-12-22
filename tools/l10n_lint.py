@@ -52,7 +52,7 @@ CONTAINER_PIXEL_LIMITS: dict[str, tuple[str, int]] = {
     "dialogue": ("FONT_NORMAL", 208),
     "battle_message": ("FONT_NORMAL", 208),
     "pokedex_desc": ("FONT_NORMAL", 216),
-    "move_desc": ("FONT_NORMAL", 208),
+    "move_desc": ("FONT_NORMAL", 154),
     "ability_desc": ("FONT_NORMAL", 208),
     "item_desc": ("FONT_NORMAL", 208),
     "mapsec": ("FONT_SHORT_NARROW", 104),
@@ -415,16 +415,16 @@ def load_font_env(tree: Path) -> FontEnv:
     return FontEnv(charmap=charmap, named_tokens=named_tokens, widths=widths)
 
 
-# Static English-only ligature glyphs that translate to plain letters in other languages (e.g. {PP} -> AP).
-LOCALIZABLE_GLYPH_TOKENS: frozenset[str] = frozenset({"{PP}"})
+# Keyed English-only ligature glyph substitutions (e.g. single {PP} -> AP on summary PP layout).
+KEYED_GLYPH_SUBSTITUTIONS: dict[str, tuple[str, str]] = {
+    "c_sym:src/pokemon_summary_screen.c:sMovesPPLayout": ("{PP}", "AP"),
+}
 
 
 def extract_placeholders(text: str) -> Counter[str]:
-    """Return multiset of placeholders, control codes, and '$' terminators."""
+    """Return exact multiset of placeholders, control codes, and '$' terminators."""
     counts: Counter[str] = Counter()
     for token in re.findall(r"\{[^{}]+\}", text):
-        if token in LOCALIZABLE_GLYPH_TOKENS:
-            continue
         counts[token] += 1
     if "$" in text:
         counts["$"] += text.count("$")
@@ -748,6 +748,11 @@ def lint_entry(
     if tr_text is not None and isinstance(en_text, str) and en_text:
         en_ph = extract_placeholders(en_text)
         tr_ph = extract_placeholders(tr_text)
+        sub = KEYED_GLYPH_SUBSTITUTIONS.get(key)
+        if sub is not None:
+            src_tok, repl_literal = sub
+            if en_ph[src_tok] == 1 and tr_ph[src_tok] == 0 and repl_literal in tr_text:
+                del en_ph[src_tok]
         if en_ph != tr_ph:
             missing = list((en_ph - tr_ph).elements())
             extra = list((tr_ph - en_ph).elements())

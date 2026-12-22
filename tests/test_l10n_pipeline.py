@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 
 from tools import gba_build, l10n_apply, l10n_extract, l10n_lint
-from tools.ds_to_gba import kanto_living_m5, l10n_fonts_m5, title_m8_m5
+from tools.ds_to_gba import kanto_living_m5, l10n_fonts_m5, l10n_species_m5, title_m8_m5
 
 ROOT = Path(__file__).resolve().parents[1]
 HAS_PIL = find_spec("PIL") is not None
@@ -688,6 +688,163 @@ class L10nExtractionAndApplyTests(unittest.TestCase):
             for rel, expected_bytes in snap1.items():
                 self.assertEqual((tree / rel).read_bytes(), expected_bytes, f"Non-idempotent file: {rel}")
 
+    def test_b1_event_scripts_double_and_single_colon_extraction_apply_and_strict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tree = _make_mini_tree(root)
+            (tree / "data/event_scripts.s").write_text(
+                'gText_SelectWithoutRegisteredItem::\n'
+                '\t.string "An item in the BAG can be\\n"\n'
+                '\t.string "registered to SELECT for easy use.$"\n\n'
+                'HorizonM4Johto_FrontierText:\n'
+                '\t.string "The route ahead is being prepared.\\nPlease return another day.$"\n\n'
+                'HorizonM4_Text_IndigoGateRefusal::\n'
+                '\t.string "Show all eight JOHTO BADGES or\\n"\n'
+                '\t.string "all eight KANTO BADGES to pass.$"\n',
+                encoding="utf-8",
+            )
+            out_dir = root / "extracted"
+            l10n_extract.write_catalogs(tree, out_dir, lang="de")
+
+            hs = json.loads((out_dir / "hoenn_scripts.json").read_text())["entries"]
+            cp = json.loads((out_dir / "campaign_py.json").read_text())["entries"]
+            self.assertIn("inc:data/event_scripts.s:gText_SelectWithoutRegisteredItem", hs)
+            self.assertIn("inc:data/event_scripts.s:HorizonM4Johto_FrontierText", cp)
+            self.assertIn("inc:data/event_scripts.s:HorizonM4_Text_IndigoGateRefusal", cp)
+
+            # Build full strict overlay for the synthetic tree, then verify omitting any event_scripts.s key fails strict!
+            all_spans = l10n_extract.extract_all(tree, lang="de")
+            full_entries = {sp.key: {"en": sp.en, "tr": sp.en} for sp in all_spans}
+            full_entries["inc:data/event_scripts.s:gText_SelectWithoutRegisteredItem"]["tr"] = (
+                "Ein Item im BEUTEL kann auf\\nSELECT gelegt werden.$"
+            )
+            full_entries["inc:data/event_scripts.s:HorizonM4Johto_FrontierText"]["tr"] = (
+                "Die Route voraus wird noch\\nvorbereitet.$"
+            )
+            full_entries["inc:data/event_scripts.s:HorizonM4_Text_IndigoGateRefusal"]["tr"] = (
+                "Zeige alle acht JOHTO-ORDEN.$"
+            )
+            l10n_root = root / "l10n"
+            (l10n_root / "de").mkdir(parents=True)
+
+            # Omitting single-colon HorizonM4Johto_FrontierText MUST fail strict mode
+            partial = dict(full_entries)
+            partial.pop("inc:data/event_scripts.s:HorizonM4Johto_FrontierText")
+            (l10n_root / "de/all.json").write_text(json.dumps({"entries": partial}), encoding="utf-8")
+            with self.assertRaisesRegex(l10n_apply.L10nApplyError, "Strict l10n check failed"):
+                l10n_apply.apply_localization(tree, "de", l10n_root=l10n_root, strict=True)
+
+            # Full strict overlay succeeds and preserves BOTH '::' and ':' label styles verbatim!
+            (l10n_root / "de/all.json").write_text(json.dumps({"entries": full_entries}), encoding="utf-8")
+            receipt = l10n_apply.apply_localization(tree, "de", l10n_root=l10n_root, strict=True)
+            self.assertEqual(receipt["applied"], len(full_entries))
+            after = (tree / "data/event_scripts.s").read_text(encoding="utf-8")
+            self.assertIn("gText_SelectWithoutRegisteredItem::\n", after)
+            self.assertIn("HorizonM4Johto_FrontierText:\n", after)
+            self.assertNotIn("HorizonM4Johto_FrontierText::", after)
+            self.assertIn("HorizonM4_Text_IndigoGateRefusal::\n", after)
+            self.assertIn('Ein Item im BEUTEL kann auf\\nSELECT gelegt werden.$', after)
+            self.assertIn('Die Route voraus wird noch\\nvorbereitet.$', after)
+            self.assertIn('Zeige alle acht JOHTO-ORDEN.$', after)
+
+    def test_m1_german_pokedex_alphabetical_order_and_alt_species_header(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp) / "tree"
+            (tree / "include/constants").mkdir(parents=True)
+            (tree / "src/data/pokemon").mkdir(parents=True)
+            (tree / "graphics/fonts").mkdir(parents=True)
+            _write_synthetic_charmap_and_fonts(tree, include_german_quote=True)
+
+            (tree / "include/constants/pokedex.h").write_text(
+                "enum NationalDexOrder {\n"
+                "    NATIONAL_DEX_NONE,\n"
+                "    NATIONAL_DEX_NIDORAN_F,\n"
+                "    NATIONAL_DEX_NIDORAN_M,\n"
+                "    NATIONAL_DEX_ABRA,\n"
+                "    NATIONAL_DEX_CHIKORITA,\n"
+                "    NATIONAL_DEX_AIPOM,\n"
+                "    NATIONAL_DEX_UNOWN,\n"
+                "    NATIONAL_DEX_ABOMASNOW,\n"
+                "    NATIONAL_DEX_ARCEUS,\n"
+                "};\n",
+                encoding="utf-8",
+            )
+            weight_and_height = (
+                "\nconst u16 gPokedexOrder_Weight[] =\n{\n"
+                "    NATIONAL_DEX_ABRA,\n"
+                "    NATIONAL_DEX_ABOMASNOW,\n"
+                "};\n\n"
+                "const u16 gPokedexOrder_Height[] =\n{\n"
+                "    NATIONAL_DEX_ABRA,\n"
+                "    NATIONAL_DEX_ABOMASNOW,\n"
+                "};\n"
+            )
+            (tree / "src/data/pokemon/pokedex_orders.h").write_text(
+                "// Only list base species here.\n"
+                "const u16 gPokedexOrder_Alphabetical[] =\n{\n"
+                "    NATIONAL_DEX_ABOMASNOW,\n"
+                "    NATIONAL_DEX_ABRA,\n"
+                "    NATIONAL_DEX_AIPOM,\n"
+                "    NATIONAL_DEX_ARCEUS,\n"
+                "    NATIONAL_DEX_CHIKORITA,\n"
+                "    NATIONAL_DEX_NIDORAN_M,\n"
+                "    NATIONAL_DEX_NIDORAN_F,\n"
+                "    NATIONAL_DEX_UNOWN,\n"
+                "#if 0\n"
+                "    NATIONAL_DEX_INACTIVE_PLACEHOLDER,\n"
+                "#endif\n"
+                "};\n" + weight_and_height,
+                encoding="utf-8",
+            )
+            overlays = {
+                "species:SPECIES_ABOMASNOW:speciesName": l10n_apply.OverlayEntry("Rexblisar", "Abomasnow", "species.json"),
+                "species:SPECIES_ABRA:speciesName": l10n_apply.OverlayEntry("Abra", "Abra", "species.json"),
+                "species:SPECIES_AIPOM:speciesName": l10n_apply.OverlayEntry("Griffel", "Aipom", "species.json"),
+                "species:SPECIES_CHIKORITA:speciesName": l10n_apply.OverlayEntry("Endivie", "Chikorita", "species.json"),
+                "species:SPECIES_NIDORAN_F:speciesName": l10n_apply.OverlayEntry("Nidoran♀", "Nidoran♀", "species.json"),
+                "species:SPECIES_NIDORAN_M:speciesName": l10n_apply.OverlayEntry("Nidoran♂", "Nidoran♂", "species.json"),
+                "species:UNOWN_MISC_INFO:speciesName": l10n_apply.OverlayEntry("Icognito", "Unown", "species.json"),
+                "species:ARCEUS_SPECIES_INFO:speciesName": l10n_apply.OverlayEntry("Arceus", "Arceus", "species.json"),
+            }
+
+            # Verify German DIN 5007-1 collation rules directly
+            self.assertEqual(l10n_apply.german_din5007_1_sort_key("Äpfel-Öl Übung ß"), "APFELOLUBUNGSS")
+
+            count = l10n_apply.apply_pokedex_alphabetical_order(tree, overlays)
+            self.assertEqual(count, 8)
+            after = (tree / "src/data/pokemon/pokedex_orders.h").read_text(encoding="utf-8")
+            alpha_body = re.search(
+                r"const u16 gPokedexOrder_Alphabetical\[\]\s*=\s*\{(.*?)\};", after, re.S
+            ).group(1)
+            # Active entries sorted strictly by German name + National Dex tie-breaker!
+            active_only = re.sub(r"#if 0.*?#endif", "", alpha_body, flags=re.S)
+            order = re.findall(r"\bNATIONAL_DEX_[A-Z0-9_]+\b", active_only)
+            self.assertEqual(order, [
+                "NATIONAL_DEX_ABRA",
+                "NATIONAL_DEX_ARCEUS",
+                "NATIONAL_DEX_CHIKORITA",
+                "NATIONAL_DEX_AIPOM",
+                "NATIONAL_DEX_UNOWN",
+                "NATIONAL_DEX_NIDORAN_F",
+                "NATIONAL_DEX_NIDORAN_M",
+                "NATIONAL_DEX_ABOMASNOW",
+            ])
+            # Inactive #if block and Weight/Height tables preserved verbatim!
+            self.assertIn("#if 0\n    NATIONAL_DEX_INACTIVE_PLACEHOLDER,\n#endif", after)
+            self.assertTrue(after.endswith(weight_and_height))
+
+            # M2: Verify ROM-only alt species header emits DE names on EN and EN names on DE (omitting identical Abra/Arceus)
+            en_meta = l10n_species_m5.install(tree, lang="en")
+            en_hdr = (tree / "include/horizon_alt_species_names.h").read_text(encoding="utf-8")
+            self.assertEqual(en_meta["alt_lang"], "de")
+            self.assertIn("[NATIONAL_DEX_CHIKORITA]", en_hdr)
+            self.assertNotIn("[NATIONAL_DEX_ABRA]", en_hdr)
+            de_meta = l10n_species_m5.install(tree, lang="de")
+            de_hdr = (tree / "include/horizon_alt_species_names.h").read_text(encoding="utf-8")
+            self.assertEqual(de_meta["alt_lang"], "en")
+            self.assertIn("[NATIONAL_DEX_CHIKORITA]", de_hdr)
+            self.assertNotEqual(en_hdr, de_hdr)
+
     def test_apply_rejects_unknown_keys_source_drift_and_invalid_compiled_strings(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -926,6 +1083,62 @@ class L10nLinterTests(unittest.TestCase):
             self.env,
         )
         self.assertTrue(any(i.code == "pixel_overflow" for i in probe_prefixed_nick))
+
+        # m1 regression: move_desc enforces exact 154 px drawing area (160 - x=6)
+        self.assertEqual(l10n_lint.CONTAINER_PIXEL_LIMITS["move_desc"], ("FONT_NORMAL", 154))
+        move_ok_154 = l10n_lint.lint_entry(
+            "move:MOVE_TEST:description",
+            {"container": "move_desc", "tr": "senkt aber stark den Sp.-Ang."},  # exact 154 px
+            self.env,
+        )
+        self.assertEqual(move_ok_154, [])
+        move_over_155 = l10n_lint.lint_entry(
+            "move:MOVE_TEST:description",
+            {"container": "move_desc", "tr": "Entfacht Blättersturm, senkt"},  # 155 px > 154 px
+            self.env,
+        )
+        self.assertTrue(
+            any(i.code == "pixel_overflow" for i in move_over_155),
+            f"Expected 155 px move_desc to fail 154 px cap: {move_over_155}",
+        )
+
+        # m5 regression: {PP} -> AP substitution is scoped strictly to sMovesPPLayout
+        pp_key = "c_sym:src/pokemon_summary_screen.c:sMovesPPLayout"
+        self.assertEqual(
+            l10n_lint.lint_entry(
+                pp_key,
+                {"en": "{PP}{DYNAMIC 0}/{DYNAMIC 1}", "tr": "AP{DYNAMIC 0}/{DYNAMIC 1}"},
+                self.env,
+            ),
+            [],
+        )
+        # Deleting {PP} without replacing by AP MUST fail!
+        pp_deleted = l10n_lint.lint_entry(
+            pp_key,
+            {"en": "{PP}{DYNAMIC 0}/{DYNAMIC 1}", "tr": "{DYNAMIC 0}/{DYNAMIC 1}"},
+            self.env,
+        )
+        self.assertTrue(any(i.code == "placeholder_mismatch" for i in pp_deleted))
+        # Duplicating {PP} MUST fail!
+        pp_dup = l10n_lint.lint_entry(
+            pp_key,
+            {"en": "{PP}{DYNAMIC 0}/{DYNAMIC 1}", "tr": "{PP}{PP}{DYNAMIC 0}/{DYNAMIC 1}"},
+            self.env,
+        )
+        self.assertTrue(any(i.code == "placeholder_mismatch" for i in pp_dup))
+        # Unrelated key with extra or missing {PP} MUST fail!
+        pp_unrelated_extra = l10n_lint.lint_entry(
+            "c_sym:src/strings.c:gText_Other",
+            {"en": "Hello", "tr": "{PP}Hallo"},
+            self.env,
+        )
+        self.assertTrue(any(i.code == "placeholder_mismatch" for i in pp_unrelated_extra))
+        pp_unrelated_missing = l10n_lint.lint_entry(
+            "c_sym:src/strings.c:gText_Other",
+            {"en": "{PP} 10", "tr": "AP 10"},
+            self.env,
+        )
+        self.assertTrue(any(i.code == "placeholder_mismatch" for i in pp_unrelated_missing))
 
         # Dialogue <= 208 px
         self.assertEqual(l10n_lint.lint_entry("d1", {"container": "dialogue", "tr": "Willkommen in Alabastia!"}, self.env), [])
@@ -1212,8 +1425,10 @@ class SharedPrepAndBuildSafetyTests(unittest.TestCase):
         en_hashes = gba_build.l10n_inputs(ROOT, "en")
         de_hashes = gba_build.l10n_inputs(ROOT, "de")
         self.assertTrue(any(k.startswith("tools/l10n_") for k in en_hashes))
-        self.assertFalse(any(k.startswith("l10n/de/") for k in en_hashes))
-        self.assertTrue(any(k.startswith("l10n/de/") for k in de_hashes))
+        # EN embeds l10n/de/species.json for cross-language EvolutionRenameMon, but no other DE catalogs/graphics.
+        en_de_keys = [k for k in en_hashes if k.startswith("l10n/de/")]
+        self.assertEqual(en_de_keys, ["l10n/de/species.json"])
+        self.assertTrue(any(k.startswith("l10n/de/graphics/") for k in de_hashes))
         self.assertNotEqual(en_hashes, de_hashes)
 
 

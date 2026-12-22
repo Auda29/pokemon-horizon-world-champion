@@ -34,6 +34,7 @@ from .johto_m92_expansion import install as install_johto_m92
 from .johto_m93_legendaries import install as install_johto_m93
 from .title_m8_m5 import install as install_title
 from .l10n_fonts_m5 import install_german_quote
+from .l10n_species_m5 import install as install_alt_species_names
 from .kanto_polish_m5 import convert as polish_kanto
 from .pilot import append, write_json
 from .sinnoh_fidelity_m5 import MUD_LAND_PATHS
@@ -2324,10 +2325,11 @@ def convert(tree, platinum, heartgold=None, *, lang="en"):
                                     + "HorizonWorld_MartStock:\n" + stock + "    pokemartlistend\n")
     append(tree / "data/event_scripts.s", f'    .include "{script_path}"')
     german_quote = install_german_quote(tree)
+    alt_species_names = install_alt_species_names(tree, lang=lang)
     from .kanto_living_m5 import Dialogue
     widths = stadium_widths(Dialogue(tree), (tree / script_path).read_text())
     prepare_regional_maps(tree)
-    report = dict(german_quote=german_quote, stadium_widths=widths, maps={name: GROUP * 256 + i for i, name in enumerate(MAP_IDS)}, envoys=envoys,
+    report = dict(german_quote=german_quote, alt_species_names=alt_species_names, stadium_widths=widths, maps={name: GROUP * 256 + i for i, name in enumerate(MAP_IDS)}, envoys=envoys,
                   cynthia=cynthia, portraits=portraits, barry_back=barry_back, regional_portraits=REGIONAL_PORTRAITS,
                   world_map=install_world_map(tree, lang=lang),
                   partner_portraits=PARTNER_PORTRAITS, overworld=overworld, overworld_actors=overworld_actors,

@@ -7241,3 +7241,39 @@ diff --git a/include/constants/global.h b/include/constants/global.h
  
  // party sizes
  #define PARTY_SIZE 6
+diff --git a/src/pokemon.c b/src/pokemon.c
+--- a/src/pokemon.c
++++ b/src/pokemon.c
+@@ -8,6 +8,7 @@
+ #include "horizon_gba_m5.h"
+ #include "horizon_gba_save.h"
+ #include "horizon_gba_field_actions.h"
++#include "horizon_alt_species_names.h"
+ #include "constants/opponents.h"
+ #endif
+ #include "battle_ai_util.h"
+@@ -4774,10 +4775,22 @@
+ void EvolutionRenameMon(struct Pokemon *mon, enum Species oldSpecies, enum Species newSpecies)
+ {
+     u8 language;
+     GetMonData(mon, MON_DATA_NICKNAME, gStringVar1);
+     language = GetMonData(mon, MON_DATA_LANGUAGE, &language);
+-    if (language == GAME_LANGUAGE && !StringCompare(GetSpeciesName(oldSpecies), gStringVar1))
+-        SetMonData(mon, MON_DATA_NICKNAME, GetSpeciesName(newSpecies));
++    if (language == GAME_LANGUAGE)
++    {
++        bool32 isDefaultName = !StringCompare(GetSpeciesName(oldSpecies), gStringVar1);
++#ifdef HORIZON_M5_WORLD
++        if (!isDefaultName)
++        {
++            const u8 *altName = HorizonM5_GetAltSpeciesName(SpeciesToNationalPokedexNum(oldSpecies));
++            if (altName != NULL && !StringCompare(altName, gStringVar1))
++                isDefaultName = TRUE;
++        }
++#endif
++        if (isDefaultName)
++            SetMonData(mon, MON_DATA_NICKNAME, GetSpeciesName(newSpecies));
++    }
+ }
+ 
+ // The below two functions determine which side of a multi battle the trainer battles on

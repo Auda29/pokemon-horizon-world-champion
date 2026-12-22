@@ -3015,4 +3015,55 @@ TEST("HZSV v3 FLASH round-trips the World Champion title, reward, and active bra
     gIntrTable[2] = savedTimer3;
     gSaveFileStatus = SAVE_STATUS_EMPTY;
 }
+
+TEST("Horizon M5 EvolutionRenameMon updates EN and DE default names while preserving custom and foreign nicknames")
+{
+    static const u8 sDeChikorita[] = _("Endivie");
+    static const u8 sCustomBlatt[] = _("Blatt");
+    struct Pokemon mon;
+    u8 nickname[POKEMON_NAME_LENGTH + 6];
+    u8 lang;
+
+    // 1. Native EN default name ("Chikorita") evolves to "Bayleef".
+    CreateMon(&mon, SPECIES_CHIKORITA, 16, 1, OTID_STRUCT_PLAYER_ID);
+    EvolutionRenameMon(&mon, SPECIES_CHIKORITA, SPECIES_BAYLEEF);
+    GetMonData(&mon, MON_DATA_NICKNAME, nickname);
+    EXPECT_EQ(StringCompare(nickname, GetSpeciesName(SPECIES_BAYLEEF)), 0);
+
+    // 2. German default name ("Endivie") with GAME_LANGUAGE evolves to EN "Bayleef".
+    CreateMon(&mon, SPECIES_CHIKORITA, 16, 1, OTID_STRUCT_PLAYER_ID);
+    SetMonData(&mon, MON_DATA_NICKNAME, sDeChikorita);
+    EvolutionRenameMon(&mon, SPECIES_CHIKORITA, SPECIES_BAYLEEF);
+    GetMonData(&mon, MON_DATA_NICKNAME, nickname);
+    EXPECT_EQ(StringCompare(nickname, GetSpeciesName(SPECIES_BAYLEEF)), 0);
+
+    // 3. Distinct custom nickname ("Blatt") is preserved on evolution.
+    CreateMon(&mon, SPECIES_CHIKORITA, 16, 1, OTID_STRUCT_PLAYER_ID);
+    SetMonData(&mon, MON_DATA_NICKNAME, sCustomBlatt);
+    EvolutionRenameMon(&mon, SPECIES_CHIKORITA, SPECIES_BAYLEEF);
+    GetMonData(&mon, MON_DATA_NICKNAME, nickname);
+    EXPECT_EQ(StringCompare(nickname, sCustomBlatt), 0);
+
+    // 4. Foreign-language mons (LANGUAGE_JAPANESE and LANGUAGE_FRENCH) keep their names unchanged.
+    {
+        u8 before[POKEMON_NAME_LENGTH + 6];
+        CreateMon(&mon, SPECIES_CHIKORITA, 16, 1, OTID_STRUCT_PLAYER_ID);
+        lang = LANGUAGE_JAPANESE;
+        SetMonData(&mon, MON_DATA_LANGUAGE, &lang);
+        SetMonData(&mon, MON_DATA_NICKNAME, sDeChikorita);
+        GetMonData(&mon, MON_DATA_NICKNAME, before);
+        EvolutionRenameMon(&mon, SPECIES_CHIKORITA, SPECIES_BAYLEEF);
+        GetMonData(&mon, MON_DATA_NICKNAME, nickname);
+        EXPECT_EQ(StringCompare(nickname, before), 0);
+        EXPECT_NE(StringCompare(nickname, GetSpeciesName(SPECIES_BAYLEEF)), 0);
+
+        CreateMon(&mon, SPECIES_CHIKORITA, 16, 1, OTID_STRUCT_PLAYER_ID);
+        lang = LANGUAGE_FRENCH;
+        SetMonData(&mon, MON_DATA_LANGUAGE, &lang);
+        SetMonData(&mon, MON_DATA_NICKNAME, sDeChikorita);
+        EvolutionRenameMon(&mon, SPECIES_CHIKORITA, SPECIES_BAYLEEF);
+        GetMonData(&mon, MON_DATA_NICKNAME, nickname);
+        EXPECT_EQ(StringCompare(nickname, sDeChikorita), 0);
+    }
+}
 #endif

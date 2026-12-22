@@ -1931,6 +1931,20 @@ def extract_buckets_3_and_4(
         defines, known_undefined = load_pp_defines(tree, lang="en")
     spans: list[ExtractedSpan] = []
 
+    # data/event_scripts.s -> inline labels (Horizon* -> campaign_py, vanilla -> hoenn_scripts)
+    event_scripts = tree / "data/event_scripts.s"
+    if event_scripts.is_file():
+        for sp in _scan_inc_file(
+            tree,
+            "data/event_scripts.s",
+            "hoenn_scripts",
+            defines=defines,
+            known_undefined=known_undefined,
+        ):
+            if sp.symbol.startswith("Horizon"):
+                sp.bucket = "campaign_py"
+            spans.append(sp)
+
     # data/scripts/*.inc -> m14_parity | campaign_inc | campaign_py | hoenn_scripts
     scripts_dir = tree / "data/scripts"
     if scripts_dir.is_dir():

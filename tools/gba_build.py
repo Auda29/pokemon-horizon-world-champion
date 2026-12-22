@@ -387,6 +387,10 @@ def l10n_inputs(root: Path, lang: str) -> dict[str, str]:
     hashes: dict[str, str] = {}
     for tool in sorted((root / "tools").glob("l10n_*.py")):
         hashes[tool.relative_to(root).as_posix()] = digest(tool)
+    if lang == "en":
+        de_species = root / "l10n" / "de" / "species.json"
+        if de_species.is_file():
+            hashes[de_species.relative_to(root).as_posix()] = digest(de_species)
     lang_dir = root / "l10n" / lang
     if lang != "en" and lang_dir.is_dir():
         for path in sorted(lang_dir.rglob("*")):

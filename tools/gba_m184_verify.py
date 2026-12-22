@@ -160,7 +160,8 @@ def release_cases():
 
 def release(g, reset, cases=None):
     ids = g.symbols
-    for species, party, other in cases or release_cases():
+    executed = list(cases if cases is not None else release_cases())
+    for species, party, other in executed:
         cursor = other == "cursor"
         reset()
         lead(g, "RATTATA")
@@ -235,6 +236,8 @@ def release(g, reset, cases=None):
             size = len(FAMILY_DEX[species])
             result += f" {size}/{size}"
         passed("Cursor" if cursor else "Party" if party else "Box", species, result)
+    passed(f"PC family release checks ({len(executed)}/{len(executed)})")
+    return len(executed)
 
 
 def hints(g, reset):

@@ -677,7 +677,7 @@
       "en": "A reckless charge attack\\nthat also hurts the user.",
       "symbol": "MOVE_TAKE_DOWN",
       "field": "description",
-      "tr": "Rücksichtsloser Sturmangriff\\nmit Rückstoßschaden."
+      "tr": "Sturmangriff mit Rückstoß,\\nder dem Anwender schadet."
     },
     "move:MOVE_THRASH:name": {
       "file": "src/data/moves_info.h",
@@ -2477,7 +2477,7 @@
       "en": "A jumping knee kick. If it\\nmisses, the user is hurt.",
       "symbol": "MOVE_HIGH_JUMP_KICK",
       "field": "description",
-      "tr": "Sprungtritt mit dem Knie.\\nBei Fehlschlag Selbsttreffer."
+      "tr": "Hoher Knietritt. Verfehlt er,\\nverletzt sich der Anwender."
     },
     "move:MOVE_GLARE:name": {
       "file": "src/data/moves_info.h",
@@ -2603,7 +2603,7 @@
       "en": "2-turn move. May flinch and\\nhas a high critical-hit rate.",
       "symbol": "MOVE_SKY_ATTACK",
       "field": "description",
-      "tr": "2-Runden-Hieb. Hohe Vollt.-\\nQuote, evtl. Zurückschrecken."
+      "tr": "2-Runden-Hieb. Hohe Vollt.-\\nQuote, evtl. Schrecken."
     },
     "move:MOVE_TRANSFORM:name": {
       "file": "src/data/moves_info.h",
@@ -3575,7 +3575,7 @@
       "en": "Evades attack, but may fail\\nif used in succession.",
       "symbol": "MOVE_DETECT",
       "field": "description",
-      "tr": "Weicht Attacken aus. Kann bei\\nDauergebrauch scheitern."
+      "tr": "Weicht Angriff aus. Kann bei\\nDauergebrauch scheitern."
     },
     "move:MOVE_BONE_RUSH:name": {
       "file": "src/data/moves_info.h",
@@ -5249,7 +5249,7 @@
       "en": "An attack with effects\\nthat vary by location.",
       "symbol": "MOVE_SECRET_POWER",
       "field": "description",
-      "tr": "Angriff, dessen Zusatzeffekt\\nvom Ort abhängt."
+      "tr": "Attacke, deren Zusatzeffekt\\nvom Ort abhängt."
     },
     "move:MOVE_DIVE:name": {
       "file": "src/data/moves_info.h",
@@ -6023,7 +6023,7 @@
       "en": "Attacks the foe by firing\\n2 to 5 icicles in a row.",
       "symbol": "MOVE_ICICLE_SPEAR",
       "field": "description",
-      "tr": "Greift an, indem 2 bis 5\\nEiszapfen abgefeuert werden."
+      "tr": "Feuert 2 bis 5 Eiszapfen in\\nFolge auf das Ziel ab."
     },
     "move:MOVE_IRON_DEFENSE:name": {
       "file": "src/data/moves_info.h",
@@ -6527,7 +6527,7 @@
       "en": "Faints to restore the HP and\\nstatus of the next Pokémon.",
       "symbol": "MOVE_HEALING_WISH",
       "field": "description",
-      "tr": "Geht K.O., heilt aber KP und\\nStatus des nächsten Pokémon."
+      "tr": "Geht K.O., heilt KP & Status\\ndes nächsten Pokémon."
     },
     "move:MOVE_BRINE:name": {
       "file": "src/data/moves_info.h",
@@ -7895,7 +7895,7 @@
       "en": "Whips up a storm of leaves,\\nbut harshly lowers Sp. Atk.",
       "symbol": "MOVE_LEAF_STORM",
       "field": "description",
-      "tr": "Entfacht Blättersturm, senkt\\naber stark den Sp.-Ang."
+      "tr": "Entfacht einen Blättersturm,\\nsenkt aber stark den Sp.-Ang."
     },
     "move:MOVE_POWER_WHIP:name": {
       "file": "src/data/moves_info.h",
@@ -8327,7 +8327,7 @@
       "en": "Faints to heal the HP, PP, and\\nstatus of the next Pokémon.",
       "symbol": "MOVE_LUNAR_DANCE",
       "field": "description",
-      "tr": "Geht K.O., heilt KP, AP und\\nStatus des nächsten Pokémon."
+      "tr": "Geht K.O., heilt KP, AP und\\nStatus des nächsten PKMN."
     },
     "move:MOVE_CRUSH_GRIP:name": {
       "file": "src/data/moves_info.h",

@@ -19,15 +19,17 @@ from collections import defaultdict
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
+import unicodedata
 
 if __package__:
     from . import l10n_extract
-    from .ds_to_gba import title_m8_m5
+    from .ds_to_gba import l10n_species_m5, title_m8_m5
 else:
     import l10n_extract
-    from ds_to_gba import title_m8_m5
+    from ds_to_gba import l10n_species_m5, title_m8_m5
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -209,6 +211,173 @@ def _build_inc_line_edits(sp: l10n_extract.ExtractedSpan, tr_text: str) -> list[
     return edits
 
 
+# Base-species fallback keys for multi-form or macro-defined Gen I-IV species.
+NATIONAL_DEX_SPECIES_KEY_ALIASES: dict[str, str] = {
+    "UNOWN": "species:UNOWN_MISC_INFO:speciesName",
+    "CASTFORM": "species:SPECIES_CASTFORM_NORMAL:speciesName",
+    "DEOXYS": "species:SPECIES_DEOXYS_NORMAL:speciesName",
+    "BURMY": "species:SPECIES_BURMY_PLANT:speciesName",
+    "WORMADAM": "species:SPECIES_WORMADAM_PLANT:speciesName",
+    "MOTHIM": "species:MOTHIM_SPECIES_INFO:speciesName",
+    "CHERRIM": "species:SPECIES_CHERRIM_OVERCAST:speciesName",
+    "SHELLOS": "species:SPECIES_SHELLOS_WEST:speciesName",
+    "GASTRODON": "species:SPECIES_GASTRODON_WEST:speciesName",
+    "GIRATINA": "species:SPECIES_GIRATINA_ALTERED:speciesName",
+    "SHAYMIN": "species:SPECIES_SHAYMIN_LAND:speciesName",
+    "ARCEUS": "species:ARCEUS_SPECIES_INFO:speciesName",
+}
+
+
+def german_din5007_1_sort_key(name: str) -> str:
+    """Return German DIN 5007-1 alphabetical sort key (Ä->A, Ö->O, Ü->U, ß->SS, ASCII alnum)."""
+    folded = name.replace("ß", "SS").replace("ẞ", "SS")
+    folded = unicodedata.normalize("NFKD", folded)
+    folded = "".join(ch for ch in folded if not unicodedata.combining(ch))
+    return re.sub(r"[^A-Z0-9]", "", folded.upper())
+
+
+def resolve_national_dex_species_name(
+    dex_macro: str,
+    translations: dict[str, OverlayEntry],
+) -> OverlayEntry | None:
+    """Resolve a NATIONAL_DEX_<STEM> macro to its localized speciesName OverlayEntry if present."""
+    stem = dex_macro.removeprefix("NATIONAL_DEX_")
+    direct_key = f"species:SPECIES_{stem}:speciesName"
+    if direct_key in translations:
+        return translations[direct_key]
+    alias_key = NATIONAL_DEX_SPECIES_KEY_ALIASES.get(stem)
+    if alias_key and alias_key in translations:
+        return translations[alias_key]
+    prefix = f"species:SPECIES_{stem}_"
+    for key in sorted(translations):
+        if key.startswith(prefix) and key.endswith(":speciesName"):
+            return translations[key]
+    return None
+
+
+def _parse_national_dex_ids(tree: Path) -> dict[str, int]:
+    """Parse NATIONAL_DEX_* -> integer National Dex number from include/constants/pokedex.h."""
+    pokedex_h = tree / "include/constants/pokedex.h"
+    if not pokedex_h.is_file():
+        return {}
+    text = pokedex_h.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"enum\s+NationalDexOrder\s*\{(.*?)\};", text, re.S)
+    if not m:
+        return {}
+    ids: dict[str, int] = {}
+    num = 0
+    for line in m.group(1).splitlines():
+        entry = re.match(r"^\s*(NATIONAL_DEX_[A-Z0-9_]+)\s*(?:=\s*([^,\s]+))?\s*,", line)
+        if not entry:
+            continue
+        macro = entry.group(1)
+        if macro == "NATIONAL_DEX_NONE":
+            num = 0
+            ids[macro] = 0
+            continue
+        num += 1
+        ids[macro] = num
+    return ids
+
+
+def apply_pokedex_alphabetical_order(
+    tree: Path,
+    translations: dict[str, OverlayEntry],
+) -> int:
+    """Rewrite active base-species entries in gPokedexOrder_Alphabetical sorted by localized name.
+
+    Uses German DIN 5007-1 collation (Ä->A, Ö->O, Ü->U, ß->SS, punctuation/spaces stripped)
+    with National Dex ID as deterministic tie-breaker. Preserves all other order tables
+    (Weight, Height), exact macro ID membership, and any preprocessor #if blocks verbatim.
+    Returns the number of active entries sorted (0 if file not present or no species translations).
+    """
+    orders_path = tree / "src/data/pokemon/pokedex_orders.h"
+    if not orders_path.is_file():
+        return 0
+    has_species = any(k.startswith("species:") and k.endswith(":speciesName") for k in translations)
+    if not has_species:
+        return 0
+
+    source = orders_path.read_text(encoding="utf-8", errors="replace")
+    match = re.search(
+        r"(const\s+u16\s+gPokedexOrder_Alphabetical\[\]\s*=\s*\{\n)(.*?)(\n\};)",
+        source,
+        re.S,
+    )
+    if not match:
+        return 0
+
+    body = match.group(2)
+    dex_ids = _parse_national_dex_ids(tree)
+    entry_re = re.compile(r"^([ \t]*)(NATIONAL_DEX_[A-Z0-9_]+)(,.*)$")
+
+    active_entries: list[tuple[str, str, str, int]] = []
+    preserved_blocks: list[str] = []
+    pp_depth = 0
+    current_block: list[str] = []
+
+    for orig_idx, line in enumerate(body.splitlines()):
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            if re.match(r"^#\s*if(?:def|ndef)?\b", stripped):
+                pp_depth += 1
+                current_block.append(line)
+                continue
+            if re.match(r"^#\s*(?:elif|else)\b", stripped):
+                current_block.append(line)
+                continue
+            if re.match(r"^#\s*endif\b", stripped):
+                current_block.append(line)
+                pp_depth = max(0, pp_depth - 1)
+                if pp_depth == 0:
+                    preserved_blocks.append("\n".join(current_block))
+                    current_block = []
+                continue
+        if pp_depth > 0:
+            current_block.append(line)
+            continue
+        em = entry_re.match(line)
+        if em:
+            active_entries.append((em.group(1), em.group(2), em.group(3), orig_idx))
+        elif stripped:
+            # Preserve any stray non-empty comment lines cleanly at top/bottom.
+            preserved_blocks.append(line)
+
+    if current_block:
+        preserved_blocks.append("\n".join(current_block))
+    if not active_entries:
+        return 0
+
+    def _sort_key(item: tuple[str, str, str, int]) -> tuple[str, int, int]:
+        _indent, macro, _tail, orig_idx = item
+        overlay = resolve_national_dex_species_name(macro, translations)
+        label = overlay.tr if overlay is not None else macro.removeprefix("NATIONAL_DEX_").replace("_", " ")
+        return (german_din5007_1_sort_key(label), dex_ids.get(macro, 10000 + orig_idx), orig_idx)
+
+    sorted_entries = sorted(active_entries, key=_sort_key)
+
+    out_lines: list[str] = []
+    prev_initial = ""
+    for indent, macro, tail, _orig_idx in sorted_entries:
+        overlay = resolve_national_dex_species_name(macro, translations)
+        label = overlay.tr if overlay is not None else macro.removeprefix("NATIONAL_DEX_").replace("_", " ")
+        key_str = german_din5007_1_sort_key(label)
+        initial = key_str[:1] if key_str else ""
+        if prev_initial and initial != prev_initial:
+            out_lines.append("")
+        prev_initial = initial
+        out_lines.append(f"{indent}{macro}{tail}")
+
+    if preserved_blocks:
+        out_lines.append("")
+        out_lines.extend(preserved_blocks)
+
+    new_body = "\n".join(out_lines)
+    new_source = source[:match.start(2)] + new_body + source[match.end(2):]
+    orders_path.write_text(new_source, encoding="utf-8")
+    return len(sorted_entries)
+
+
 def apply_graphics_overlays(tree: Path, lang_dir: Path) -> list[str]:
     """Copy any localized assets from l10n/<lang>/graphics/ onto tree/graphics/."""
     gfx_src = lang_dir / "graphics"
@@ -365,6 +534,15 @@ def apply_localization(
             sections[idx]["name"] = new_name
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
+    # Regenerate gPokedexOrder_Alphabetical sorted by localized species names.
+    pokedex_alpha_count = apply_pokedex_alphabetical_order(tree, translations)
+
+    # Regenerate ROM-only alternate-language species lookup table for EvolutionRenameMon.
+    alt_species_names = None
+    species_catalog = (l10n_root or (ROOT / "l10n")) / "de" / "species.json"
+    if (tree / "include/constants/pokedex.h").is_file() and (tree / "charmap.txt").is_file() and species_catalog.is_file():
+        alt_species_names = l10n_species_m5.install(tree, lang=lang, l10n_root=l10n_root)
+
     # Apply localized PNG overlays (if any exist in l10n/<lang>/graphics/).
     graphics_applied = apply_graphics_overlays(tree, lang_dir)
 
@@ -381,6 +559,8 @@ def apply_localization(
         "buckets": dict(sorted(applied_by_bucket.items())),
         "graphics": graphics_applied,
         "title": title_counts,
+        "pokedex_alphabetical_sorted": pokedex_alpha_count,
+        "alt_species_names": alt_species_names,
     }
     (tree / "l10n-apply-receipt.json").write_text(
         json.dumps(receipt, indent=2, sort_keys=True) + "\n",
