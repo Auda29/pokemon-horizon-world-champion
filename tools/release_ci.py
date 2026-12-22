@@ -207,49 +207,119 @@ OFFLINE_PATCHER_URL = f"{REPOSITORY}/releases/download/{RELEASE_NOTES_TAG}/{Path
 WEB_PATCHER_URL = "https://auda29.github.io/pokemon-horizon-world-champion/patcher.html"
 
 
+def _parse_js_object(raw: str) -> dict:
+    return json.loads(re.sub(r",(\s*[}\]])", r"\1", raw))
+
+
+def _offline_patcher_url(tag: str) -> str:
+    return f"{REPOSITORY}/releases/download/{tag}/{Path(PATCHER).name}"
+
+
 def verify_web_patcher(inputs: dict, release: dict) -> dict:
     app = (ROOT / WEB_PATCHER_APP).read_text(encoding="utf-8")
     pins = re.search(r"^export const PINS = (\{.*?^\});$", app, re.MULTILINE | re.DOTALL)
     filename = re.search(r'^export const OUTPUT_FILENAME = ("[^"]+");$', app, re.MULTILINE)
     hosted = re.search(r"^export const HOSTED_HZMP_PATCH = (\{.*?^\});$", app, re.MULTILINE | re.DOTALL)
+    hosted_map_match = re.search(r"^export const HOSTED_HZMP_PATCHES = (\{.*?^\});$", app, re.MULTILINE | re.DOTALL)
+    en_spec = gba_release.language_spec(release, "en")
     gba_release.require(pins is not None and json.loads(pins[1]) == inputs,
                         f"{WEB_PATCHER_APP} input and target pins differ from the multi-ROM manifest")
-    gba_release.require(filename is not None and json.loads(filename[1]) == release["rom"]["filename"],
+    gba_release.require(filename is not None and json.loads(filename[1]) == en_spec["rom_filename"],
                         f"{WEB_PATCHER_APP} output filename differs from the release manifest")
-    gba_release.require(hosted is not None, f"{WEB_PATCHER_APP} is missing HOSTED_HZMP_PATCH")
-    hosted_spec = json.loads(re.sub(r",(\s*\})", r"\1", hosted[1]))
-    patch_path = ROOT / HOSTED_PATCH
-    gba_release.require(hosted_spec["url"] == "./" + Path(HOSTED_PATCH).relative_to("docs").as_posix()
-                        and hosted_spec["filename"] == patch_path.name,
-                        f"{WEB_PATCHER_APP} must load {HOSTED_PATCH}")
-    gba_release.require(patch_path.is_file() and patch_path.resolve() == patch_path,
-                        f"Missing or unsafe hosted Multi-ROM patch: {patch_path}")
-    patch_data = patch_path.read_bytes()
-    verify_hosted_patch(patch_data, hosted_spec["size_bytes"], hosted_spec["sha256"])
-    gba_release.require(release["patch"] == {key: hosted_spec[key] for key in ("filename", "size_bytes", "sha256")},
-                        "Hosted patch differs from release manifest")
-    bundle = hzmp.read_hzmp_manifest(patch_data)
-    gba_release.require(not bundle["custom_inputs"], "Hosted Multi-ROM patch must use official retail inputs")
-    multirom_patcher.verify_bundle_slots(bundle, inputs["sources"], release)
+
+    if "languages" in release:
+        gba_release.require(hosted_map_match is not None,
+                            f"{WEB_PATCHER_APP} is missing HOSTED_HZMP_PATCHES for multi-language release")
+        hosted_patches = _parse_js_object(hosted_map_match[1])
+        expected_langs = release["languages"]
+        gba_release.require(isinstance(hosted_patches, dict) and set(hosted_patches.keys()) == set(expected_langs.keys()),
+                            f"{WEB_PATCHER_APP} HOSTED_HZMP_PATCHES languages differ from the release manifest")
+        for lang, spec in expected_langs.items():
+            entry = hosted_patches[lang]
+            patch_rel = f"docs/patches/{spec['multirom_patch']['filename']}"
+            gba_release.require(
+                isinstance(entry, dict)
+                and entry.get("lang") == lang
+                and entry.get("label_en") == spec["label_en"]
+                and entry.get("label_de") == spec["label_de"]
+                and entry.get("rom_filename") == spec["rom_filename"]
+                and entry.get("target_rom_sha256") == spec["target_rom"]["sha256"]
+                and entry.get("target_rom_size_bytes") == spec["target_rom"]["size_bytes"]
+                and entry.get("url") == "./" + Path(patch_rel).relative_to("docs").as_posix()
+                and entry.get("filename") == spec["multirom_patch"]["filename"]
+                and entry.get("size_bytes") == spec["multirom_patch"]["size_bytes"]
+                and entry.get("sha256") == spec["multirom_patch"]["sha256"],
+                f"{WEB_PATCHER_APP} HOSTED_HZMP_PATCHES[{lang!r}] differs from release manifest",
+            )
+            patch_path = ROOT / patch_rel
+            gba_release.require(patch_path.is_file() and patch_path.resolve() == patch_path,
+                                f"Missing or unsafe hosted Multi-ROM patch: {patch_path}")
+            patch_data = patch_path.read_bytes()
+            verify_hosted_patch(patch_data, entry["size_bytes"], entry["sha256"], patch_rel)
+            bundle = hzmp.read_hzmp_manifest(patch_data)
+            gba_release.require(not bundle["custom_inputs"],
+                                "Hosted Multi-ROM patch must use official retail inputs")
+            multirom_patcher.verify_bundle_slots(bundle, inputs["sources"], release, lang=lang)
+        hosted_spec = hosted_patches["en"]
+        if hosted is not None:
+            legacy_spec = _parse_js_object(hosted[1])
+            gba_release.require(
+                {k: legacy_spec[k] for k in ("url", "filename", "size_bytes", "sha256")}
+                == {k: hosted_spec[k] for k in ("url", "filename", "size_bytes", "sha256")},
+                f"{WEB_PATCHER_APP} HOSTED_HZMP_PATCH must mirror HOSTED_HZMP_PATCHES.en",
+            )
+    else:
+        gba_release.require(hosted is not None, f"{WEB_PATCHER_APP} is missing HOSTED_HZMP_PATCH")
+        hosted_spec = _parse_js_object(hosted[1])
+        patch_path = ROOT / HOSTED_PATCH
+        gba_release.require(hosted_spec["url"] == "./" + Path(HOSTED_PATCH).relative_to("docs").as_posix()
+                            and hosted_spec["filename"] == patch_path.name,
+                            f"{WEB_PATCHER_APP} must load {HOSTED_PATCH}")
+        gba_release.require(patch_path.is_file() and patch_path.resolve() == patch_path,
+                            f"Missing or unsafe hosted Multi-ROM patch: {patch_path}")
+        patch_data = patch_path.read_bytes()
+        verify_hosted_patch(patch_data, hosted_spec["size_bytes"], hosted_spec["sha256"])
+        gba_release.require(release["patch"] == {key: hosted_spec[key] for key in ("filename", "size_bytes", "sha256")},
+                            "Hosted patch differs from release manifest")
+        bundle = hzmp.read_hzmp_manifest(patch_data)
+        gba_release.require(not bundle["custom_inputs"], "Hosted Multi-ROM patch must use official retail inputs")
+        multirom_patcher.verify_bundle_slots(bundle, inputs["sources"], release)
+        if hosted_map_match is not None:
+            hosted_patches = _parse_js_object(hosted_map_match[1])
+            gba_release.require(
+                isinstance(hosted_patches, dict) and list(hosted_patches.keys()) == ["en"]
+                and hosted_patches["en"].get("lang") == "en"
+                and hosted_patches["en"].get("rom_filename") == en_spec["rom_filename"]
+                and hosted_patches["en"].get("target_rom_sha256") == en_spec["target_rom"]["sha256"]
+                and hosted_patches["en"].get("target_rom_size_bytes") == en_spec["target_rom"]["size_bytes"]
+                and {k: hosted_patches["en"][k] for k in ("url", "filename", "size_bytes", "sha256")} == hosted_spec,
+                f"{WEB_PATCHER_APP} HOSTED_HZMP_PATCHES.en differs from HOSTED_HZMP_PATCH or release manifest",
+            )
+
+    offline_url = _offline_patcher_url(release["version"])
     for path in WEB_PATCHER_PAGES:
         page = (ROOT / path).read_text(encoding="utf-8")
         gba_release.require(f'<script type="module" src="{Path(WEB_PATCHER_APP).name}"></script>' in page,
                             f"{path} does not load the pinned patcher module")
-        gba_release.require(f'href="{OFFLINE_PATCHER_URL}"' in page,
+        gba_release.require(f'href="{offline_url}"' in page,
                             f"{path} does not link to the matching standalone patcher")
     gba_release.require((ROOT / PATCHER).is_file(), f"Missing standalone patcher: {PATCHER}")
     offline = (ROOT / PATCHER).read_text(encoding="utf-8")
     embedded = re.search(r'<script id="horizon-pins" type="application/json">(.*?)</script>', offline, re.S)
-    gba_release.require(embedded is not None and json.loads(embedded[1]) == inputs
-                        and filename[0].removeprefix("export ") in offline
-                        and hosted[0].removeprefix("export ") in offline,
-                        f"{PATCHER} release pins differ from the hosted patcher")
+    offline_ok = (embedded is not None and json.loads(embedded[1]) == inputs
+                  and filename[0].removeprefix("export ") in offline)
+    if hosted is not None:
+        offline_ok = offline_ok and hosted[0].removeprefix("export ") in offline
+    if hosted_map_match is not None:
+        offline_ok = offline_ok and hosted_map_match[0].removeprefix("export ") in offline
+    gba_release.require(offline_ok, f"{PATCHER} release pins differ from the hosted patcher")
     return hosted_spec
 
 
-def verify_hosted_patch(data: bytes, size: int, sha256: str) -> None:
+def verify_hosted_patch(data: bytes, size: int, sha256: str, label: str | None = None) -> None:
+    target_label = label or HOSTED_PATCH
     gba_release.require(len(data) == size and hashlib.sha256(data).hexdigest() == sha256,
-                        f"Hosted Multi-ROM patch {HOSTED_PATCH} does not match HOSTED_HZMP_PATCH pins")
+                        f"Hosted Multi-ROM patch {target_label} does not match HOSTED_HZMP_PATCH pins")
 
 
 def prepare(tag: str) -> dict:
@@ -262,27 +332,89 @@ def prepare(tag: str) -> dict:
                         f"Tag {tag} does not match release manifest {manifest['version']}")
     gba_release.require(tag == RELEASE_NOTES_TAG, f"Release notes target {RELEASE_NOTES_TAG}, requested {tag}")
     stem = f"pokemon-horizon-world-champion-{tag}"
-    gba_release.require(RELEASE_MANIFEST == f"config/release-{tag}.json"
-                        and HOSTED_PATCH == f"docs/patches/{stem}.hzmp"
-                        and manifest["patch"]["filename"] == f"{stem}.hzmp"
-                        and manifest["rom"]["filename"] == f"{stem}.gba",
+    gba_release.require(RELEASE_MANIFEST == f"config/release-{tag}.json",
                         f"Release filenames do not match tag {tag}")
+    if "languages" in manifest:
+        for lang, spec in manifest["languages"].items():
+            gba_release.require(
+                spec["rom_filename"] == f"{stem}-{lang}.gba"
+                and spec["multirom_patch"]["filename"] == f"{stem}-{lang}.hzmp",
+                f"Release filenames for {lang!r} do not match tag {tag}",
+            )
+    else:
+        gba_release.require(HOSTED_PATCH == f"docs/patches/{stem}.hzmp"
+                            and manifest["patch"]["filename"] == f"{stem}.hzmp"
+                            and manifest["rom"]["filename"] == f"{stem}.gba",
+                            f"Release filenames do not match tag {tag}")
     # verify_pins and verify_bundle_slots compare both internal versions
     # (without the stable 'v' prefix) and the target pins against this manifest.
-    gba_release.verify_manifest(manifest, lock)
+    gba_release.verify_manifest(manifest, lock, expected_version=tag)
     multirom_patcher.verify_pins(inputs, lock, manifest)
     hosted = verify_web_patcher(inputs, manifest)
-    return {
+    en_spec = gba_release.language_spec(manifest, "en")
+    result = {
         "release_tag": tag,
         "rom_version": manifest["version"].removeprefix("v"),
         "rom_release_date": manifest["release_date"],
-        "rom_filename": manifest["rom"]["filename"],
-        "rom_sha256": manifest["rom"]["sha256"],
-        "elf_sha256": manifest["elf"]["sha256"],
+        "rom_filename": en_spec["rom_filename"],
+        "rom_sha256": en_spec["target_rom"]["sha256"],
+        "elf_sha256": en_spec["elf_sha256"],
         "patch_filename": hosted["filename"],
         "patch_size_bytes": hosted["size_bytes"],
         "patch_sha256": hosted["sha256"],
     }
+    if "languages" in manifest:
+        result["languages"] = {
+            lang: {
+                "lang": lang,
+                "label_en": spec["label_en"],
+                "label_de": spec["label_de"],
+                "rom_filename": spec["rom_filename"],
+                "rom_size_bytes": spec["target_rom"]["size_bytes"],
+                "rom_sha256": spec["target_rom"]["sha256"],
+                "elf_sha256": spec["elf_sha256"],
+                "patch_filename": spec["multirom_patch"]["filename"],
+                "patch_size_bytes": spec["multirom_patch"]["size_bytes"],
+                "patch_sha256": spec["multirom_patch"]["sha256"],
+                "literal_audit_min_bytes": spec["multirom_patch"]["literal_audit_min_bytes"],
+                "literal_audit_matches": spec["multirom_patch"]["literal_audit_matches"],
+            }
+            for lang, spec in manifest["languages"].items()
+        }
+    return result
+
+
+def verification_text(metadata: dict) -> str:
+    tag = metadata["release_tag"]
+    lines = [
+        f"Pokemon Horizon: World Champion — {tag} Verification Summary",
+        f"Release date: {metadata['rom_release_date']}",
+        "",
+    ]
+    languages = metadata.get("languages")
+    if languages:
+        for lang, info in languages.items():
+            lines.extend([
+                f"[{lang}] {info['label_en']} / {info['label_de']}",
+                f"  ROM filename:   {info['rom_filename']} ({info['rom_size_bytes']:,} bytes)",
+                f"  ROM SHA-256:    {info['rom_sha256']}",
+                f"  ELF SHA-256:    {info['elf_sha256']}",
+                f"  Patch filename: {info['patch_filename']} ({info['patch_size_bytes']:,} bytes)",
+                f"  Patch SHA-256:  {info['patch_sha256']}",
+                f"  Literal audit:  {info['literal_audit_matches']} matches >= {info['literal_audit_min_bytes']} bytes",
+                "",
+            ])
+    else:
+        lines.extend([
+            f"ROM filename:   {metadata['rom_filename']}",
+            f"ROM SHA-256:    {metadata['rom_sha256']}",
+            f"ELF SHA-256:    {metadata['elf_sha256']}",
+            f"Patch filename: {metadata['patch_filename']} ({metadata['patch_size_bytes']:,} bytes)",
+            f"Patch SHA-256:  {metadata['patch_sha256']}",
+            "Literal audit:  0 matches >= 16 bytes",
+            "",
+        ])
+    return "\n".join(lines)
 
 
 def release_notes(metadata: dict) -> str:
@@ -290,6 +422,70 @@ def release_notes(metadata: dict) -> str:
     site = WEB_PATCHER_URL.rsplit("/", 1)[0]
     source = f"{REPOSITORY}/blob/{tag}"
     archive = f"pokemon-horizon-world-champion-{tag}-tools"
+    offline_url = _offline_patcher_url(tag)
+    languages = metadata.get("languages")
+    if languages:
+        hash_rows = []
+        patch_asset_rows = []
+        audit_notes = []
+        for lang, info in languages.items():
+            hash_rows.append(f"| `{info['rom_filename']}` ({info['label_en']}) | `{info['rom_sha256']}` |")
+            hash_rows.append(f"| Build ELF ({lang.upper()}) | `{info['elf_sha256']}` |")
+            hash_rows.append(
+                f"| `{info['patch_filename']}` ({info['patch_size_bytes']:,} bytes) | `{info['patch_sha256']}` |"
+            )
+            patch_asset_rows.append(
+                f"| `{info['patch_filename']}` | Standalone {info['label_en']} patch for the offline patcher or CLI. |"
+            )
+            audit_notes.append(
+                f"`{lang}`: `{info['literal_audit_matches']}` matches >= {info['literal_audit_min_bytes']} bytes"
+            )
+        hash_table = "\n".join(hash_rows)
+        patch_assets = "\n".join(patch_asset_rows)
+        audit_summary = "; ".join(audit_notes)
+        return f"""**Four regions. One team. 32 badges.**<br>
+Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and compete for the world title in English or German.
+
+## How to play
+
+1. **Prepare four US Rev 0 ROMs.** Unzip your own Emerald and FireRed (`.gba`) dumps plus full, untrimmed HeartGold and Platinum (`.nds`) dumps. All four stay on your device. The same 4 US Rev 0 cartridges build both English and German ROMs, and `.sav` files are 100% shared between languages.
+2. **Build in your browser.** Select all four files in a desktop browser and download the verified 32 MiB `.gba`.
+   - In the [Web Patcher]({WEB_PATCHER_URL}) ([Deutsch]({site}/patcher-de.html)), choose your ROM language, then select **Build my GBA game** and **Download verified .gba**.
+   - In the [{tag} offline download]({offline_url}), choose **Build my GBA game**, then **Download verified .gba**. To build the alternate language offline, select its `.hzmp` file from the release assets.
+3. **Play in your emulator.** Open `{metadata['rom_filename']}` (or the German `.gba`) in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
+
+[Report a bug]({REPOSITORY}/issues/new?template=bug_report.yml) · [Player guide]({site}/guide.html)
+
+## Verification and audit
+
+ROM version `{tag}`. [Pinned release manifest]({source}/{RELEASE_MANIFEST}) · [Technical verification (late-game spoilers)]({source}/{EVIDENCE})
+
+Every HZMP1 patch uses `SourceCopy` references to your cartridges. Literal audit results: {audit_summary}.
+
+| File | SHA-256 |
+| --- | --- |
+{hash_table}
+
+## Which files do I need?
+
+| File | Who needs it |
+| --- | --- |
+| [`horizon-patcher.html`]({offline_url}) | Offline players. Bilingual patcher with embedded English patch and auto-detection for all language patches. |
+{patch_assets}
+| `{archive}.zip` | CLI users who prefer ZIP. Includes tools, guides and language patches. |
+| `{archive}.tar.gz` | Same kit for tar users. Pick one archive. |
+| `{Path(INPUT_MANIFEST).name}` | Developers checking the four cartridge inputs. |
+| `{Path(RELEASE_MANIFEST).name}` | Anyone checking the outputs against the release pins. |
+| `VERIFICATION.txt` | Plain-text ROM, ELF, patch SHA-256 and literal-audit summary for every language. |
+| `RELEASE_NOTES.md` | Readers who want the packaged notes offline. |
+| `SHA256SUMS.txt` | Run `sha256sum -c SHA256SUMS.txt` alongside the other release files to verify them. |
+
+## Links
+
+[Player guide at release]({source}/docs/player-guide.md) · [Emulator setup]({site}/guide.html#emulator) · [Save compatibility]({source}/docs/save-compatibility.md) · [CLI]({source}/docs/multirom-patcher.md) · [Source builds]({source}/docs/build-and-release.md) · [Credits]({source}/CREDITS.md) · [License]({source}/LICENSE)
+
+This is an unofficial, non-commercial fan project. Keep ROMs, extracted game assets, local BPS patches and personal saves private.
+"""
     return f"""**Four regions. One team. 32 badges.**<br>
 Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and compete for the world title in this English-language Public Beta.
 
@@ -366,20 +562,32 @@ This is an unofficial, non-commercial fan project. Keep ROMs, extracted game ass
 """
 
 
-def archive_members() -> dict[str, bytes]:
+def archive_members(manifest: dict | None = None) -> dict[str, bytes]:
+    hosted_paths = (
+        set(gba_release.hosted_patches_for_manifest(manifest).values())
+        if manifest is not None
+        else {HOSTED_PATCH}
+    )
+    file_set = set(ARCHIVE_FILES)
+    if manifest is not None and "languages" in manifest:
+        file_set.discard(HOSTED_PATCH)
+        file_set.update(hosted_paths)
+        file_set.add(RELEASE_MANIFEST)
+        file_set.add(EVIDENCE)
     members = {}
-    for name in sorted(ARCHIVE_FILES):
+    for name in sorted(file_set):
         relative = Path(name)
         path = ROOT / relative
+        is_hosted_patch = name in hosted_paths
         gba_release.require(not relative.is_absolute() and ".." not in relative.parts
                             and path.resolve() == path and path.is_file()
-                            and (name in {HOSTED_PATCH, "LICENSE", CI_REQUIREMENTS} or (
+                            and (is_hosted_patch or name in {"LICENSE", CI_REQUIREMENTS} or (
                                 relative.suffix.lower() in PUBLIC_SUFFIXES
                                 and not (set(Path(name.lower()).suffixes) & FORBIDDEN_SUFFIXES)))
                             and (name == CHECK_WORKFLOW or not any(part.startswith(".") for part in relative.parts)),
                             f"Unsafe or missing release input: {name}")
         content = path.read_bytes()
-        if name != HOSTED_PATCH:
+        if not is_hosted_patch:
             content.decode("utf-8")
             gba_release.require(b"\0" not in content, f"Binary data in release input: {name}")
         members[name] = content
@@ -401,12 +609,18 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
     """Bind the reviewed native measurements to the artifacts being packaged."""
     manifest = json.loads(members[RELEASE_MANIFEST])
     sources = multirom_patcher.read_pins(json.loads(members[INPUT_MANIFEST]))
-    bundle = hzmp.read_hzmp_manifest(members[HOSTED_PATCH])
+    en_spec = gba_release.language_spec(manifest, "en")
+    en_patch_rel = f"docs/patches/{en_spec['multirom_patch']['filename']}"
+    bundle = hzmp.read_hzmp_manifest(members[en_patch_rel])
     blocks = re.findall(r"^## Recorded native checks\n\n```json\n(.*?)\n```$",
                         members[EVIDENCE].decode("utf-8"), re.MULTILINE | re.DOTALL)
     gba_release.require(len(blocks) == 1, "Expected one recorded native verification summary")
     native = json.loads(blocks[0])
-    outputs = {key + "_sha256": manifest[key]["sha256"] for key in ("rom", "elf", "patch")}
+    outputs = {
+        "rom_sha256": en_spec["target_rom"]["sha256"],
+        "elf_sha256": en_spec["elf_sha256"],
+        "patch_sha256": en_spec["multirom_patch"]["sha256"],
+    }
     gba_release.require(all(native[key] == value for key, value in outputs.items()),
                         "Native verification does not match release outputs")
     counts = ("native_arm_tests", "reconstructions", "tamper_rejections", "cold_continues",
@@ -463,6 +677,17 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
                                                        "literal_matches", "three_way_build_match")},
         "public_tests": public_test_counts(test_log) if test_log else None,
     }
+    if "languages" in manifest:
+        summary["languages"] = {
+            lang: {
+                "rom_sha256": spec["target_rom"]["sha256"],
+                "elf_sha256": spec["elf_sha256"],
+                "patch_sha256": spec["multirom_patch"]["sha256"],
+                "literal_audit_min_bytes": spec["multirom_patch"]["literal_audit_min_bytes"],
+                "literal_audit_matches": spec["multirom_patch"]["literal_audit_matches"],
+            }
+            for lang, spec in manifest["languages"].items()
+        }
     return gba_release.json_text(summary).encode("utf-8")
 
 
@@ -486,6 +711,7 @@ def write_archives(directory: Path, stem: str, members: dict[str, bytes]) -> Non
 
 def package(tag: str, out_dir: Path, *, clean: bool = False, test_log: Path | None = None) -> dict:
     metadata = prepare(tag)
+    manifest = gba_release.read_json(gba_release.MANIFEST_PATH)
     gba_release.require(not out_dir.is_symlink(), f"Output directory is a symbolic link: {out_dir}")
     out_dir = out_dir.resolve()
     if out_dir.exists():
@@ -496,32 +722,43 @@ def package(tag: str, out_dir: Path, *, clean: bool = False, test_log: Path | No
         gba_release.require(not ROOT.is_relative_to(out_dir),
                             f"Cannot clean a directory containing the checkout: {out_dir}")
 
-    members = archive_members()
-    verify_hosted_patch(members[HOSTED_PATCH], metadata["patch_size_bytes"], metadata["patch_sha256"])
+    members = archive_members(manifest)
+    hosted_map = gba_release.hosted_patches_for_manifest(manifest)
+    for lang, rel_path in hosted_map.items():
+        spec = gba_release.language_spec(manifest, lang)["multirom_patch"]
+        verify_hosted_patch(members[rel_path], spec["size_bytes"], spec["sha256"], rel_path)
     members[SUMMARY] = verification_summary(members, test_log)
+    en_patch_rel = hosted_map["en"]
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".release-kit-", dir=out_dir.parent) as work_dir:
         staging = Path(work_dir) / "kit"
         staging.mkdir()
-        # Only the single-file download embeds the bundle. Keep archive sources
-        # byte-identical to the checkout, with the separate patch in docs/patches.
+        # Only the single-file download embeds the default EN bundle. Keep archive sources
+        # byte-identical to the checkout, with the separate language patches in docs/patches.
         marker = b'<script id="horizon-bundle" type="application/octet-stream">'
         gba_release.require(members[PATCHER].count(marker + b"</script>") == 1,
                             "Missing standalone bundle slot")
-        standalone = members[PATCHER].replace(marker, marker + base64.b64encode(members[HOSTED_PATCH]))
+        standalone = members[PATCHER].replace(marker, marker + base64.b64encode(members[en_patch_rel]))
         (staging / Path(PATCHER).name).write_bytes(standalone)
-        for name in (RELEASE_MANIFEST, INPUT_MANIFEST, HOSTED_PATCH):
+        for name in (RELEASE_MANIFEST, INPUT_MANIFEST, *sorted(hosted_map.values())):
             (staging / Path(name).name).write_bytes(members[name])
         (staging / "RELEASE_NOTES.md").write_bytes(release_notes(metadata).encode("utf-8"))
+        if "languages" in manifest:
+            (staging / "VERIFICATION.txt").write_bytes(verification_text(metadata).encode("utf-8"))
         write_archives(staging, f"pokemon-horizon-world-champion-{metadata['release_tag']}-tools",
                        dict(sorted(members.items())))
         assets = sorted(staging.iterdir())
+        checksum_lines = [
+            f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}"
+            for asset in assets
+        ]
         checksums = staging / "SHA256SUMS.txt"
-        checksums.write_text(
-            "".join(f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}\n" for asset in assets),
-            encoding="ascii",
-            newline="\n",
-        )
+        checksums.write_text("\n".join(checksum_lines) + "\n", encoding="ascii", newline="\n")
+        for line in checksums.read_text(encoding="ascii").splitlines():
+            expected_digest, asset_name = line.split("  ", 1)
+            actual_digest = hashlib.sha256((staging / asset_name).read_bytes()).hexdigest()
+            gba_release.require(actual_digest == expected_digest,
+                                f"Staged release asset checksum mismatch: {asset_name}")
         if out_dir.is_dir():
             if clean:
                 shutil.rmtree(out_dir)

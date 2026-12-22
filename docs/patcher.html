@@ -81,14 +81,31 @@
               <section id="patch-section" aria-labelledby="patch-title">
                 <h2 id="patch-title">HZMP1 patch</h2>
                 <div class="patch-file" id="hosted-patch-card">
-                  <strong>Official beta-3.1.1 Multi-ROM patch</strong>
-                  <p class="patch-file-badge" data-state="ok">Patch included · downloads when you build</p>
+                  <strong id="hosted-patch-heading">Official beta-3.1.1 Multi-ROM patch</strong>
+                  <fieldset class="rom-language" id="rom-language-picker" hidden>
+                    <legend>ROM language</legend>
+                    <div class="rom-language-options" id="rom-language-options"></div>
+                    <p class="rom-language-note" id="rom-language-note">The same 4 US Rev 0 cartridges build both languages, and <code>.sav</code> files are 100% shared between English and German.</p>
+                  </fieldset>
+                  <p class="patch-file-badge" id="hosted-patch-badge" data-state="ok">Patch included · downloads when you build</p>
                   <details class="patch-details">
                     <summary>Patch file and checksums</summary>
-                    <p class="patch-file-detail"><a href="patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp" download>pokemon-horizon-world-champion-beta-3.1.1.hzmp</a> · 9,794,938 bytes</p>
-                    <p class="patch-file-detail">Patch SHA-256 <code>1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030</code></p>
+                    <p class="patch-file-detail"><a id="hosted-patch-link" href="patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp" download>pokemon-horizon-world-champion-beta-3.1.1.hzmp</a> · <span id="hosted-patch-size">9,794,938 bytes</span></p>
+                    <p class="patch-file-detail">Patch SHA-256 <code id="hosted-patch-sha256">1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030</code></p>
                     <p class="patch-file-detail">The patch uses <code>SourceCopy</code> to read data directly from your dumps. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
-                    <p class="patch-file-detail">ROM SHA-256 <code>4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1</code></p>
+                    <p class="patch-file-detail">ROM SHA-256 <code id="hosted-rom-sha256">4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1</code></p>
+                  </details>
+                  <details class="patch-details" id="custom-hzmp-details">
+                    <summary>Use a custom HZMP1 patch</summary>
+                    <div class="patch-file-controls">
+                      <label class="patch-file-picker">
+                        <span class="patch-file-choose">Choose .hzmp file</span>
+                        <input class="sr-only" id="custom-hzmp-file" type="file" accept=".hzmp" aria-describedby="custom-hzmp-status">
+                      </label>
+                      <button class="patch-file-clear" id="custom-hzmp-clear" type="button" hidden>Use official patch</button>
+                    </div>
+                    <p class="patch-file-name" id="custom-hzmp-name"></p>
+                    <p class="patch-file-badge" id="custom-hzmp-status" role="status"></p>
                   </details>
                 </div>
               </section>
@@ -100,7 +117,7 @@
                 <a class="button" id="patch-download" hidden>Download verified .gba</a>
                 <div class="next-step">
                   <h3>Play in your emulator</h3>
-                  <p>Open <code>pokemon-horizon-world-champion-beta-3.1.1.gba</code> in <strong>mGBA</strong> (tested), Delta on iOS or RetroArch with the mGBA core.</p>
+                  <p>Open <code id="output-rom-filename">pokemon-horizon-world-champion-beta-3.1.1.gba</code> in <strong>mGBA</strong> (tested), Delta on iOS or RetroArch with the mGBA core.</p>
                   <p>Choose <strong>New Game</strong> or <a href="#saves">back up and copy your save</a> before choosing <strong>Continue</strong>.</p>
                   <a href="guide.html#emulator">Emulator setup and save checklist</a>
                 </div>

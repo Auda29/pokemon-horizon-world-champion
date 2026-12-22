@@ -802,6 +802,8 @@ class SiteTests(unittest.TestCase):
         filename = json.loads(re.search(r'^export const OUTPUT_FILENAME = (.*);$', app, re.M)[1])
         hosted_raw = re.search(r"^export const HOSTED_HZMP_PATCH = (\{.*?^\});$", app, re.M | re.S)[1]
         hosted = json.loads(re.sub(r",(\s*\})", r"\1", hosted_raw))
+        hosted_patches_raw = re.search(r"^export const HOSTED_HZMP_PATCHES = (\{.*?^\});$", app, re.M | re.S)[1]
+        hosted_patches = json.loads(re.sub(r",(\s*[}\]])", r"\1", hosted_patches_raw))
         manifest = json.loads((ROOT / "config/release-beta-3.1.1.json").read_text(encoding="utf-8"))
         self.assertEqual(pins, PINS)
         self.assertEqual(pins["release_version"], internal_version(manifest["version"]))
@@ -812,6 +814,13 @@ class SiteTests(unittest.TestCase):
         patch_path = ROOT / HOSTED_PATCH
         self.assertEqual(hosted["filename"], patch_path.name)
         self.assertEqual(manifest["patch"], {k: hosted[k] for k in ("filename", "size_bytes", "sha256")})
+        self.assertIn("en", hosted_patches)
+        self.assertEqual(hosted_patches["en"]["rom_filename"], filename)
+        self.assertEqual(hosted_patches["en"]["target_rom_sha256"], pins["target_rom_sha256"])
+        self.assertEqual(hosted_patches["en"]["target_rom_size_bytes"], pins["target_rom_size_bytes"])
+        self.assertEqual({k: hosted_patches["en"][k] for k in ("url", "filename", "size_bytes", "sha256")}, hosted)
+        offline_html = (ROOT / release_ci.PATCHER).read_text(encoding="utf-8")
+        self.assertIn(f"const HOSTED_HZMP_PATCHES = {hosted_patches_raw};", offline_html)
         self.assertTrue(patch_path.is_file())
         patch_bytes = patch_path.read_bytes()
         self.assertEqual(len(patch_bytes), hosted["size_bytes"])
@@ -827,6 +836,13 @@ class SiteTests(unittest.TestCase):
         self.assertTrue(all(info.source_copy_bytes))
         for page_name, separator in zip(PATCHER_PAGES, (",", ".")):
             page = (DOCS / page_name).read_text(encoding="utf-8")
+            page_ids = set(Page(DOCS / page_name).ids)
+            for hook_id in (
+                "rom-language-picker", "rom-language-options", "rom-language-note",
+                "hosted-patch-link", "hosted-patch-size", "hosted-patch-sha256",
+                "hosted-rom-sha256", "custom-hzmp-file", "custom-hzmp-clear", "output-rom-filename",
+            ):
+                self.assertIn(hook_id, page_ids)
             self.assertIn(f'href="{hosted["url"].removeprefix("./")}" download', page)
             self.assertIn(f'{len(patch_bytes):,}'.replace(",", separator), page)
             self.assertIn(hosted["sha256"], page)

@@ -1714,6 +1714,14 @@ const { applyHzmp, applyBps, applyCustom } = HorizonCodecs;
                                     text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_patcher_mjs_dual_language_dom_suite(self):
+        result = subprocess.run(
+            [NODE, str(ROOT / "patcher/test_patcher.mjs")],
+            cwd=ROOT, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("all dual-language web & offline DOM tests passed", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

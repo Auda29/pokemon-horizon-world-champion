@@ -55,6 +55,20 @@ export const HOSTED_HZMP_PATCH = {
   "size_bytes": 9794938,
   "sha256": "1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030",
 };
+export const HOSTED_HZMP_PATCHES = {
+  "en": {
+    "lang": "en",
+    "label_en": "English ROM",
+    "label_de": "Englische ROM",
+    "rom_filename": "pokemon-horizon-world-champion-beta-3.1.1.gba",
+    "target_rom_sha256": "4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1",
+    "target_rom_size_bytes": 33554432,
+    "url": "./patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp",
+    "filename": "pokemon-horizon-world-champion-beta-3.1.1.hzmp",
+    "size_bytes": 9794938,
+    "sha256": "1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030",
+  },
+};
 
 // HZMP1 and BPS1 decoding follows the release's standalone patcher.
 const maxTarget = 32 * 2 ** 20;
@@ -266,7 +280,53 @@ async function verifyRetailBytes(bytes, pin, owned, current = () => true) {
   require(false, pin.title + " — retail SHA-1 mismatch.", "romSha1", pin);
 }
 
-function verifyOfficialHzmp(manifest, pins, filename) {
+function normalizeTargetEntry(entry, fallbackFilename) {
+  return {
+    lang: entry.lang ?? "en",
+    label_en: entry.label_en ?? (entry.lang === "de" ? "German ROM" : "English ROM"),
+    label_de: entry.label_de ?? (entry.lang === "de" ? "Deutsche ROM" : "Englische ROM"),
+    rom_filename: entry.rom_filename ?? entry.filename ?? fallbackFilename,
+    sha256: entry.target_rom_sha256 ?? entry.sha256,
+    size_bytes: entry.target_rom_size_bytes ?? entry.size_bytes,
+  };
+}
+
+function officialTargets(pins, filename, patches = null) {
+  const enFallback = {
+    lang: "en",
+    label_en: "English ROM",
+    label_de: "Englische ROM",
+    rom_filename: filename,
+    sha256: pins.target_rom_sha256,
+    size_bytes: pins.target_rom_size_bytes,
+  };
+  const sourceMap = (patches && typeof patches === "object" && Object.keys(patches).length > 0)
+    ? patches
+    : (pins?.languages && typeof pins.languages === "object" && Object.keys(pins.languages).length > 0)
+      ? pins.languages
+      : null;
+  if (!sourceMap) return [enFallback];
+  const list = [];
+  for (const [lang, raw] of Object.entries(sourceMap)) {
+    const entry = normalizeTargetEntry({...raw, lang: raw.lang ?? lang}, filename);
+    if (entry.lang === "en" &&
+        (pins.target_rom_sha256 !== entry.sha256 || pins.target_rom_size_bytes !== entry.size_bytes)) {
+      list.push(enFallback);
+    } else {
+      list.push(entry);
+    }
+  }
+  return list.length ? list : [enFallback];
+}
+
+function romLanguageName(target, de) {
+  const lang = target?.lang ?? "en";
+  if (lang === "de") return de ? "Deutsch" : "German";
+  if (lang === "en") return de ? "Englisch" : "English";
+  return de ? (target?.label_de ?? lang.toUpperCase()) : (target?.label_en ?? lang.toUpperCase());
+}
+
+function verifyOfficialHzmp(manifest, pins, filename, targets = null, allowFilenameFallback = false) {
   require(!manifest.custom_inputs, "This HZMP1 bundle uses custom test inputs. Select an official retail bundle.");
   require(manifest.release_version === pins.release_version && manifest.sources.length === pins.sources.length,
     "This bundle is for a different Horizon release or input set.");
@@ -274,8 +334,18 @@ function verifyOfficialHzmp(manifest, pins, filename) {
     require(["id", "platform", "game_code", "revision", "size_bytes", "sha1"]
       .every(field => manifest.sources[slot][field] === pin[field]), "Bundle input pin mismatch for " + pin.title + ".");
   }
-  require(manifest.target.filename === filename && manifest.target.sha256 === pins.target_rom_sha256 &&
-    manifest.target.size_bytes === pins.target_rom_size_bytes, "The bundle target differs from the beta-3.1.1 release pins.", "target");
+  const candidates = targets ?? officialTargets(pins, filename);
+  const exact = candidates.find(entry =>
+    manifest.target.filename === entry.rom_filename &&
+    manifest.target.sha256 === entry.sha256 &&
+    manifest.target.size_bytes === entry.size_bytes);
+  const matched = exact ?? (allowFilenameFallback
+    ? candidates.find(entry =>
+        manifest.target.sha256 === entry.sha256 &&
+        manifest.target.size_bytes === entry.size_bytes)
+    : null);
+  require(matched, "The bundle target differs from the " + pins.release_version + " release pins.", "target");
+  return matched;
 }
 
 // Both passes use the same decoder. Validate every operand before opening
@@ -362,7 +432,10 @@ async function extractSource(input, pin, retail, store) {
 
 async function applyHzmp(sources, patch, official = null) {
   const {manifest, compression, payload} = await readHzmp(patch);
-  if (official) verifyOfficialHzmp(manifest, official.pins, official.filename);
+  const matched = official
+    ? verifyOfficialHzmp(manifest, official.pins, official.filename,
+        official.targets ?? null, Boolean(official.allowFilenameFallback))
+    : null;
   require(sources.length === manifest.sources.length, "HZMP1 source count mismatch");
   const {target} = manifest;
   const limit = 9 * target.size_bytes;
@@ -377,7 +450,13 @@ async function applyHzmp(sources, patch, official = null) {
   const output = new Uint8Array(target.size_bytes);
   walkActions(actions, manifest, stores, output);
   require(crc32(output) === target.crc32, "Target CRC32 mismatch");
-  require(await digest("SHA-256", output) === target.sha256, "Target SHA-256 mismatch", "target");
+  const actualSha256 = await digest("SHA-256", output);
+  require(actualSha256 === target.sha256, "Target SHA-256 mismatch", "target");
+  if (matched) {
+    require(output.length === matched.size_bytes && actualSha256 === matched.sha256,
+      "Target SHA-256 mismatch", "target");
+    official.onMatch?.(matched);
+  }
   return output;
 }
 
@@ -482,35 +561,59 @@ async function fileBytes(file, end) {
   }
 }
 
-async function verifyOfficialPatch(patch, spec = HOSTED_HZMP_PATCH) {
+async function verifyOfficialPatch(patch, specOrPatches = HOSTED_HZMP_PATCH) {
   checkPatchSize(patch.length);
-  require(patch.length === spec.size_bytes && hasMagic(patch, "HZMP1\0") &&
-    await digest("SHA-256", patch) === spec.sha256, "Official bundle SHA-256 mismatch.", "patchHash");
+  require(hasMagic(patch, "HZMP1\0"), "Official bundle SHA-256 mismatch.", "patchHash");
+  const actual = await digest("SHA-256", patch);
+  const specs = typeof specOrPatches?.sha256 === "string"
+    ? [specOrPatches]
+    : Object.values(specOrPatches ?? {});
+  const matched = specs.find(spec => patch.length === spec.size_bytes && actual === spec.sha256);
+  require(matched, "Official bundle SHA-256 mismatch.", "patchHash");
+  return matched;
 }
 
-async function applyOfficial(mode, sources, patch, pins, filename) {
-  if (mode === "hzmp") await verifyOfficialPatch(patch);
-  return applyCustom(mode, sources, patch, pins, filename);
+async function applyOfficial(mode, sources, patch, pins, filename, options = {}) {
+  let nextOptions = options;
+  if (mode === "hzmp") {
+    const matchedPatch = await verifyOfficialPatch(patch, options.spec ?? options.patches ?? HOSTED_HZMP_PATCH);
+    if (matchedPatch?.target_rom_sha256) {
+      const lang = matchedPatch.lang ?? "en";
+      nextOptions = {...options, patches: {[lang]: matchedPatch}, allowFilenameFallback: false};
+    }
+  }
+  return applyCustom(mode, sources, patch, pins, filename, nextOptions);
 }
 
 // Custom bundles still have to reproduce the pinned release from verified retail inputs.
-async function applyCustom(mode, sources, patch, pins, filename) {
+async function applyCustom(mode, sources, patch, pins, filename, options = {}) {
   require(mode === "hzmp" || mode === "bps", "Unknown patch format");
   // Switching to BPS can hide a still-running NDS picker.
   await pendingValidation;
-  if (mode === "hzmp") return applyHzmp(sources, patch, {pins, filename});
+  const targets = officialTargets(pins, filename, options.patches);
+  if (mode === "hzmp") {
+    return applyHzmp(sources, patch, {
+      pins,
+      filename,
+      targets,
+      allowFilenameFallback: options.allowFilenameFallback ?? Boolean(options.patches),
+      onMatch: options.onMatch,
+    });
+  }
   require(sources.length === 1, "Select an Emerald cartridge dump.");
   const input = sources[0];
   const source = input instanceof Uint8Array ? input : await readRomFile(input, pins.sources[0]);
   await validateRetailRom(source, pins.sources[0]);
   const output = applyBps(source, patch);
-  require(output.length === pins.target_rom_size_bytes &&
-    await digest("SHA-256", output) === pins.target_rom_sha256, "Patched ROM does not match the beta-3.1.1 SHA-256.", "target");
+  const actualSha256 = await digest("SHA-256", output);
+  const matched = targets.find(entry => output.length === entry.size_bytes && actualSha256 === entry.sha256);
+  require(matched, "Patched ROM does not match the " + pins.release_version + " SHA-256.", "target");
+  options.onMatch?.(matched);
   return output;
 }
 
 
-export {applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, validateRetailRom};
+export {applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, validateRetailRom, officialTargets, romLanguageName};
 
 const patchMagic = {hzmp: "HZMP1\0", bps: "BPS1"};
 
@@ -522,8 +625,8 @@ export async function checkPatchFile(file, mode) {
   require(hasMagic(header, magic), "Invalid patch signature.", "patchFormat");
 }
 
-function sourcesFor(mode) {
-  return mode === "hzmp" ? PINS.sources : PINS.sources.slice(0, 1);
+function sourcesFor(mode, pins = PINS) {
+  return mode === "hzmp" ? pins.sources : pins.sources.slice(0, 1);
 }
 
 export async function loadHostedHzmpPatch(fetcher = globalThis.fetch, spec = HOSTED_HZMP_PATCH) {
@@ -558,7 +661,7 @@ export async function loadHostedHzmpPatch(fetcher = globalThis.fetch, spec = HOS
   return patch;
 }
 
-export async function applyPatchFiles(mode, romFiles, patchFile, onAssemble = () => {}) {
+export async function applyPatchFiles(mode, romFiles, patchFile, onAssemble = () => {}, options = {}) {
   const isRawPatch = patchFile instanceof Uint8Array;
   if (isRawPatch) {
     checkPatchSize(patchFile.length);
@@ -567,7 +670,8 @@ export async function applyPatchFiles(mode, romFiles, patchFile, onAssemble = ()
   } else {
     await checkPatchFile(patchFile, mode);
   }
-  const pins = sourcesFor(mode);
+  const activePins = options.pins ?? PINS;
+  const pins = sourcesFor(mode, activePins);
   require(romFiles.length === pins.length, "Incorrect number of cartridge dumps");
   let patch;
   if (isRawPatch) {
@@ -577,7 +681,9 @@ export async function applyPatchFiles(mode, romFiles, patchFile, onAssemble = ()
     patch = await fileBytes(patchFile);
   }
   onAssemble();
-  return applyOfficial(mode, romFiles, patch, PINS, OUTPUT_FILENAME);
+  const targetFilename = options.spec?.rom_filename ?? options.filename ?? OUTPUT_FILENAME;
+  const apply = options.custom ? applyCustom : applyOfficial;
+  return apply(mode, romFiles, patch, activePins, targetFilename, options);
 }
 
 // Shared with the offline patcher. Keep selection diagnostics separate from the
@@ -1207,10 +1313,14 @@ const messages = {
     count: (verified, total) => `${verified} von ${total} bestätigt`,
     needFiles: "Wähle alle vier benötigten Original-ROMs (US, Rev. 0).",
     ready: "Alle 4 Original-ROMs bestätigt — bereit zum Erstellen.",
+    patchBadgeIncluded: "Patch enthalten · wird beim Erstellen geladen",
+    patchBadgeCustom: "Eigener HZMP1-Patch aktiv · ROM-Prüfsumme wird geprüft",
     loadHostedPatch: "Offizieller beta-3.1.1-Multi-ROM-Patch wird geladen und geprüft …",
+    loadHostedPatchFor: label => `Offizieller Multi-ROM-Patch (${label}) wird geladen und geprüft …`,
     readFiles: "ROMs werden gelesen …",
     assemble: "ROM wird erstellt und per SHA-256 geprüft …",
     done: "SHA-256 bestätigt. Deine ROM ist bereit.",
+    doneFor: lang => `SHA-256 bestätigt (${lang}). Deine ROM ist bereit.`,
     download: "Geprüfte .gba herunterladen",
     action: "GBA-Spiel erstellen",
   },
@@ -1238,10 +1348,14 @@ const messages = {
     count: (verified, total) => `${verified} of ${total} verified`,
     needFiles: "Choose all four required original ROMs (US, Rev 0).",
     ready: "All 4 original ROMs verified — ready to build.",
+    patchBadgeIncluded: "Patch included · downloads when you build",
+    patchBadgeCustom: "Custom HZMP1 patch selected · ROM SHA-256 will be verified",
     loadHostedPatch: "Loading and verifying official beta-3.1.1 Multi-ROM patch…",
+    loadHostedPatchFor: label => `Loading and verifying official Multi-ROM patch (${label})…`,
     readFiles: "Reading ROMs…",
     assemble: "Building the ROM and verifying SHA-256…",
     done: "SHA-256 verified. Your ROM is ready.",
+    doneFor: lang => `SHA-256 verified (${lang}). Your ROM is ready.`,
     download: "Download verified .gba",
     action: "Build my GBA game",
   },
@@ -1249,8 +1363,9 @@ const messages = {
 
 function bindPicker(zone, input, select) {
   input.addEventListener("change", () => {
-    if (!input.disabled && input.files.length === 1) select(input.files[0]);
+    const file = !input.disabled && input.files.length === 1 ? input.files[0] : null;
     input.value = "";
+    if (file) return select(file);
   });
   zone.addEventListener("dragover", event => {
     event.preventDefault();
@@ -1269,9 +1384,17 @@ function bindPicker(zone, input, select) {
   });
 }
 
-function startPatcher(root) {
-  const de = document.documentElement.lang === "de";
+export function startPatcher(root, options = {}) {
+  const doc = options.doc ?? document;
+  const de = doc.documentElement.lang === "de";
   const ui = messages[de ? "de" : "en"];
+  const activePins = options.pins ?? PINS;
+  const hostedPatches = options.patches ?? HOSTED_HZMP_PATCHES;
+  const fetcher = options.fetcher ?? globalThis.fetch;
+  const langKeys = Object.keys(hostedPatches);
+  let selectedLang = (de && Object.hasOwn(hostedPatches, "de"))
+    ? "de"
+    : (Object.hasOwn(hostedPatches, "en") ? "en" : langKeys[0]);
   const find = id => root.querySelector("#" + id);
   const count = find("rom-count");
   const romSlots = find("rom-slots");
@@ -1280,9 +1403,29 @@ function startPatcher(root) {
   const assemble = find("assemble");
   const download = find("patch-download");
   const template = find("patch-file-template");
+  const langPicker = find("rom-language-picker");
+  const langOptions = find("rom-language-options");
+  const patchBadge = find("hosted-patch-badge");
+  const patchLink = find("hosted-patch-link");
+  const patchSize = find("hosted-patch-size");
+  const patchSha = find("hosted-patch-sha256");
+  const romSha = find("hosted-rom-sha256");
+  const outputFilenameEl = find("output-rom-filename");
+  const customInput = find("custom-hzmp-file");
+  const customClear = find("custom-hzmp-clear");
+  const customName = find("custom-hzmp-name");
+  const customStatus = find("custom-hzmp-status");
+  const langRadios = [];
   let working = false;
   let downloadUrl;
-  let cachedHostedHzmp = null;
+  let customPatchFile = null;
+  let customPatchError = false;
+  let customSelection = 0;
+  const cachedHostedHzmp = new Map();
+
+  function currentSpec() {
+    return hostedPatches[selectedLang] ?? HOSTED_HZMP_PATCH;
+  }
 
   function errorMessage(error, fallback) {
     const diagnostic = patchDiagnostic(error, de);
@@ -1334,6 +1477,114 @@ function startPatcher(root) {
     download.hidden = true;
   }
 
+  function syncHostedPatchUi() {
+    const spec = currentSpec();
+    if (patchLink) {
+      patchLink.href = spec.url.replace(/^\.\//, "");
+      patchLink.textContent = spec.filename;
+    }
+    if (patchSize) {
+      patchSize.textContent = spec.size_bytes.toLocaleString(de ? "de-DE" : "en-US") + (de ? " Byte" : " bytes");
+    }
+    if (patchSha) patchSha.textContent = spec.sha256;
+    if (romSha && spec.target_rom_sha256) romSha.textContent = spec.target_rom_sha256;
+    if (outputFilenameEl && spec.rom_filename) outputFilenameEl.textContent = spec.rom_filename;
+    if (patchBadge) {
+      patchBadge.textContent = customPatchFile ? ui.patchBadgeCustom : ui.patchBadgeIncluded;
+      patchBadge.dataset.state = "ok";
+    }
+    for (const radio of langRadios) radio.checked = radio.value === selectedLang;
+  }
+
+  function clearCustomPatch() {
+    customSelection++;
+    customPatchFile = null;
+    customPatchError = false;
+    if (customName) customName.textContent = "";
+    if (customStatus) {
+      customStatus.textContent = "";
+      customStatus.dataset.state = "";
+    }
+    if (customClear) customClear.hidden = true;
+  }
+
+  if (langPicker && langOptions) {
+    if (langKeys.length > 1) {
+      langPicker.hidden = false;
+      for (const code of langKeys) {
+        const spec = hostedPatches[code];
+        const label = doc.createElement("label");
+        label.className = "rom-language-option";
+        const radio = doc.createElement("input");
+        radio.type = "radio";
+        radio.name = "rom-language";
+        radio.value = code;
+        radio.checked = code === selectedLang;
+        radio.addEventListener("change", () => {
+          if (working || !radio.checked) return;
+          selectedLang = code;
+          if (customPatchFile || customPatchError) clearCustomPatch();
+          syncHostedPatchUi();
+          updateAction();
+        });
+        const text = doc.createElement("span");
+        text.textContent = de ? (spec.label_de ?? code.toUpperCase()) : (spec.label_en ?? code.toUpperCase());
+        label.append(radio, text);
+        langOptions.append(label);
+        langRadios.push(radio);
+      }
+    } else {
+      langPicker.hidden = true;
+    }
+  }
+
+  if (customInput) {
+    customInput.addEventListener("change", async () => {
+      const file = customInput.files[0];
+      customInput.value = "";
+      if (working || !file) return;
+      const selection = ++customSelection;
+      customPatchFile = null;
+      customPatchError = false;
+      if (customName) customName.textContent = file.name;
+      if (customStatus) {
+        customStatus.textContent = ui.checking;
+        customStatus.dataset.state = "";
+      }
+      if (customClear) customClear.hidden = false;
+      updateAction();
+      try {
+        await checkPatchFile(file, "hzmp");
+        if (selection !== customSelection) return;
+        customPatchFile = file;
+        customPatchError = false;
+        if (customStatus) {
+          customStatus.textContent = ui.patchSelected;
+          customStatus.dataset.state = "ok";
+        }
+      } catch (error) {
+        if (selection !== customSelection) return;
+        customPatchFile = null;
+        customPatchError = true;
+        if (customStatus) {
+          customStatus.textContent = errorMessage(error, "patchFormat");
+          customStatus.dataset.state = "error";
+        }
+      }
+      syncHostedPatchUi();
+      updateAction();
+    });
+  }
+
+  if (customClear) {
+    customClear.addEventListener("click", () => {
+      if (working) return;
+      clearCustomPatch();
+      syncHostedPatchUi();
+      updateAction();
+    });
+  }
+
   async function selectFile(slot, entry, file, validate, verifiedMessage) {
     const selection = ++entry.selection;
     entry.file = file;
@@ -1358,7 +1609,7 @@ function startPatcher(root) {
     updateAction();
   }
 
-  const roms = new Map(PINS.sources.map(pin => {
+  const roms = new Map(activePins.sources.map(pin => {
     const entry = state();
     const slot = createSlot(pin.id);
     const accept = pin.platform === "gba" ? ".gba" : ".nds,.srl";
@@ -1372,11 +1623,11 @@ function startPatcher(root) {
   }));
 
   function ready() {
-    const required = PINS.sources;
+    const required = activePins.sources;
     const verified = required.filter(pin => roms.get(pin.id).entry.verified).length;
     const message = ui.count(verified, required.length);
     if (count.textContent !== message) count.textContent = message;
-    return verified === required.length;
+    return verified === required.length && !customPatchError;
   }
 
   function setResult(message, state = "") {
@@ -1396,6 +1647,9 @@ function startPatcher(root) {
     for (const control of Array.from(roms.values(), ({slot}) => slot.input)) {
       control.disabled = value;
     }
+    for (const radio of langRadios) radio.disabled = value;
+    if (customInput) customInput.disabled = value;
+    if (customClear) customClear.disabled = value;
     progress.hidden = !value;
     assemble.disabled = value || !ready();
   }
@@ -1405,18 +1659,43 @@ function startPatcher(root) {
     clearDownload();
     setWorking(true);
     try {
-      const files = PINS.sources.map(pin => roms.get(pin.id).entry.file);
-      if (!cachedHostedHzmp) {
-        setResult(ui.loadHostedPatch);
-        cachedHostedHzmp = await loadHostedHzmpPatch();
+      const files = activePins.sources.map(pin => roms.get(pin.id).entry.file);
+      let matched = null;
+      let output;
+      if (customPatchFile) {
+        setResult(ui.readFiles);
+        output = await applyPatchFiles("hzmp", files, customPatchFile, () => setResult(ui.assemble), {
+          custom: true,
+          pins: activePins,
+          patches: hostedPatches,
+          onMatch: target => { matched = target; },
+        });
+      } else {
+        const spec = currentSpec();
+        if (!cachedHostedHzmp.has(selectedLang)) {
+          const label = de ? (spec.label_de ?? selectedLang.toUpperCase()) : (spec.label_en ?? selectedLang.toUpperCase());
+          setResult(langKeys.length > 1 ? ui.loadHostedPatchFor(label) : ui.loadHostedPatch);
+          cachedHostedHzmp.set(selectedLang, await loadHostedHzmpPatch(fetcher, spec));
+        }
+        setResult(ui.readFiles);
+        output = await applyPatchFiles("hzmp", files, cachedHostedHzmp.get(selectedLang),
+          () => setResult(ui.assemble), {
+            spec,
+            pins: activePins,
+            patches: hostedPatches,
+            onMatch: target => { matched = target; },
+          });
       }
-      setResult(ui.readFiles);
-      const output = await applyPatchFiles("hzmp", files, cachedHostedHzmp, () => setResult(ui.assemble));
+      const targetSpec = matched ?? currentSpec();
+      const targetName = targetSpec.rom_filename ?? options.outputFilename ?? OUTPUT_FILENAME;
       downloadUrl = URL.createObjectURL(new Blob([output], {type: "application/octet-stream"}));
       download.href = downloadUrl;
-      download.download = OUTPUT_FILENAME;
+      download.download = targetName;
       download.hidden = false;
-      setResult(ui.done, "ok");
+      if (outputFilenameEl) outputFilenameEl.textContent = targetName;
+      setResult(langKeys.length > 1 || customPatchFile
+        ? ui.doneFor(romLanguageName(targetSpec, de))
+        : ui.done, "ok");
       download.focus();
     } catch (error) {
       setResult(errorMessage(error, "patchError"), "error");
@@ -1428,8 +1707,15 @@ function startPatcher(root) {
 
   assemble.textContent = ui.action;
   download.textContent = ui.download;
+  syncHostedPatchUi();
   updateAction();
   root.hidden = false;
+  return {
+    roms,
+    langRadios,
+    getSelectedLang: () => selectedLang,
+    getCachedLangs: () => Array.from(cachedHostedHzmp.keys()),
+  };
 }
 
 if (typeof document !== "undefined") {

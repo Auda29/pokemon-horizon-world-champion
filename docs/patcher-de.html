@@ -81,14 +81,31 @@
               <section id="patch-section" aria-labelledby="patch-title">
                 <h2 id="patch-title">HZMP1-Patch</h2>
                 <div class="patch-file" id="hosted-patch-card">
-                  <strong>Offizieller Multi-ROM-Patch für beta-3.1.1</strong>
-                  <p class="patch-file-badge" data-state="ok">Patch enthalten · wird beim Erstellen geladen</p>
+                  <strong id="hosted-patch-heading">Offizieller Multi-ROM-Patch für beta-3.1.1</strong>
+                  <fieldset class="rom-language" id="rom-language-picker" hidden>
+                    <legend>ROM-Sprache</legend>
+                    <div class="rom-language-options" id="rom-language-options"></div>
+                    <p class="rom-language-note" id="rom-language-note">Dieselben 4 US-Module (Rev. 0) erstellen beide Sprachen, und <code>.sav</code>-Spielstände sind zwischen Englisch und Deutsch zu 100 % kompatibel.</p>
+                  </fieldset>
+                  <p class="patch-file-badge" id="hosted-patch-badge" data-state="ok">Patch enthalten · wird beim Erstellen geladen</p>
                   <details class="patch-details">
                     <summary>Patchdatei und Prüfsummen</summary>
-                    <p class="patch-file-detail"><a href="patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp" download>pokemon-horizon-world-champion-beta-3.1.1.hzmp</a> · 9.794.938 Byte</p>
-                    <p class="patch-file-detail">SHA-256 des Patches <code>1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030</code></p>
+                    <p class="patch-file-detail"><a id="hosted-patch-link" href="patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp" download>pokemon-horizon-world-champion-beta-3.1.1.hzmp</a> · <span id="hosted-patch-size">9.794.938 Byte</span></p>
+                    <p class="patch-file-detail">SHA-256 des Patches <code id="hosted-patch-sha256">1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030</code></p>
                     <p class="patch-file-detail">Der Patch liest Daten über <code>SourceCopy</code> direkt aus deinen Modulabbildern. Beim Vergleich mit allen vier Modulabbildern fand die Prüfung in keinem einzelnen Datenblock vom Typ <code>TargetInsert</code> eine Übereinstimmung von 16 Byte oder mehr.</p>
-                    <p class="patch-file-detail">SHA-256 der ROM <code>4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1</code></p>
+                    <p class="patch-file-detail">SHA-256 der ROM <code id="hosted-rom-sha256">4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1</code></p>
+                  </details>
+                  <details class="patch-details" id="custom-hzmp-details">
+                    <summary>Eigenen HZMP1-Patch verwenden</summary>
+                    <div class="patch-file-controls">
+                      <label class="patch-file-picker">
+                        <span class="patch-file-choose">Datei wählen (.hzmp)</span>
+                        <input class="sr-only" id="custom-hzmp-file" type="file" accept=".hzmp" aria-describedby="custom-hzmp-status">
+                      </label>
+                      <button class="patch-file-clear" id="custom-hzmp-clear" type="button" hidden>Offiziellen Patch verwenden</button>
+                    </div>
+                    <p class="patch-file-name" id="custom-hzmp-name"></p>
+                    <p class="patch-file-badge" id="custom-hzmp-status" role="status"></p>
                   </details>
                 </div>
               </section>
@@ -100,7 +117,7 @@
                 <a class="button" id="patch-download" hidden>Geprüfte .gba herunterladen</a>
                 <div class="next-step">
                   <h3>Im Emulator spielen</h3>
-                  <p>Öffne <code>pokemon-horizon-world-champion-beta-3.1.1.gba</code> in <strong>mGBA</strong> (getestet), Delta auf iOS oder RetroArch mit dem mGBA-Kern.</p>
+                  <p>Öffne <code id="output-rom-filename">pokemon-horizon-world-champion-beta-3.1.1.gba</code> in <strong>mGBA</strong> (getestet), Delta auf iOS oder RetroArch mit dem mGBA-Kern.</p>
                   <p>Wähle <strong lang="en">New Game</strong> oder <a href="#saves">sichere und kopiere deinen Spielstand</a>, bevor du <strong lang="en">Continue</strong> wählst.</p>
                   <a href="guide-de.html#emulator">Emulator einrichten und Spielstand prüfen</a>
                 </div>

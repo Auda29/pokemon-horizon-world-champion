@@ -56,8 +56,9 @@ def read_pins(manifest: dict) -> list[dict]:
 def verify_pins(manifest: dict, lock: dict, release: dict) -> list[dict]:
     """Cross-check the official input manifest against the frozen release and engine."""
     sources = read_pins(manifest)
+    en = gba_release.language_spec(release, "en")
     if (manifest["release_version"], manifest["target_rom_sha256"], manifest["target_rom_size_bytes"]) != (
-        release["version"].removeprefix("v"), release["rom"]["sha256"], release["measured"]["rom_file_bytes"],
+        release["version"].removeprefix("v"), en["target_rom"]["sha256"], en["target_rom"]["size_bytes"],
     ):
         raise hzmp.HzmpError("Multi-ROM target pins differ from the release manifest")
     for pin in sources:
@@ -163,7 +164,7 @@ def _check_inputs(
     return None if failed else sources
 
 
-def verify_bundle_slots(bundle: dict, pins: list[dict], release: dict) -> None:
+def verify_bundle_slots(bundle: dict, pins: list[dict], release: dict, lang: str | None = None) -> dict | None:
     if bundle["release_version"] != release["version"].removeprefix("v"):
         raise hzmp.HzmpError("HZMP1 bundle is for a different Horizon release")
     if len(bundle["sources"]) != len(pins):
@@ -174,10 +175,17 @@ def verify_bundle_slots(bundle: dict, pins: list[dict], release: dict) -> None:
             raise hzmp.HzmpError(f"HZMP1 manifest does not match the {pin['id']} input slot")
     if not bundle["custom_inputs"]:
         target = bundle["target"]
-        if (target["sha256"], target["size_bytes"], target["filename"]) != (
-            release["rom"]["sha256"], release["measured"]["rom_file_bytes"], release["rom"]["filename"],
-        ):
-            raise hzmp.HzmpError("HZMP1 target pins differ from the release manifest")
+        if lang is not None:
+            candidates = [gba_release.language_spec(release, lang)]
+        else:
+            candidates = list(gba_release.manifest_languages(release).values())
+        for spec in candidates:
+            if (target["sha256"], target["size_bytes"], target["filename"]) == (
+                spec["target_rom"]["sha256"], spec["target_rom"]["size_bytes"], spec["rom_filename"],
+            ):
+                return spec
+        raise hzmp.HzmpError("HZMP1 target pins differ from the release manifest")
+    return None
 
 
 def _verify_wrong_bases(sources: list[bytes], pins: list[dict]) -> None:
@@ -194,18 +202,20 @@ def _verify_wrong_bases(sources: list[bytes], pins: list[dict]) -> None:
 
 
 def _create(args: argparse.Namespace, sources: list[bytes], pins: list[dict], release: dict) -> None:
+    lang = getattr(args, "lang", "en")
+    spec = gba_release.language_spec(release, lang)
     with args.target_rom.open("rb") as stream:
         target = stream.read(hzmp.MAX_TARGET_BYTES + 1)
     if len(target) > hzmp.MAX_TARGET_BYTES:
         raise hzmp.HzmpError("Target ROM exceeds the 32 MiB HZMP1 limit")
     if not args.allow_custom_inputs:
-        gba_release.validate_release_rom(target, release)
+        gba_release.validate_release_rom(target, release, lang=lang)
     else:
         print("Creating a custom-input bundle for testing.")
     start = time.perf_counter()
     patch = hzmp.create_hzmp(
         sources, target, pins, release_version=release["version"].removeprefix("v"),
-        target_filename=args.target_rom.name if args.allow_custom_inputs else release["rom"]["filename"],
+        target_filename=args.target_rom.name if args.allow_custom_inputs else spec["rom_filename"],
         custom_inputs=args.allow_custom_inputs,
     )
     print(f"HZMP1 encode: {time.perf_counter() - start:.3f} s")
@@ -254,6 +264,8 @@ def main(argv: list[str] | None = None) -> int:
     validate.add_argument("--manifest", type=Path, help="override the default retail pin manifest")
     create = commands.add_parser("create", help="build and verify an HZMP1 patch")
     create.add_argument("--target-rom", type=Path, required=True)
+    create.add_argument("--lang", choices=gba_release.SUPPORTED_LANGS, default="en",
+                        help="target ROM language (default: en)")
     apply = commands.add_parser("apply", help="reconstruct a ROM from an HZMP1 patch")
     inspect = commands.add_parser("inspect", help="show HZMP1 input and target statistics")
     audit = commands.add_parser("audit-literals", help="find retail ROM matches within HZMP1 inserts")
@@ -311,12 +323,12 @@ def main(argv: list[str] | None = None) -> int:
             raise hzmp.HzmpError("Custom-input bundle requires --allow-custom-inputs")
         if sources is None:
             return 1
-        verify_bundle_slots(bundle, pins, release)
+        matched = verify_bundle_slots(bundle, pins, release)
         start = time.perf_counter()
         target = hzmp.apply_hzmp(sources, patch)
         print(f"HZMP1 decode: {time.perf_counter() - start:.3f} s")
         if not custom:
-            gba_release.validate_release_rom(target, release)
+            gba_release.validate_release_rom(target, release, lang=(matched or {}).get("lang", "en"))
         gba_release.write_artifact(args.out, target, args.patch, *(getattr(args, slot) for slot in SLOTS))
         print(f"Wrote {len(target):,} bytes to {args.out}")
         return 0
