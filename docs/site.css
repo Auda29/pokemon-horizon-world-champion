@@ -229,9 +229,21 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 .stadium .split { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
 .stadium .section-copy p:first-child { margin-top: 0; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
-.steps li { border-top: 3px solid var(--forest); padding-top: 1rem; }
+.steps > li { border-top: 3px solid var(--forest); padding-top: 1rem; }
+.step-facts { margin: .65rem 0 0; padding-inline-start: 1.15rem; font-size: .9375rem; }
+.step-facts li + li { margin-top: .35rem; }
 .steps + p { margin-block: 1.7rem .5rem; }
-#play details { margin-top: .6rem; }
+.limitations {
+  margin-top: 1.5rem;
+  padding: 1rem 1.15rem;
+  max-width: 76ch;
+  background: var(--paper-shade);
+  border-inline-start: .25rem solid var(--forest);
+}
+.limitations h3 { font-size: 1.25rem; }
+.limitations ul { margin: .6rem 0 0; padding-inline-start: 1.25rem; }
+.limitations li + li { margin-top: .45rem; }
+#play details { margin-top: .9rem; }
 #play .encounter { max-width: 76ch; }
 .steps p { margin-top: .55rem; }
 .checksum { margin-top: 2rem; background: var(--paper-shade); padding: 1rem; }

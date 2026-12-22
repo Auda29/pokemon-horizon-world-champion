@@ -157,14 +157,15 @@
         <section aria-labelledby="rom-title">
           <div class="panel-title"><h2 id="rom-title" data-de="Modulabbilder">Cartridge dumps</h2><span id="rom-count" aria-live="polite"></span></div>
           <p class="drop-hint" id="multi-hint" data-de="Entpacke Emerald und FireRed (.gba) sowie die ungekürzten Abbilder von HeartGold und Platinum (.nds). Deutsche Module funktionieren nicht.">Unzip Emerald and FireRed (.gba) plus full, untrimmed HeartGold and Platinum (.nds). Choose or drop one file per slot.</p>
-          <p class="drop-hint" id="bps-hint" hidden data-de="Für einen eigenen BPS-Patch brauchst du nur Emerald. Der mitgelieferte Multi-ROM-Patch benötigt alle vier Spiele.">Use Emerald alone for a locally generated BPS patch. The release’s Multi-ROM patch needs all four games.</p>
+          <p class="drop-hint" id="bps-hint" hidden data-de="Für einen eigenen BPS-Patch brauchst du nur Emerald. Der Multi-ROM-Patch (.hzmp) benötigt alle vier Spiele.">Use Emerald alone for a locally generated BPS patch. The Multi-ROM (.hzmp) patch needs all four games.</p>
           <div id="rom-slots"></div>
         </section>
         <div class="patch-controls">
           <section aria-labelledby="patch-title">
             <h2 id="patch-title" data-de="Patchdatei">Patch file</h2>
             <p class="verification" id="patch-status" role="status">Drop a patch here or choose a file.</p>
-            <p class="device" id="de-offline-guide" data-de="Enthalten ist die englische ROM. Für die deutsche ROM lade zusätzlich pokemon-horizon-world-champion-beta-3.2.0-de.hzmp herunter, öffne »Separate Patchdatei verwenden«, klicke auf »Patch wählen«, wähle die DE-Datei aus und lass »Eigener HZMP-Patch« ausgeschaltet.">The included patch builds the English ROM. For the German ROM, also download pokemon-horizon-world-champion-beta-3.2.0-de.hzmp, open “Use a separate patch”, click “Choose patch” to select the DE file, and leave “Custom HZMP” unchecked.</p>
+            <p class="device" id="included-patch-guide" hidden data-de="Der mitgelieferte Patch erstellt die englische ROM. Für die deutsche ROM lade zusätzlich pokemon-horizon-world-champion-beta-3.2.0-de.hzmp herunter, öffne »Separate Patchdatei verwenden«, klicke auf »Patch wählen«, wähle die DE-Datei aus und lass »Eigener HZMP-Patch« ausgeschaltet.">The included patch builds the English ROM. For the German ROM, also download pokemon-horizon-world-champion-beta-3.2.0-de.hzmp, open “Use a separate patch”, click “Choose patch” to select the DE file, and leave “Custom HZMP” unchecked.</p>
+            <p class="device" id="separate-patch-guide" hidden data-de="Diese Vorlage enthält keinen eingebetteten Patch. Wähle unter »Separate Patchdatei verwenden« → »Patch wählen« die englische (pokemon-horizon-world-champion-beta-3.2.0-en.hzmp) oder deutsche (pokemon-horizon-world-champion-beta-3.2.0-de.hzmp) Datei aus docs/patches/ und lass »Eigener HZMP-Patch« ausgeschaltet.">This template has no embedded patch. Under “Use a separate patch” → “Choose patch”, select the English (pokemon-horizon-world-champion-beta-3.2.0-en.hzmp) or German (pokemon-horizon-world-champion-beta-3.2.0-de.hzmp) file from docs/patches/ and leave “Custom HZMP” unchecked.</p>
             <details id="patch-options" open>
               <summary data-de="Separate Patchdatei verwenden">Use a separate patch</summary>
               <div class="drop-zone" id="patch-slot">
@@ -1805,6 +1806,9 @@ function updateMode(keepDownload = false) {
   }
   document.querySelector("#multi-hint").hidden = mode !== "hzmp";
   document.querySelector("#bps-hint").hidden = mode !== "bps";
+  const showHzmpGuidance = mode === "hzmp" && !embeddedError;
+  document.querySelector("#included-patch-guide").hidden = !(showHzmpGuidance && includedPatch);
+  document.querySelector("#separate-patch-guide").hidden = !(showHzmpGuidance && !includedPatch);
   document.querySelector("#patch-details").hidden = mode !== "hzmp";
   document.querySelector("#patch-label").textContent = mode === "hzmp" ? "HZMP1" : "BPS1";
   patchInput.accept = "." + mode;

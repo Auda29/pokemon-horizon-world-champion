@@ -24,8 +24,10 @@ the browser asks before clearing them. Cancel to stay on the current page.
 ### Standalone offline HTML5 patcher
 
 1. Download [horizon-patcher.html from beta-3.2.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html)
-   and open it directly in an up-to-date desktop browser. The English patch is included and the German release `.hzmp` is auto-detected when selected.
-   Switch between English and German without losing your files.
+   and open it directly in an up-to-date desktop browser. The English patch is included.
+   For the German ROM, also download [pokemon-horizon-world-champion-beta-3.2.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp),
+   open **Use a separate patch → Choose patch**, and leave **Custom HZMP** unchecked.
+   Switch the interface between English and German without losing your files.
 2. Keep **Multi-ROM (.hzmp)** selected. Choose or drop each unzipped dump in its slot.
 3. Choose **Build my GBA game**, then **Download verified .gba**.
 

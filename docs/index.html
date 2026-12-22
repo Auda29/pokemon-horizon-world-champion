@@ -94,20 +94,41 @@
       </div>
       <ol class="steps">
         <li>
-          <h3>1. Prepare four dumps</h3>
-          <p>Unzip your US Rev 0 files. Use Emerald and FireRed (.gba) plus untrimmed HeartGold and Platinum (.nds).</p>
+          <h3>1. Prepare four US Rev 0 dumps</h3>
+          <p>Unzip your own cartridge dumps — the exact same four <strong>US Rev 0</strong> files build both English and German ROMs:</p>
+          <ul class="step-facts">
+            <li><strong>2 GBA (.gba):</strong> Emerald (<code>BPEE</code>) and FireRed (<code>BPRE</code>)</li>
+            <li><strong>2 untrimmed DS (.nds):</strong> HeartGold (<code>IPKE</code>) and Platinum (<code>CPUE</code>)</li>
+          </ul>
         </li>
         <li>
-          <h3>2. Build in your browser</h3>
-          <p>Select all four files in the <a href="patcher.html">Web Patcher</a>. Choose <strong>Build my GBA game</strong> and download the verified 32 MiB .gba.</p>
+          <h3>2. Choose ROM language &amp; build</h3>
+          <p>Open the <a href="patcher.html">Web Patcher</a> and pick <strong>English</strong> or <strong>German</strong> ROM — independent of the website language.</p>
+          <ul class="step-facts">
+            <li>Select all four dumps, click <strong>Build my GBA game</strong>, then download the verified 32 MiB <code>.gba</code>.</li>
+            <li>Prefer offline? See the standalone patcher + German <code>.hzmp</code> link directly below.</li>
+          </ul>
         </li>
         <li>
-          <h3>3. Start your journey</h3>
-          <p>Open the .gba in mGBA (tested), Delta on iOS or RetroArch with the mGBA core. Choose <strong lang="en">New Game</strong>. <a href="guide.html#emulator">Emulator setup</a></p>
+          <h3>3. Play with matching ROM &amp; save</h3>
+          <p>Open the verified <code>.gba</code> in <strong>mGBA</strong> (tested), <strong>Delta</strong> on iOS or <strong>RetroArch</strong> (mGBA core). Choose <strong>New Game / <span lang="de">NEUES SPIEL</span></strong>.</p>
+          <ul class="step-facts">
+            <li>Keep matching file pairs: <code>…-en.gba</code> / <code>-en.sav</code> or <code>…-de.gba</code> / <code>-de.sav</code>.</li>
+            <li>Saves are <strong>100% shared</strong> between English and German. <a href="guide.html#emulator">Emulator setup</a></li>
+          </ul>
         </li>
       </ol>
       <p>Prefer to patch offline? The <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html">beta-3.2.0 offline download</a> includes the English ROM patch. For the German ROM, also download the <a href="patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp" download>official DE patch (<code>pokemon-horizon-world-champion-beta-3.2.0-de.hzmp</code>)</a>. Open <code>horizon-patcher.html</code> on a computer, select all four US Rev 0 dumps, open “Use a separate patch”, click “Choose patch” to select the DE file (leave “Custom HZMP” unchecked), then choose <strong>Build my GBA game</strong>.</p>
-      <p>Returning player? Back up your .sav or .srm. You can <a href="patcher.html#saves">inspect and copy your save in the Web Patcher</a> before choosing <strong>Continue</strong>.</p>
+      <p>Returning player? Back up your .sav or .srm. You can <a href="patcher.html#saves">inspect and copy your save in the Web Patcher</a> before choosing <strong>Continue / <span lang="de">WEITER</span></strong>.</p>
+      <div class="limitations" aria-labelledby="limitations-title">
+        <h3 id="limitations-title">Known limitations</h3>
+        <ul>
+          <li><strong>Four exact US Rev 0 dumps required.</strong> European or German retail dumps are not supported for either language.</li>
+          <li><strong>Offline standalone embeds English.</strong> Building the German ROM offline requires also selecting the separate DE <code>.hzmp</code> file.</li>
+          <li><strong>Mobile browser memory.</strong> Mobile browsers read files one at a time to save RAM; a desktop browser is recommended for fastest patching.</li>
+          <li><strong>Backups, scope &amp; open checks.</strong> Back up your <code>.sav</code> before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed (<a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/regional-systems.md">regional system inventory</a>). A full continuous human four-region playthrough and a subjective 168-track listening pass remain open external checks (<a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/gba-beta-3-2-0-release-evidence.md">beta-3.2.0 verification report, contains gameplay spoilers</a>).</li>
+        </ul>
+      </div>
       <details class="encounter">
         <summary>Save upgrades, CLI, source builds and checksums</summary>
         <p>Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0 or beta-3.1.1 save, <a href="patcher.html#saves">check and copy your .sav/.srm</a>, then choose Continue. The same save swaps freely between English and German ROMs.</p>

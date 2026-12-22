@@ -7,9 +7,17 @@ Select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Plat
 - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html),
   select English or German ROM, choose **Build my GBA game**, then **Download verified .gba** (32 MiB).
 - In the [beta-3.2.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html),
-  the English patch is included and the German release `.hzmp` is auto-detected. Choose **Build my GBA game**, then **Download verified .gba**.
+  the English patch is included. For the German ROM, also download [pokemon-horizon-world-champion-beta-3.2.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp),
+  open **Use a separate patch → Choose patch**, leave **Custom HZMP** unchecked, then choose **Build my GBA game** and **Download verified .gba**.
 
 [File requirements and troubleshooting](multirom-patcher.md)
+
+### Known limitations
+
+- **Four exact US Rev 0 dumps required.** European or German retail dumps are not supported for either language.
+- **Offline standalone embeds English.** Building the German ROM offline requires also selecting the separate [DE `.hzmp` patch](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp).
+- **Mobile browser memory.** Mobile browsers read files one at a time to save RAM; a desktop browser is recommended for fastest patching.
+- **Backups, scope & open checks.** Back up your `.sav` before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed ([regional system inventory](regional-systems.md)). A full continuous human four-region playthrough and a subjective 168-track listening pass remain open external checks ([beta-3.2.0 verification report (gameplay spoilers)](gba-beta-3-2-0-release-evidence.md)).
 
 ## Emulator settings
 

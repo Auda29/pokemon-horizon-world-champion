@@ -1068,6 +1068,181 @@ globalThis.__offlineTest = {
   }
 }
 
+async function testOfflinePatcherTemplateGuidanceStates() {
+  const html = readFileSync("patcher/horizon-patcher.html", "utf8");
+  const codecs = html.match(/<script id="horizon-codecs">([\s\S]*?)<\/script>/)[1];
+  const ui = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+
+  function extractGuide(id) {
+    const m = html.match(new RegExp(`<p[^>]*id="${id}"[^>]*data-de="([^"]+)"[^>]*>([\\s\\S]*?)</p>`));
+    assert.ok(m, `Missing localized element #${id} in patcher/horizon-patcher.html`);
+    return { de: m[1], en: m[2] };
+  }
+
+  const guides = {
+    "included-patch-guide": extractGuide("included-patch-guide"),
+    "separate-patch-guide": extractGuide("separate-patch-guide"),
+    "bps-hint": extractGuide("bps-hint"),
+  };
+
+  function bootOffline(bundleBase64) {
+    class El {
+      constructor() {
+        this.children = new Map();
+        this.dataset = {};
+        this.handlers = {};
+        this.hidden = false;
+        this.disabled = false;
+        this.checked = false;
+        this.textContent = "";
+        this.value = "";
+        this.files = [];
+      }
+      querySelector(selector) {
+        if (!this.children.has(selector)) this.children.set(selector, new El());
+        return this.children.get(selector);
+      }
+      querySelectorAll(selector) {
+        if (selector === 'input[name="save-rom-language"]') return this._saveRadios ?? [];
+        return [];
+      }
+      addEventListener(event, handler) { this.handlers[event] = handler; }
+      focus() {}
+      append() {}
+      removeAttribute() {}
+      setAttribute() {}
+    }
+
+    const page = new El();
+    const saveRadios = ["en", "de"].map(value => Object.assign(new El(), { value, checked: value === "en" }));
+    page.querySelector("#saves")._saveRadios = saveRadios;
+    const radios = ["hzmp", "bps"].map(value => Object.assign(new El(), { value, checked: value === "hzmp" }));
+    const dataDeEls = [];
+    for (const [id, copy] of Object.entries(guides)) {
+      const el = page.querySelector(`#${id}`);
+      el.textContent = copy.en;
+      el.dataset.de = copy.de;
+      el.hidden = true;
+      dataDeEls.push(el);
+    }
+    const doc = {
+      querySelector: selector => page.querySelector(selector),
+      querySelectorAll: selector => {
+        if (selector === 'input[name="mode"]') return radios;
+        if (selector === "[data-de]") return dataDeEls;
+        return [];
+      },
+      createElement: () => new El(),
+    };
+    page.querySelector("#saves").querySelector("#save-report").ownerDocument = doc;
+    doc.querySelector("#horizon-pins").textContent = JSON.stringify(fixturePins);
+    doc.querySelector("#horizon-bundle").textContent = bundleBase64;
+
+    const sandbox = {
+      document: doc,
+      navigator: { language: "en-US" },
+      crypto: globalThis.crypto,
+      URL: { createObjectURL: () => "blob:test/1", revokeObjectURL() {} },
+      Blob, File, TextDecoder, TextEncoder, DecompressionStream,
+      atob, Uint8Array, Uint32Array, DataView, BigInt, DOMException, console,
+    };
+
+    runInNewContext(`
+${codecs}
+${ui}
+globalThis.__state = {
+  language, patchStatus, useIncluded,
+  includedGuide: document.querySelector("#included-patch-guide"),
+  separateGuide: document.querySelector("#separate-patch-guide"),
+  bpsHint: document.querySelector("#bps-hint"),
+  switchLanguage(lang) { language.value = lang; language.handlers.change(); },
+  setMode(m) {
+    for (const r of document.querySelectorAll('input[name="mode"]')) {
+      r.checked = r.value === m;
+      if (r.checked) r.handlers.change();
+    }
+  },
+};
+`, sandbox);
+    return sandbox.__state;
+  }
+
+  // 1. Empty template (checkout / tools archives): shows separate-patch guidance, hides included-patch guidance.
+  {
+    const st = bootOffline("");
+    assert.equal(st.includedGuide.hidden, true, "Empty template must not show included-patch guidance");
+    assert.equal(st.separateGuide.hidden, false, "Empty template must show separate-patch guidance");
+    assert.equal(st.useIncluded.hidden, true);
+    assert.match(st.separateGuide.textContent, /docs\/patches\//);
+    assert.match(st.separateGuide.textContent, /beta-3\.2\.0-en\.hzmp/);
+    assert.match(st.separateGuide.textContent, /beta-3\.2\.0-de\.hzmp/);
+    assert.match(st.separateGuide.textContent, /Use a separate patch.*Choose patch/);
+    assert.match(st.separateGuide.textContent, /Custom HZMP/);
+    assert.doesNotMatch(st.patchStatus.textContent, /Included/);
+
+    st.switchLanguage("de");
+    assert.equal(st.includedGuide.hidden, true);
+    assert.equal(st.separateGuide.hidden, false);
+    assert.match(st.separateGuide.textContent, /keinen eingebetteten Patch/);
+    assert.match(st.separateGuide.textContent, /docs\/patches\//);
+    assert.match(st.separateGuide.textContent, /Separate Patchdatei verwenden.*Patch wählen/);
+    assert.match(st.separateGuide.textContent, /Eigener HZMP-Patch/);
+
+    // BPS mode suppresses both HZMP guides cleanly.
+    st.setMode("bps");
+    assert.equal(st.includedGuide.hidden, true);
+    assert.equal(st.separateGuide.hidden, true);
+    assert.equal(st.bpsHint.hidden, false);
+    assert.doesNotMatch(st.bpsHint.textContent, /mitgelieferte/);
+    st.switchLanguage("en");
+    assert.equal(st.includedGuide.hidden, true);
+    assert.equal(st.separateGuide.hidden, true);
+    assert.equal(st.bpsHint.hidden, false);
+  }
+
+  // 2. Filled standalone release asset: shows included-patch guidance, hides separate-patch guidance.
+  {
+    const st = bootOffline(Buffer.from(enPatchBytes).toString("base64"));
+    assert.equal(st.includedGuide.hidden, false, "Filled standalone must show included-patch guidance");
+    assert.equal(st.separateGuide.hidden, true, "Filled standalone must hide empty-template guidance");
+    assert.match(st.includedGuide.textContent, /The included patch builds the English ROM/);
+    assert.match(st.includedGuide.textContent, /beta-3\.2\.0-de\.hzmp/);
+    assert.equal(st.patchStatus.textContent, "Included · English ROM");
+
+    st.switchLanguage("de");
+    assert.equal(st.includedGuide.hidden, false);
+    assert.equal(st.separateGuide.hidden, true);
+    assert.match(st.includedGuide.textContent, /Der mitgelieferte Patch erstellt die englische ROM/);
+    assert.match(st.includedGuide.textContent, /beta-3\.2\.0-de\.hzmp/);
+    assert.equal(st.patchStatus.textContent, "Enthalten · Englische ROM");
+
+    // BPS mode suppresses HZMP guidance cleanly even when an embedded patch exists.
+    st.setMode("bps");
+    assert.equal(st.includedGuide.hidden, true);
+    assert.equal(st.separateGuide.hidden, true);
+    assert.equal(st.bpsHint.hidden, false);
+    st.setMode("hzmp");
+    assert.equal(st.includedGuide.hidden, false);
+    assert.equal(st.separateGuide.hidden, true);
+  }
+
+  // 3. Damaged/corrupt embedded bundle: shows localized error, hides both normal guidance paragraphs.
+  {
+    const st = bootOffline("%%%NOT-VALID-BASE64%%%");
+    assert.equal(st.includedGuide.hidden, true, "Damaged bundle must not claim a valid included patch");
+    assert.equal(st.separateGuide.hidden, true, "Damaged bundle must not claim empty template");
+    assert.equal(st.patchStatus.dataset.state, "error");
+    assert.match(st.patchStatus.textContent, /included patch bundle is damaged/);
+
+    st.switchLanguage("de");
+    assert.equal(st.includedGuide.hidden, true);
+    assert.equal(st.separateGuide.hidden, true);
+    assert.equal(st.patchStatus.dataset.state, "error");
+    assert.match(st.patchStatus.textContent, /mitgelieferte Patch ist beschädigt/);
+  }
+}
+
 await testWebPatcherDualLanguageFlow();
 await testOfflinePatcherDualLanguageAutoDetect();
+await testOfflinePatcherTemplateGuidanceStates();
 console.log("patcher/test_patcher.mjs: all dual-language web & offline DOM tests passed.");

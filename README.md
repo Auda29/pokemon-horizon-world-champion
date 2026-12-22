@@ -12,12 +12,20 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
    - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
      ([Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)), pick **English ROM** or **German ROM**, then choose **Build my GBA game** and **Download verified .gba**.
    - Offline, open [horizon-patcher.html for beta-3.2.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html)
-     with the English patch included (or select the German `.hzmp` release asset). Choose **Build my GBA game**, then **Download verified .gba**.
+     with the English patch included. For the German ROM, also download [pokemon-horizon-world-champion-beta-3.2.0-de.hzmp](docs/patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp),
+     open **Use a separate patch → Choose patch**, leave **Custom HZMP** unchecked, then choose **Build my GBA game** and **Download verified .gba**.
 3. **Play in your emulator.** Open the `.gba` in **mGBA** (tested), **Delta** on iOS or
-   **RetroArch** with the mGBA core. Choose **New Game** and save in-game.
-   Returning to Horizon? [Back up and copy your save](#save-compatibility) before choosing **Continue**.
+   **RetroArch** with the mGBA core. Choose **New Game** (or **NEUES SPIEL** in German) and save in-game.
+   Returning to Horizon? [Back up and copy your save](#save-compatibility) before choosing **Continue** (or **WEITER** in German).
 
 [Player Guide](https://auda29.github.io/pokemon-horizon-world-champion/guide.html) · [Auf Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/de.html) · [Troubleshooting](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#faq) · [Report a bug](#report-a-bug)
+
+### Known limitations
+
+- **Four exact US Rev 0 dumps required.** European or German retail dumps are not supported for either language.
+- **Offline standalone embeds English.** Building the German ROM offline requires also selecting the separate [DE `.hzmp` patch](docs/patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp).
+- **Mobile browser memory.** Mobile browsers read files one at a time to save RAM; a desktop browser is recommended for fastest patching.
+- **Backups, scope & open checks.** Back up your `.sav` before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed ([regional system inventory](docs/regional-systems.md)). A full continuous human four-region playthrough and a subjective 168-track listening pass remain open external checks ([beta-3.2.0 verification report (gameplay spoilers)](docs/gba-beta-3-2-0-release-evidence.md)).
 
 ## Highlights
 

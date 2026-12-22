@@ -76,17 +76,19 @@ class WorkflowTests(unittest.TestCase):
             {"id": i, "name": name, "digest": "sha256:" + digest, "state": "uploaded"}
             for i, (name, digest) in enumerate(reversed(digests.items()), 101)]}
 
-    def publish(self, damage="", success=False, fault="", created=None, published=None):
+    def publish(self, damage="", success=False, fault="", created=None, published=None, expect_remote=True):
         script = textwrap.dedent(RELEASE.split("\n  publish:\n")[1].split("        run: |\n")[1])
         # Serve the REST resources by their immutable IDs. Unknown endpoints
         # (including any tag-based publication) cannot mark the test a success.
         stubs = r"""
 git() {
+    printf 'git %s\n' "$*" >> remote_called
     [[ "$1" == ls-remote ]] || return 1
     if [[ -f downloaded && "$FAULT" == tag-moved ]]; then echo "stale refs/tags/$RELEASE_TAG"; return; fi
     printf '%s\trefs/tags/%s\n' "$PACKAGE_SHA" "$RELEASE_TAG"
 }
 gh() {
+    printf 'gh %s\n' "$*" >> remote_called
     [[ "$1" == api ]] || return 1
     local repo="repos/test/example/releases" method=GET
     shift
@@ -138,7 +140,7 @@ gh() {
     esac
 }
 """
-        for marker in ("created", "uploads", "downloaded", "attempted"):
+        for marker in ("remote_called", "created", "uploads", "downloaded", "attempted"):
             (self.root / marker).unlink(missing_ok=True)
         for asset in self.draft["assets"]:
             (self.root / f'asset-{asset["id"]}').write_text(asset["name"])
@@ -157,16 +159,18 @@ gh() {
                                                 "GITHUB_SERVER_URL": "https://example.invalid",
                                                 "EXPECTED_PRERELEASE": str(self.tag.startswith(("alpha-", "beta-"))).lower(),
                                                 "RELEASE_TAG": self.tag, "PACKAGE_SHA": "1" * 40, "SUMS_SHA": self.sums})
+        self.assertEqual((self.root / "remote_called").exists(), expect_remote, result.stderr)
         lookup_failed = fault in ("lookup", "empty", "exists", "malformed", "truncated")
-        finalized = success or published is not None or fault == "finalize"
-        downloaded = finalized or bool(damage) or fault in (
-            "changed", "tag-moved", "replacement", "missing", "swapped", "download")
-        self.assertEqual((self.root / "created").exists(), not lookup_failed, result.stderr)
+        finalized = expect_remote and (success or published is not None or fault == "finalize")
+        downloaded = expect_remote and (finalized or bool(damage) or fault in (
+            "changed", "tag-moved", "replacement", "missing", "swapped", "download"))
+        self.assertEqual((self.root / "created").exists(), expect_remote and not lookup_failed, result.stderr)
         self.assertEqual((self.root / "downloaded").exists(), downloaded, result.stderr)
         self.assertEqual((self.root / "attempted").exists(), finalized, result.stderr)
         self.assertEqual(result.returncode == 0, success, result.stderr)
-        if created is not None or lookup_failed or fault == "creation":
+        if not expect_remote or created is not None or lookup_failed or fault == "creation":
             self.assertFalse((self.root / "uploads").exists(), result.stderr)
+        return result
 
     def test_exact_draft_can_publish(self):
         for tag in (TAG, "alpha-1.0.0", "v3.1.0"):
@@ -183,24 +187,32 @@ gh() {
     def test_dual_language_inventory_enforces_mandatory_assets_and_rejects_extras(self):
         stem = f"pokemon-horizon-world-champion-{TAG}"
         cases = (
-            ("missing_en_patch", {"omit": (f"{stem}-en.hzmp",)}),
-            ("missing_de_patch", {"omit": (f"{stem}-de.hzmp",)}),
-            ("missing_verification_txt", {"omit": ("VERIFICATION.txt",)}),
-            ("extra_unexpected_file", {"extra": ("unexpected.txt",)}),
-            ("legacy_unsuffixed_patch", {"omit": (f"{stem}-en.hzmp", f"{stem}-de.hzmp", "VERIFICATION.txt"),
-                                         "extra": (f"{stem}.hzmp",)}),
+            ("missing_en_patch", {"omit": (f"{stem}-en.hzmp",)}, (f"-{stem}-en.hzmp",)),
+            ("missing_de_patch", {"omit": (f"{stem}-de.hzmp",)}, (f"-{stem}-de.hzmp",)),
+            ("missing_verification_txt", {"omit": ("VERIFICATION.txt",)}, ("-VERIFICATION.txt",)),
+            ("extra_unexpected_file", {"extra": ("unexpected.txt",)}, ("+unexpected.txt",)),
+            (
+                "legacy_unsuffixed_patch",
+                {"omit": (f"{stem}-en.hzmp", f"{stem}-de.hzmp", "VERIFICATION.txt"),
+                 "extra": (f"{stem}.hzmp",)},
+                (f"-{stem}-en.hzmp", f"-{stem}-de.hzmp", "-VERIFICATION.txt", f"+{stem}.hzmp"),
+            ),
         )
-        for label, kwargs in cases:
+        for label, kwargs, expected_diffs in cases:
             with self.subTest(case=label):
                 with tempfile.TemporaryDirectory() as tmp:
                     prev_root = self.root
                     self.root = Path(tmp)
                     try:
                         self.stage_release(TAG, **kwargs)
-                        # Inventory diff fails before any remote API lookup or draft creation.
-                        self.publish(fault="lookup", success=False)
+                        # Inventory diff fails BEFORE any remote stub (`git ls-remote` or `gh api`) is entered.
+                        result = self.publish(fault="lookup", success=False, expect_remote=False)
+                        self.assertFalse((self.root / "remote_called").exists())
                         self.assertFalse((self.root / "created").exists())
                         self.assertFalse((self.root / "uploads").exists())
+                        output = result.stdout + result.stderr
+                        for diff_line in expected_diffs:
+                            self.assertIn(diff_line, output)
                     finally:
                         self.root = prev_root
 

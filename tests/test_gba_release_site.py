@@ -702,6 +702,49 @@ class SiteTests(unittest.TestCase):
                 if path.name != "save-compatibility.md":
                     for label in (BUILD_LABELS[0], DOWNLOAD_LABELS[0]):
                         self.assertIn(f"**{label}**", source)
+        # A4 (R2-U10): direct DE offline link & instructions in offline step of README, player-guide, multirom-patcher
+        de_name = Path(HOSTED_PATCH_DE).name
+        for path, rel_link, section_end in (
+            (ROOT / "README.md", f"docs/patches/{de_name}", "## Highlights"),
+            (DOCS / "player-guide.md", f"patches/{de_name}", "## Emulator settings"),
+            (DOCS / "multirom-patcher.md", f"patches/{de_name}", "### Open your game"),
+        ):
+            with self.subTest(de_offline_doc=path.name):
+                section = path.read_text(encoding="utf-8").split(section_end, 1)[0]
+                self.assertIn(f"]({rel_link})", section)
+                self.assertIn("Use a separate patch → Choose patch", section)
+                self.assertIn("Custom HZMP", section)
+        # A4: bilingual menu label parity in guide.html and German Career Options labels in guide-de.html
+        guide_en = (DOCS / "guide.html").read_text(encoding="utf-8")
+        self.assertIn('New Game / <span lang="de">NEUES SPIEL</span>', guide_en)
+        self.assertIn('Continue / <span lang="de">WEITER</span>', guide_en)
+        guide_de = (DOCS / "guide-de.html").read_text(encoding="utf-8")
+        training_de = guide_de.split('<section id="training"', 1)[1].split("</section>", 1)[0]
+        for term in ("START → OPTIONEN → SELECT", "KARRIERE", "SCHWER", "EXPERTE", "EP-TEILER", "BEGLEITER"):
+            self.assertIn(term, training_de)
+        # A5 + A6: sharpened 3 Getting-Started cards and consistent Known limitations / Bekannte Grenzen
+        for name, heading, terms in (
+            ("index.html", "Known limitations",
+             ("BPEE", "BPRE", "IPKE", "CPUE", "-en.gba", "-en.sav", "-de.gba", "-de.sav",
+              "Pokéathlon", "Sinnoh Underground", "168-track", "regional-systems.md",
+              "gba-beta-3-2-0-release-evidence.md")),
+            ("de.html", "Bekannte Grenzen",
+             ("BPEE", "BPRE", "IPKE", "CPUE", "-de.gba", "-de.sav", "-en.gba", "-en.sav",
+              "Pokéathlon", "Sinnoh-Untergrund", "168 Stücke", "regional-systems.md",
+              "gba-beta-3-2-0-release-evidence.md")),
+        ):
+            with self.subTest(onboarding=name):
+                play = (DOCS / name).read_text(encoding="utf-8").split('<section id="play"', 1)[1].split("</section>", 1)[0]
+                self.assertIn(f'<h3 id="limitations-title">{heading}</h3>', play)
+                for term in terms:
+                    self.assertIn(term, play)
+        for path in (ROOT / "README.md", DOCS / "player-guide.md"):
+            with self.subTest(limitations_md=path.name):
+                text = path.read_text(encoding="utf-8")
+                self.assertIn("### Known limitations", text)
+                for term in ("US Rev 0", "Pokéathlon", "Sinnoh Underground", "168-track",
+                             "regional-systems.md", "gba-beta-3-2-0-release-evidence.md"):
+                    self.assertIn(term, text)
 
     def test_patcher_routes_and_local_only_processing(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8").split("## Highlights")[0]
@@ -787,6 +830,12 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([a["value"] for t, a in page.tags if t == "option"], ["en", "de"])
         self.assertIn('id="diagnostic-language"', source)
         self.assertIn('id="patch-options"', source)
+        # A3 (R2-U9): conditional embedded-vs-separate offline patch guidance, hidden until JS evaluates includedPatch
+        self.assertIn('id="included-patch-guide" hidden', source)
+        self.assertIn('id="separate-patch-guide" hidden', source)
+        self.assertIn('docs/patches/', source)
+        self.assertIn('Der mitgelieferte Patch erstellt die englische ROM', source)
+        self.assertIn('Diese Vorlage enthält keinen eingebetteten Patch', source)
         self.assertLess(source.index('id="download"'), source.index('class="next-step"'))
         card = source.split('class="next-step"', 1)[1].split("</div>", 1)[0]
         for term in ("Next Step: Play in Your Emulator", "Nächster Schritt: Im Emulator spielen",

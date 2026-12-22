@@ -94,20 +94,41 @@
       </div>
       <ol class="steps">
         <li>
-          <h3>1. Vier Abbilder vorbereiten</h3>
-          <p>Entpacke deine Dateien (US Rev 0). Du brauchst Emerald und FireRed (.gba) sowie ungekürzte Abbilder von HeartGold und Platinum (.nds).</p>
+          <h3>1. Vier US-Rev-0-Abbilder vorbereiten</h3>
+          <p>Entpacke deine eigenen Modulabbilder – genau dieselben vier <strong>US-Rev-0</strong>-Dateien erstellen die deutsche und englische ROM (deutsche Originalmodule funktionieren nicht):</p>
+          <ul class="step-facts">
+            <li><strong>2 GBA (.gba):</strong> Emerald (<code>BPEE</code>) und FireRed (<code>BPRE</code>)</li>
+            <li><strong>2 ungekürzte DS (.nds):</strong> HeartGold (<code>IPKE</code>) und Platinum (<code>CPUE</code>)</li>
+          </ul>
         </li>
         <li>
-          <h3>2. Im Browser erstellen</h3>
-          <p>Wähle die vier Dateien im <a href="patcher-de.html">Web-Patcher</a> aus. Klicke auf <strong>GBA-Spiel erstellen</strong> und lade die geprüfte .gba-Datei (32 MiB) herunter.</p>
+          <h3>2. ROM-Sprache wählen &amp; erstellen</h3>
+          <p>Öffne den <a href="patcher-de.html">Web-Patcher</a> und wähle <strong>Deutsch</strong> oder <strong>Englisch</strong> als ROM-Sprache – unabhängig von der Seitensprache.</p>
+          <ul class="step-facts">
+            <li>Wähle alle vier Abbilder, klicke auf <strong>GBA-Spiel erstellen</strong> und lade die geprüfte 32-MiB-<code>.gba</code> herunter.</li>
+            <li>Lieber offline? Der Offline-Patcher samt DE-<code>.hzmp</code>-Link steht direkt darunter.</li>
+          </ul>
         </li>
         <li>
-          <h3>3. Reise starten</h3>
-          <p>Öffne die .gba in mGBA (getestet), Delta auf iOS oder RetroArch mit dem mGBA-Kern. Wähle <strong><span lang="en">New Game</span> / NEUES SPIEL</strong>. <a href="guide-de.html#emulator">Emulator einrichten</a></p>
+          <h3>3. Mit passender ROM &amp; Save spielen</h3>
+          <p>Öffne die geprüfte <code>.gba</code> in <strong>mGBA</strong> (getestet), <strong>Delta</strong> auf iOS oder <strong>RetroArch</strong> (mGBA-Kern). Wähle <strong><span lang="en">New Game</span> / NEUES SPIEL</strong>.</p>
+          <ul class="step-facts">
+            <li>Halte passende Paare zusammen: <code>…-de.gba</code> / <code>-de.sav</code> oder <code>…-en.gba</code> / <code>-en.sav</code>.</li>
+            <li>Spielstände sind zu <strong>100 % gemeinsam</strong> zwischen Deutsch und Englisch. <a href="guide-de.html#emulator">Emulator einrichten</a></li>
+          </ul>
         </li>
       </ol>
       <p>Lieber offline? Der <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html">Download für beta-3.2.0</a> enthält nur den englischen ROM-Patch. Für die deutsche ROM lade zusätzlich den <a href="patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp" download>offiziellen DE-Patch (<code>pokemon-horizon-world-champion-beta-3.2.0-de.hzmp</code>)</a> herunter. Öffne <code>horizon-patcher.html</code> am Computer, wähle alle vier US-Dateien (Rev. 0), klicke unter „Separate Patchdatei verwenden“ auf „Patch wählen“, wähle die DE-Datei aus, lass „Eigener HZMP-Patch“ ausgeschaltet und klicke dann auf <strong>GBA-Spiel erstellen</strong>.</p>
       <p>Du spielst schon? Sichere deine .sav oder .srm. <a href="patcher-de.html#saves">Prüfe und kopiere deinen Spielstand im Web-Patcher</a>, bevor du <strong><span lang="en">Continue</span> / WEITER</strong> wählst.</p>
+      <div class="limitations" aria-labelledby="limitations-title">
+        <h3 id="limitations-title">Bekannte Grenzen</h3>
+        <ul>
+          <li><strong>Vier exakte US-Rev-0-Abbilder nötig.</strong> Deutsche oder europäische Originalmodule werden für keine der beiden Sprachen unterstützt.</li>
+          <li><strong>Offline-Patcher enthält Englisch.</strong> Für die deutsche ROM muss offline zusätzlich die separate DE-<code>.hzmp</code>-Datei ausgewählt werden.</li>
+          <li><strong>Speicherbedarf auf Mobilgeräten.</strong> Mobile Browser lesen die Dateien nacheinander, um RAM zu sparen; für das schnellste Patchen wird ein Desktop-Browser empfohlen.</li>
+          <li><strong>Sicherung, Umfang &amp; offene Prüfungen.</strong> Sichere deine <code>.sav</code> vor jedem Upgrade. Optionale Minispiele wie Pokéathlon und der Sinnoh-Untergrund sind zurückgestellt (<a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/regional-systems.md">Systeminventar auf Englisch</a>). Ein durchgehender menschlicher Vier-Regionen-Durchlauf sowie ein subjektiver Hörtest aller 168 Stücke stehen als externe Prüfungen noch aus (<a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/gba-beta-3-2-0-release-evidence.md">Verifikationsbericht zu beta-3.2.0 auf Englisch, enthält Gameplay-Spoiler</a>).</li>
+        </ul>
+      </div>
       <details class="encounter">
         <summary>Spielstände, CLI, Quellcode und Prüfsummen</summary>
         <p>Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0 oder beta-3.1.1. <a href="patcher-de.html#saves">Prüfe und kopiere deine .sav/.srm</a>, dann wähle <span lang="en">Continue</span> / WEITER. Derselbe Spielstand lässt sich frei zwischen englischer und deutscher ROM wechseln.</p>
