@@ -96,7 +96,8 @@ SPOILER_TERMS = re.compile(
     r"Kyogre|Groudon|Latias|Latios|Mew|Celebi|Jirachi|Deoxys|Manaphy|Phione|Ditto|"
     r"Darkrai|Shaymin|Arceus|Hall of Origin|Halle des Beginns|Flower Paradise|Newmoon Island|"
     r"Neumondinsel|Blumenparadies|Mt\. Silver|Silberberg|Battle Zone|Kampfzone|"
-    r"Survival and Resort Areas|Erholungsareal)\b",
+    r"Survival and Resort Areas|Erholungsareal|Kampfgebiet|Kampfareal|Überlebensareal|"
+    r"Erholungsgebiet|LIGA NORD|LIGA SÜD|Halle der Champs)\b",
     re.IGNORECASE,
 )
 REQUIRED_ARCHIVE_FILES = {
@@ -196,6 +197,24 @@ class Page(HTMLParser):
             item["gated"] = marked and "open" not in attrs and "spoiler" in item["summary"].lower()
         if tag == "details":
             self._details.pop()
+
+
+def html_text(fragment):
+    """Read text across inline language spans and optional word breaks."""
+    data = []
+    parser = HTMLParser()
+    parser.handle_data = data.append
+    parser.feed(fragment)
+    parser.close()
+    return " ".join("".join(data).split())
+
+
+def table_rows(html, table_class):
+    table = html.split(f'<table class="{table_class}">', 1)[1].split("</table>", 1)[0]
+    return [
+        tuple(html_text(cell) for cell in re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", row, re.S))
+        for row in re.findall(r"<tr>(.*?)</tr>", table, re.S)
+    ]
 
 
 def internal_version(version):
@@ -519,8 +538,10 @@ class SiteTests(unittest.TestCase):
         for name, stops, cap in (
             ("guide.html", ("Mt. Silver", "Fight, Survival and Resort Areas", "north side"),
              "On Hard and Expert the Lv. 85 cap applies"),
-            ("guide-de.html", ("Silberberg", "Kampf-, Überlebens- und Erholungsareal", "Nordseite"),
-             "Auf Hard und Expert gilt die Obergrenze von Lv. 85"),
+            ("guide-de.html", ("Silberberg", "Kampfareal", "Überlebensareal", "Erholungsgebiet",
+                               "LIGA NORD", "LIGA SÜD", "Kampfgebiet auf den Routen 225–230",
+                               "alle acht Johto-Orden, alle acht Kanto-Orden und den Sieg in der Indigo-Liga"),
+             "Auf SCHWER und EXPERTE gilt die Obergrenze von Lv. 85"),
         ):
             with self.subTest(page=name):
                 html = (DOCS / name).read_text(encoding="utf-8")
@@ -530,8 +551,92 @@ class SiteTests(unittest.TestCase):
                     self.assertIn(stop, spoiler)
                 self.assertIn(cap, html)
                 if name == "guide-de.html":
-                    self.assertIn("Tohjo-Fälle (Tohjo Falls)", spoiler)
+                    self.assertIn("Tohjo-Fälle (Tohjo Falls)", html_text(spoiler))
                     self.assertNotIn("Tojo-Fälle", html)
+
+    def test_german_menu_labels_and_game_terms(self):
+        for _, name in PAGE_PAIRS:
+            with self.subTest(page=name):
+                html = (DOCS / name).read_text(encoding="utf-8")
+                copy = html_text(html)
+                for term in ("NEUES SPIEL (New Game)", "WEITER (Continue)", "KARRIERE (Career Options",
+                             "STORY, NORMAL, SCHWER (Hard) oder EXPERTE (Expert)", "Fossilmaniac"):
+                    self.assertIn(term, copy)
+                for label in ("New Game", "Continue", "Career Options", "Hard", "Expert"):
+                    self.assertEqual(html.count(f'<span lang="en">{label}</span>'), html.count(label))
+                if name != "patcher-de.html":
+                    self.assertIn("Auf EXPERTE (Expert)", copy)
+                    self.assertIn("im Abendlicht des Weltstadions", copy)
+                    self.assertIn("Halle der Champs", copy)
+
+        guide = html_text((DOCS / "guide-de.html").read_text(encoding="utf-8"))
+        for term in ("START → SICHERN (EN: START → SAVE)", "START → WELTKARTE (EN: START → WORLD MAP)",
+                     "den örtlichen Fährhafen noch nicht registriert hast, bringt dich der Gastgeber "
+                     "im Gästehaus in deine Heimatregion zurück", "Fahrkarte (Train Pass)",
+                     "beide Regionen bereits besucht", "Geheimtrank für Amphi", "Galaktik-Zentrale in Schleiede",
+                     "Champs der Regionen", "1.OG bis 5.OG und UG (EN: 2F–6F und B1F)", "Trainerturm (Trainer Hill)",
+                     "Regionale Supermärkte", "Supermärkte der Liga", "Verbindungsschnur (Linking Cord)",
+                     "Metarost City (1.OG, EN: 2F)", "Prismania City (3. OG, EN: 4F)",
+                     "Itemradar (EN: Dowsing Machine)", "Detektor (EN: Itemfinder)", "Siegesstraße im 1. OG (EN: 2F)",
+                     "Radio-Karte (im Gespräch „RADIO-ZUSATZSET“)", "Spitze des Himmelsturms",
+                     "Baum in der Kampfzone", "Hüter vor dem Tempel Fridas Uralten Schlüssel"):
+            self.assertIn(term, guide)
+        self.assertEqual(guide.count("Für die Indigo-Liga genügen alle acht Orden aus Johto oder alle acht aus Kanto"), 2)
+        self.assertEqual(guide.count("Liga-Gesandten"), 2)
+
+    def test_german_gallery_labels_and_alt_text(self):
+        for name in ("guide-de.html", "de.html"):
+            page = Page(DOCS / name)
+            labels = {Path(a["href"]).name: a["aria-label"] for tag, a in page.tags if "data-gallery" in a}
+            descriptions = {Path(a["src"]).name: a["alt"] for tag, a in page.tags if tag == "img" and "src" in a}
+            self.assertEqual(labels[SCREENSHOTS[33]], "Bild vergrößern · KARRIERE (englischer Screenshot)")
+            self.assertIn("NORMAL ist ausgewählt", descriptions[SCREENSHOTS[33]])
+            self.assertIn("Trainerpass auf EXPERTE (englischer Screenshot)", descriptions[SCREENSHOTS[13]])
+            if name == "de.html":
+                for index, title in ((31, "Tunnel an Route 214 (Maniac-Tunnel)"), (22, "Himmelsturm"),
+                                     (27, "Halle der Champs")):
+                    self.assertEqual(labels[SCREENSHOTS[index]], f"Bild vergrößern · {title}")
+                self.assertIn("zwischen Supermarkt und Kanal", descriptions[SCREENSHOTS[8]])
+                self.assertIn("Deutscher Nationaldex", descriptions["42-de-pokedex-az.png"])
+
+    def test_german_field_action_badges_match_glossary(self):
+        html = (DOCS / "guide-de.html").read_text(encoding="utf-8")
+        self.assertIn("Benötigte Orden pro Region · Namen der deutschen Spielversion · Seitlich scrollen",
+                      html_text(html))
+        badges = json.loads((ROOT / "l10n/de/glossary.json").read_text(encoding="utf-8"))["badges"]
+        # Regional badge order and zero-based requirements from horizon_gba_field_actions.c.
+        regions = {
+            "Johto": "Zephyr Hive Plain Fog Storm Mineral Glacier Rising".split(),
+            "Kanto": "Boulder Cascade Thunder Rainbow Soul Marsh Volcano Earth".split(),
+            "Hoenn": "Stone Knuckle Dynamo Heat Balance Feather Mind Rain".split(),
+            "Sinnoh": "Coal Forest Relic Cobble Fen Mine Icicle Beacon".split(),
+        }
+        requirements = {
+            "Zerschneider": (1, 1, 0, 1),
+            "Fliegen": (4, 2, 5, 3),
+            "Surfer": (3, 4, 4, 4),
+            "Stärke": (2, 3, 3, 5),
+            "Blitz": (0, 0, 1, 0),
+            "Zertrümmerer": (0, 0, 2, 0),
+            "Kaskade": (7, 6, 7, 7),
+            "Taucher": (None, None, 6, None),
+            "Whirlpool": (6, 5, None, None),
+            "Kraxler": (None, 7, None, 6),
+            "Auflockern": (None, None, None, 2),
+        }
+        header, *rows = table_rows(html, "badge-table")
+        self.assertEqual(header, ("Aktion", *regions))
+        self.assertEqual([row[0] for row in rows], list(requirements))
+        for action, *cells in rows:
+            with self.subTest(action=action):
+                expected = [
+                    "—" if index is None else badges[f"{names[index]} Badge"]
+                    for names, index in zip(regions.values(), requirements[action])
+                ]
+                if action == "Kraxler":
+                    expected[0] = badges["Earth Badge"] + " (Kanto)"
+                    self.assertEqual(cells[:2], ["Erdorden (Kanto)", "Erdorden"])
+                self.assertEqual(cells, expected)
 
     def test_guide_quick_reference_and_quest_tracker(self):
         quests = "mew celebi jirachi deoxys manaphy phione darkrai shaymin arceus".split()
@@ -545,10 +650,11 @@ class SiteTests(unittest.TestCase):
                 for term in ("START → OPTION → SELECT", "Olivine", "Vermilion", "Slateport", "Canalave",
                              "Travel Pass", "26", "27"):
                     self.assertIn(term, quick)
-                rows = re.findall(r'<tr><th scope="row">([^<]+)</th><td>([^<]+)</td><td>(\d+)</td><td>([^<]+)</td></tr>', quick)
+                self.assertEqual(quick.count('<th scope="row">'), 4)
+                rows = table_rows(quick, "career-table")[1:]
                 expected_rows = (
-                    [("Story", "−3", "75", "77–87"), ("Normal", "+0", "78", "80–90"),
-                     ("Hard / SCHWER", "+4", "82", "84–94"), ("Expert / EXPERTE", "+8", "86", "88–98")]
+                    [("STORY", "−3", "75", "77–87"), ("NORMAL", "+0", "78", "80–90"),
+                     ("SCHWER (Hard)", "+4", "82", "84–94"), ("EXPERTE (Expert)", "+8", "86", "88–98")]
                     if page.lang == "de" else
                     [("Story", "−3", "75", "77–87"), ("Normal", "+0", "78", "80–90"),
                      ("Hard", "+4", "82", "84–94"), ("Expert", "+8", "86", "88–98")]
@@ -720,8 +826,11 @@ class SiteTests(unittest.TestCase):
         self.assertIn('Continue / <span lang="de">WEITER</span>', guide_en)
         guide_de = (DOCS / "guide-de.html").read_text(encoding="utf-8")
         training_de = guide_de.split('<section id="training"', 1)[1].split("</section>", 1)[0]
-        for term in ("START → OPTIONEN → SELECT", "KARRIERE", "SCHWER", "EXPERTE", "EP-TEILER", "BEGLEITER"):
-            self.assertIn(term, training_de)
+        training_text = html_text(training_de)
+        for term in ("START → OPTIONEN → SELECT (EN: START → OPTION → SELECT)", "KARRIERE (Career Options)",
+                     "SCHWER (Hard)", "EXPERTE (Expert)", "EP-TEILER (EN: EXP. SHARE)",
+                     "BEGLEITER AN/AUS (EN: FOLLOWER ON/OFF)"):
+            self.assertIn(term, training_text)
         # A5 + A6: sharpened 3 Getting-Started cards and consistent Known limitations / Bekannte Grenzen
         for name, heading, terms in (
             ("index.html", "Known limitations",
@@ -940,7 +1049,8 @@ class SiteTests(unittest.TestCase):
                                        r"alpha-1\.3\.0, alpha-1\.4\.0, alpha-1\.5\.0, alpha-2\.0\.0, alpha-2\.1\.0, alpha-2\.2\.0, beta-3\.0\.0, beta-3\.1\.0 (?:or|oder) beta-3\.1\.1")
                 self.assertNotRegex(page, r"alpha-2\.[012]\.0\.(?:gba|sav|hzmp)|/download/alpha-2\.[012]\.0/")
                 if name not in PATCHER_PAGES:
-                    for term in ("767", "itemfinder", "211/211", "Exp. Share All",
+                    share = "EP-TEILER" if name in ("guide-de.html", "de.html") else "Exp. Share All"
+                    for term in ("767", "itemfinder", "211/211", share,
                                  "Ho-Oh", "Lugia", "Lv. 45", "Lv. 70", "Lv. 76", "Lv. 85"):
                         self.assertIn(term, page)
                 if name.startswith("guide"):
@@ -950,10 +1060,12 @@ class SiteTests(unittest.TestCase):
     def test_start_guides_cover_starter_confirmation_and_both_shoe_handoffs(self):
         for name, terms in (
             ("guide.html", ("Poké Balls", "No", "Yes", "Running Shoes", "Mom", "Hold B")),
-            ("guide-de.html", ("Pokébälle", "No", "Yes", "Turbotreter", "Mutter", "B gedrückt")),
+            ("guide-de.html", ("Pokébälle", "„NEIN“ (No)", "„JA“ (Yes)", "Fremdenführer (Guide Gent)",
+                               "beim Ältesten im Knofensa-Turm Blitz", "Turbotreter", "Mutter", "B gedrückt")),
         ):
             with self.subTest(page=name):
                 start = (DOCS / name).read_text(encoding="utf-8").split('<section id="start"')[1].split("</section>")[0]
+                start = html_text(start)
                 for term in (*terms, "Guide Gent", "Cherrygrove City", "Pallet Town"):
                     self.assertIn(term, start)
 
