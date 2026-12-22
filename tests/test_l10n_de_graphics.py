@@ -209,6 +209,11 @@ class TestL10nDeGraphics(unittest.TestCase):
                     widths = {len(r) for r in rows}
                     self.assertEqual(len(widths), 1, f"{name}[{ch!r}] inconsistent row widths: {widths}")
 
+    def test_default_source_dir_has_no_hardcoded_tmp_fallback(self) -> None:
+        self.assertEqual(l10n_gen_de_graphics.default_source_dir(), LOCAL_SOURCE_GFX_DIR)
+        source = (ROOT / "tools" / "l10n_gen_de_graphics.py").read_text(encoding="utf-8")
+        self.assertNotIn("/tmp/", source)
+
     def test_matches_local_source_dimensions_palette_and_generator_determinism(self) -> None:
         """When .local/pokeemerald-expansion/graphics exists, verify byte-exact palette & determinism."""
         if not LOCAL_SOURCE_GFX_DIR.is_dir():

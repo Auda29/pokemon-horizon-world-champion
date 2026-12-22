@@ -63,7 +63,7 @@
     <div class="wrap">
       <div class="patcher-instructions">
         <p class="patcher-mode-info">Unzip <strong>Emerald and FireRed</strong> (.gba) and use full, untrimmed <strong>HeartGold and Platinum</strong> (.nds) files. Choose one per slot. The patch downloads when you select <strong>Build my GBA game</strong>.</p>
-        <p id="offline">On mobile, files load one at a time to save RAM. A desktop browser works best. The <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html">beta-3.2.0 offline patcher</a> uses <strong>Build my GBA game</strong>. Use <a href="#saves">this page’s save inspector</a> or the offline inspector. <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md#command-line-patcher">Python CLI</a></p>
+        <p id="offline">On mobile, files load one at a time to save RAM. A desktop browser works best. The <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html">beta-3.2.0 offline patcher</a> includes the English ROM patch; for the German ROM, also download the <a href="patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp" download>official DE patch (<code>pokemon-horizon-world-champion-beta-3.2.0-de.hzmp</code>)</a>, open “Use a separate patch” → “Choose patch” (leave “Custom HZMP” unchecked), then choose <strong>Build my GBA game</strong>. Use <a href="#saves">this page’s save inspector</a> or the offline inspector. <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md#command-line-patcher">Python CLI</a></p>
       </div>
       <noscript><p>Enable JavaScript to check your files and build the ROM in your browser.</p></noscript>
       <p id="patcher-unsupported" hidden>Open this HTTPS page in a browser with Web Crypto support.</p>
@@ -91,10 +91,11 @@
                   <details class="patch-details">
                     <summary>Patch file and checksums</summary>
                     <p class="patch-file-detail"><a id="hosted-patch-link" href="patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp" download>pokemon-horizon-world-champion-beta-3.2.0-en.hzmp</a> · <span id="hosted-patch-size">9,798,053 bytes</span></p>
-                    <p class="patch-file-detail">Patch SHA-256 <code id="hosted-patch-sha256">e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104</code></p>
+                    <p class="patch-file-detail"><span id="hosted-patch-sha256-label">Official patch SHA-256</span> <code id="hosted-patch-sha256">e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104</code></p>
+                    <p class="patch-file-detail" id="custom-patch-sha256-row" hidden>Custom patch SHA-256 <code id="custom-patch-sha256"></code></p>
                     <p class="patch-file-detail">The patch uses <code>SourceCopy</code> to read data directly from your dumps. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
                     <p class="patch-file-detail">ROM SHA-256 <code id="hosted-rom-sha256">08e981dcd2f29ffbf9ee9f043815c16df704705e2498fff260b7c80da80db92c</code></p>
-                    <p class="patch-file-detail">German ROM: <a href="patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp" download>pokemon-horizon-world-champion-beta-3.2.0-de.hzmp</a> · 10,272,663 bytes · SHA-256 <code>26f017e8220ba03bc6087af1bc7fd558127d7cf857f6072554b44bc999706f9a</code> · ROM SHA-256 <code>bd424c85bd60a840291f85de9dbc066712b779c36052deced56dc0c26b27b2b9</code></p>
+                    <p class="patch-file-detail" id="alternate-patch-detail"><span id="alternate-patch-label">German ROM</span>: <a id="alternate-patch-link" href="patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp" download>pokemon-horizon-world-champion-beta-3.2.0-de.hzmp</a> · <span id="alternate-patch-size">10,272,663 bytes</span> · SHA-256 <code id="alternate-patch-sha256">26f017e8220ba03bc6087af1bc7fd558127d7cf857f6072554b44bc999706f9a</code> · ROM SHA-256 <code id="alternate-rom-sha256">bd424c85bd60a840291f85de9dbc066712b779c36052deced56dc0c26b27b2b9</code></p>
                   </details>
                   <details class="patch-details" id="custom-hzmp-details">
                     <summary>Use a custom HZMP1 patch</summary>
@@ -119,7 +120,7 @@
                 <div class="next-step">
                   <h3>Play in your emulator</h3>
                   <p>Open <code id="output-rom-filename">pokemon-horizon-world-champion-beta-3.2.0-en.gba</code> in <strong>mGBA</strong> (tested), Delta on iOS or RetroArch with the mGBA core.</p>
-                  <p>Choose <strong>New Game</strong> or <a href="#saves">back up and copy your save</a> before choosing <strong>Continue</strong>.</p>
+                  <p>Choose <strong id="output-new-game">New Game</strong> or <a href="#saves">back up and copy your save</a> before choosing <strong id="output-continue">Continue</strong>.</p>
                   <a href="guide.html#emulator">Emulator setup and save checklist</a>
                 </div>
               </section>
@@ -151,12 +152,19 @@
         <div>
           <p>Save in-game in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0 or beta-3.1.1, close your emulator and back up the original. Select a 128 KiB FLASH1M save, optionally with a 16-byte RTC footer. The same <code>.sav</code> works seamlessly in both English and German ROMs.</p>
           <p>Saves through alpha-2.2.0 start on Normal with the follower on. Keep the original backup if you plan to return to the older ROM.</p>
+          <fieldset class="rom-language" id="save-language-picker">
+            <legend>Target ROM filename for .sav copy</legend>
+            <div class="rom-language-options">
+              <label class="rom-language-option"><input type="radio" name="save-rom-language" value="en" checked><span>English ROM (-en.sav)</span></label>
+              <label class="rom-language-option"><input type="radio" name="save-rom-language" value="de"><span>German ROM (-de.sav)</span></label>
+            </div>
+          </fieldset>
           <label class="save-picker">Battery save (.sav/.srm)
             <input id="save-file" disabled aria-describedby="save-report" type="file" accept=".sav,.srm">
           </label>
           <p id="save-report" role="status">Loading save inspector… JavaScript is required.</p>
           <a class="button" id="save-download" hidden>Download renamed .sav</a>
-          <p>The copy preserves every byte, including both save slots. Renaming cannot force the game to load an older slot. After importing, choose <strong>Continue</strong>. If your party or badges look wrong, quit without saving and use your backup.</p>
+          <p>The copy preserves every byte, including both save slots. Renaming cannot force the game to load an older slot. After importing, choose <strong>Continue / WEITER</strong>. If your party or badges look wrong, quit without saving and use your backup.</p>
           <details class="encounter">
             <summary>How to import a .sav or .srm</summary>
             <p>Back up the original first. Close the game before importing. If you are unsure of the name or folder, make an in-game save with a separately named ROM, quit the emulator and match the file it created.</p>
@@ -166,7 +174,7 @@
               <li><a href="https://www.retroarch.com/" target="_blank" rel="noopener noreferrer">RetroArch</a> · Use the mGBA core. Check <strong lang="en">Settings → Directory → Save Files</strong> for the save folder. If <code>Horizon.gba</code> creates <code>Horizon.srm</code>, rename only the .sav copy to <code>Horizon.srm</code> and put it there.</li>
             </ul>
           </details>
-          <p><code>pokemon-horizon-world-champion-beta-3.2.0-en.sav</code></p>
+          <p><code id="save-filename-example">pokemon-horizon-world-champion-beta-3.2.0-en.sav</code></p>
           <p>You cannot sell or toss any of the seven fossils or the Odd Keystone. See <a href="guide.html#pokedex">how the Fossil Maniac can help with an older save</a>.</p>
           <ul class="patcher-links">
             <li><a href="guide.html#emulator">Player Guide</a></li>

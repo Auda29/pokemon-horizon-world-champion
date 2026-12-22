@@ -140,7 +140,7 @@
       </div>
       <div class="release">
         <strong data-de="Öffentliche Beta · beta-3.2.0">Public Beta · beta-3.2.0</strong>
-        <label><span data-de="Sprache">Language</span>
+        <label><span data-de="Sprache der Oberfläche">Interface language</span>
           <select id="diagnostic-language"><option lang="en" value="en">English</option><option lang="de" value="de">Deutsch</option></select>
         </label>
       </div>
@@ -164,6 +164,7 @@
           <section aria-labelledby="patch-title">
             <h2 id="patch-title" data-de="Patchdatei">Patch file</h2>
             <p class="verification" id="patch-status" role="status">Drop a patch here or choose a file.</p>
+            <p class="device" id="de-offline-guide" data-de="Enthalten ist die englische ROM. Für die deutsche ROM lade zusätzlich pokemon-horizon-world-champion-beta-3.2.0-de.hzmp herunter, öffne »Separate Patchdatei verwenden«, klicke auf »Patch wählen«, wähle die DE-Datei aus und lass »Eigener HZMP-Patch« ausgeschaltet.">The included patch builds the English ROM. For the German ROM, also download pokemon-horizon-world-champion-beta-3.2.0-de.hzmp, open “Use a separate patch”, click “Choose patch” to select the DE file, and leave “Custom HZMP” unchecked.</p>
             <details id="patch-options" open>
               <summary data-de="Separate Patchdatei verwenden">Use a separate patch</summary>
               <div class="drop-zone" id="patch-slot">
@@ -189,8 +190,8 @@
             <div class="next-step">
               <h3 data-de="Nächster Schritt: Im Emulator spielen">Next Step: Play in Your Emulator</h3>
               <p data-de="Öffne die heruntergeladene .gba-Datei (32 MiB) in mGBA (getestet), Delta auf iOS oder RetroArch mit dem mGBA-Kern.">Open the downloaded 32 MiB .gba in standalone mGBA (tested), Delta on iOS or RetroArch with the mGBA core.</p>
-              <p data-de="Wähle für eine neue Reise New Game. Du spielst schon Horizon? Speichere im Spiel, schließe den Emulator und sichere deine .sav oder .srm.">Choose New Game for a fresh start. Already playing? Save in-game, close your emulator and back up your .sav or .srm.</p>
-              <a href="#saves" data-de="Vor Continue den Spielstand kopieren">Copy your save before choosing Continue</a>
+              <p><span data-de="Wähle für eine neue Reise ">Choose </span><strong id="output-new-game">New Game</strong><span data-de=". Du spielst schon Horizon? Speichere im Spiel, schließe den Emulator und sichere deine .sav oder .srm."> for a fresh start. Already playing? Save in-game, close your emulator and back up your .sav or .srm.</span></p>
+              <a href="#saves"><span data-de="Vor ">Copy your save before choosing </span><strong id="output-continue">Continue</strong><span data-de=" den Spielstand kopieren"></span></a>
             </div>
           </section>
         </div>
@@ -198,10 +199,16 @@
       <section id="saves" aria-labelledby="inspector-title">
         <h2 id="inspector-title" data-de="Spielstand prüfen">Save inspector</h2>
         <p data-de="Sichere deinen Spielstand aus v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0 oder beta-3.1.1. Für die Prüfung brauchst du keine ROM.">Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0 or beta-3.1.1 in-game save. You can check a save without selecting a ROM.</p>
+        <fieldset class="modes" id="save-language-picker">
+          <legend class="visually-hidden" data-de="Ziel-ROM für die .sav-Kopie">Target ROM for .sav copy</legend>
+          <label><input class="visually-hidden" type="radio" name="save-rom-language" value="en" checked><span data-de="Englische ROM (-en.sav)">English ROM (-en.sav)</span></label>
+          <label><input class="visually-hidden" type="radio" name="save-rom-language" value="de"><span data-de="Deutsche ROM (-de.sav)">German ROM (-de.sav)</span></label>
+        </fieldset>
         <label><span data-de="FLASH1M · .sav/.srm · 128 KiB (+ 16 Byte RTC-Daten)">FLASH1M · .sav/.srm · 128 KiB (+ 16 B RTC)</span> <input type="file" id="save-file" disabled accept=".sav,.srm" aria-describedby="save-report"></label>
         <p id="save-report" role="status">Loading save inspector… <span lang="de">Spielstandprüfung wird geladen …</span></p>
         <a class="download" id="save-download" data-de="Umbenannte .sav herunterladen" hidden>Download renamed .sav</a>
-        <p data-de="Die Kopie behält beide Speicherplätze. Wähle nach dem Import Continue. Stimmen Team oder Orden nicht, beende das Spiel ohne zu speichern und nutze deine Sicherung.">The copy preserves both slots. After importing, choose Continue. If your party or badges look wrong, quit without saving and use your backup.</p>
+        <p><code id="save-filename-example">pokemon-horizon-world-champion-beta-3.2.0-en.sav</code></p>
+        <p data-de="Die Kopie behält beide Speicherplätze. Wähle nach dem Import Continue / WEITER. Stimmen Team oder Orden nicht, beende das Spiel ohne zu speichern und nutze deine Sicherung.">The copy preserves both slots. After importing, choose Continue / WEITER. If your party or badges look wrong, quit without saving and use your backup.</p>
         <details>
           <summary data-de="So importierst du eine .sav oder .srm">How to import a .sav or .srm</summary>
           <p data-de="Sichere zuerst das Original. Schließe das Spiel vor dem Import. Bei unklarem Dateinamen oder Speicherort speichere im Spiel mit einer anders benannten ROM, beende den Emulator und orientiere dich an der erzeugten Datei.">Back up the original first. Close the game before importing. If you are unsure of the name or folder, make an in-game save with a separately named ROM, quit the emulator and match the file it created.</p>
@@ -772,6 +779,35 @@ const HorizonCodecs = (() => {
   }
 
   function patchDiagnostic(error, de) {
+    const pin = error?.pin;
+    const prefix = pin?.title ? pin.title + " — " : "";
+    const code = resourceFailure(error) ? "resource" : error?.code;
+    if (code === "romZip") {
+      return de ? "Entpacke zuerst die ZIP-Datei. Wähle die .gba- oder .nds-Datei." :
+        "Extract the ZIP first. Choose the .gba or .nds file.";
+    }
+    if (code === "romSize") {
+      return pin
+        ? (de ? `${prefix}Falsche Größe. Erwartet: ${pin.size_bytes / 2 ** 20} MiB.` :
+            `${prefix}Wrong size. Expected ${pin.size_bytes / 2 ** 20} MiB.`)
+        : (de ? "Falsche ROM-Größe." : "Wrong ROM size.");
+    }
+    if (code === "romCode") {
+      return pin
+        ? (de ? `${prefix}Falscher Spielcode. Erwartet: ${pin.game_code}.` :
+            `${prefix}Wrong game code. Expected ${pin.game_code}.`)
+        : (de ? "Falscher Spielcode." : "Wrong game code.");
+    }
+    if (code === "romRevision") {
+      return pin
+        ? (de ? `${prefix}Falsche Revision. Erwartet: Rev. ${pin.revision}.` :
+            `${prefix}Wrong revision. Expected Rev ${pin.revision}.`)
+        : (de ? "Falsche Revision." : "Wrong revision.");
+    }
+    if (code === "romSha1") {
+      return de ? `${prefix}SHA-1 stimmt nicht mit dem Originalmodul überein. Wähle die Datei erneut.` :
+        `${prefix}SHA-1 does not match the original cartridge. Select the file again.`;
+    }
     const messages = {
       resource: ["Insufficient memory or browser resources. Close other tabs and retry.",
         "Nicht genug Speicher oder Browserressourcen. Schließe andere Tabs und versuche es erneut."],
@@ -781,6 +817,8 @@ const HorizonCodecs = (() => {
       patchSize: ["Patch exceeds the 64 MiB stored size limit.", "Der Patch ist größer als 64 MiB."],
       patchCount: ["Drop one patch at a time.", "Lege nur einen Patch ab."],
       romCount: ["Drop one file per slot.", "Lege eine Datei pro Feld ab."],
+      embeddedBundle: ["The included patch bundle is damaged. Download horizon-patcher.html again or select a separate .hzmp patch.",
+        "Der mitgelieferte Patch ist beschädigt. Lade horizon-patcher.html erneut herunter oder wähle eine separate .hzmp-Datei."],
       invalidHzmp: ["The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.2.0.",
         "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.2.0."],
       invalidBps: ["The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.2.0.",
@@ -793,7 +831,7 @@ const HorizonCodecs = (() => {
       patchHash: ["Official bundle SHA-256 mismatch.", "Die SHA-256-Prüfsumme des offiziellen Pakets stimmt nicht."],
       crypto: ["Web Crypto is unavailable in this browser.", "Web Crypto ist in diesem Browser nicht verfügbar."],
     };
-    return messages[resourceFailure(error) ? "resource" : error.code]?.[de ? 1 : 0];
+    return messages[code]?.[de ? 1 : 0];
   }
 
   async function fileBytes(file, end) {
@@ -1428,10 +1466,13 @@ const HorizonCodecs = (() => {
     const qualifications = ["Kanto/Johto", "Hoenn", "Sinnoh"].filter((_, bit) => save.qualifications & (1 << bit));
     const progress = save.champion ? (de ? "Weltmeister" : "World Champion") :
       save.qualifications === 7 ? (de ? "Qualifiziert" : "Qualified") : (de ? "Noch nicht qualifiziert" : "Not yet qualified");
+    const currentRegion = save.current === "World Stadium"
+      ? (de ? "Weltstadion" : "World Stadium")
+      : (save.current ?? (de ? "Unbekannt" : "Unknown"));
     return [de ? "Gültiger Horizon-Spielstand · HZSV v3" : "Valid Horizon HZSV v3", counter + " · CRC32 " +
       save.crc.toString(16).padStart(8, "0"),
       (de ? "Heimatregion " : "Home region ") + save.home + (de ? " · Aktuelle Region " : " · Current region ") +
-        (save.current ?? (de ? "Unbekannt" : "Unknown")),
+        currentRegion,
       (de ? "Orden insgesamt " : "Career badges ") + save.total + "/32",
       ["Kanto", "Johto", "Hoenn", "Sinnoh"].map(name => name + " " + save.badges[name] + "/8").join(" · "),
       (de ? "Qualifikationen " : "Qualifications ") + qualifications.length + "/3 " + qualifications.join(", "),
@@ -1446,12 +1487,38 @@ const HorizonCodecs = (() => {
         "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
   }
 
-  function bindInspector(root, filename, isGerman) {
+  function bindInspector(root, filename, isGerman, options = {}) {
     const input = root.querySelector("#save-file");
     const report = root.querySelector("#save-report");
     const link = root.querySelector("#save-download");
+    const exampleEl = root.querySelector("#save-filename-example");
+    const saveRadios = Array.from(root.querySelectorAll?.('input[name="save-rom-language"]') ?? []);
+    const patchesMap = options.patches ?? HOSTED_HZMP_PATCHES;
+    let currentRomFilename = typeof filename === "function" ? filename() : filename;
     let selection = 0;
     let lastSave, errorCode, source;
+
+    function saveCopyName() {
+      return currentRomFilename.replace(/\.gba$/i, ".sav");
+    }
+
+    function setTargetFilename(romFilename, lang = null) {
+      if (!romFilename) return;
+      currentRomFilename = romFilename;
+      const copyName = saveCopyName();
+      if (exampleEl) exampleEl.textContent = copyName;
+      const inferredLang = lang ?? (/-de\.gba$/i.test(romFilename) ? "de" : "en");
+      for (const radio of saveRadios) radio.checked = radio.value === inferredLang;
+      if (!link.hidden) link.download = copyName;
+    }
+
+    for (const radio of saveRadios) {
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        const spec = patchesMap[radio.value];
+        if (spec?.rom_filename) setTargetFilename(spec.rom_filename, radio.value);
+      });
+    }
 
     function render() {
       if (!lastSave && !errorCode) return;
@@ -1491,7 +1558,7 @@ const HorizonCodecs = (() => {
         report.dataset.state = save.recovered ? "warning" : save.status === "horizon" ? "ok" : "error";
         if (save.status === "horizon") {
           link.href = URL.createObjectURL(new Blob([bytes], {type: "application/octet-stream"}));
-          link.download = filename.replace(/\.gba$/, ".sav");
+          link.download = saveCopyName();
           link.hidden = false;
         }
       } catch (error) {
@@ -1503,9 +1570,14 @@ const HorizonCodecs = (() => {
       }
       render();
     });
+    setTargetFilename(currentRomFilename, options.initialLang ?? null);
     report.textContent = "";
     input.disabled = false;
-    return render;
+    return Object.assign(render, {
+      setTargetFilename,
+      getTargetFilename: saveCopyName,
+      saveRadios,
+    });
   }
 
   return {validateSelection, validateRomFile, dumpSpec, diagnoseRom, diagnoseFile, renderDiagnosis, inspectSave, saveReport, bindInspector, applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBytes, checkPatchSize, checkPatchFile, validateRetailRom, officialTargets, romLanguageName};
@@ -1577,7 +1649,9 @@ let embeddedError;
 try {
   if (canBuild) loadEmbeddedBundle(document.querySelector("#horizon-bundle"));
 } catch (error) {
-  embeddedError = error;
+  embeddedError = HorizonCodecs.patchDiagnostic(error, false)
+    ? error
+    : Object.assign(new Error(error?.message || "Damaged embedded bundle.", {cause: error}), {code: "embeddedBundle"});
 }
 const includedPatch = patches.get("hzmp");
 const roms = new Map();
@@ -1586,6 +1660,14 @@ let working = false;
 let downloadUrl;
 let buildError;
 let lastMatchedTarget = null;
+const outputNewGameEl = document.querySelector("#output-new-game");
+const outputContinueEl = document.querySelector("#output-continue");
+
+function updateRomLabels() {
+  const isDeRom = lastMatchedTarget?.lang === "de";
+  if (outputNewGameEl) outputNewGameEl.textContent = isDeRom ? "NEUES SPIEL" : "New Game";
+  if (outputContinueEl) outputContinueEl.textContent = isDeRom ? "WEITER" : "Continue";
+}
 
 function status(element, message, state = "") {
   element.textContent = message;
@@ -1735,7 +1817,7 @@ function updateMode(keepDownload = false) {
   if (pendingPatches.has(mode)) status(patchStatus, translate("Checking patch…", "Patch wird geprüft …"));
   else if (patchErrors.has(mode)) status(patchStatus, diagnostic({code: patchErrors.get(mode)}), "error");
   else if (!file && mode === "hzmp" && embeddedError) status(patchStatus, diagnostic(embeddedError), "error");
-  else if (file && file === includedPatch) status(patchStatus, translate("Included", "Enthalten"), "ok");
+  else if (file && file === includedPatch) status(patchStatus, translate("Included · English ROM", "Enthalten · Englische ROM"), "ok");
   else status(patchStatus, file ? file.name : translate("Drop a patch here or choose a file.", "Lege hier einen Patch ab oder wähle eine Datei."));
   if (keepDownload && buildError) {
     updateReady();
@@ -1746,6 +1828,7 @@ function updateMode(keepDownload = false) {
   } else {
     changed();
   }
+  updateRomLabels();
 }
 
 bindPicker(document.querySelector("#patch-slot"), patchInput, async file => {
@@ -1778,6 +1861,7 @@ useIncluded.addEventListener("click", () => {
   patchErrors.delete(mode);
   patches.set(mode, includedPatch);
   customPatch.checked = false;
+  refreshInspector.setTargetFilename(filename, "en");
   updateMode();
   document.querySelector("#patch-options summary").focus();
 });
@@ -1815,10 +1899,13 @@ assemble.addEventListener("click", async () => {
       throw Object.assign(new Error(error.message, {cause: error}), {code});
     });
     lastMatchedTarget = matchedTarget;
+    const targetRomFilename = matchedTarget?.rom_filename ?? filename;
     downloadUrl = URL.createObjectURL(new Blob([output], {type: "application/octet-stream"}));
     download.href = downloadUrl;
-    download.download = matchedTarget?.rom_filename ?? filename;
+    download.download = targetRomFilename;
     download.hidden = false;
+    refreshInspector.setTargetFilename(targetRomFilename, matchedTarget?.lang ?? "en");
+    updateRomLabels();
     verifiedOutput();
     download.focus();
   } catch (error) {

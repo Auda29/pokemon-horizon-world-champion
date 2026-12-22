@@ -11,6 +11,8 @@ import tempfile
 import textwrap
 import unittest
 
+from tools import release_ci
+
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github/workflows"
 # Verified against each release's action.yml (runs.using: node24). setup-node's
 # node-version selects the project test runtime, independently of this list.
@@ -36,17 +38,33 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(re.findall(r"(?m)^          persist-credentials: (.*)$", checkout), ["false"])
         self.assertNotIn("actions/checkout", RELEASE.split("\n  publish:\n")[1])
 
+    def test_workflow_timeouts_cover_full_test_suite(self):
+        check_yml = (WORKFLOWS / "check.yml").read_text()
+        self.assertIn("timeout-minutes: 15", check_yml)
+        package_job = RELEASE.split("\n  package:\n", 1)[1].split("\n  verify-source:\n", 1)[0]
+        self.assertIn("timeout-minutes: 20", package_job)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.stage_release(TAG)
 
-    def stage_release(self, tag):
+    def stage_release(self, tag, *, extra=(), omit=()):
         self.tag = tag
         stem = f"pokemon-horizon-world-champion-{tag}"
-        names = sorted(["horizon-patcher.html", "multirom-inputs.json", "RELEASE_NOTES.md",
-                        f"{stem}-tools.tar.gz", f"{stem}-tools.zip", f"{stem}.hzmp", f"release-{tag}.json"])
+        names = [
+            "RELEASE_NOTES.md",
+            "VERIFICATION.txt",
+            "horizon-patcher.html",
+            "multirom-inputs.json",
+            f"{stem}-de.hzmp",
+            f"{stem}-en.hzmp",
+            f"{stem}-tools.tar.gz",
+            f"{stem}-tools.zip",
+            f"release-{tag}.json",
+        ]
+        names = sorted([n for n in names if n not in set(omit)] + list(extra))
         digests = {name: hashlib.sha256(name.encode()).hexdigest() for name in names}
         for name in names:
             (self.root / name).write_text(name)
@@ -155,6 +173,70 @@ gh() {
             with self.subTest(tag=tag):
                 self.stage_release(tag)
                 self.publish(success=True)
+                uploaded = (self.root / "uploads").read_text().splitlines()
+                self.assertEqual(len(uploaded), 10)
+                self.assertIn("SHA256SUMS.txt", uploaded)
+                self.assertIn("VERIFICATION.txt", uploaded)
+                self.assertIn(f"pokemon-horizon-world-champion-{tag}-en.hzmp", uploaded)
+                self.assertIn(f"pokemon-horizon-world-champion-{tag}-de.hzmp", uploaded)
+
+    def test_dual_language_inventory_enforces_mandatory_assets_and_rejects_extras(self):
+        stem = f"pokemon-horizon-world-champion-{TAG}"
+        cases = (
+            ("missing_en_patch", {"omit": (f"{stem}-en.hzmp",)}),
+            ("missing_de_patch", {"omit": (f"{stem}-de.hzmp",)}),
+            ("missing_verification_txt", {"omit": ("VERIFICATION.txt",)}),
+            ("extra_unexpected_file", {"extra": ("unexpected.txt",)}),
+            ("legacy_unsuffixed_patch", {"omit": (f"{stem}-en.hzmp", f"{stem}-de.hzmp", "VERIFICATION.txt"),
+                                         "extra": (f"{stem}.hzmp",)}),
+        )
+        for label, kwargs in cases:
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as tmp:
+                    prev_root = self.root
+                    self.root = Path(tmp)
+                    try:
+                        self.stage_release(TAG, **kwargs)
+                        # Inventory diff fails before any remote API lookup or draft creation.
+                        self.publish(fault="lookup", success=False)
+                        self.assertFalse((self.root / "created").exists())
+                        self.assertFalse((self.root / "uploads").exists())
+                    finally:
+                        self.root = prev_root
+
+    def test_real_release_ci_package_inventory_passes_publish_shell(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            kit_dir = Path(tmp) / "kit"
+            release_ci.package(TAG, kit_dir)
+            prev_root, prev_sums, prev_draft = self.root, self.sums, self.draft
+            try:
+                self.root = kit_dir
+                self.tag = TAG
+                sums_bytes = (kit_dir / "SHA256SUMS.txt").read_bytes()
+                self.sums = hashlib.sha256(sums_bytes).hexdigest()
+                digests = {}
+                for line in sums_bytes.decode("ascii").splitlines():
+                    digest, name = line.split("  ", 1)
+                    digests[name] = digest
+                self.assertEqual(len(digests), 9)
+                digests["SHA256SUMS.txt"] = self.sums
+                self.draft = {
+                    "id": 41,
+                    "url": "https://api.github.com/repos/test/example/releases/41",
+                    "tag_name": TAG,
+                    "draft": True,
+                    "prerelease": True,
+                    "assets": [
+                        {"id": i, "name": name, "digest": "sha256:" + digest, "state": "uploaded"}
+                        for i, (name, digest) in enumerate(sorted(digests.items()), 101)
+                    ],
+                }
+                self.publish(success=True)
+                uploaded = (self.root / "uploads").read_text().splitlines()
+                self.assertEqual(len(uploaded), 10)
+                self.assertEqual(set(uploaded), set(digests.keys()))
+            finally:
+                self.root, self.sums, self.draft = prev_root, prev_sums, prev_draft
 
     def test_existing_draft_or_failed_lookup_prevents_creation(self):
         for fault in ("lookup", "empty", "malformed", "truncated", "exists"):

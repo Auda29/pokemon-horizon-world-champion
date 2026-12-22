@@ -6,7 +6,7 @@ Game source `2dd9cd1ac630f2314c5bcc68ba8ceddf69a67d4d` was verified on 22 Decemb
 
 [Release manifest](../config/release-beta-3.2.0.json) · [Previous verification](gba-beta-3-1-1-release-evidence.md) · [Offline build instructions](build-and-release.md#build-offline-with-docker) · [Screenshot provenance](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.2.0/docs/images/screenshots/README.md)
 
-## Dual-language (EN + DE) localization checks
+## Dual-language (EN and DE) localization checks
 
 - **Complete German overlay.** The strict German build applied **33,488 / 33,488 (100.0%)** translated entries across all 19 buckets (`0` drift, `0` errors, `0` warnings under `tools/l10n_lint.py l10n/de --strict-glossary`) and **85** localized GBA UI graphics (`DRÜCKE START`, `WELTKARTE` / `STADION`, `KP`/`EP`, battle HUD, summary sheets, options and menus).
 - **German Pokédex A–Z.** Linked ROM verification against `gSpeciesInfo` and `gPokedexOrder_Alphabetical` confirmed exact German alphabetical sorting across all **493/493** National entries (`Aalabyss`, `Abra`, `Absol`, `Aerodactyl`…`Zwirrlicht`) and **211/211** Hoenn entries (`Aalabyss`, `Abra`, `Absol`, `Altaria`…`Zwirrlicht`).
@@ -97,6 +97,20 @@ In libmGBA 0.10.2, fresh battery saves generated on `alpha-2.2.0`, `beta-3.0.0`,
   "literal_minimum_bytes": 16,
   "literal_matches": 0,
   "iwram_static_limit": 28224,
-  "three_way_build_match": true
+  "three_way_build_match": true,
+  "languages": {
+    "en": {
+      "rom_sha256": "08e981dcd2f29ffbf9ee9f043815c16df704705e2498fff260b7c80da80db92c",
+      "elf_sha256": "be91be9732219491837bb751d9b48838aa67e8d2a68cb10d8dca6929ea21bca3",
+      "patch_sha256": "e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104",
+      "iwram_used_bytes": 27996
+    },
+    "de": {
+      "rom_sha256": "bd424c85bd60a840291f85de9dbc066712b779c36052deced56dc0c26b27b2b9",
+      "elf_sha256": "673f764f15592470696be01400105d50232e3f892a98bf5efa5ac69b319ecfad",
+      "patch_sha256": "26f017e8220ba03bc6087af1bc7fd558127d7cf857f6072554b44bc999706f9a",
+      "iwram_used_bytes": 27996
+    }
+  }
 }
 ```

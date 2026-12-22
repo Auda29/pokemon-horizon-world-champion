@@ -142,7 +142,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Completing the Pokédex
 
-**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [Pokédex audit (spoilers)](gba-beta-3-2-0-release-evidence.md#dual-language-en-de-localization-checks) checks all 81 starter combinations with both Dojo choices.
+**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [Pokédex audit (spoilers)](gba-beta-3-2-0-release-evidence.md#dual-language-en-and-de-localization-checks) checks all 81 starter combinations with both Dojo choices.
 
 - Talk to Bill and Bebe about Eevee, and leave room for the Riolu and Togepi Eggs. Revisit the labs later to adopt the other starters.
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.

@@ -107,7 +107,7 @@ Supply your US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
 - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html),
   select English or German ROM, choose **Build my GBA game**, then **Download verified .gba**. It fetches and verifies the official beta-3.2.0 HZMP1 bundle.
 - The [beta-3.2.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html)
-  embeds the English patch and auto-detects the German release patch. Choose **Build my GBA game**, then **Download verified .gba**.
+  embeds the English ROM patch. For the German ROM offline, also download [pokemon-horizon-world-champion-beta-3.2.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp), open **Use a separate patch** → **Choose patch** (leave **Custom HZMP** unchecked), then choose **Build my GBA game** and **Download verified .gba**.
 - The [standalone template](../patcher/horizon-patcher.html) in the checkout and tools
   archives uses the same bilingual controls. Select the separate [EN](patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp) or [DE](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp) patch.
 
@@ -147,13 +147,13 @@ Before creating a draft, a read-only job verifies that the remote tag still poin
 Before the first publication, create the `release` environment in GitHub and [configure deployment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments). The read-only job requires a `required_reviewers` rule with at least one user or team before the write job requests that environment. A deployment branch policy alone fails this check. Restrict who can create release tags in repository settings.
 
 The publish job keeps the ID returned when it creates the draft and attaches
-all eight assets to that draft. It compares
+all ten files (nine assets covered by `SHA256SUMS.txt` plus `SHA256SUMS.txt` itself) to that draft. It compares
 GitHub's asset names, upload states and SHA-256 digests with the package, then
 downloads and hashes every file again. The package job supplies the separate
 digest for `SHA256SUMS.txt`. The publish job rechecks the tag and draft inventory
 immediately before publication.
 
-If a pre-publication check fails, the workflow stops before sending the publish request. If the request or the final response check fails, the release may already be public. Check the release by its original ID, the tag and all eight assets before retrying.
+If a pre-publication check fails, the workflow stops before sending the publish request. If the request or the final response check fails, the release may already be public. Check the release by its original ID, the tag and all ten files (nine covered by `SHA256SUMS.txt` plus `SHA256SUMS.txt` itself) before retrying.
 
 ## Regional music checks
 

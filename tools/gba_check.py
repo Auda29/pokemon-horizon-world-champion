@@ -35,7 +35,9 @@ def slugify_heading(text: str) -> str:
     cleaned = re.sub(r"`([^`]*)`", r"\1", text.strip().lower())
     cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
     cleaned = re.sub(r"[^\w\s-]", "", cleaned, flags=re.UNICODE)
-    cleaned = re.sub(r"\s+", "-", cleaned.strip())
+    # Match GitHub-flavored Markdown heading slugs: each space becomes a hyphen,
+    # preserving double hyphens when punctuation between spaces is stripped.
+    cleaned = re.sub(r"\s", "-", cleaned.strip())
     return cleaned
 
 

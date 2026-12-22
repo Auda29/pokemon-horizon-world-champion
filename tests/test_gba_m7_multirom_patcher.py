@@ -1423,7 +1423,7 @@ for (const radio of radios) {
 useIncluded.handlers.click();
 assert.equal(mode, "hzmp");
 assert.equal(radios[0].checked, true);
-assert.equal(patchStatus.textContent, "Enthalten");
+assert.equal(patchStatus.textContent, "Enthalten · Englische ROM");
 assert.equal(assemble.disabled, false);
 await choose(patchInput, valid);
 assert.equal(patches.get("hzmp"), valid);
@@ -1528,7 +1528,7 @@ function checkSelectionError(en, de) {
     assert.equal(patches.get("hzmp").name, HOSTED_HZMP_PATCH.filename);
     assert.equal(await patches.get("hzmp").text(), "HZMP1");
     assert.equal(document.querySelector("#horizon-bundle").textContent, "");
-    assert.equal(patchStatus.textContent, "Included");
+    assert.equal(patchStatus.textContent, "Included · English ROM");
     assert.equal(patchStatus.dataset.state, "ok");
     for (const entry of roms.values()) {
         entry.verified = true;

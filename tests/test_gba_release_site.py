@@ -546,8 +546,14 @@ class SiteTests(unittest.TestCase):
                              "Travel Pass", "26", "27"):
                     self.assertIn(term, quick)
                 rows = re.findall(r'<tr><th scope="row">([^<]+)</th><td>([^<]+)</td><td>(\d+)</td><td>([^<]+)</td></tr>', quick)
-                self.assertEqual(rows, [("Story", "−3", "75", "77–87"), ("Normal", "+0", "78", "80–90"),
-                                        ("Hard", "+4", "82", "84–94"), ("Expert", "+8", "86", "88–98")])
+                expected_rows = (
+                    [("Story", "−3", "75", "77–87"), ("Normal", "+0", "78", "80–90"),
+                     ("Hard / SCHWER", "+4", "82", "84–94"), ("Expert / EXPERTE", "+8", "86", "88–98")]
+                    if page.lang == "de" else
+                    [("Story", "−3", "75", "77–87"), ("Normal", "+0", "78", "80–90"),
+                     ("Hard", "+4", "82", "84–94"), ("Expert", "+8", "86", "88–98")]
+                )
+                self.assertEqual(rows, expected_rows)
                 self.assertIn('<ol class="checklist">', html)
                 self.assertIn("T ≥ 21", html)
                 self.assertIn('id="mythicals"', html)

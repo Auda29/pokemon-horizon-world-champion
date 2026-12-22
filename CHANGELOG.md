@@ -29,10 +29,19 @@
 - **M18.1–M18.2** · Updated onboarding, CI, patch verification and bounded downloads. Continue checks save locations and party sizes before restoring a career.
 - **M18.3** · Press SELECT in START → OPTION for Career Options. Choose Story, Normal, Hard or Expert and toggle Exp. Share All and follower visibility. Saves through alpha-2.2.0 start on Normal with the follower on.
 - **M18.4** · Rebalanced evolution items and TM prices. PC release checks protect the last specimen in incomplete starter, fossil and other rare families.
-- **M18.5** · First-clear Gym battles scale beyond badge 24. New battle art frames the Distortion World and Grand Final. A full Bag no longer delays coronation or the Hall save. The Lobby registrar holds both gifts.
-- **M18.6** · Complete 493/493 Gen I–IV National and 211/211 Hoenn entries solo. Seven wild encounters, the Manaphy Egg and breeding Phione account for all nine Mythicals. [Quest guide](docs/player-guide.md#mythical-quests) · [Technical verification (late-game spoilers)](docs/gba-beta-3-0-0-release-evidence.md)
-- **M18.9** · Hear 31 authentic Johto and Sinnoh signature tracks arranged for the native GBA soundfont, from Goldenrod and Jubilife to the battles with Lugia and Arceus. The music uses no extra RAM or save space.
+- **M18.5** · First-clear Gym battles scale beyond badge 24. Added new late-game battle art, and a full Bag no longer delays post-Championship rewards.
+- **M18.6** · Complete 493/493 Gen I–IV National and 211/211 Hoenn entries solo, including all nine Mythicals. [Quest guide](docs/player-guide.md#mythical-quests) · [Technical verification (late-game spoilers)](docs/gba-beta-3-0-0-release-evidence.md)
+- **M18.9** · Hear 31 authentic Johto and Sinnoh signature tracks arranged for the native GBA soundfont, from Goldenrod and Jubilife to late-game Legendary encounters. The music uses no extra RAM or save space.
 - **M18.10** · Rebuilt the beta candidate, refreshed the four-ROM HZMP1 patch and bundled it in the offline patcher.
+
+<details>
+<summary>Late-game story, quest and Championship spoilers</summary>
+
+- **M18.5 details** · New battle art frames the Distortion World and Grand Final. A full Bag no longer delays coronation or the Hall save; the Lobby registrar holds both gifts.
+- **M18.6 details** · Seven wild encounters, the Manaphy Egg and breeding Phione account for all nine Mythicals.
+- **M18.9 details** · Includes signature battle arrangements for Lugia and Arceus.
+
+</details>
 
 ## alpha-2.2.0 (2026-12-17) · Public Alpha
 
@@ -55,8 +64,15 @@
 - **M16.4** · Made 484/484 National and 209/209 Hoenn entries obtainable in one save across all 81 starter combinations and either Dojo choice. Added starter adoption, gifts, Eggs, fossils, in-game trades, encounters and evolution paths.
 - **M16.5** · Added battle backdrops for snow, caves and the Distortion World. Updated Gym puzzles, dungeon traversal, Flash, Defog, weather and entrance banners.
 - **M16.6** · Added 16 interiors, bringing the world to 1,354 maps. Fixed map seams and follower movement. Restored 38 Berry plots in Sinnoh and seven Apricorn Ball recipes from Kurt.
+- **M16.7–M16.8** · Polished post-Championship finale scenes, follower pathing and title-defense reactions. Verified matching clean builds, 35 historical Continues and 745 career and release checks. [Engineering evidence](docs/gba-m16-parity-evidence.md)
+
+<details>
+<summary>Late-game story, quest and Championship spoilers</summary>
+
 - **M16.7** · Red steps aside after the Grand Final. Oak, Elm, Birch and Rowan attend the coronation. Added title defense reactions and recognition back home.
-- **M16.8** · Cleared Red’s path when loading a save with a follower on his destination tile. Verified matching clean builds, 35 historical Continues and 745 career and release checks. [Engineering evidence](docs/gba-m16-parity-evidence.md)
+- **M16.8** · Cleared Red’s path when loading a save with a follower on his destination tile.
+
+</details>
 - **Release kit** · Offline Docker reproduction, a four-ROM HZMP1 patch (9,501,580 bytes, SHA-256 `f4ada916…`), a standalone download with the patch embedded, six new screenshots and updated English and German guides. [Release verification](docs/gba-alpha-2-0-0-release-evidence.md)
 - **Next** · Stable v2.0.0 awaits the full four-region human playtest. Nine Mythical Island quests remain on the [v2.1 backlog](docs/milestones.md).
 
@@ -84,7 +100,14 @@
 
 - **M10.0 · Five-map overhaul.** Replaced the Johto (`54` destinations) and Sinnoh (`79` destinations) region charts with authentic GBA Emerald-style charts from the pinned donors, audited Kanto (`49`) and Hoenn (`74`), and restored the Natural-Earth Japanese archipelago on the World Map with crisp callout labels for all six regions and hubs.
 - **M10.1–M10.4 · Four-region playtest polish (38 batches).** Expanded Oak and Elm starter ceremonies under Option A canon (Blue as former Champion / 8th Kanto Leader mentor, single Silver theft, Barry rival class), wired **700** field/lab/library/museum/dungeon prop interactions across 167 maps, unified shared door-facing and held-input progression blockers across all four regions, fixed all 30 Johto Center 2F receptionists, and wrote **429** unique intro/defeat/revisit dialogues across all 143 ordinary trainers.
-- **M10.5 · Character presentation & final gate.** Clarified Champion roles for Lance, Blue, Red, Steven (`804` Champion class + portrait), and Wallace; added custom overworld sprites for **Eusine** and **Buck**; refined Cynthia/Looker intros and SELECT key retirement; passed all 29 verification suites (`0` failures) including 15/15 cold Continues from `v1.0.0`, `v1.1.0`, and `alpha-1.1.0`. [M10 engineering evidence](docs/gba-m10-playtest-evidence.md)
+- **M10.5 · Character presentation & final gate.** Clarified regional Champion presentation (`804` Champion class + portrait), added custom overworld sprites for two returning characters, refined late-game intros and SELECT key retirement, and passed all 29 verification suites (`0` failures) including 15/15 cold Continues from `v1.0.0`, `v1.1.0`, and `alpha-1.1.0`. [M10 engineering evidence](docs/gba-m10-playtest-evidence.md)
+
+<details>
+<summary>Late-game story, quest and Championship spoilers</summary>
+
+- **M10.5 details** · Clarified Champion roles for Lance, Blue, Red, Steven (`804` Champion class + portrait), and Wallace; added custom overworld sprites for **Eusine** and **Buck**; refined Cynthia/Looker intros.
+
+</details>
 - **Full `alpha-1.2.0` pre-release kit.** Offline Docker reproduction matched the dual clean builds byte-for-byte (`f71788cf…` / `3d1a7260…`, `21,578,720 B` linked, `1,728 B` SaveBlock1 headroom). Official four-ROM HZMP1 bundle (`9,289,818 B`, SHA-256 `8ed8b24a…`) verified across Python CLI, standalone offline patcher, and hosted web patcher for both Platinum editions. [alpha-1.2.0 release verification](docs/gba-alpha-1-2-0-release-evidence.md)
 
 ## alpha-1.1.0 (2026-12-12) · Private playtest pre-release
@@ -114,7 +137,14 @@
 - Earn four badges to get the Travel Pass. Visit the four regional harbors and ride the Magnet Train between Goldenrod and Saffron after unlocking it.
 - Track all 32 badges, the shared Target Level (`T`), regional qualifications, and World Titles on the Trainer Card. Open the four-region World Map from Start or switch to it with Select from the region map. Fly destinations stay local to the current region.
 - Unlock 11 field actions globally and use them with the relevant regional badges. The team keeps all four move slots free for battle moves.
-- Challenge the Horizon World Stadium after defeating Red, Hoenn Champion Wallace, and Sinnoh Champion Cynthia. The island has a World Championship bracket, preparation services, and a Hall of Champions.
+- Challenge the Horizon World Stadium after earning all three regional qualifications. The island has a World Championship bracket, preparation services, and a Hall of Champions.
+
+<details>
+<summary>Late-game story, quest and Championship spoilers</summary>
+
+- World Stadium qualification requires defeating Red, Hoenn Champion Wallace, and Sinnoh Champion Cynthia.
+
+</details>
 - Explore native GBA Johto and Sinnoh maps alongside Kanto and Hoenn, with source-accurate trainer portraits and overworld sprites staged from the pinned donors. The National Pokédex spans the original 493 species.
 - The Gold-Master audit covered 1,229 linked maps, all 421 map sections, live blackout recovery in all four regions and the Stadium, two corrupted-slot recovery cases, and 67 historical save fixtures. The release tooling verifies the same ROM and ELF hashes across independent clean builds and supports local BPS generation and application.
 

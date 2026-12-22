@@ -386,11 +386,21 @@ def prepare(tag: str) -> dict:
     return result
 
 
-def verification_text(metadata: dict) -> str:
+def verification_text(metadata: dict, summary: dict | None = None) -> str:
     tag = metadata["release_tag"]
+    source_sha = summary.get("source_sha") if isinstance(summary, dict) else None
+    public_tests = summary.get("public_tests") if isinstance(summary, dict) else None
+    if isinstance(public_tests, dict):
+        tests_line = (
+            f"{public_tests['total']} total, {public_tests['passed']} passed, {public_tests['skipped']} skipped"
+        )
+    else:
+        tests_line = "unavailable"
     lines = [
         f"Pokemon Horizon: World Champion — {tag} Verification Summary",
         f"Release date: {metadata['rom_release_date']}",
+        f"Source SHA:   {source_sha or 'unavailable'}",
+        f"Public tests: {tests_line}",
         "",
     ]
     languages = metadata.get("languages")
@@ -453,10 +463,10 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 1. **Prepare four US Rev 0 ROMs.** Unzip your own Emerald and FireRed (`.gba`) dumps plus full, untrimmed HeartGold and Platinum (`.nds`) dumps. All four stay on your device. The same 4 US Rev 0 cartridges build both English and German ROMs, and `.sav` files are 100% shared between languages.
 2. **Build in your browser.** Select all four files in a desktop browser and download the verified 32 MiB `.gba`.
    - In the [Web Patcher]({WEB_PATCHER_URL}) ([Deutsch]({site}/patcher-de.html)), choose your ROM language (**English ROM** or **German ROM**), then select **Build my GBA game** and **Download verified .gba**.
-   - In the [{tag} offline download]({offline_url}), choose **Build my GBA game**, then **Download verified .gba**. The English patch is embedded; select the German `.hzmp` release asset to build the German ROM offline.
-3. **Play in your emulator.** Open `{metadata['rom_filename']}` (or `pokemon-horizon-world-champion-{tag}-de.gba`) in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
+   - In the [{tag} offline download]({offline_url}), the English ROM patch is embedded; choose **Build my GBA game**, then **Download verified .gba**. For the German ROM offline, also download [`pokemon-horizon-world-champion-{tag}-de.hzmp`]({REPOSITORY}/releases/download/{tag}/pokemon-horizon-world-champion-{tag}-de.hzmp), open **Use a separate patch** → **Choose patch** to select the DE file (leave **Custom HZMP** unchecked), then choose **Build my GBA game**.
+3. **Play in your emulator.** Open `{metadata['rom_filename']}` (or `pokemon-horizon-world-champion-{tag}-de.gba`) in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game / NEUES SPIEL** and save in-game (**SAVE / SICHERN**).
 
-**Already playing Horizon?** Save in-game, close the emulator and back up your `.sav` or `.srm`. Use the [Web Patcher’s save inspector]({WEB_PATCHER_URL}#saves) or the offline inspector. If a warning names an older save, compare its progress with your backup. Import the unchanged copy, choose **Continue** and check your party and badges before saving again. You can swap the same `.sav` freely between English and German ROMs.
+**Already playing Horizon?** Save in-game (**START → SAVE / SICHERN**), close the emulator and back up your `.sav` or `.srm`. Use the [Web Patcher’s save inspector]({WEB_PATCHER_URL}#saves) or the offline inspector. If a warning names an older save, compare its progress with your backup. Import the unchanged copy matching your ROM basename (`-en.sav` or `-de.sav`), choose **Continue / WEITER** and check your party and badges before saving again. You can swap the same `.sav` freely between English and German ROMs.
 
 [Report a bug]({REPOSITORY}/issues/new?template=bug_report.yml) · [Player guide]({site}/guide.html)
 
@@ -471,7 +481,7 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 - **Regional music** · Hear 168 authentic tracks across all 634 maps in Johto and Sinnoh. Johto has 63 tracks and Sinnoh has 105.
 - **The final stretch** · First-clear Gym levels rise more gradually at 20–24 badges. Wild Mythicals and the three Johto Beasts scale with base progress on every difficulty.
 - **Complete the Pokédex solo** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps, including all nine Mythicals. Track hints in the [quest tracker]({site}/guide.html#mythicals).
-- **Career Options** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All and show or hide your follower.
+- **Career Options** · Press SELECT in **START → OPTION / OPTIONEN** to choose Story, Normal, **Hard / SCHWER** or **Expert / EXPERTE**, toggle Exp. Share All and show or hide your follower.
 - **Shopping and storage** · There are 36 adjusted prices (45 audited total). The PC checks 27 families before release, and Aerodactyl is a family of one.
 - **First steps & save recovery** · Preview starters on the lab table, pick up Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City, and inspect saves locally without uploading them.
 
@@ -495,7 +505,7 @@ Every HZMP1 patch uses `SourceCopy` references to your cartridges. Literal audit
 | `{archive}.tar.gz` | Same kit for tar users. Pick one archive. |
 | `{Path(INPUT_MANIFEST).name}` | Developers checking the four cartridge inputs. |
 | `{Path(RELEASE_MANIFEST).name}` | Anyone checking the outputs against the release pins. |
-| `VERIFICATION.txt` | Plain-text ROM, ELF, patch SHA-256 and literal-audit summary for every language. |
+| `VERIFICATION.txt` | Plain-text source revision, public test counts, ROM, ELF, patch SHA-256 and literal-audit summary for every language. |
 | `RELEASE_NOTES.md` | Readers who want the packaged notes offline. |
 | `SHA256SUMS.txt` | Run `sha256sum -c SHA256SUMS.txt` alongside the other release files to verify them. |
 
@@ -664,6 +674,36 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
                         and gba_release.valid_hex(native["game_source_sha"], 40)
                         and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", native["libmgba_version"]),
                         "Invalid native verification measurements")
+    if "languages" in manifest:
+        native_langs = native.get("languages")
+        gba_release.require(
+            isinstance(native_langs, dict) and set(native_langs.keys()) == set(manifest["languages"].keys()),
+            "Native verification languages do not match release manifest",
+        )
+        for lang, spec in manifest["languages"].items():
+            entry = native_langs[lang]
+            gba_release.require(isinstance(entry, dict), f"Invalid native verification entry for {lang!r}")
+            expected_lang = {
+                "rom_sha256": spec["target_rom"]["sha256"],
+                "elf_sha256": spec["elf_sha256"],
+                "patch_sha256": spec["multirom_patch"]["sha256"],
+            }
+            gba_release.require(
+                all(entry.get(key) == value for key, value in expected_lang.items()),
+                f"Native verification for {lang!r} does not match release outputs",
+            )
+            iwram_used = entry.get("iwram_used_bytes")
+            gba_release.require(
+                type(iwram_used) is int and 0 < iwram_used <= gba_release.IWRAM_STATIC_CEILING
+                and iwram_used + native["maximum_stack_depth_bytes"]
+                + native["minimum_stack_margin_bytes"] <= native["stack_top_offset_bytes"],
+                f"Invalid native IWRAM measurement for {lang!r}",
+            )
+            if "measured" in spec and "iwram_used_bytes" in spec["measured"]:
+                gba_release.require(
+                    iwram_used == spec["measured"]["iwram_used_bytes"],
+                    f"Native IWRAM for {lang!r} does not match release manifest",
+                )
     revision = gba_release.git(ROOT, "rev-parse", "HEAD") if (ROOT / ".git").exists() else None
     gba_release.require(revision is None or gba_release.valid_hex(revision, 40), "Invalid package revision")
     gba_release.require(re.fullmatch(r"arm-none-eabi-gcc [A-Za-z0-9 .:()+-]+", manifest["compiler"]),
@@ -702,6 +742,7 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
                 "rom_sha256": spec["target_rom"]["sha256"],
                 "elf_sha256": spec["elf_sha256"],
                 "patch_sha256": spec["multirom_patch"]["sha256"],
+                "iwram_used_bytes": native["languages"][lang]["iwram_used_bytes"],
                 "literal_audit_min_bytes": spec["multirom_patch"]["literal_audit_min_bytes"],
                 "literal_audit_matches": spec["multirom_patch"]["literal_audit_matches"],
             }
@@ -746,7 +787,9 @@ def package(tag: str, out_dir: Path, *, clean: bool = False, test_log: Path | No
     for lang, rel_path in hosted_map.items():
         spec = gba_release.language_spec(manifest, lang)["multirom_patch"]
         verify_hosted_patch(members[rel_path], spec["size_bytes"], spec["sha256"], rel_path)
-    members[SUMMARY] = verification_summary(members, test_log)
+    summary_bytes = verification_summary(members, test_log)
+    members[SUMMARY] = summary_bytes
+    summary_data = json.loads(summary_bytes.decode("utf-8"))
     en_patch_rel = hosted_map["en"]
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".release-kit-", dir=out_dir.parent) as work_dir:
@@ -763,7 +806,9 @@ def package(tag: str, out_dir: Path, *, clean: bool = False, test_log: Path | No
             (staging / Path(name).name).write_bytes(members[name])
         (staging / "RELEASE_NOTES.md").write_bytes(release_notes(metadata).encode("utf-8"))
         if "languages" in manifest:
-            (staging / "VERIFICATION.txt").write_bytes(verification_text(metadata).encode("utf-8"))
+            (staging / "VERIFICATION.txt").write_bytes(
+                verification_text(metadata, summary_data).encode("utf-8")
+            )
         write_archives(staging, f"pokemon-horizon-world-champion-{metadata['release_tag']}-tools",
                        dict(sorted(members.items())))
         assets = sorted(staging.iterdir())

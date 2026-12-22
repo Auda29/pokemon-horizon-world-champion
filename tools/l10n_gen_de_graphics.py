@@ -2,9 +2,9 @@
 """Deterministic generator for localized German GBA 4bpp UI graphics overlays.
 
 Reads source English indexed-palette PNGs from a pokeemerald-expansion / staged
-Horizon tree (e.g. ``/tmp/m19_1_r3/prep_en/graphics`` or
-``.local/pokeemerald-expansion/graphics``) and writes pixel-accurate German UI
-overlays to ``l10n/de/graphics/<rel_path>``.
+Horizon tree (default: ``.local/pokeemerald-expansion/graphics``; pass
+``--source-dir /path/to/graphics`` for an alternative staging tree) and writes
+pixel-accurate German UI overlays to ``l10n/de/graphics/<rel_path>``.
 
 Every output PNG preserves:
   - Exact ``"P"`` indexed palette mode
@@ -2197,13 +2197,7 @@ def generate_all(src_dir: Path, out_dir: Path, preview_dir: Path | None = None) 
 
 
 def default_source_dir() -> Path:
-    local = ROOT / ".local" / "pokeemerald-expansion" / "graphics"
-    if local.is_dir():
-        return local
-    staged = Path("/tmp/m19_1_r3/prep_en/graphics")
-    if staged.is_dir():
-        return staged
-    return local
+    return ROOT / ".local" / "pokeemerald-expansion" / "graphics"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2212,7 +2206,7 @@ def main(argv: list[str] | None = None) -> int:
         "--source-dir",
         type=Path,
         default=default_source_dir(),
-        help="Source graphics directory (pokeemerald-expansion/graphics or staged prep_en/graphics)",
+        help="Source graphics directory (default: .local/pokeemerald-expansion/graphics; pass an explicit path for alternative staging)",
     )
     parser.add_argument(
         "--out-dir",

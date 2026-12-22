@@ -9,6 +9,26 @@ from tools import gba_check
 
 
 class MarkdownLinkTests(unittest.TestCase):
+    def test_slugify_heading_matches_github_punctuation_between_spaces(self):
+        self.assertEqual(
+            gba_check.slugify_heading("Dual-language (EN + DE) localization checks"),
+            "dual-language-en--de-localization-checks",
+        )
+        self.assertEqual(
+            gba_check.slugify_heading("Dual-language (EN and DE) localization checks"),
+            "dual-language-en-and-de-localization-checks",
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = root / "evidence.md"
+            target.write_text("## Dual-language (EN + DE) localization checks\n", encoding="utf-8")
+            doc = root / "guide.md"
+            doc.write_text("[bad](evidence.md#dual-language-en-de-localization-checks)\n", encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "missing anchor"):
+                gba_check.check_markdown_files(root, [target, doc])
+            doc.write_text("[ok](evidence.md#dual-language-en--de-localization-checks)\n", encoding="utf-8")
+            self.assertEqual(gba_check.check_markdown_files(root, [target, doc]), (2, 1))
+
     def test_private_paths_are_rejected_even_when_the_file_exists(self):
         with tempfile.TemporaryDirectory() as temp, tempfile.TemporaryDirectory(dir='/tmp') as private:
             root = Path(temp)

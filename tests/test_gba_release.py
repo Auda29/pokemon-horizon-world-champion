@@ -337,6 +337,20 @@ class DualLanguagePackagingTests(unittest.TestCase):
                 "iwram_static_limit": gba_release.IWRAM_STATIC_CEILING,
                 "game_source_sha": "a" * 40,
                 "libmgba_version": "0.10.3",
+                "languages": {
+                    "en": {
+                        "rom_sha256": manifest["languages"]["en"]["target_rom"]["sha256"],
+                        "elf_sha256": manifest["languages"]["en"]["elf_sha256"],
+                        "patch_sha256": manifest["languages"]["en"]["multirom_patch"]["sha256"],
+                        "iwram_used_bytes": manifest["measured"]["iwram_used_bytes"],
+                    },
+                    "de": {
+                        "rom_sha256": manifest["languages"]["de"]["target_rom"]["sha256"],
+                        "elf_sha256": manifest["languages"]["de"]["elf_sha256"],
+                        "patch_sha256": manifest["languages"]["de"]["multirom_patch"]["sha256"],
+                        "iwram_used_bytes": manifest["measured"]["iwram_used_bytes"],
+                    },
+                },
             }
             (root / evidence_rel).write_text(
                 f"# Evidence\n\n## Recorded native checks\n\n```json\n{json.dumps(native_checks, indent=2)}\n```\n",
@@ -403,6 +417,50 @@ class DualLanguagePackagingTests(unittest.TestCase):
 
                 metadata = release_ci.package(tag, out_dir)
 
+                # Negative T2 checks: mismatched DE digests, missing language, or bad DE IWRAM must fail packaging.
+                def mutate_evidence(mutator):
+                    altered = copy.deepcopy(native_checks)
+                    mutator(altered)
+                    (root / evidence_rel).write_text(
+                        f"# Evidence\n\n## Recorded native checks\n\n```json\n{json.dumps(altered, indent=2)}\n```\n",
+                        encoding="utf-8",
+                    )
+
+                neg_cases = (
+                    ("de_rom_mismatch", lambda n: n["languages"]["de"].__setitem__("rom_sha256", "a" * 64), "does not match release outputs"),
+                    ("de_elf_mismatch", lambda n: n["languages"]["de"].__setitem__("elf_sha256", "b" * 64), "does not match release outputs"),
+                    ("de_patch_mismatch", lambda n: n["languages"]["de"].__setitem__("patch_sha256", "c" * 64), "does not match release outputs"),
+                    ("missing_de_lang", lambda n: n["languages"].pop("de"), "languages do not match"),
+                    ("extra_lang", lambda n: n["languages"].__setitem__("fr", copy.deepcopy(n["languages"]["de"])), "languages do not match"),
+                    ("de_iwram_stack_overflow", lambda n: n["languages"]["de"].__setitem__("iwram_used_bytes", gba_release.IWRAM_STATIC_CEILING), "Invalid native IWRAM"),
+                )
+                for label, mutator, pattern in neg_cases:
+                    with self.subTest(t2_negative=label):
+                        mutate_evidence(mutator)
+                        with self.assertRaisesRegex(gba_release.ReleaseError, pattern):
+                            release_ci.package(tag, root / f"bad-{label}")
+
+                # Restore valid evidence and test T3 parity both WITH and WITHOUT test_log / Git SHA.
+                mutate_evidence(lambda _: None)
+                test_log = root / "public-tests.log"
+                test_log.write_text("Ran 827 tests in 12.345s\n\nOK (skipped=16)\n", encoding="utf-8")
+                with mock.patch.object(gba_release, "git", return_value="d" * 40):
+                    (root / ".git").mkdir()
+                    try:
+                        out_with_log = root / "kit-with-log"
+                        release_ci.package(tag, out_with_log, test_log=test_log)
+                        with zipfile.ZipFile(out_with_log / f"{stem}-tools.zip") as zf_log:
+                            summary_with_log = json.loads(zf_log.read("verification-summary.json"))
+                        ver_with_log = (out_with_log / "VERIFICATION.txt").read_text(encoding="utf-8")
+                        self.assertIn(f"Source SHA:   {summary_with_log['source_sha']}", ver_with_log)
+                        pt = summary_with_log["public_tests"]
+                        self.assertIn(
+                            f"Public tests: {pt['total']} total, {pt['passed']} passed, {pt['skipped']} skipped",
+                            ver_with_log,
+                        )
+                    finally:
+                        (root / ".git").rmdir()
+
             self.assertEqual(set(metadata["languages"].keys()), {"en", "de"})
 
             expected_hashed_assets = {
@@ -446,6 +504,11 @@ class DualLanguagePackagingTests(unittest.TestCase):
             # RELEASE_NOTES.md and VERIFICATION.txt list EN & DE ROM/patch hashes and literal audit results.
             notes = (out_dir / "RELEASE_NOTES.md").read_text(encoding="utf-8")
             verification = (out_dir / "VERIFICATION.txt").read_text(encoding="utf-8")
+            # Outside Git and without --test-log, VERIFICATION.txt prints unavailable matching null summary fields.
+            self.assertIsNone(summary["source_sha"])
+            self.assertIsNone(summary["public_tests"])
+            self.assertIn("Source SHA:   unavailable", verification)
+            self.assertIn("Public tests: unavailable", verification)
             for doc in (notes, verification):
                 for lang in ("en", "de"):
                     info = metadata["languages"][lang]
