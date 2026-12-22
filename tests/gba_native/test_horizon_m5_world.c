@@ -60,6 +60,7 @@
 #include "main.h"
 #include "pokedex.h"
 #include "trainer_card.h"
+#include "tv.h"
 #include "wild_encounter.h"
 
 void Test_CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum);
@@ -1062,6 +1063,63 @@ TEST("Horizon M9.7: SELECT clears only when the registered quest key retires")
         EXPECT(!CheckBagHasItem(item, 1));
         EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_NONE);
     }
+}
+
+TEST("Horizon M20.1: Continue validates the bounded SaveBlock2 name and gender")
+{
+    u8 player[] = {0xBB, EOS, 0xF7, 0xFE, 0xFF, 0, 0, 0, 0};
+    EXPECT(HorizonM5_ValidPlayer(player));
+    player[8] = 1;
+    EXPECT(HorizonM5_ValidPlayer(player));
+    player[8] = 2;
+    EXPECT(!HorizonM5_ValidPlayer(player));
+    player[8] = 255;
+    EXPECT(!HorizonM5_ValidPlayer(player));
+    player[8] = 0;
+    player[0] = EOS;
+    EXPECT(!HorizonM5_ValidPlayer(player));
+
+    for (u8 i = 0; i < 6; i++)
+        player[i] = 0xF1 + i;
+    player[6] = 0xBB;
+    player[7] = EOS;
+    EXPECT(HorizonM5_ValidPlayer(player));
+    player[1] = 0;
+    EXPECT(HorizonM5_ValidPlayer(player));
+    for (u8 ch = 0xF7; ch < EOS; ch++)
+    {
+        player[6] = ch;
+        EXPECT(!HorizonM5_ValidPlayer(player));
+    }
+    player[6] = player[7] = 0xBB;
+    EXPECT(!HorizonM5_ValidPlayer(player));
+}
+
+TEST("Horizon M20.1: rival TV show bounds an unterminated name before the HZSV record")
+{
+    NewGameInitData();
+    TVShow *show = &gSaveBlock1Ptr->tvShows[NUM_NORMAL_TVSHOW_SLOTS];
+    u8 *record = gSaveBlock1Ptr->horizonSave;
+    memset(record, 0xA5, HORIZON_SAVE_BYTES);
+    memset(gSaveBlock2Ptr->playerName, 0xBB, sizeof(gSaveBlock2Ptr->playerName));
+    // Stop a regressed unbounded copy deterministically after the canary.
+    gSaveBlock2Ptr->playerGender = MALE;
+    gSaveBlock2Ptr->playerTrainerId[0] = EOS;
+    show->common.data[25] = 0x5A; // padding at 0x1B immediately after playerName
+    TryPutTodaysRivalTrainerOnAir();
+    EXPECT_EQ(show->rivalTrainer.kind, TVSHOW_TODAYS_RIVAL_TRAINER);
+    EXPECT_EQ(sizeof(show->rivalTrainer.playerName), 8);
+    EXPECT_EQ(memcmp(show->rivalTrainer.playerName, gSaveBlock2Ptr->playerName, 7), 0);
+    EXPECT_EQ(show->rivalTrainer.playerName[7], EOS);
+    EXPECT_EQ(show->common.data[25], 0x5A);
+    for (u32 i = 0; i < HORIZON_SAVE_BYTES; i++)
+        EXPECT_EQ(record[i], 0xA5);
+
+    gSaveBlock2Ptr->playerName[1] = EOS;
+    gSaveBlock2Ptr->playerName[2] = 0xBC;
+    HorizonM5_CopyPlayerName(show->rivalTrainer.playerName);
+    EXPECT_EQ(show->rivalTrainer.playerName[1], EOS);
+    EXPECT_EQ(show->rivalTrainer.playerName[2], 0xBB);
 }
 
 TEST("Horizon M18.2: Continue checks signed player coordinates against the selected layout")
@@ -2403,6 +2461,7 @@ TEST("Horizon M5: Battle Pyramid Rest and Continue preserve generated trainer an
     // Rest pauses the challenge and writes a normal save.
     SaveMapView();
     PausePyramidChallenge();
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("A"));
     EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
     ClearSav1();
     ClearSav2();
@@ -2996,6 +3055,7 @@ TEST("HZSV v3 FLASH round-trips the World Champion title, reward, and active bra
     EXPECT(HorizonM5_MarkFirstRewardClaimed());
     EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_AUTO));
     EXPECT(HorizonM5_RecordRoundWin(TRAINER_HORIZON_WORLD_BLUE));
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("A"));
     EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
     ClearSav1();
     Save_ResetSaveCounters();

@@ -6344,23 +6344,40 @@ diff --git a/src/save.c b/src/save.c
 +#include "horizon_gba_m5.h"
 +#endif
  #include "agb_flash.h"
-@@ -525,2 +528,5 @@
+@@ -95,3 +98,3 @@
+ COMMON_DATA MainCallback gGameContinueCallback = NULL;
+-COMMON_DATA struct SaveSectorLocation gRamSaveSectorLocations[NUM_SECTORS_PER_SLOT] = {0};
++EWRAM_DATA struct SaveSectorLocation gRamSaveSectorLocations[NUM_SECTORS_PER_SLOT] = {0};
+ COMMON_DATA u16 gSaveAttemptStatus = 0;
+@@ -487,3 +490,7 @@
+     if (CanLoadSaveSlot(status)
+-     && (!CopySaveSlotData(locations) || HorizonSave_ValidateLoaded() != HORIZON_SAVE_OK))
++     && (!CopySaveSlotData(locations)
++#ifdef HORIZON_M5_WORLD
++      || !HorizonM5_ValidPlayer((const u8 *)gSaveBlock2Ptr)
++#endif
++      || HorizonSave_ValidateLoaded() != HORIZON_SAVE_OK))
+         return SAVE_STATUS_CORRUPT;
+@@ -525,2 +532,6 @@
      u8 horizonSave[HORIZON_SAVE_BYTES];
 +#ifdef HORIZON_M5_WORLD
 +    bool8 nativeValid = FALSE;
++    bool8 playerValid = FALSE;
 +#endif
      u32 validSectorFlags = 0;
-@@ -548,2 +554,6 @@
+@@ -548,2 +559,8 @@
          validSectorFlags |= 1u << id;
 +#ifdef HORIZON_M5_WORLD
-+        if (id == SECTOR_ID_SAVEBLOCK1_START)
++        if (id == SECTOR_ID_SAVEBLOCK2)
++            playerValid = HorizonM5_ValidPlayer(gReadWriteSector->data);
++        else if (id == SECTOR_ID_SAVEBLOCK1_START)
 +            nativeValid = HorizonM5_ValidContinue(gReadWriteSector->data);
 +#endif
          if (id >= SECTOR_ID_SAVEBLOCK1_START && id <= SECTOR_ID_SAVEBLOCK1_END)
-@@ -567,2 +577,6 @@
+@@ -567,2 +584,6 @@
          return SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION;
 +#ifdef HORIZON_M5_WORLD
-+    if (!nativeValid)
++    if (!nativeValid || !playerValid)
 +        return SAVE_STATUS_CORRUPT;
 +#endif
      return result == HORIZON_SAVE_OK ? SAVE_STATUS_OK : SAVE_STATUS_CORRUPT;
@@ -7277,3 +7294,68 @@ diff --git a/src/pokemon.c b/src/pokemon.c
  }
  
  // The below two functions determine which side of a multi battle the trainer battles on
+diff --git a/src/main_menu.c b/src/main_menu.c
+--- a/src/main_menu.c
++++ b/src/main_menu.c
+@@ -2,2 +2,3 @@
+ #ifdef HORIZON_M5_WORLD
++#include "horizon_gba_m5.h"
+ #include "horizon_gba_save.h"
+@@ -2337,3 +2338,8 @@
+     AddTextPrinterParameterized3(2, FONT_NORMAL, 0, 17, sTextColor_MenuInfo, TEXT_SKIP_DRAW, gStringVar4);
++#ifdef HORIZON_M5_WORLD
++    HorizonM5_CopyPlayerName(gStringVar4);
++    AddTextPrinterParameterized3(2, FONT_NORMAL, GetStringRightAlignXOffset(FONT_NORMAL, gStringVar4, 100), 17, sTextColor_MenuInfo, TEXT_SKIP_DRAW, gStringVar4);
++#else
+     AddTextPrinterParameterized3(2, FONT_NORMAL, GetStringRightAlignXOffset(FONT_NORMAL, gSaveBlock2Ptr->playerName, 100), 17, sTextColor_MenuInfo, TEXT_SKIP_DRAW, gSaveBlock2Ptr->playerName);
++#endif
+ }
+diff --git a/src/tv.c b/src/tv.c
+--- a/src/tv.c
++++ b/src/tv.c
+@@ -1,2 +1,5 @@
+ #include "global.h"
++#ifdef HORIZON_M5_WORLD
++#include "horizon_gba_m5.h"
++#endif
+ #include "rtc.h"
+@@ -1717,3 +1720,7 @@
+         show->rivalTrainer.battlePoints = gSaveBlock2Ptr->frontier.battlePoints;
++#ifdef HORIZON_M5_WORLD
++        HorizonM5_CopyPlayerName(show->rivalTrainer.playerName);
++#else
+         StringCopy(show->rivalTrainer.playerName, gSaveBlock2Ptr->playerName);
++#endif
+         StorePlayerIdInRecordMixShow(show);
+diff --git a/src/battle_main.c b/src/battle_main.c
+--- a/src/battle_main.c
++++ b/src/battle_main.c
+@@ -246,3 +246,3 @@
+ COMMON_DATA void (*gBattleMainFunc)(void) = NULL;
+-COMMON_DATA struct BattleResults gBattleResults = {0};
++EWRAM_DATA struct BattleResults gBattleResults = {0};
+ COMMON_DATA u8 gLeveledUpInBattle = 0;
+diff --git a/src/slot_machine.c b/src/slot_machine.c
+--- a/src/slot_machine.c
++++ b/src/slot_machine.c
+@@ -687,6 +687,4 @@
+ static EWRAM_DATA struct SlotMachine *sSlotMachine = NULL;
+-
+-// IWRAM bss
+-static struct SpriteFrameImage *sImageTables_DigitalDisplay[NUM_DIG_DISPLAY_SPRITES];
+-
++static EWRAM_DATA struct SpriteFrameImage *sImageTables_DigitalDisplay[NUM_DIG_DISPLAY_SPRITES];
++
+ // Const rom data.
+diff --git a/src/sprite.c b/src/sprite.c
+--- a/src/sprite.c
++++ b/src/sprite.c
+@@ -255,5 +255,6 @@
++static EWRAM_DATA u16 sSpriteTileRangeTags[MAX_SPRITES];
++static EWRAM_DATA u16 sSpriteTileRanges[MAX_SPRITES][2];
++
+ // iwram bss
+-static u16 sSpriteTileRangeTags[MAX_SPRITES];
+-static u16 sSpriteTileRanges[MAX_SPRITES][2];
+ static struct AffineAnimState sAffineAnimStates[OAM_MATRIX_COUNT];
+ static u16 sSpritePaletteTags[16];

@@ -234,6 +234,7 @@ TEST("Horizon M2a: each starter defeats production Roxanne and earns the reward 
     EXPECT_EQ(SetFlashTimerIntr(3, &gIntrTable[2]), 0);
     Save_ResetSaveCounters();
     gSaveFileStatus = SAVE_STATUS_EMPTY;
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("A"));
     EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
     HorizonSave_InitNewGame(HORIZON_REGION_HOENN);
     ClearBag();

@@ -76,10 +76,9 @@ def budgets(measured):
     pin = Path(__file__).resolve().parents[1] / "config/release-beta-3.0.0.json"
     baseline = json.loads(pin.read_text())["measured"]
     require(measured["rom_used_bytes"] < 25*1024*1024, "Linked ROM exceeds regional music budget")
-    # LTO repacks the same 700 EWRAM and 311 IWRAM symbols. The clean M5 link
-    # adds 8 B / 12 B of alignment to the two BSS sections vs Iteration 1.
-    # Treat a smaller footprint as an improvement. Save sizes stay exact.
-    for key, delta in {"ewram_used_bytes": 4, "iwram_used_bytes": -392}.items():
+    # M20.1 relocates six buffers (752 B). Keep the clean EN/DE linked
+    # extents as ceilings, including LTO alignment relative to beta-3.0.0.
+    for key, delta in {"ewram_used_bytes": 756, "iwram_used_bytes": -1148}.items():
         expected = baseline[key] + delta
         require(measured[key] <= expected, f"{key}: maximum {expected}, got {measured[key]}")
     for key in ("save_block1_bytes", "save_block2_bytes", "save_block3_bytes", "hzsv_v3_bytes",
@@ -838,12 +837,15 @@ def main():
     from gba_m4_kanto_verify import symbols
     from gba_m9_verify import load_bundle
     from gba_m95_verify import audit_bgm
+    from gba_m56_playtest import _elf_symbols
+    from gba_m182_verify import check_ram_symbols
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--audit-only", action="store_true")
     args = parser.parse_args()
     rom, receipt, ids, maps = load_bundle(args.bundle)
+    check_ram_symbols(list(_elf_symbols(maps.elf)), receipt["measured"])
     budgets(receipt["measured"])
     world = receipt["conversion"]["m5_world"]
     reference = audit(maps, ids, world["regional_music"])

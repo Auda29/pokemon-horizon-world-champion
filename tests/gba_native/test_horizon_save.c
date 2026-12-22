@@ -62,10 +62,12 @@ static void CheckWorld(void)
 u8 *TestSaveBytes(void);
 #else
 #include "overworld.h"
+#include "string_util.h"
 
-// Synthetic FLASH fixtures bypass the normal map load.
+// Synthetic FLASH fixtures bypass player naming and the normal map load.
 static void SetFixtureMap(u16 map)
 {
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("A"));
     gSaveBlock1Ptr->location.mapGroup = MAP_GROUP(map);
     gSaveBlock1Ptr->location.mapNum = MAP_NUM(map);
     gSaveBlock1Ptr->mapLayoutId = Overworld_GetMapHeaderByGroupAndId(MAP_GROUP(map), MAP_NUM(map))->mapLayoutId;

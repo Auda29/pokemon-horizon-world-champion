@@ -9,6 +9,7 @@
 #include "battle.h"
 #include "battle_setup.h"
 #include "bg.h"
+#include "constants/characters.h"
 #include "constants/event_objects.h"
 #include "constants/metatile_behaviors.h"
 #include "constants/region_map_sections.h"
@@ -1122,6 +1123,31 @@ static bool8 ValidSecondaryWarp(const u8 *chunk, size_t offset)
         && warp.x < header->mapLayout->width && warp.y < header->mapLayout->height;
 }
 
+bool8 HorizonM5_ValidPlayer(const u8 *chunk)
+{
+    _Static_assert(offsetof(struct SaveBlock2, playerName) == 0
+                && sizeof(gSaveBlock2Ptr->playerName) == 8
+                && offsetof(struct SaveBlock2, playerGender) == 8, "Continue player ABI");
+
+    for (u32 i = 0; i < sizeof(gSaveBlock2Ptr->playerName); i++)
+    {
+        u8 ch = chunk[i];
+        if (ch == EOS)
+            return i != 0 && chunk[offsetof(struct SaveBlock2, playerGender)] < GENDER_COUNT;
+        if (ch >= CHAR_DYNAMIC)
+            return FALSE;
+    }
+    return FALSE;
+}
+
+void HorizonM5_CopyPlayerName(u8 *dest)
+{
+    u32 i;
+    for (i = 0; i < PLAYER_NAME_LENGTH && gSaveBlock2Ptr->playerName[i] != EOS; i++)
+        dest[i] = gSaveBlock2Ptr->playerName[i];
+    dest[i] = EOS;
+}
+
 // Check only offsets in the first authenticated SaveBlock1 sector. Never
 // install a candidate in live state before both slots have been evaluated.
 // Keep a callable copy of the exact release predicate for the optional
@@ -1709,7 +1735,7 @@ static u8 sWorldMapLandmark;
 static u8 sWorldMapPlayerLandmark;
 static u8 sWorldMapCursor;
 static u8 sWorldMapAction;
-static struct HorizonM5WorldMapStatus sWorldMapStatus;
+static EWRAM_DATA struct HorizonM5WorldMapStatus sWorldMapStatus;
 
 enum
 {

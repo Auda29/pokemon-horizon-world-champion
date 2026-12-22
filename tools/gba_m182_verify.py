@@ -27,7 +27,7 @@ from gba_m162_verify import CYNTHIA, trainer_fixture
 from gba_m173_verify import holder, wait_task
 from gba_m183_verify import card_and_map, close, options
 from gba_release import MIN_STACK_BUDGET
-from gba_save_restart_test import FLASH_BYTES, Game, HZSV_OFFSET, MGBA, flash_hzsv
+from gba_save_restart_test import FLASH_BYTES, Game, HZSV_OFFSET, MGBA, flash_hzsv, validate_hzsv
 
 ROOT = Path(__file__).resolve().parents[1]
 SP = 0x03007E40
@@ -290,6 +290,31 @@ def continue_maps(rom, rows, counts, headers, layouts):
     return tables, sorted(off_map)
 
 
+MOVED_TO_EWRAM = {
+    "sWorldMapStatus": 64,
+    "sImageTables_DigitalDisplay": 104,
+    "gBattleResults": 88,
+    "gRamSaveSectorLocations": 112,
+    "sSpriteTileRanges": 256,
+    "sSpriteTileRangeTags": 128,
+}
+
+
+def check_ram_symbols(rows, measured):
+    # The linker can repack BSS padding across LTO partitions. Account
+    # separately for the sized symbols and the linked extent.
+    for bank, memory, expected in ((2, "ewram", (706, 224209)), (3, "iwram", (305, 26739))):
+        sizes = [size for _, addr, size, section in rows if section < 0xff00 and size and addr >> 24 == bank]
+        require((len(sizes), sum(sizes)) == expected, f"Static {memory.upper()} symbol budget changed")
+        print("PASS", memory.upper(), len(sizes), "sized symbols,", sum(sizes), "bytes in",
+              measured[memory+"_used_bytes"], "linked bytes")
+    for symbol, expected in MOVED_TO_EWRAM.items():
+        matches = [(addr >> 24, size) for name, addr, size, section in rows
+                   if 0 < section < 0xff00 and name.split(".lto_priv.", 1)[0] == symbol]
+        require(matches == [(2, expected)], f"{symbol}: expected one {expected} B EWRAM object, got {matches}")
+    print("PASS six relocated EWRAM buffers,", sum(MOVED_TO_EWRAM.values()), "bytes")
+
+
 def check_tables(maps, ids, receipt, write):
     rows = list(_elf_symbols(maps.elf))
     groups = sorted({addr for name, addr, _, _ in rows if name.startswith("gMapGroup_")})
@@ -327,13 +352,7 @@ def check_tables(maps, ids, receipt, write):
             path.write_text(source)
         require(source == path.read_text(), f"Stale {path} (regenerate with --write-tables)")
     measured = receipt["measured"]
-    # The linker can repack BSS padding across LTO partitions. Account
-    # separately for the pre-existing sized symbols and the linked extent.
-    for bank, memory, expected in ((2, "ewram", (700, 223457)), (3, "iwram", (311, 27491))):
-        sizes = [size for _, addr, size, section in rows if section < 0xff00 and size and addr >> 24 == bank]
-        require((len(sizes), sum(sizes)) == expected, f"Static {memory.upper()} symbol budget changed")
-        print("PASS", memory.upper(), len(sizes), "sized symbols,", sum(sizes), "bytes in",
-              measured[memory+"_used_bytes"], "linked bytes")
+    check_ram_symbols(rows, measured)
     require(measured["hzsv_v3_bytes"] == 1024 and measured["save_block1_bytes"] == 14144
             and measured["save_block1_headroom_after_hzsv_bytes"] == 1728
             and measured["rom_used_bytes"] < 30*1024*1024 and ids["MAPSEC_NONE"] == 440
@@ -427,18 +446,25 @@ class Stack:
 
 
 def candidate(flash, *, location=None, layout=None, pos=None, music=None, party=None, warps=None, version=3,
-              record_length=1024, bad_crc=False, options=0, flags=0, single=False, generation=2):
-    """Clone generation one into slot zero. Recompute CRC and both affected checksums."""
-    require(generation in (0, 2), "Slot zero must be just older or newer than generation one")
+              record_length=1024, bad_crc=False, options=0, flags=0, single=False, generation=2,
+              name=None, gender=None, johto_badges=None):
+    """Edit a copy of generation one, resealing HZSV and sectors 0, 1 and 4."""
+    require(generation in (0, 1, 2), "Expected generation one or its immediate neighbours")
     result = bytearray(flash)
     for sector in range(14):
-        dest = sector*4096
-        source = dest + 14*4096
+        dest = (sector + (generation % 2)*14)*4096
+        source = (sector + 14)*4096
         chunk = memoryview(result)[dest:dest+4096]
         chunk[:] = flash[source:source+4096]
         index, = struct.unpack_from("<H", chunk, 4084)
         struct.pack_into("<I", chunk, 4092, generation)
-        if index == 1:
+        if index == 0:
+            length = 2544
+            if name is not None:
+                chunk[:8] = name
+            if gender is not None:
+                chunk[8] = gender
+        elif index == 1:
             if location is not None:
                 chunk[4:6] = bytes(location)
                 if pos is None:
@@ -459,6 +485,8 @@ def candidate(flash, *, location=None, layout=None, pos=None, music=None, party=
             length = 14144 - 3*3968
             record = chunk[HZSV_OFFSET-3*3968:length]
             struct.pack_into("<HH", record, 4, version, record_length)
+            if johto_badges is not None:
+                record[16] = johto_badges
             record[406] = options
             struct.pack_into("<I", record, 479, flags)
             crc = zlib.crc32(record[12:record_length], zlib.crc32(record[:8]))
@@ -468,7 +496,8 @@ def candidate(flash, *, location=None, layout=None, pos=None, music=None, party=
         total = sum(v for v, in struct.iter_unpack("<I", chunk[:length])) & 0xffffffff
         struct.pack_into("<H", chunk, 4086, (total + (total >> 16)) & 65535)
     if single:
-        result[14*4096:28*4096] = b"\xff" * (14*4096)
+        other = (1 - generation % 2)*14*4096
+        result[other:other+14*4096] = b"\xff" * (14*4096)
     return bytes(result)
 
 
@@ -594,6 +623,43 @@ def continue_recovery(g, counter):
     g.gba.press(A)
     g.wait(g.field_control, "Continue field", 1200)
     require(g.record()[12] == KANTO and g.read("gSaveCounter") == counter, "wrong Continue slot")
+
+
+def player_slots(rom, ids, out, flash):
+    # The 3.2 inspectors reject a bad name *after* slot selection. Only the
+    # 3.3 cartridge can recover the older generation, so test it separately.
+    older = candidate(flash, generation=1, name=b"\xbb\xff" + bytes(6), johto_badges=0x1F)
+    missing = b"\xbb" * 8
+    for label, edits, expected in (
+        ("missing EOS", dict(name=missing), (255, 1)),
+        ("zero name", dict(name=bytes(8)), (255, 1)),
+        ("single corrupt", dict(name=missing, single=True), (2, 0)),
+        ("sealed unsupported", dict(name=missing, version=4), (3, 2)),
+        ("control", dict(name=b"\xbb\xf7\xff" + bytes(5)), (255, 1)),
+        ("invalid gender", dict(gender=2), (255, 1)),
+        ("seven characters", dict(name=b"\xf1\xf2\xf3\x00\xf4\xf5\xf6\xff", gender=1), (1, 2)),
+        ("post-EOS garbage", dict(name=b"\xbb\xff" + b"\xfe"*6), (1, 2)),
+    ):
+        battery = candidate(older, johto_badges=0x3F, **edits)
+        with cartridge(rom, ids, out, "player", WorldMapGame, battery) as (g, _, private):
+            status, counter = menu_status(g)
+            require((status, counter) == expected, (label, status, counter, expected))
+            if status in (1, 255):
+                record = flash_hzsv(battery, counter)
+                require(g.record() == record, label + " wrong HZSV at menu")
+                if status == 255:
+                    continue_recovery(g, counter)
+                else:
+                    g.gba.press(A)
+                    g.wait(g.field_control, "Continue field", 1200)
+                # ResumeCareer may reseal discovery and recovery information.
+                crc = validate_hzsv(g.record())
+                require(g.read("gSaveCounter") == counter and g.badges() == list(record[16:400:96]),
+                        label + " lost generation or badges")
+                print("PASS player field", label, "badges", g.badges(), f"CRC {crc:08x}")
+            require(private.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == battery,
+                    label + " rewrote Flash")
+            print("PASS player slot", label, (status, counter), flush=True)
 
 
 def mixed_cases(flash):
@@ -1049,6 +1115,7 @@ def main():
             exhaustive(maps, ids, bounds[-1], out)
         monitor = build_monitor(out)
         flash = exercise(rom, ids, maps, out, start, monitor)
+        player_slots(rom, ids, out, flash)
         cynthia(rom, ids, maps, out, start, monitor, flash)
         daycare(rom, ids, out, start, monitor)
         championship(rom, ids, out, start, monitor)

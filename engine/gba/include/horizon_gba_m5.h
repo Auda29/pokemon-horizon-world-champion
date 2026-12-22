@@ -169,6 +169,8 @@ bool8 HorizonM5_ValidRecovery(u32 id);
 bool8 HorizonM5_HiddenItemUnavailable(u16 flagId);
 void HorizonM5_RetireKeys(void);
 void HorizonM5_MigrateHoennEncounters(void);
+bool8 HorizonM5_ValidPlayer(const u8 *chunk);
+void HorizonM5_CopyPlayerName(u8 *dest);
 bool8 HorizonM5_ValidContinue(const u8 *chunk);
 bool8 HorizonM5_RepairPalletPosition(void);
 bool8 HorizonM5_MapExists(u8 group, u8 number);

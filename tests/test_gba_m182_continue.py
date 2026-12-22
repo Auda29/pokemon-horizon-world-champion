@@ -129,6 +129,26 @@ class ContinueProbeTests(unittest.TestCase):
                 self.assertEqual(size, edit.get("record_length", 1024))
                 self.assertEqual(crc == zlib.crc32(record[:8] + record[12:size]), not edit.get("bad_crc"))
 
+    def test_player_edits_reseal_only_the_2544_byte_saveblock2_payload(self):
+        p = self.probe
+        flash = self.rotated_flash()
+        start = 17*4096  # ID zero, rotation three, generation one
+        flash[start+2540:start+2548] = b"lasttail"
+        older = p.candidate(flash, generation=1, johto_badges=0x1F)
+        newer = p.candidate(older, name=b"\xbb"*8, gender=2, johto_badges=0x3F)
+        self.assertEqual(newer[14*4096:], older[14*4096:])
+        for index, generation, name, gender, badges in (
+            (17, 1, b"\xbb\xff" + bytes(6), 0, 0x1F),
+            (3, 2, b"\xbb"*8, 2, 0x3F),
+        ):
+            sector = newer[index*4096:(index+1)*4096]
+            self.assertEqual(sector[:9], name + bytes([gender]))
+            self.assertEqual(sector[2540:2548], b"lasttail")
+            total = sum(struct.unpack_from("<636I", sector)) & 0xFFFFFFFF
+            checksum = (total + (total >> 16)) & 0xFFFF
+            self.assertEqual(struct.unpack_from("<HHII", sector, 4084), (0, checksum, 0x08012025, generation))
+            self.assertEqual(p.flash_hzsv(newer, generation)[16], badges)
+
     def test_build_audit_rejects_new_compiler_lto_script_and_stub_diagnostics(self):
         p = self.probe
         measured = {"rom_used_bytes": 23080636}
