@@ -13,7 +13,7 @@ import zlib
 
 from ds_to_gba.regional_music_m189 import SONGS
 from gba_m2b_verify import SECURE_OFFSET, unpack_mon
-from gba_m3_verify import A, B, DOWN, JOHTO, KANTO, RIGHT, START, UP
+from gba_m3_verify import A, B, DOWN, JOHTO, KANTO, RIGHT, SINNOH, START, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
 from gba_m5_verify import (ATLAS_CYCLE, FINAL, GRAND, HALL, HOENN, LOBBY, MENU_WORLD_MAP,
@@ -861,6 +861,28 @@ def exercise(rom, ids, maps, out, start, monitor):
         g.gba.press(B)
         g.wait(g.field_control, "exit World Map", 600)
         stack.check("START and World Map")
+        # Reach the late Distortion World branch with all three boulders
+        # placed. Restore the complete fixture before the subsequent save.
+        original = g.record()
+        progress = bytearray(original)
+        offset = 16 + 96 * SINNOH
+        progress[offset] = 0x7F
+        for bit in (138, 145, 150, 151, 156, 201, 157, 158, 159, 174, 175, 192, 193, 194, 195, 225):
+            progress[offset + 4 + bit // 8] |= 1 << (bit % 8)
+        struct.pack_into("<I", progress, 8, zlib.crc32(progress[:8] + progress[12:]))
+        address = g.blocks()[0] + HZSV_OFFSET
+        g.write(address, progress)
+        g.open_start_action(MENU_WORLD_MAP)
+        g.map_screen()
+        g.gba.press(START, 8)
+        for choice in ATLAS_CYCLE:
+            g.choose_landmark(choice)
+        g.choose_landmark(SINNOH)
+        g.gba.step(12)
+        require(g.record() == progress, "Journal changed HZSV")
+        stack.check("World Map journal through Distortion World")
+        g.write(address, original)
+        close(g)
         career_card(g, shot, out)
         stack.check("Trainer Card")
         saved = save(g, private)

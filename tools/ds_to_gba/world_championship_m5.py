@@ -2548,6 +2548,8 @@ def convert(tree, platinum, heartgold=None, *, lang="en"):
     report["doors"] = doors_m5.install_doors(tree)
     from . import scene_details_m5
     report["scene_details"] = scene_details_m5.install(tree)
+    from . import route_accents_m5
+    report["route_accents"] = route_accents_m5.install(tree)
     # mapjson indexes this final array from one, retaining NULL holes.
     report["layout_count"] = len(read(layouts_path)["layouts"])
     (tree / "include/horizon_m5_layout_count.h").write_text(

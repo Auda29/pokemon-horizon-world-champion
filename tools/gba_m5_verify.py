@@ -390,6 +390,12 @@ class WorldGame(SinnohRuntimeGame):
         self.gba.press(A)
         menu = "Task_HandleMultichoiceInput"
         self.wait(lambda: self.task(menu) is not None or self.field_control(), "professor introduction", 4800, A)
+        if self.task(menu) is not None and any(
+                self.gba.read(self.symbols["gStringVar4"], len(prefix)) == prefix
+                for prefix in (dialogue_bytes("Short introduction?"), dialogue_bytes("Kurzfassung?"))):
+            self.gba.step(24)
+            self.gba.press(A)  # Default NO keeps the complete home ceremony.
+            self.settle("full professor introduction", 4800)
         if self.task(menu) is not None:
             # Historical cartridges still use the professor's menu.
             self.gba.step(24)

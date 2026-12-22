@@ -1032,6 +1032,25 @@ class L10nLinterTests(unittest.TestCase):
             self.assertIn(("assembled_byte_overflow", "world_map.title.INDIGO"), m4_codes)
             self.assertIn(("assembled_byte_overflow", "career.TARGET"), m4_codes)
 
+    def test_journal_widths_include_back_key_gap_and_three_digit_title_count(self):
+        catalog = json.loads((ROOT / "l10n/de/ui_horizon.json").read_text())
+        rows = {e["symbol"]: e for e in catalog["entries"].values() if e["symbol"].startswith("sJournal")}
+        self.assertTrue(rows)
+        self.assertTrue(all(e["container"] == ("journal_status" if name.startswith("sJournalStatus")
+                                               else "journal_next") for name, e in rows.items()))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "journal.json"
+            for symbol, field, width in (("sJournalStatusTitles", "tr", 146),
+                                         ("sJournalStatusLeagueWon", "en", 184),
+                                         ("sJournalNextCollect4Badges", "tr", 225)):
+                with self.subTest(symbol=symbol):
+                    old = rows[symbol][field]
+                    rows[symbol][field] = "W" * (width // self.env.glyph_width("FONT_SMALL", "W"))
+                    path.write_text(json.dumps(catalog))
+                    _, issues = l10n_lint.lint_catalog_file(path, self.env)
+                    self.assertTrue(any(i.code == "world_map_row_overflow" and symbol in i.key for i in issues))
+                    rows[symbol][field] = old
+
     def test_multi_font_pixel_limits_placeholder_bounds_and_world_map_rows(self):
         # R2 Minor 5: Conservative placeholder bounds match real engine maxima
         self.assertEqual(l10n_lint.measure_line_px("{REGION}", "FONT_NORMAL", self.env), 78)

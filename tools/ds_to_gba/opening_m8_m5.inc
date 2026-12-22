@@ -194,10 +194,22 @@ HorizonM172_RowanSource::
 
 // FLAG_TEMP_1B lasts for one lab visit. Declining a ball or a full PC
 // never commits the choice, the theft, or the professor's introduction.
+HorizonM8_ShortIntro:
+	message HorizonM8_Text_ShortIntro
+	waitmessage
+	// MULTI_YESNO returns 0 for YES, 1 for NO and 127 for B.
+	multichoicedefault 20, 8, MULTI_YESNO, 1, FALSE
+	return
+
+HorizonM8_Text_ShortIntro::
+	.string "Short introduction?$"
+
 HorizonM8_OakCeremony::
 	goto_if_set FLAG_TEMP_1B, HorizonM8_Return
 	specialvar VAR_RESULT, HorizonM3_IsGuestHere
 	goto_if_eq VAR_RESULT, TRUE, HorizonM8_OakWelcomeGuest
+	call HorizonM8_ShortIntro
+	goto_if_eq VAR_RESULT, 0, HorizonM8_CeremonyDone
 	msgbox HorizonM8_Text_OakWelcome, MSGBOX_DEFAULT
 	goto HorizonM8_OakPartners
 HorizonM8_OakWelcomeGuest:
@@ -208,6 +220,7 @@ HorizonM8_OakPartners:
 	bufferspeciesname STR_VAR_2, SPECIES_SQUIRTLE
 	bufferspeciesname STR_VAR_3, SPECIES_CHARMANDER
 	msgbox HorizonM8_Text_OakPartners, MSGBOX_DEFAULT
+HorizonM8_CeremonyDone:
 	setflag FLAG_TEMP_1B
 	return
 
@@ -253,6 +266,8 @@ HorizonM8_ElmCeremony::
 	goto_if_set FLAG_TEMP_1B, HorizonM8_Return
 	specialvar VAR_RESULT, HorizonM3_IsGuestHere
 	goto_if_eq VAR_RESULT, TRUE, HorizonM8_ElmWelcomeGuest
+	call HorizonM8_ShortIntro
+	goto_if_eq VAR_RESULT, 0, HorizonM8_CeremonyDone
 	msgbox HorizonM8_Text_ElmWelcome, MSGBOX_DEFAULT
 	goto HorizonM8_ElmPartners
 HorizonM8_ElmWelcomeGuest:

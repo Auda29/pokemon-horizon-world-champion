@@ -1429,6 +1429,10 @@ def _classify_horizon_container(relpath: str, symbol: str, en_text: str) -> str:
     if relpath == "src/horizon/horizon_gba_m5.c":
         if en_text in ("NORMAL", "STORY", "HARD", "EXPERT"):
             return "career_value"
+        if symbol.startswith("sJournalStatus"):
+            return "journal_status"
+        if symbol.startswith("sJournalNext"):
+            return "journal_next"
         if symbol == "DrawWorldMapStatus":
             return "world_map_right"
         if symbol in ("HorizonM5_FormatCareerBadges", "HorizonM5_FormatCareerSummary"):

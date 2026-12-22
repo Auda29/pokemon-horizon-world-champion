@@ -85,6 +85,14 @@ enum HorizonM5WorldLandmark
     HORIZON_M5_LANDMARK_COUNT
 };
 
+struct HorizonJournalHint
+{
+    const u8 *status;
+    const u8 *next;
+};
+
+struct HorizonJournalHint ResolveJournalHint(u8 landmark);
+
 struct HorizonM5WorldMapStatus
 {
     u8 title[32];

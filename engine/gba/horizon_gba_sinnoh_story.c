@@ -622,9 +622,7 @@ const struct WarpEvent *HorizonSinnoh_GymWarp(const struct WarpEvent *warp, u8 i
 #include "script.h"
 #include "script_pokemon_util.h"
 
-#define SINNOH_LEAGUE_VAR 0x40DC
 #define SINNOH_RUN 0x100
-#define SINNOH_HALL_PENDING 0x8105
 struct SinnohStoryEvent { u16 map; u8 receipt, prerequisite, badge; u16 mirror, opponentA, opponentB; };
 #include "horizon_sinnoh_campaign_events.h"
 struct SinnohDistortion { u16 map; u16 tiles[6]; };

@@ -3427,14 +3427,15 @@ index 0187d4d..502d44e 100644
 diff --git a/src/main_menu.c b/src/main_menu.c
 --- a/src/main_menu.c
 +++ b/src/main_menu.c
-@@ -478,11 +478,40 @@
+@@ -478,11 +478,41 @@
  };
  
  #ifdef HORIZON_M3_HUB
 +#ifdef HORIZON_M5_WORLD
 +const u8 gHorizonM3Text_OakWelcome[] = _("Ah, hello there! I'm PROFESSOR OAK.\n"
 +                                         "Welcome to the world of POKéMON!\p");
-+static const u8 sHorizonText_OakPokemon[] = _("Come on out, PIKACHU!{PAUSE 96}\p");
++static const u8 sHorizonText_OakPokemon[] = _("Come on out, PIKACHU!\nHold R for short intro{PAUSE 96}\p");
++static const u8 sHorizonText_OakShort[] = _("Four regions await you.\nFind your first partner!\p");
 +static const u8 sHorizonText_OakMainSpeech[] = _("Some POKéMON live right beside us.\n"
 +                                                "Others make their homes in the wild.\p"
 +                                                "A partner can make a familiar road\n"
@@ -3480,6 +3481,18 @@ diff --git a/src/main_menu.c b/src/main_menu.c
          AddTextPrinterWithCallbackForMessage(TRUE, NewGameBirchSpeech_WaitForThisIsPokemonText);
          sBirchSpeechMainTaskId = taskId;
      }
+@@ -1420,7 +1448,10 @@ static void Task_NewGameBirchSpeech_MainSpeech(u8 taskId)
+     if (!RunTextPrintersAndIsPrinter0Active())
+     {
+-#ifdef HORIZON_M3_HUB
++#ifdef HORIZON_M5_WORLD
++        StringExpandPlaceholders(gStringVar4, (gMain.heldKeysRaw & R_BUTTON)
++                                              ? sHorizonText_OakShort : sHorizonText_OakMainSpeech);
++#elif defined(HORIZON_M3_HUB)
+         StringExpandPlaceholders(gStringVar4, sHorizonText_OakMainSpeech);
+ #else
+         StringExpandPlaceholders(gStringVar4, gText_Birch_MainSpeech);
+ #endif
 @@ -1429,16 +1456,31 @@
  
  #define tState data[0]

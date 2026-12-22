@@ -64,6 +64,8 @@ CONTAINER_PIXEL_LIMITS: dict[str, tuple[str, int]] = {
     "world_map_row": ("FONT_NORMAL", 218),
     "world_map_left": ("FONT_NORMAL", 218),
     "world_map_right": ("FONT_SMALL", 218),
+    "journal_status": ("FONT_SMALL", 218),
+    "journal_next": ("FONT_SMALL", 218),
 }
 
 # Container -> exact max encoded GBA bytes (excluding trailing 0xFF EOS)
@@ -905,6 +907,30 @@ def lint_catalog_file(
         if entry.get("tr") is not None or check_source:
             checked += 1
         issues.extend(lint_entry(key, entry, env, glossary=glossary, check_source=check_source))
+
+    # Help uses ROM pointers and a separate right-aligned START label.
+    # Measure both languages even when a translated catalog is supplied.
+    journal = {key: e for key, e in normalized_entries.items()
+               if e.get("container") in ("journal_status", "journal_next")}
+    if journal:
+        back = next((e for e in normalized_entries.values() if e.get("symbol") == "DrawWorldMapStatus"
+                     and e.get("en") == "START: BACK"), None)
+        if back is None:
+            issues.append(LintIssue("error", "unresolved_rule_key", "journal", "Missing START: BACK"))
+        else:
+            for field in ("en", "tr"):
+                for key, entry in journal.items():
+                    line = entry.get(field)
+                    if line is None:
+                        continue
+                    if any(c in line for c in (r"\n", r"\l", r"\p", "\n")):
+                        issues.append(LintIssue("error", "journal_line_break", key, "Expected one line"))
+                    top = entry["container"] == "journal_status"
+                    if entry.get("symbol") == "sJournalStatusTitles":
+                        line += "255"
+                    right = (back.get(field) or back["en"]) if top else ""
+                    issues.extend(lint_world_map_pairs([(key, line, right)], env,
+                                                       left_font="FONT_SMALL", gap_px=4 if top else 0))
 
     # Assembled buffer checks (from catalog metadata, or synthesized automatically for Horizon M5 keys)
     assembled_rules = data.get("assembled_buffers")
