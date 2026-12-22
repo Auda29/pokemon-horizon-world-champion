@@ -137,6 +137,8 @@ TEST("Horizon journal distinguishes Silver, the Egg, gym gates and the Dragon sh
     JournalBadges(region, 4);
     JournalStep(region, COMPOUND_STRING("Next: Get Surf in the Dance Theater."));
     HorizonSave_SetFlag(region, HORIZON_M4_FLAG_AMPHY, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Get Surf in the Dance Theater."));
+    HorizonSave_GrantFieldAction(HORIZON_ACTION_SURF);
     JournalStep(region, COMPOUND_STRING("Next: Get medicine in Cianwood City."));
     JournalBadges(region, 6);
     JournalStep(region, COMPOUND_STRING("Next: Investigate the Lake of Rage."));
@@ -156,16 +158,36 @@ TEST("Horizon journal distinguishes Silver, the Egg, gym gates and the Dragon sh
     JournalStep(region, COMPOUND_STRING("Next: Win the Indigo League."));
 }
 
+TEST("Horizon journal respects Johto Surf, medicine and Gym progress after visiting Amphy")
+{
+    const u8 region = HORIZON_REGION_JOHTO;
+    HorizonSave_InitNewGame(region);
+    JournalBadges(region, 4);
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_AMPHY, TRUE);
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_SURF, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Get medicine in Cianwood City."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_SURF, FALSE);
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_POTION, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Take it to Amphy in the lighthouse."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_POTION, FALSE);
+    JournalBadges(region, 5);
+    JournalStep(region, COMPOUND_STRING("Next: Get medicine in Cianwood City."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_JASMINE, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Face Jasmine in Olivine City."));
+}
+
 TEST("Horizon journal handles both Rocket episodes and skips optional travel")
 {
     const u8 region = HORIZON_REGION_KANTO;
     StartWorldFixture();
     JournalBadges(region, 2);
-    JournalStep(region, COMPOUND_STRING("Next: Get Cut on the S.S. Anne."));
+    JournalStep(region, COMPOUND_STRING("Next: Get Cut on the S.S. Aqua."));
     HorizonSave_GrantFieldAction(HORIZON_ACTION_CUT);
     JournalStep(region, COMPOUND_STRING("Next: Find both Gym switches."));
     HorizonSave_SetFlag(region, HORIZON_KANTO_SURGE_SWITCH, TRUE);
     JournalStep(region, COMPOUND_STRING("Next: Face Lt. Surge in Vermilion City."));
+    JournalBadges(region, 4);
+    JournalStep(region, COMPOUND_STRING("Next: Face Janine at Fuchsia Gym."));
     JournalBadges(region, 5);
     JournalStep(region, COMPOUND_STRING("Next: Explore Mt. Moon."));
     HorizonSave_SetFlag(region, HORIZON_KANTO_POSTER, TRUE);
@@ -181,6 +203,9 @@ TEST("Horizon journal handles both Rocket episodes and skips optional travel")
     JournalStep(region, COMPOUND_STRING("Next: Free Silph Co. in Saffron City."));
     HorizonSave_SetFlag(region, HORIZON_KANTO_SILPH, TRUE);
     JournalStep(region, COMPOUND_STRING("Next: Face Sabrina in Saffron City."));
+    JournalBadges(region, 6);
+    EXPECT_EQ(StringCompare(ResolveJournalHint(region).status, COMPOUND_STRING("Status: Seafoam Islands")), 0);
+    JournalStep(region, COMPOUND_STRING("Next: Face Blaine at Seafoam Islands."));
     JournalBadges(region, 8);
     JournalStep(region, COMPOUND_STRING("Next: Win the Indigo League."));
 }

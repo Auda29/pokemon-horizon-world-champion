@@ -1542,13 +1542,13 @@
       "symbol": "sJournalNextFaceArianaInTheHideout",
       "tr": "Weiter: Besiege Athena im Versteck."
     },
-    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceBlaineAtCinnabarGym": {
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceBlaineAtSeafoamIslands": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
       "container": "journal_next",
-      "en": "Next: Face Blaine at Cinnabar Gym.",
-      "symbol": "sJournalNextFaceBlaineAtCinnabarGym",
-      "tr": "Weiter: Besiege Pyro in der Arena."
+      "en": "Next: Face Blaine at Seafoam Islands.",
+      "symbol": "sJournalNextFaceBlaineAtSeafoamIslands",
+      "tr": "Weiter: Zu Pyro auf den Seeschauminseln."
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceBlueInViridianCity": {
       "file": "src/horizon/horizon_gba_m5.c",
@@ -1670,6 +1670,14 @@
       "symbol": "sJournalNextFaceGardeniaInEternaCity",
       "tr": "Weiter: Zu Silvana nach Ewigenau."
     },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceJanineAtFuchsiaGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Janine at Fuchsia Gym.",
+      "symbol": "sJournalNextFaceJanineAtFuchsiaGym",
+      "tr": "Weiter: Besiege Janina in der Arena."
+    },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceJasmineInOlivineCity": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
@@ -1693,14 +1701,6 @@
       "en": "Next: Face Jupiter in Eterna City.",
       "symbol": "sJournalNextFaceJupiterInEternaCity",
       "tr": "Weiter: Besiege Jupiter in Ewigenau."
-    },
-    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceKogaAtFuchsiaGym": {
-      "file": "src/horizon/horizon_gba_m5.c",
-      "kind": "c_symbol",
-      "container": "journal_next",
-      "en": "Next: Face Koga at Fuchsia Gym.",
-      "symbol": "sJournalNextFaceKogaAtFuchsiaGym",
-      "tr": "Weiter: Besiege Koga in der Arena."
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceLtSurgeInVermilionCity": {
       "file": "src/horizon/horizon_gba_m5.c",
@@ -1982,13 +1982,13 @@
       "symbol": "sJournalNextGetCutInIlexForest",
       "tr": "Weiter: Hol Zerschneider im Steineichenwald."
     },
-    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetCutOnTheSSAnne": {
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetCutOnTheSSAqua": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
       "container": "journal_next",
-      "en": "Next: Get Cut on the S.S. Anne.",
-      "symbol": "sJournalNextGetCutOnTheSSAnne",
-      "tr": "Weiter: Hol Zerschneider auf der M.S. Anne."
+      "en": "Next: Get Cut on the S.S. Aqua.",
+      "symbol": "sJournalNextGetCutOnTheSSAqua",
+      "tr": "Weiter: Hol Zerschneider auf der M.S. Aqua."
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetDiveFromStevenInMossdeep": {
       "file": "src/horizon/horizon_gba_m5.c",
@@ -2710,14 +2710,6 @@
       "symbol": "sJournalStatusCianwoodGym",
       "tr": "Stand: Arena Anemonia"
     },
-    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCinnabarIsland": {
-      "file": "src/horizon/horizon_gba_m5.c",
-      "kind": "c_symbol",
-      "container": "journal_status",
-      "en": "Status: Cinnabar Island",
-      "symbol": "sJournalStatusCinnabarIsland",
-      "tr": "Stand: Zinnoberinsel"
-    },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusClairBeaten": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
@@ -3405,6 +3397,14 @@
       "en": "Status: Saturn beaten",
       "symbol": "sJournalStatusSaturnBeaten",
       "tr": "Stand: Saturn besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSeafoamIslands": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Seafoam Islands",
+      "symbol": "sJournalStatusSeafoamIslands",
+      "tr": "Stand: Seeschauminseln"
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSevenBadges": {
       "file": "src/horizon/horizon_gba_m5.c",
