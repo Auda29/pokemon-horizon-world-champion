@@ -355,7 +355,7 @@ u8 HorizonM5_BattleBadgeCount(void)
     return min(HorizonSave_GetTotalBadges(), 8);
 }
 
-static bool8 RegionGraduated(u16 region)
+bool8 HorizonM5_HasRegionGraduated(u16 region)
 {
     switch (region)
     {
@@ -378,11 +378,45 @@ static bool8 RegionGraduated(u16 region)
     return TRUE;
 }
 
+struct HorizonCareerIcon HorizonM5_CardBadge(u8 region, u8 bit)
+{
+    if (!HorizonSave_HasBadge(region, bit))
+        return (struct HorizonCareerIcon){496, 3};
+    return (struct HorizonCareerIcon){352 + 32 * region + 4 * bit, 11 + region};
+}
+
+struct HorizonCareerIcon HorizonM5_CardSeal(u8 qualification)
+{
+    static const u8 palettes[] = {
+        [HORIZON_QUALIFICATION_RED] = 11,
+        [HORIZON_QUALIFICATION_HOENN] = 13,
+        [HORIZON_QUALIFICATION_SINNOH] = 14,
+    };
+    if (qualification >= ARRAY_COUNT(palettes))
+        return (struct HorizonCareerIcon){0, 0};
+    bool8 earned = HorizonSave_GetQualificationMask() & (1 << qualification);
+    return (struct HorizonCareerIcon){480 + 4 * qualification, earned ? palettes[qualification] : 3};
+}
+
+struct HorizonCareerIcon HorizonM5_CardTrophy(void)
+{
+    if (!HorizonM5_IsWorldChampion())
+        return (struct HorizonCareerIcon){492, 3};
+    return (struct HorizonCareerIcon){HorizonM5_GetTitleCount() >= 2 ? 504 : 492, 11};
+}
+
+struct HorizonCareerIcon HorizonM5_CardRibbon(u8 region)
+{
+    if (!HorizonM5_HasRegionGraduated(region))
+        return (struct HorizonCareerIcon){0, 0};
+    return (struct HorizonCareerIcon){500 + region, 11 + region};
+}
+
 // Return the original 1-based choice only after this region's League.
 u16 HorizonM5_GraduateChoice(void)
 {
     u16 region = gSpecialVar_0x8004;
-    return RegionGraduated(region) ? HorizonEntry_GetChoice(region) : 0;
+    return HorizonM5_HasRegionGraduated(region) ? HorizonEntry_GetChoice(region) : 0;
 }
 
 u16 HorizonM5_AdoptionLevel(void)
@@ -396,17 +430,17 @@ u16 HorizonM5_MythicalEligible(void)
     switch (gSpecialVar_0x8004)
     {
     case HORIZON_MYTHICAL_MEW:
-        return RegionGraduated(HORIZON_REGION_KANTO);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_KANTO);
     case HORIZON_MYTHICAL_CELEBI:
-        return RegionGraduated(HORIZON_REGION_JOHTO);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_JOHTO);
     case HORIZON_MYTHICAL_JIRACHI:
     case HORIZON_MYTHICAL_DEOXYS:
-        return RegionGraduated(HORIZON_REGION_HOENN);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_HOENN);
     case HORIZON_MYTHICAL_DARKRAI:
-        return RegionGraduated(HORIZON_REGION_SINNOH) && FlagGet(FLAG_HORIZON_M94_AWAKE);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_SINNOH) && FlagGet(FLAG_HORIZON_M94_AWAKE);
     case HORIZON_MYTHICAL_MANAPHY:
     case HORIZON_MYTHICAL_SHAYMIN:
-        return RegionGraduated(HORIZON_REGION_SINNOH);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_SINNOH);
     case HORIZON_MYTHICAL_ARCEUS:
         return HorizonM5_GetTitleCount() >= 1;
     default:

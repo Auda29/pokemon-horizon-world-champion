@@ -117,6 +117,19 @@ enum HorizonM5CareerLine
 
 u16 HorizonM5_HasHallOfFameRecords(void);
 u8 HorizonM5_GetCareerStars(void);
+bool8 HorizonM5_HasRegionGraduated(u16 region);
+
+// Physical BG3 tile IDs. The atlas is packed in save region and badge bit order.
+struct HorizonCareerIcon
+{
+    u16 tile;
+    u8 palette;
+};
+
+struct HorizonCareerIcon HorizonM5_CardBadge(u8 region, u8 bit);
+struct HorizonCareerIcon HorizonM5_CardSeal(u8 qualification);
+struct HorizonCareerIcon HorizonM5_CardTrophy(void);
+struct HorizonCareerIcon HorizonM5_CardRibbon(u8 region);
 u8 HorizonM5_BattleBadgeCount(void);
 u8 HorizonM5_ObedienceLevel(void);
 u8 HorizonM5_TrainerAceLevel(u8 trainer);

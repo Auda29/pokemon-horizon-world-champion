@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "ui_horizon",
   "group": "bucket2",
-  "count": 154,
+  "count": 167,
   "entries": {
     "c_sym:src/battle_message.c:sText_SpearCommandersChallenge": {
       "file": "src/battle_message.c",
@@ -1210,11 +1210,19 @@
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
-      "en": "Beat Red, Wallace and Cynthia.",
+      "en": "Mountain: Red    Wave: Wallace",
       "symbol": "PrintHorizonCareerSummary",
-      "tr": "Besiege Rot, Wassili & Cynthia."
+      "tr": "Berg: Rot    Welle: Wassili"
     },
     "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:5": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "dialogue",
+      "en": "Diamond: Cynthia    Ribbon: League win",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "Raute: Cynthia    Band: Ligasieg"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:6": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "dialogue",
@@ -1222,7 +1230,7 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "Hafen OK = Hafen bereits besucht."
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:6": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:7": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "dialogue",
@@ -1230,13 +1238,109 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "Schwierigkeit: Optionen (SELECT)."
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:7": {
+    "c_enum:src/trainer_card.c:HORIZON_REGION_JOHTO": {
+      "file": "src/trainer_card.c",
+      "kind": "c_enum",
+      "container": "career_line",
+      "en": "JOHTO",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "JOHTO"
+    },
+    "c_enum:src/trainer_card.c:HORIZON_REGION_KANTO": {
+      "file": "src/trainer_card.c",
+      "kind": "c_enum",
+      "container": "career_line",
+      "en": "KANTO",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "KANTO"
+    },
+    "c_enum:src/trainer_card.c:HORIZON_REGION_HOENN": {
+      "file": "src/trainer_card.c",
+      "kind": "c_enum",
+      "container": "career_line",
+      "en": "HOENN",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "HOENN"
+    },
+    "c_enum:src/trainer_card.c:HORIZON_REGION_SINNOH": {
+      "file": "src/trainer_card.c",
+      "kind": "c_enum",
+      "container": "career_line",
+      "en": "SINNOH",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "SINNOH"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:8": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
       "en": "SELECT: HELP",
       "symbol": "PrintHorizonCareerSummary",
       "tr": "SELECT: HILFE"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:9": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "/8",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "/8"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:10": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "/32",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "/32"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:11": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "/3",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "/3"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:12": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "TITLES ",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "TITEL "
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:13": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "T=",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "T="
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:14": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "EXP LOCK",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "EP GESP."
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:15": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "EXP ON",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "EP AN"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:16": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "EXP OFF",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "EP AUS"
     }
   },
   "assembled_buffers": [

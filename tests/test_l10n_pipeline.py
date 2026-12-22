@@ -1274,9 +1274,49 @@ class SharedPrepAndBuildSafetyTests(unittest.TestCase):
             en_logo = (tree / "graphics/horizon_title/logo.4bpp").read_bytes()
             de_counts = title_m8_m5.install(tree, lang="de")
             de_logo = (tree / "graphics/horizon_title/logo.4bpp").read_bytes()
+            self.assertLessEqual(en_counts["coast"], 448)
+            self.assertEqual(en_counts["coast"], de_counts["coast"])
+            self.assertEqual((tree / "graphics/horizon_title/coast.bin").stat().st_size, 2048)
             self.assertLessEqual(max(en_counts.values()), 512)
             self.assertLessEqual(max(de_counts.values()), 512)
             self.assertNotEqual(en_logo, de_logo)
+
+    @unittest.skipUnless(HAS_PIL, "Pillow required for the card atlas")
+    def test_career_card_atlas_and_text_widths(self):
+        from tools.ds_to_gba import career_card_m5
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            (tree / "graphics").mkdir()
+            career_card_m5.install(tree)
+            atlas = tree / "graphics/horizon_career/pins.4bpp"
+            data = atlas.read_bytes()
+            self.assertEqual(len(data), 156 * 32)
+            self.assertEqual(atlas.with_suffix(".gbapal").stat().st_size, 160)
+            self.assertEqual(len({data[i:i+128] for i in range(0, 4096, 128)}), 32)
+            career_card_m5.install(tree)
+            self.assertEqual(atlas.read_bytes(), data)
+
+        env = l10n_lint.default_font_env()
+        entries = json.loads((ROOT / "l10n/de/ui_horizon.json").read_text())["entries"]
+        widths = {"T=": (40, "99"), "TITLES ": (69, "255"), "/32": (40, "32"),
+                  "/8": (23, "8"), "/3": (29, "3"), "SELECT: HELP": (82, "")}
+        for entry in entries.values():
+            en = entry["en"]
+            if entry.get("symbol", "").startswith("HORIZON_DIFFICULTY_"):
+                limit, suffix = 64, ""
+            elif entry.get("file") == "src/trainer_card.c":
+                if en.startswith("EXP "):
+                    limit, suffix = 104, ""
+                elif en in ("JOHTO", "KANTO", "HOENN", "SINNOH"):
+                    limit, suffix = 48, ""
+                else:
+                    limit, suffix = widths.get(en, (204, ""))
+            else:
+                continue
+            for lang in ("en", "tr"):
+                text = entry[lang] + suffix
+                self.assertLessEqual(l10n_lint.measure_line_px(text, "FONT_SMALL", env), limit, text)
 
     def test_german_field_action_badge_grammar_fits_208px(self):
         source = (ROOT / "engine/gba/horizon_gba_field_actions.c").read_text(encoding="utf-8")

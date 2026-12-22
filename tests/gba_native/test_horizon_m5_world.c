@@ -2579,6 +2579,89 @@ TEST("Horizon M5: the Exp. Share describes the Bag toggle within the description
     EXPECT(!overflow);
 }
 
+TEST("Horizon M5: card sockets and league ribbons follow regional bits independently")
+{
+    static const u8 masks[] = {0, 0x81, 0xFF};
+    static const u8 regions[] = {HORIZON_REGION_JOHTO, HORIZON_REGION_KANTO,
+                                 HORIZON_REGION_HOENN, HORIZON_REGION_SINNOH};
+    StartWorldFixture();
+    FlagClear(FLAG_SYS_GAME_CLEAR);
+    for (u8 row = 0; row < ARRAY_COUNT(regions); row++)
+    {
+        u8 region = regions[row];
+        for (u8 i = 0; i < ARRAY_COUNT(masks); i++)
+        {
+            for (u8 bit = 0; bit < 8; bit++)
+            {
+                bool8 earned = (masks[i] >> bit) & 1;
+                if (earned)
+                    HorizonSave_GrantBadge(region, bit);
+                struct HorizonCareerIcon pin = HorizonM5_CardBadge(region, bit);
+                EXPECT_EQ(pin.tile, earned ? 352 + 32 * row + 4 * bit : 496);
+                EXPECT_EQ(pin.palette, earned ? 11 + row : 3);
+            }
+            EXPECT_EQ(HorizonSave_GetBadges(region), masks[i]);
+            EXPECT(!HorizonM5_HasRegionGraduated(region));
+            EXPECT_EQ(HorizonM5_CardRibbon(region).tile, 0);
+        }
+    }
+    EXPECT(HorizonSave_ClearBadge(HORIZON_REGION_KANTO, 7));
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, TRUE));
+    EXPECT(HorizonM5_HasRegionGraduated(HORIZON_REGION_JOHTO));
+    EXPECT(!HorizonM5_HasRegionGraduated(HORIZON_REGION_KANTO));
+    EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_KANTO, 7));
+    EXPECT(HorizonSave_ClearBadge(HORIZON_REGION_JOHTO, 0));
+    EXPECT(!HorizonM5_HasRegionGraduated(HORIZON_REGION_JOHTO));
+    EXPECT(HorizonM5_HasRegionGraduated(HORIZON_REGION_KANTO));
+    EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, 0));
+    FlagSet(FLAG_SYS_GAME_CLEAR);
+    EXPECT(!HorizonM5_HasRegionGraduated(HORIZON_REGION_SINNOH));
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_SINNOH, 203, TRUE));
+    for (u8 row = 0; row < ARRAY_COUNT(regions); row++)
+    {
+        EXPECT(HorizonM5_HasRegionGraduated(regions[row]));
+        EXPECT_EQ(HorizonM5_CardRibbon(regions[row]).tile, 500 + row);
+        EXPECT_EQ(HorizonM5_CardRibbon(regions[row]).palette, 11 + row);
+    }
+    EXPECT(!HorizonM5_HasRegionGraduated(HORIZON_REGION_INVALID));
+    FlagClear(FLAG_SYS_GAME_CLEAR);
+}
+
+TEST("Horizon M5: card seal palettes and trophy distinguish every qualification and title tier")
+{
+    static const u8 palettes[] = {11, 13, 14};
+    static const u8 titles[] = {0, 1, 2, 255};
+    for (u8 mask = 0; mask < 8; mask++)
+    {
+        StartWorldFixture();
+        for (u8 seal = 0; seal < 3; seal++)
+            if (mask & (1 << seal))
+                EXPECT(HorizonSave_GrantQualification(seal));
+        for (u8 seal = 0; seal < 3; seal++)
+        {
+            struct HorizonCareerIcon pin = HorizonM5_CardSeal(seal);
+            EXPECT_EQ(pin.tile, 480 + 4 * seal);
+            EXPECT_EQ(pin.palette, mask & (1 << seal) ? palettes[seal] : 3);
+        }
+    }
+    for (u8 i = 0; i < ARRAY_COUNT(titles); i++)
+    {
+        StartWorldFixture();
+        for (u8 bit = 0; bit < 8; bit++)
+            if (titles[i] & (1 << bit))
+                EXPECT(HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_TITLE_COUNT_FIRST_BIT + bit, TRUE));
+        EXPECT_EQ(HorizonM5_GetTitleCount(), titles[i]);
+        EXPECT_EQ(HorizonM5_CardTrophy().tile, 492);
+        EXPECT_EQ(HorizonM5_CardTrophy().palette, 3);
+        if (titles[i])
+        {
+            EXPECT(HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION, TRUE));
+            EXPECT_EQ(HorizonM5_CardTrophy().tile, titles[i] == 1 ? 492 : 504);
+            EXPECT_EQ(HorizonM5_CardTrophy().palette, 11);
+        }
+    }
+}
+
 TEST("Horizon M5: Trainer Card career lines track badges, qualifications, titles and Exp. Share")
 {
     SetBagItemsPointers();
