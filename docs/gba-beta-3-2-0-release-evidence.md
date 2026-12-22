@@ -29,10 +29,10 @@ Image `horizon-release:v1.1.0` has ID `sha256:6ac8513845e053b622a455ad9287cafae2
 | --- | ---: | --- |
 | EN ROM | 33,554,432 | `08e981dcd2f29ffbf9ee9f043815c16df704705e2498fff260b7c80da80db92c` |
 | EN ELF | 35,042,352 | `be91be9732219491837bb751d9b48838aa67e8d2a68cb10d8dca6929ea21bca3` |
-| [EN HZMP1](patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp) | 9,798,053 | `e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104` |
+| [EN HZMP1](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.2.0/docs/patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp) | 9,798,053 | `e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104` |
 | DE ROM | 33,554,432 | `bd424c85bd60a840291f85de9dbc066712b779c36052deced56dc0c26b27b2b9` |
 | DE ELF | 35,136,364 | `673f764f15592470696be01400105d50232e3f892a98bf5efa5ac69b319ecfad` |
-| [DE HZMP1](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp) | 10,272,663 | `26f017e8220ba03bc6087af1bc7fd558127d7cf857f6072554b44bc999706f9a` |
+| [DE HZMP1](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.2.0/docs/patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp) | 10,272,663 | `26f017e8220ba03bc6087af1bc7fd558127d7cf857f6072554b44bc999706f9a` |
 
 | Resource | EN bytes | DE bytes | Limit |
 | --- | ---: | ---: | ---: |

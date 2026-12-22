@@ -19,7 +19,7 @@ from time import perf_counter
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "config/gba-engine.lock.json"
-RELEASE_VERSION = "beta-3.2.0"
+RELEASE_VERSION = "beta-3.3.0"
 MANIFEST_PATH = ROOT / f"config/release-{RELEASE_VERSION}.json"
 DEFAULT_OUT = ROOT / "dist" / RELEASE_VERSION
 RELEASE_STEM = f"pokemon-horizon-world-champion-{RELEASE_VERSION}"
@@ -256,6 +256,8 @@ def verify_manifest(manifest: dict, lock: dict, *, expected_version: str | None 
     require(type(manifest["schema_version"]) is int and manifest["schema_version"] == 1
             and manifest["version"] == target_version and manifest["profile"] == "m5",
             "Unsupported release manifest schema, version or profile")
+    if target_version == RELEASE_VERSION:
+        require(valid_hex(manifest.get("source_commit", ""), 40), "Invalid release source commit")
     release_date = date.fromisoformat(manifest["release_date"])
     require(release_date.isoformat() == manifest["release_date"], "Expected an ISO release date")
     require(manifest["upstream_commit"] == lock["base_engine"]["commit"], "Engine commit differs from lock")

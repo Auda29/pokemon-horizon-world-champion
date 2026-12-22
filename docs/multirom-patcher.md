@@ -1,6 +1,6 @@
 # Multi-ROM patcher · Public Beta
 
-Build the English or German **beta-3.2.0** game in a desktop browser from the exact same four US Rev 0 cartridges. Your ROMs and saves
+Build the English or German **beta-3.3.0** game in a desktop browser from the exact same four US Rev 0 cartridges. Your ROMs and saves
 stay on your device. Both patchers check your files and the finished game locally.
 
 ## Web Patcher and offline browser patcher
@@ -23,9 +23,9 @@ the browser asks before clearing them. Cancel to stay on the current page.
 
 ### Standalone offline HTML5 patcher
 
-1. Download [horizon-patcher.html from beta-3.2.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html)
+1. Download [horizon-patcher.html from beta-3.3.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.3.0/horizon-patcher.html)
    and open it directly in an up-to-date desktop browser. The English patch is included.
-   For the German ROM, also download [pokemon-horizon-world-champion-beta-3.2.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp),
+   For the German ROM, also download [pokemon-horizon-world-champion-beta-3.3.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp),
    open **Use a separate patch → Choose patch**, and leave **Custom HZMP** unchecked.
    Switch the interface between English and German without losing your files.
 2. Keep **Multi-ROM (.hzmp)** selected. Choose or drop each unzipped dump in its slot.
@@ -46,7 +46,7 @@ Open the verified 32 MiB file in
 **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core.
 Choose **New Game** and save in-game. [Emulator setup](player-guide.md#emulator-settings)
 
-Upgrading from v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0 or beta-3.1.1?
+Upgrading from v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0, beta-3.1.1 or beta-3.2.0?
 Save in-game, close the emulator and back up your battery save. Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. Select the `.sav` or `.srm` without a ROM. Check both
 regions, badges, qualifications and World titles. If you see a warning, compare the selected older save with your backup before saving in-game. Download the unchanged copy,
@@ -61,12 +61,12 @@ The [player guide](player-guide.md#completing-the-pokédex) covers the single-sa
 Check the standalone `horizon-patcher.html` against its entry in `SHA256SUMS.txt`.
 The download embeds the exact bundle listed below.
 
-The patcher assembles beta-3.2.0 from your own cartridge dumps. The English output is `pokemon-horizon-world-champion-beta-3.2.0-en.gba` (33,554,432 bytes, SHA-256 `08e981dcd2f29ffbf9ee9f043815c16df704705e2498fff260b7c80da80db92c`), and the German output is `pokemon-horizon-world-champion-beta-3.2.0-de.gba` (33,554,432 bytes, SHA-256 `bd424c85bd60a840291f85de9dbc066712b779c36052deced56dc0c26b27b2b9`). [Release manifest](../config/release-beta-3.2.0.json)
+The patcher assembles beta-3.3.0 from your own cartridge dumps. The English output is `pokemon-horizon-world-champion-beta-3.3.0-en.gba` (33,554,432 bytes, SHA-256 `e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75`), and the German output is `pokemon-horizon-world-champion-beta-3.3.0-de.gba` (33,554,432 bytes, SHA-256 `cf154d80d3b3fa0ddb71c7f032c851f9a5155666a107870cae9466b05bc64f87`). [Release manifest](../config/release-beta-3.3.0.json)
 
-The official `pokemon-horizon-world-champion-beta-3.2.0-en.hzmp` bundle is
-**9,798,053 bytes** (SHA-256 `e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104`), and
-`pokemon-horizon-world-champion-beta-3.2.0-de.hzmp` is **10,272,663 bytes** (SHA-256 `26f017e8220ba03bc6087af1bc7fd558127d7cf857f6072554b44bc999706f9a`).
-[Download the EN bundle](patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp) · [Download the DE bundle](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp)
+The official `pokemon-horizon-world-champion-beta-3.3.0-en.hzmp` bundle is
+**9,807,913 bytes** (SHA-256 `d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b`), and
+`pokemon-horizon-world-champion-beta-3.3.0-de.hzmp` is **10,281,580 bytes** (SHA-256 `7ab1b673cb39c151857700716abcaf61628b7e5382e6f6cf6278c5af6a190d2e`).
+[Download the EN bundle](patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp) · [Download the DE bundle](patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp)
 
 The standalone browser and HZMP1 CLI cap stored patch files at 64 MiB (67,108,864 bytes), including metadata and checksums. The browser applies the same limit to both `.hzmp` and `.bps` files. Files above the limit are rejected before their contents are read. The reconstructed GBA target is limited to 32 MiB.
 
@@ -104,22 +104,22 @@ set -- --emerald emerald-us-rev0.gba --firered firered-us-rev0.gba \
 python3 -B -S tools/multirom_patcher.py validate-inputs "$@"
 
 python3 -B -S tools/multirom_patcher.py inspect \
-  --patch docs/patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp
+  --patch docs/patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp
 
 python3 -B -S tools/multirom_patcher.py apply "$@" \
-  --patch docs/patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp \
-  --out dist/patched/pokemon-horizon-world-champion-beta-3.2.0-en.gba
+  --patch docs/patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp \
+  --out dist/patched/pokemon-horizon-world-champion-beta-3.3.0-en.gba
 
 # After a verified source build, optionally generate a separate local patch (--lang en or --lang de).
 python3 -B -S tools/multirom_patcher.py create "$@" --lang en \
-  --target-rom dist/beta-3.2.0/pokemon-horizon-world-champion-beta-3.2.0-en.gba \
-  --out dist/beta-3.2.0/horizon-beta-3.2.0-en.hzmp
+  --target-rom dist/beta-3.3.0/pokemon-horizon-world-champion-beta-3.3.0-en.gba \
+  --out dist/beta-3.3.0/horizon-beta-3.3.0-en.hzmp
 ```
 
 - **Validate** prints the manifest path and a result for every slot. It exits unsuccessfully if any slot fails. `--manifest PATH` overrides the default pins for this command only. Successful checks against an override file are labeled as custom manifest verification unless the path resolves to the shipped manifest.
 - **Create** takes an existing [verified source build](build-and-release.md), checks its release pins, and creates a deterministic, compressed HZMP1 bundle. It reconstructs the target and checks independent one-bit mutations in each input before publishing the local output.
 - **Inspect** verifies the bundle checksums and action bounds without loading the input ROMs. It reports each slot and its digests, the bytes copied from each source, target-copy and literal byte totals, and compressed and uncompressed action sizes. It reports a match to the official retail pins only if the bundle declares `custom_inputs: false` and its source pins and target SHA-256 match the shipped manifest.
-- **Apply** checks the retail pins and bundle integrity, verifies every source against the bundle, and reconstructs and verifies the beta-3.2.0 ROM before atomically replacing the output. A failure leaves any previous output intact.
+- **Apply** checks the retail pins and bundle integrity, verifies every source against the bundle, and reconstructs and verifies the beta-3.3.0 ROM before atomically replacing the output. A failure leaves any previous output intact.
 
 For synthetic tests, pass `--allow-custom-inputs` explicitly to both `create` and `apply`. The inputs must have the pinned game codes and revisions and fit within their retail slot sizes. The bundle records the exact hashes of the test inputs and sets `custom_inputs: true`. Default CLI apply and both browser release modes enforce retail inputs. For compiler-free BPS CLI use, see the [M6 patch instructions](build-and-release.md#generate-and-apply-a-local-bps-patch).
 
@@ -129,9 +129,9 @@ With the four cartridge arguments set above, repeat the literal audit on this be
 
 ```sh
 python3 tools/multirom_patcher.py audit-literals "$@" --min-bytes 16 \
-  --patch docs/patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp
+  --patch docs/patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp
 python3 tools/multirom_patcher.py audit-literals "$@" --min-bytes 16 \
-  --patch docs/patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp
+  --patch docs/patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp
 ```
 
 The Public Beta result was `TargetInsert matches >= 16 bytes: 0 (longest reported: 0)`. This command checks the supplied ROMs against the retail pins and scans each validated `TargetInsert` independently, even for patches targeting other builds. It lists maximal matching target intervals per ROM with zero-based target and source offsets and a length. It reports one source occurrence per interval and exits unsuccessfully on matches or verification errors. This check cannot identify adapted assets or establish redistribution rights.
@@ -167,7 +167,7 @@ Actions use canonical unsigned LEB128 for operands. Each byte contributes seven 
 
 Every action has a positive length and fits within the declared target size. Source indices and ranges must fit their source, and TargetCopy distance must be in `1..output_position`. The stream ends after exactly the declared number of output bytes. The reconstructed target must match its CRC32 and SHA-256. The implementations limit the manifest to 1 MiB, the array to 1–256 sources, and the target to 32 MiB. The decoded action stream can be at most nine bytes per target byte, allowing even a one-byte SourceCopy with a two-byte index and a five-byte offset. A zlib payload must end at the end of its first stream.
 
-The current Python encoder indexes nine bytes every eight bytes in each source. Every 16-byte run contains such a window. The encoder checks up to 16 exact occurrences per window and extends matches in both directions within pending literals. It can reuse previously sourced short runs via `TargetCopy`. The beta-3.2.0 bundles use this index. `create` compresses the actions with zlib level 6. The browser decodes the same payload using `DecompressionStream("deflate")`. See [the Python codec](../tools/hzmp.py), [the browser implementation](../patcher/horizon-patcher.html), and the [verification evidence](gba-m7-patcher-evidence.md).
+The current Python encoder indexes nine bytes every eight bytes in each source. Every 16-byte run contains such a window. The encoder checks up to 16 exact occurrences per window and extends matches in both directions within pending literals. It can reuse previously sourced short runs via `TargetCopy`. The beta-3.3.0 bundles use this index. `create` compresses the actions with zlib level 6. The browser decodes the same payload using `DecompressionStream("deflate")`. See [the Python codec](../tools/hzmp.py), [the browser implementation](../patcher/horizon-patcher.html), and the [verification evidence](gba-m7-patcher-evidence.md).
 
 During assembly the browser validates the container and actions first. It
 merges overlapping or adjacent source ranges and checks one cartridge at
@@ -178,7 +178,7 @@ the CLI is recommended on devices with limited memory.
 
 Use dumps you legally obtained from your own cartridges. Keep ROMs, local
 patches, saves, donor checkouts and extracted assets outside Git and public CI.
-The site and kit include the beta-3.2.0 EN and DE HZMP1 bundles. Their zlib streams have
+The site and kit include the beta-3.3.0 EN and DE HZMP1 bundles. Their zlib streams have
 no XOR obfuscation or encryption. Anyone can read `TargetInsert` bytes
 after decompression. These include compiled changes and adapted third-party
 map data. The audit cannot rule out shorter matches or sequences split
@@ -186,4 +186,4 @@ across actions. Requiring all four dumps for assembly does
 not restrict access to these literals. Review their provenance and permissions
 before distribution. The public tests use synthetic ROM fixtures.
 Run `make patcher-check` with Node.js installed for Python and browser codec
-parity. [beta-3.2.0 verification (gameplay spoilers)](gba-beta-3-2-0-release-evidence.md)
+parity. [beta-3.3.0 verification (gameplay spoilers)](gba-beta-3-3-0-release-evidence.md)

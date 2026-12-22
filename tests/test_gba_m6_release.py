@@ -1,4 +1,4 @@
-"""Asset-free host coverage for the beta-3.2.0 release wrapper and BPS codec."""
+"""Asset-free host coverage for the beta-3.3.0 release wrapper and BPS codec."""
 
 import copy
 import hashlib
@@ -145,23 +145,24 @@ class ManifestTests(unittest.TestCase):
 
     def test_manifest_matches_lock_and_release_pins(self):
         gba_release.verify_manifest(self.manifest, self.lock)
-        self.assertEqual(self.manifest["version"], "beta-3.2.0")
+        self.assertEqual(self.manifest["version"], "beta-3.3.0")
+        self.assertEqual(self.manifest["source_commit"], "99575f3bb0967250a080c0a06a36553413ef7fe2")
         self.assertEqual(self.manifest["release_date"], "2026-12-22")
         self.assertEqual(len(self.manifest["donor_commits"]), 5)
         self.assertEqual(self.manifest["rom"]["sha256"],
-                         "08e981dcd2f29ffbf9ee9f043815c16df704705e2498fff260b7c80da80db92c")
+                         "e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75")
         self.assertEqual(self.manifest["elf"]["sha256"],
-                         "be91be9732219491837bb751d9b48838aa67e8d2a68cb10d8dca6929ea21bca3")
-        self.assertEqual(self.manifest["patch"]["size_bytes"], 9798053)
+                         "7aa63bd7fc19b542bcfbd4ed78b99d09396564d7e96d33393e82f7041e1235cc")
+        self.assertEqual(self.manifest["patch"]["size_bytes"], 9807913)
         self.assertEqual(self.manifest["patch"]["sha256"],
-                         "e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104")
+                         "d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b")
         self.assertEqual(self.manifest["languages"]["de"]["target_rom"]["sha256"],
-                         "bd424c85bd60a840291f85de9dbc066712b779c36052deced56dc0c26b27b2b9")
+                         "cf154d80d3b3fa0ddb71c7f032c851f9a5155666a107870cae9466b05bc64f87")
         self.assertEqual(self.manifest["languages"]["de"]["elf_sha256"],
-                         "673f764f15592470696be01400105d50232e3f892a98bf5efa5ac69b319ecfad")
-        self.assertEqual(self.manifest["languages"]["de"]["multirom_patch"]["size_bytes"], 10272663)
+                         "a4c44aad890a70a548be14febd83d66d8786b76e85a3a0cae21df0ffa85cbe57")
+        self.assertEqual(self.manifest["languages"]["de"]["multirom_patch"]["size_bytes"], 10281580)
         self.assertEqual(self.manifest["languages"]["de"]["multirom_patch"]["sha256"],
-                         "26f017e8220ba03bc6087af1bc7fd558127d7cf857f6072554b44bc999706f9a")
+                         "7ab1b673cb39c151857700716abcaf61628b7e5382e6f6cf6278c5af6a190d2e")
         self.assertEqual(self.manifest["docker_image"]["id"],
                          "sha256:6ac8513845e053b622a455ad9287cafae2b3b4ec0f25678019e8338e585e1c52")
         self.assertEqual(self.manifest["frozen_m4"]["rom_sha256"],
@@ -169,8 +170,8 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(self.manifest["frozen_m4"]["rom_used_bytes"], 20597820)
         self.assertEqual(self.manifest["retail_base_rom"]["sha1"], "f3ae088181bf583e55daf962a92bb46f4f1d07b7")
         measured = self.manifest["measured"]
-        self.assertEqual((measured["rom_used_bytes"], measured["rom_file_bytes"]), (23116980, 33554432))
-        self.assertEqual((measured["ewram_used_bytes"], measured["iwram_used_bytes"]), (223774, 27996))
+        self.assertEqual((measured["rom_used_bytes"], measured["rom_file_bytes"]), (23138216, 33554432))
+        self.assertEqual((measured["ewram_used_bytes"], measured["iwram_used_bytes"]), (224526, 27240))
         self.assertEqual((measured["save_block1_bytes"], measured["save_block2_bytes"],
                           measured["save_block3_bytes"], measured["pokemon_storage_bytes"]),
                          (14144, 2544, 4, 34144))
@@ -318,16 +319,16 @@ gh() {
             self.assertNotIn(str(path).encode(), raw)
             summary = json.loads(raw)
             self.assertEqual(summary["public_tests"], {"total": 73, "passed": 68, "skipped": 5})
-            self.assertEqual(summary["native_checks"]["native_arm_tests"], 254)
+            self.assertEqual(summary["native_checks"]["native_arm_tests"], 267)
             self.assertEqual(summary["native_checks"]["reconstructions"], 16)
             self.assertEqual(summary["native_checks"]["tamper_rejections"], 52)
-            self.assertEqual(summary["native_checks"]["cold_continues"], 11)
-            self.assertEqual(summary["native_checks"]["stack_probes"], 23)
-            self.assertEqual(summary["native_checks"]["minimum_stack_margin_bytes"], 1440)
+            self.assertEqual(summary["native_checks"]["cold_continues"], 10)
+            self.assertEqual(summary["native_checks"]["stack_probes"], 48)
+            self.assertEqual(summary["native_checks"]["minimum_stack_margin_bytes"], 2196)
             self.assertEqual(summary["native_checks"]["stack_guard_bytes"], 1024)
             self.assertEqual(summary["native_checks"]["stack_top_offset_bytes"], 32320)
             self.assertEqual(summary["native_checks"]["maximum_stack_depth_bytes"], 2884)
-            self.assertEqual(summary["native_checks"]["map_layout_probes"], 2277792)
+            self.assertEqual(summary["native_checks"]["map_layout_probes"], 95)
             self.assertEqual(summary["native_checks"]["battery_images"], 289)
             self.assertEqual(summary["native_checks"]["music_tracks"], 168)
             for bad in ("", "OK", "Ran 10 tests in 0.1s\n\nFAILED (errors=1)",
@@ -339,7 +340,7 @@ gh() {
             self.assertEqual(release_ci.public_test_counts(path), {"total": 1, "passed": 1, "skipped": 0})
 
         for key, value in (("elf_sha256", "0" * 64), ("rom_sha256", "1" * 64), ("patch_sha256", "2" * 64),
-                           ("native_arm_tests", 251), ("reconstructions", False),
+                           ("game_source_sha", "a" * 40), ("native_arm_tests", 251), ("reconstructions", False),
                            ("resolved_sample_peak", 7), ("music_loops", 1), ("music_tracks", 167),
                            ("tamper_rejections", -1), ("cold_continues", 0),
                            ("minimum_stack_margin_bytes", 1023), ("battery_images", False),
@@ -435,7 +436,7 @@ class ReleaseCliTests(unittest.TestCase):
 
     def test_verify_manifest(self):
         result = self.run_cli("verify-manifest")
-        self.assertIn("Verified beta-3.2.0 manifest", result.stdout)
+        self.assertIn("Verified beta-3.3.0 manifest", result.stdout)
         wrong = self.work / "wrong.gba"
         wrong.write_bytes(b"fake ROM")
         self.assertIn("Release ROM size", self.run_cli("verify-manifest", "--rom", wrong, succeeds=False).stderr)

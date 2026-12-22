@@ -68,15 +68,14 @@ class MarkdownLinkTests(unittest.TestCase):
 
 class ReleasePatchTests(unittest.TestCase):
     def test_only_a_deleted_pinned_bundle_with_verified_replacement_is_retired(self):
-        old = "docs/patches/pokemon-horizon-world-champion-beta-3.1.0.hzmp"
         with tempfile.TemporaryDirectory() as work, patch.object(gba_check, "ROOT", Path(work)):
             root = Path(work)
             (root / "config").mkdir()
             (root / "docs/patches").mkdir(parents=True)
             old = "docs/patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp"
             current = root / gba_check.gba_release.HOSTED_PATCH
-            manifest = root / "config/release-beta-3.2.0.json"
-            for version, path, data in (("3.1.1", root / old, b"old"), ("3.2.0", current, b"new")):
+            manifest = root / "config/release-beta-3.3.0.json"
+            for version, path, data in (("3.1.1", root / old, b"old"), ("3.3.0", current, b"new")):
                 pin = {"filename": path.name, "sha256": hashlib.sha256(data).hexdigest()}
                 (root / f"config/release-beta-{version}.json").write_text(json.dumps({"patch": pin}))
             with patch.object(gba_check.gba_release, "MANIFEST_PATH", manifest), \
@@ -92,3 +91,24 @@ class ReleasePatchTests(unittest.TestCase):
                 current.write_bytes(b"new")
                 (root / old).write_bytes(b"old")
                 self.assertFalse(gba_check.removed_release_patch(old))
+
+    def test_retired_german_bundle_requires_its_own_replacement(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(gba_check, "ROOT", Path(work)):
+            root = Path(work)
+            (root / "config").mkdir()
+            (root / "docs/patches").mkdir(parents=True)
+            for tag in ("beta-3.2.0", "beta-3.3.0"):
+                languages = {}
+                for lang in ("en", "de"):
+                    filename = f"pokemon-horizon-world-champion-{tag}-{lang}.hzmp"
+                    digest = hashlib.sha256(filename.encode()).hexdigest()
+                    languages[lang] = {"multirom_patch": {"filename": filename, "sha256": digest}}
+                manifest = root / f"config/release-{tag}.json"
+                manifest.write_text(json.dumps({"languages": languages}))
+            old = "docs/patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp"
+            with patch.object(gba_check.gba_release, "MANIFEST_PATH", manifest), \
+                    patch.object(gba_check.subprocess, "check_output", return_value=Path(old).name.encode()):
+                for lang in ("en", "de"):
+                    name = languages[lang]["multirom_patch"]["filename"]
+                    (root / "docs/patches" / name).write_bytes(name.encode())
+                    self.assertEqual(gba_check.removed_release_patch(old), lang == "de")

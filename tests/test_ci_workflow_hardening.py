@@ -24,7 +24,7 @@ NODE24 = {
     "download-artifact": ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8.0.2"),
 }
 RELEASE = (WORKFLOWS / "release.yml").read_text()
-TAG = "beta-3.2.0"
+TAG = "beta-3.3.0"
 
 
 class WorkflowTests(unittest.TestCase):
@@ -187,6 +187,7 @@ gh() {
     def test_dual_language_inventory_enforces_mandatory_assets_and_rejects_extras(self):
         stem = f"pokemon-horizon-world-champion-{TAG}"
         cases = (
+            ("missing_manifest", {"omit": (f"release-{TAG}.json",)}, (f"-release-{TAG}.json",)),
             ("missing_en_patch", {"omit": (f"{stem}-en.hzmp",)}, (f"-{stem}-en.hzmp",)),
             ("missing_de_patch", {"omit": (f"{stem}-de.hzmp",)}, (f"-{stem}-de.hzmp",)),
             ("missing_verification_txt", {"omit": ("VERIFICATION.txt",)}, ("-VERIFICATION.txt",)),

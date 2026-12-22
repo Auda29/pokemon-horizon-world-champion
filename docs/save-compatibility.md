@@ -8,7 +8,7 @@ The game alternates between two Flash save slots. Each generation carries native
 
 ## Bring an older Horizon save forward
 
-**v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0 and beta-3.1.1 → beta-3.2.0** (both English and German ROMs) all support cold Continue. Battery `.sav` files are also 100% bidirectionally interchangeable between the English and German `beta-3.2.0` ROMs: custom nicknames are preserved, and un-nicknamed Pokémon update to the active ROM’s species name automatically on evolution. The [historical compatibility checks (spoilers)](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification (spoilers)](gba-beta-3-2-0-release-evidence.md) covers cold Continues from beta-3.1.1, beta-3.1.0, beta-3.0.0 and alpha-2.2.0 on both English and German ROMs plus bidirectional EN↔DE swaps. SaveBlock sizes are unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
+**v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0, beta-3.1.1 and beta-3.2.0 → beta-3.3.0** (both English and German ROMs) all support cold Continue. Battery `.sav` files are also 100% bidirectionally interchangeable between the English and German `beta-3.3.0` ROMs: custom nicknames are preserved, and un-nicknamed Pokémon update to the active ROM’s species name automatically on evolution. The [historical compatibility checks (spoilers)](gba-m16-parity-evidence.md#m168-verification-matrix) passed 35/35 historical cold loads across the first seven releases through alpha-1.5.0, covering each region and Goldenrod. The [release verification (spoilers)](gba-beta-3-3-0-release-evidence.md) covers cold Continues from beta-3.2.0, beta-3.1.1, beta-3.1.0, beta-3.0.0 and alpha-2.2.0 on both English and German ROMs plus bidirectional EN↔DE swaps. SaveBlock sizes are unchanged. For lost fossils on older saves, see the [Route 114 recovery steps](player-guide.md#completing-the-pokédex).
 
 Existing Running Shoes carry over. Continue can restore missing shoes on an older save with a home starter, a completed home prologue or at least one badge. New careers record the pending handoff in a native game variable outside HZSV. Saving and reloading before visiting Mom in Pallet Town or the Guide Gent in Cherrygrove City leaves the handoff available.
 
@@ -32,10 +32,10 @@ The Gold Master carried **all 67 historical Horizon FLASH1M fixtures from `m2a` 
 1. Save through START → SAVE. Close the emulator to flush writes and back up the original.
 2. Open the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves) or use the offline inspector. Choose the backup and compare your trainer’s home and current region, badge totals and qualifications. If you see a warning about a recovered slot or a music repair, read the [recovery advice](#save-inspector-and-troubleshooting) before proceeding.
 3. Choose **Download renamed .sav**. The download contains exactly the same bytes, including any RTC footer.
-4. Copy the battery save to the new ROM's save location and give the copy the new ROM's basename. For `pokemon-horizon-world-champion-beta-3.2.0-en.gba`, use `pokemon-horizon-world-champion-beta-3.2.0-en.sav` (or `pokemon-horizon-world-champion-beta-3.2.0-de.sav` for the German ROM) if your emulator uses the `.sav` extension.
+4. Copy the battery save to the new ROM's save location and give the copy the new ROM's basename. For `pokemon-horizon-world-champion-beta-3.3.0-en.gba`, use `pokemon-horizon-world-champion-beta-3.3.0-en.sav` (or `pokemon-horizon-world-champion-beta-3.3.0-de.sav` for the German ROM) if your emulator uses the `.sav` extension.
 5. Start the new ROM, select **Continue**, and check your trainer, badges, and party. Save again in-game after confirming the state. Keep the original backup if you need to return to the older build.
 
-The [beta-3.2.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html) uses the same inspector as the website. Both check your save locally on your device.
+The [beta-3.3.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.3.0/horizon-patcher.html) uses the same inspector as the website. Both check your save locally on your device.
 
 Save states preserve emulator memory and are tied to the ROM and emulator that created them. For migration, use the battery file from the in-game Save menu. A retail Pokémon Emerald save does not carry a Horizon career.
 
@@ -75,13 +75,13 @@ A full party leaves bit 4 clear. Phione uses its ordinary Pokédex entry, comple
 
 </details>
 
-Before choosing a slot, beta-3.2.0 checks that the current map and layout exist and the party has at most six members. A bad native field permits fallback to the older valid slot. An intact newer unsupported HZSV version still blocks Continue.
+Before choosing a slot, beta-3.3.0 checks that the current map and layout exist and the party has at most six members. The game and both inspectors reject an empty or unterminated player name, control codes within the name and invalid gender values. If neither slot passes, use another backup. A bad native field permits fallback to the older valid slot. An intact newer unsupported HZSV version still blocks Continue.
 
-The game and both beta-3.2.0 inspectors also check that the layout belongs to the saved map. They accept scripted variants such as high tide and the two earlier Sandgem Center floors. They read `SaveBlock1.pos` as signed coordinates and check `0 ≤ x < width` and `0 ≤ y < height` against the selected layout. The only exceptions are known landing tiles on the former Pallet pier and inside the old Pallet house. For those legacy positions, Continue moves the player to a safe tile in memory before loading the saved map view.
+The game and both beta-3.3.0 inspectors also check that the layout belongs to the saved map. They accept scripted variants such as high tide and the two earlier Sandgem Center floors. They read `SaveBlock1.pos` as signed coordinates and check `0 ≤ x < width` and `0 ≤ y < height` against the selected layout. The only exceptions are known landing tiles on the former Pallet pier and inside the old Pallet house. For those legacy positions, Continue moves the player to a safe tile in memory before loading the saved map view.
 
 Continue, dynamic, last-heal and escape destinations must refer to a live map with an in-bounds landing tile. For indexed warps the game uses the event's coordinates. Seven dormant Hoenn events point outside their maps and cannot serve as saved destinations. Unused fields and specific older records with a known repair path remain supported.
 
-After selecting a slot, beta-3.2.0 validates the restored `savedMusic` value before playback. It accepts background music, the default map cue, silence and the Route 118 selector. An invalid override falls back to the map cue in memory. These repairs leave the battery file and HZSV v3 format unchanged.
+After selecting a slot, beta-3.3.0 validates the restored `savedMusic` value before playback. It accepts background music, the default map cue, silence and the Route 118 selector. An invalid override falls back to the map cue in memory. These repairs leave the battery file and HZSV v3 format unchanged.
 
 ## Save inspector and troubleshooting
 

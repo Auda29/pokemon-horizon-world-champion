@@ -38,7 +38,7 @@ def make_target_rom(seed: bytes, size: int = 4096) -> bytes:
     return bytes(data)
 
 
-def make_dual_manifest(tag: str = "beta-3.2.0", *, rom_size: int | None = None,
+def make_dual_manifest(tag: str = "beta-3.3.0", *, rom_size: int | None = None,
                        en_rom: bytes | None = None, de_rom: bytes | None = None,
                        en_patch: bytes | None = None, de_patch: bytes | None = None) -> dict:
     manifest = copy.deepcopy(BASE_MANIFEST)
@@ -114,24 +114,24 @@ def make_dual_manifest(tag: str = "beta-3.2.0", *, rom_size: int | None = None,
 
 class DualLanguageManifestTests(unittest.TestCase):
     def test_valid_dual_language_manifest_passes_release_and_gba_check(self):
-        manifest = make_dual_manifest("beta-3.2.0")
-        gba_release.verify_manifest(manifest, LOCK, expected_version="beta-3.2.0")
-        gba_check.check_release_manifest(manifest, LOCK, expected_version="beta-3.2.0")
+        manifest = make_dual_manifest("beta-3.3.0")
+        gba_release.verify_manifest(manifest, LOCK, expected_version="beta-3.3.0")
+        gba_check.check_release_manifest(manifest, LOCK, expected_version="beta-3.3.0")
         self.assertEqual(
             gba_release.hosted_patches_for_manifest(manifest),
             {
-                "en": "docs/patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp",
-                "de": "docs/patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp",
+                "en": "docs/patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
+                "de": "docs/patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp",
             },
         )
         # Top-level legacy mirrors are optional when languages is defined.
         minimal = copy.deepcopy(manifest)
         for key in ("rom", "elf", "patch"):
             del minimal[key]
-        gba_release.verify_manifest(minimal, LOCK, expected_version="beta-3.2.0")
+        gba_release.verify_manifest(minimal, LOCK, expected_version="beta-3.3.0")
 
     def test_dual_language_manifest_rejects_missing_keys_bad_digests_and_duplicates(self):
-        base = make_dual_manifest("beta-3.2.0")
+        base = make_dual_manifest("beta-3.3.0")
 
         cases = [
             ("missing_key", lambda m: m["languages"]["de"].pop("label_de"), "missing required keys"),
@@ -161,7 +161,7 @@ class DualLanguageManifestTests(unittest.TestCase):
                 altered = copy.deepcopy(base)
                 mutate(altered)
                 with self.assertRaisesRegex(gba_release.ReleaseError, pattern):
-                    gba_check.check_release_manifest(altered, LOCK, expected_version="beta-3.2.0")
+                    gba_check.check_release_manifest(altered, LOCK, expected_version="beta-3.3.0")
 
     def test_legacy_manifest_rejects_unconfigured_de_language(self):
         legacy = gba_release.read_json(ROOT / "config/release-beta-3.1.1.json")
@@ -181,7 +181,7 @@ class DualLanguageManifestTests(unittest.TestCase):
         en_rom = make_target_rom(b"en-rom", size=4096)
         de_rom = make_target_rom(b"de-rom", size=4096)
         de_elf = b"ELF-DE-FIXTURE"
-        manifest = make_dual_manifest("beta-3.2.0", rom_size=4096, en_rom=en_rom, de_rom=de_rom)
+        manifest = make_dual_manifest("beta-3.3.0", rom_size=4096, en_rom=en_rom, de_rom=de_rom)
         manifest["languages"]["de"]["elf_sha256"] = hashlib.sha256(de_elf).hexdigest()
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -228,11 +228,11 @@ class DualLanguageManifestTests(unittest.TestCase):
 
 class DualLanguagePackagingTests(unittest.TestCase):
     def test_release_ci_dual_language_prepare_and_9_asset_package(self):
-        tag = "beta-3.2.0"
+        tag = "beta-3.3.0"
         stem = f"pokemon-horizon-world-champion-{tag}"
         sources = [make_fixture_rom(pin, size=512) for pin in BASE_INPUTS["sources"]]
-        en_rom = make_target_rom(b"horizon-en-beta-3.2.0", size=4096)
-        de_rom = make_target_rom(b"horizon-de-beta-3.2.0", size=4096)
+        en_rom = make_target_rom(b"horizon-en-beta-3.3.0", size=4096)
+        de_rom = make_target_rom(b"horizon-de-beta-3.3.0", size=4096)
         # Include copied slices from each retail source so HZMP bundles are realistic.
         en_rom = en_rom[:256] + b"".join(s[32:128] for s in sources) + en_rom[256 + 4 * 96:]
         de_rom = de_rom[:256] + b"".join(s[48:144] for s in sources) + de_rom[256 + 4 * 96:]
@@ -261,6 +261,7 @@ class DualLanguagePackagingTests(unittest.TestCase):
             tag, rom_size=len(en_rom), en_rom=en_rom, de_rom=de_rom,
             en_patch=en_patch, de_patch=de_patch,
         )
+        manifest["retail_inputs"] = custom_sources
         manifest["measured"]["rom_file_bytes"] = len(en_rom)
         manifest["measured"]["rom_used_bytes"] = 3000
         manifest["frozen_m4"]["rom_used_bytes"] = 2000
@@ -335,7 +336,7 @@ class DualLanguagePackagingTests(unittest.TestCase):
                 "literal_matches": 0,
                 "three_way_build_match": True,
                 "iwram_static_limit": gba_release.IWRAM_STATIC_CEILING,
-                "game_source_sha": "a" * 40,
+                "game_source_sha": manifest["source_commit"],
                 "libmgba_version": "0.10.3",
                 "languages": {
                     "en": {

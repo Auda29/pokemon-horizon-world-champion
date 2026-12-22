@@ -1,5 +1,13 @@
 # Changelog
 
+## beta-3.3.0 (2026-12-22) · Public Beta
+
+- **Adventure Journal** · Press **START** on the World Map to see where you left off and what to do next in each region. Press **START** again to return.
+- **Trainer Card and Horizon Sunset** · Flip the card with **A** to see all 32 badges, regional ribbons, seals and a trophy. A sunset over the water frames the main menu. Look for new scenery on six routes.
+- **Optional Short Intro** · Hold **R** when Oak introduces Pikachu. At your home lab you can also choose the short introduction before picking a partner.
+- **Save recovery** · Continue and both save inspectors now check the player name and gender in each slot. If the newest slot fails, they can recover an older valid save. Check the selected progress against your backup before saving again.
+- **Native checks** · Player validation runs before slot selection. Static IWRAM use fell by 756 B, leaving 984 B under the ceiling and at least 2,196 B of untouched stack space across 48 probes. [Technical verification (late-game spoilers)](docs/gba-beta-3-3-0-release-evidence.md)
+
 ## beta-3.2.0 (2026-12-22) · Public Beta
 
 - **German in-game translation alongside English** · Play the complete four-region campaign in German (`33,488 / 33,488` translated strings across menus, battles, items, moves, abilities, map names, Pokédex entries and dialogue) with `85` localized GBA UI graphics (`DRÜCKE START`, `WELTKARTE` / `STADION`, `KP`/`EP`, battle HUD, summary sheets and menus), with `0 B` static IWRAM/EWRAM growth.

@@ -233,7 +233,7 @@ T is the single reference value for all level-related systems:
 
 **Historical design.** The table and examples below used fixed offsets from T and
 a flat Gym cap of 60. See the [M5 difficulty and level caps](progression-rules.md#difficulty)
-for the beta-3.2.0 rules and gradual increases at 20–24 badges.
+for the beta-3.3.0 rules and gradual increases at 20–24 badges.
 
 | Opponent | Level |
 | --- | --- |

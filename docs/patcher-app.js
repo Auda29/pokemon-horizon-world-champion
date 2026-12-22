@@ -1,7 +1,7 @@
-// Release pins mirror config/multirom-inputs.json and config/release-beta-3.2.0.json.
+// Release pins mirror config/multirom-inputs.json and config/release-beta-3.3.0.json.
 export const PINS = {
-  "release_version": "beta-3.2.0",
-  "target_rom_sha256": "08e981dcd2f29ffbf9ee9f043815c16df704705e2498fff260b7c80da80db92c",
+  "release_version": "beta-3.3.0",
+  "target_rom_sha256": "e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75",
   "target_rom_size_bytes": 33554432,
   "sources": [
     {
@@ -48,37 +48,37 @@ export const PINS = {
     }
   ]
 };
-export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.2.0-en.gba";
+export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.3.0-en.gba";
 export const HOSTED_HZMP_PATCH = {
-  "url": "./patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp",
-  "filename": "pokemon-horizon-world-champion-beta-3.2.0-en.hzmp",
-  "size_bytes": 9798053,
-  "sha256": "e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104",
+  "url": "./patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
+  "filename": "pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
+  "size_bytes": 9807913,
+  "sha256": "d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b",
 };
 export const HOSTED_HZMP_PATCHES = {
   "en": {
     "lang": "en",
     "label_en": "English ROM",
     "label_de": "Englische ROM",
-    "rom_filename": "pokemon-horizon-world-champion-beta-3.2.0-en.gba",
-    "target_rom_sha256": "08e981dcd2f29ffbf9ee9f043815c16df704705e2498fff260b7c80da80db92c",
+    "rom_filename": "pokemon-horizon-world-champion-beta-3.3.0-en.gba",
+    "target_rom_sha256": "e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75",
     "target_rom_size_bytes": 33554432,
-    "url": "./patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp",
-    "filename": "pokemon-horizon-world-champion-beta-3.2.0-en.hzmp",
-    "size_bytes": 9798053,
-    "sha256": "e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104",
+    "url": "./patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
+    "filename": "pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
+    "size_bytes": 9807913,
+    "sha256": "d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b",
   },
   "de": {
     "lang": "de",
     "label_en": "German ROM",
     "label_de": "Deutsche ROM",
-    "rom_filename": "pokemon-horizon-world-champion-beta-3.2.0-de.gba",
-    "target_rom_sha256": "bd424c85bd60a840291f85de9dbc066712b779c36052deced56dc0c26b27b2b9",
+    "rom_filename": "pokemon-horizon-world-champion-beta-3.3.0-de.gba",
+    "target_rom_sha256": "cf154d80d3b3fa0ddb71c7f032c851f9a5155666a107870cae9466b05bc64f87",
     "target_rom_size_bytes": 33554432,
-    "url": "./patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp",
-    "filename": "pokemon-horizon-world-champion-beta-3.2.0-de.hzmp",
-    "size_bytes": 10272663,
-    "sha256": "26f017e8220ba03bc6087af1bc7fd558127d7cf857f6072554b44bc999706f9a",
+    "url": "./patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp",
+    "filename": "pokemon-horizon-world-champion-beta-3.3.0-de.hzmp",
+    "size_bytes": 10281580,
+    "sha256": "7ab1b673cb39c151857700716abcaf61628b7e5382e6f6cf6278c5af6a190d2e",
   },
 };
 
@@ -1162,13 +1162,8 @@ function inspectSave(flash) {
   const eligible = save => save.status === "horizon" || save.status === "unsupported";
   const selected = newest(eligible);
   if (!selected) return newest(save => save.status === "emerald") ??
-    newest(save => save.nativeInvalid) ?? {status: "invalid"};
+    newest(save => save.issue || save.nativeInvalid) ?? {status: "invalid"};
   if (selected.status !== "horizon") return selected;
-  // beta-3.2.0 selects the slot before reading the player name. Never suggest
-  // an older slot that the game would skip in the unchanged copy.
-  if (selected.issue) {
-    return {status: "invalid", issue: selected.issue, counter: selected.counter};
-  }
   const result = {...selected};
   const damaged = slots.find(save => save.status === "invalid");
   if (damaged && (damaged.counter === undefined || newer(damaged, selected))) result.recovered = damaged;
@@ -1224,9 +1219,12 @@ function inspectSlot({counter, block, candidates, sb2}) {
   if (!validContinue(block)) {
     return {...invalid, nativeInvalid: true, counter, group, number, layout, party: block[0x234]};
   }
+  // CheckSaveSlot excludes damaged player data before comparing counters.
+  const issue = playerIssue(sb2);
+  if (issue) return {...invalid, issue};
   const extended = Boolean(record[406] || record.subarray(479, 483).some(Boolean));
   const flags = 16 + 2 * 96 + 4; // Hoenn story flags 200 and 208..215.
-  return {status: "horizon", issue: playerIssue(sb2), extended, counter, crc,
+  return {status: "horizon", extended, counter, crc,
     savedMusic: view(block).getUint16(0x2c, true),
     home: regions[record[12]], current: mapRegion(block[4], block[5]),
     badges, total, qualifications: record[13], champion: Boolean(record[flags + 25] & 1), titles: record[flags + 26]};
@@ -1302,7 +1300,7 @@ function saveDetails(save, de) {
       `Continue replaces saved music ID ${save.musicRepair} with the map theme in memory. The copy stays unchanged.`] : []),
     de ? "Spielername und Geschlecht geprüft. Die Einschätzung gilt nur für die geprüften Felder." :
       "Checked player name and gender. Compatibility applies only to the fields checked.",
-    de ? "Kompatibel mit beta-3.2.0 über Continue" : "Compatible with beta-3.2.0 via Continue",
+    de ? "Kompatibel mit beta-3.3.0 über Continue" : "Compatible with beta-3.3.0 via Continue",
     ...(save.extended ? [de ? "Enthält Beta-Daten. Bewahre die Sicherung für ältere Versionen auf." :
       "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
 }
@@ -1468,8 +1466,8 @@ const messages = {
     romRevision: pin => `Falsche Revision. Erwartet: Rev. ${pin.revision}.`,
     romSha1: "SHA-1 stimmt nicht mit dem Originalmodul überein.",
     readError: "Die Datei konnte nicht gelesen werden.",
-    hostedPatchError: "Der offizielle beta-3.2.0-Patch konnte nicht geladen oder verifiziert werden. Lade die Seite neu und versuche es erneut.",
-    patchError: "Die ROM konnte nicht erstellt werden. Prüfe, ob dein Patch zu beta-3.2.0 gehört und unbeschädigt ist.",
+    hostedPatchError: "Der offizielle beta-3.3.0-Patch konnte nicht geladen oder verifiziert werden. Lade die Seite neu und versuche es erneut.",
+    patchError: "Die ROM konnte nicht erstellt werden. Prüfe, ob dein Patch zu beta-3.3.0 gehört und unbeschädigt ist.",
     target: "Das Ergebnis stimmt nicht mit der Prüfsumme der veröffentlichten ROM überein.",
     decompression: "Aktualisiere deinen Browser, um komprimierte HZMP-Pakete zu öffnen.",
     count: (verified, total) => `${verified} von ${total} bestätigt`,
@@ -1481,7 +1479,7 @@ const messages = {
     patchBadgeChecking: "Eigener HZMP1-Patch wird geprüft …",
     patchBadgeCustom: "Eigener HZMP1-Patch aktiv · ROM-Prüfsumme wird geprüft",
     patchBadgeCustomVerified: lang => `Eigener HZMP1-Patch aktiv · Ziel-ROM (${lang}) bestätigt`,
-    loadHostedPatch: "Offizieller beta-3.2.0-Multi-ROM-Patch wird geladen und geprüft …",
+    loadHostedPatch: "Offizieller beta-3.3.0-Multi-ROM-Patch wird geladen und geprüft …",
     loadHostedPatchFor: label => `Offizieller Multi-ROM-Patch (${label}) wird geladen und geprüft …`,
     readFiles: "ROMs werden gelesen …",
     assemble: "ROM wird erstellt und per SHA-256 geprüft …",
@@ -1507,8 +1505,8 @@ const messages = {
     romRevision: pin => `Wrong revision. Expected Rev ${pin.revision}.`,
     romSha1: "SHA-1 does not match the original cartridge.",
     readError: "The file could not be read.",
-    hostedPatchError: "Could not load or verify the official beta-3.2.0 patch. Reload the page and try again.",
-    patchError: "The ROM could not be built. Check that the patch is for beta-3.2.0 and is intact.",
+    hostedPatchError: "Could not load or verify the official beta-3.3.0 patch. Reload the page and try again.",
+    patchError: "The ROM could not be built. Check that the patch is for beta-3.3.0 and is intact.",
     target: "The output does not match the published ROM checksum.",
     decompression: "Update your browser to open compressed HZMP bundles.",
     count: (verified, total) => `${verified} of ${total} verified`,
@@ -1520,7 +1518,7 @@ const messages = {
     patchBadgeChecking: "Checking custom HZMP1 patch…",
     patchBadgeCustom: "Custom HZMP1 patch selected · ROM SHA-256 will be verified",
     patchBadgeCustomVerified: lang => `Custom HZMP1 patch active · ${lang} ROM verified`,
-    loadHostedPatch: "Loading and verifying official beta-3.2.0 Multi-ROM patch…",
+    loadHostedPatch: "Loading and verifying official beta-3.3.0 Multi-ROM patch…",
     loadHostedPatchFor: label => `Loading and verifying official Multi-ROM patch (${label})…`,
     readFiles: "Reading ROMs…",
     assemble: "Building the ROM and verifying SHA-256…",

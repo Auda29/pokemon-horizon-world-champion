@@ -27,7 +27,7 @@ else:
 
 ROOT = gba_release.ROOT
 # Update only when the hand-written release notes below have been reviewed.
-RELEASE_NOTES_TAG = "beta-3.2.0"
+RELEASE_NOTES_TAG = "beta-3.3.0"
 PATCHER = "patcher/horizon-patcher.html"
 HOSTED_PATCH = gba_release.HOSTED_PATCH
 RELEASE_MANIFEST = gba_release.MANIFEST_PATH.relative_to(ROOT).as_posix()
@@ -60,6 +60,7 @@ ARCHIVE_FILES = (
     "config/release-beta-3.0.0.json",
     "config/release-beta-3.1.0.json",
     "config/release-beta-3.1.1.json",
+    "config/release-beta-3.2.0.json",
     RELEASE_MANIFEST,
     "content/rules/hoenn_trainers.json",
     "content/rules/trainers.json",
@@ -111,6 +112,7 @@ ARCHIVE_FILES = (
     "docs/gba-beta-3-0-0-release-evidence.md",
     "docs/gba-beta-3-1-0-release-evidence.md",
     "docs/gba-beta-3-1-1-release-evidence.md",
+    "docs/gba-beta-3-2-0-release-evidence.md",
     EVIDENCE,
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
@@ -352,6 +354,7 @@ def prepare(tag: str) -> dict:
     # (without the stable 'v' prefix) and the target pins against this manifest.
     gba_release.verify_manifest(manifest, lock, expected_version=tag)
     multirom_patcher.verify_pins(inputs, lock, manifest)
+    gba_release.require(manifest.get("retail_inputs") == inputs["sources"], "Release cartridge pins differ")
     hosted = verify_web_patcher(inputs, manifest)
     en_spec = gba_release.language_spec(manifest, "en")
     result = {
@@ -472,9 +475,12 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 
 ## What’s new in {tag}
 
-- **Complete German in-game translation alongside English** · Play the full four-region adventure in German (`33,488` translated strings across all menus, battles, items, moves, abilities, map names, Pokédex entries and dialogue) with `85` localized GBA UI graphics (`DRÜCKE START`, `WELTKARTE` / `STADION`, `KP`/`EP`, battle & summary sheets, menus).
-- **German Pokédex A–Z and seamless cross-language saves** · The German ROM sorts all `493` National and `211` Hoenn entries in German alphabetical order (`Aalabyss`, `Abra`, `Absol`, `Aerodactyl`…). Swapping an existing `.sav` between English and German preserves your team, badges, custom nicknames and automatically updates un-nicknamed species names on evolution (`EvolutionRenameMon`).
-- **Same 4 US Rev 0 cartridges, dual official HZMP1 patches** · Both the [Web Patcher]({WEB_PATCHER_URL}) and offline patcher support English and German ROM builds from the exact same four US Rev 0 cartridge dumps, with zero static IWRAM/EWRAM growth.
+- **Adventure Journal** · Press **START** on the World Map to see where you left off and what to do next in each region. Press **START** again to return.
+- **Trainer Card and Horizon Sunset** · Flip the card with **A** to see all 32 badges, regional ribbons, seals and a trophy. A sunset over the water frames the main menu. Look for new scenery on six routes.
+- **Optional Short Intro** · Hold **R** when Oak introduces Pikachu. At your home lab you can also choose the short introduction before picking a partner.
+- **Save recovery** · Continue and both save inspectors now check the player name and gender in each slot. If the newest slot fails, they can recover an older valid save. Check the selected progress against your backup before saving again.
+
+Both versions use the same four US Rev 0 cartridges. The German translation covers 33,793 strings and 85 graphics. Save files work in either language.
 
 ## Public Beta features
 
@@ -672,6 +678,7 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
                         and type(native["iwram_static_limit"]) is int
                         and native["iwram_static_limit"] == gba_release.IWRAM_STATIC_CEILING
                         and gba_release.valid_hex(native["game_source_sha"], 40)
+                        and native["game_source_sha"] == manifest.get("source_commit")
                         and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", native["libmgba_version"]),
                         "Invalid native verification measurements")
     if "languages" in manifest:
