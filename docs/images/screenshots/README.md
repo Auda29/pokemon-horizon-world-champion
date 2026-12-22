@@ -3,6 +3,20 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## beta-3.2.0 showcase
+
+On 22 December 2026, four unedited German in-game frames came directly from the
+final verified `beta-3.2.0-de` build (`ebf455428aae4cab83c3c91d34616b8c`, ROM SHA-256
+`bd424c85bd60a840291f85de9dbc066712b779c36052deced56dc0c26b27b2b9`).
+See the [beta-3.2.0 release manifest](../../../config/release-beta-3.2.0.json).
+
+| Screenshot | Scene | PNG SHA-256 |
+| --- | --- | --- |
+| [39 de title](39-de-title.png) | German Horizon title screen (`DRÜCKE START`) above the dusk coastline. | `fc41f51266463ebd526722603399d9dba7ae0955bf9b63208b56fb0afef52694` |
+| [40 de world map](40-de-world-map.png) | German `WELTKARTE` overview highlighting `STADION` (`WELTSTADION GESPERRT`, `START: HILFE`). | `d289990ac3b541187e8adaf21a90c01584bde996067e8e82468c88745ad6c6d3` |
+| [41 de battle](41-de-battle.png) | German battle HUD (`KP`/`EP`), `Endivie` vs `Fiffyen` with `Kampf`/`Beutel`/`Pokémon`/`Flucht`. | `b9818e99226ad84a77ffc847aeb71e06378b0b3fc4bc3876bf567b9624b53f8f` |
+| [42 de pokedex az](42-de-pokedex-az.png) | German National Pokédex in A–Z sort mode (`Aalabyss`, `Abra`, `Absol`, `Aerodactyl`). | `30f53bcc624d8b7d07866b1eacb8323d88308e2b65d15447fd555277055e9a17` |
+
 ## beta-3.1.1 showcase
 
 On 21 December 2026, twelve unedited frames came from clean build

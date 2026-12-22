@@ -1,5 +1,12 @@
 # Changelog
 
+## beta-3.2.0 (2026-12-22) · Public Beta
+
+- **German in-game translation alongside English** · Play the complete four-region campaign in German (`33,488 / 33,488` translated strings across menus, battles, items, moves, abilities, map names, Pokédex entries and dialogue) with `85` localized GBA UI graphics (`DRÜCKE START`, `WELTKARTE` / `STADION`, `KP`/`EP`, battle HUD, summary sheets and menus), with `0 B` static IWRAM/EWRAM growth.
+- **German Pokédex A–Z & cross-language saves** · The German ROM sorts all `493` National and `211` Hoenn entries in German alphabetical order (`Aalabyss`, `Abra`, `Absol`, `Aerodactyl`…). Battery `.sav` files are 100% shared between English and German ROMs; custom nicknames are preserved and un-nicknamed Pokémon update automatically to the active ROM’s species name on evolution (`EvolutionRenameMon`).
+- **Dual-language patching & bilingual site** · Build either the English or German ROM from the exact same four US Rev 0 cartridges in the Web Patcher, standalone offline patcher or Python CLI. Added four live `720×480` German screenshots to the gallery (`39-de-title.png` through `42-de-pokedex-az.png`).
+- **Verification** · Both EN and DE builds passed 3-way byte-identical reproduction (Local A == Local B == Offline Docker `horizon-release:v1.1.0`), `254/254` native ARM tests, `0` matches >= 16 bytes in both HZMP1 literal audits, `16/16` ROM reconstructions, `8/8` legacy cold Continues and bidirectional EN↔DE save swaps. [Technical verification (late-game spoilers)](docs/gba-beta-3-2-0-release-evidence.md)
+
 ## beta-3.1.1 (2026-12-21) · Public Beta
 
 - **First steps** · Preview your partner and confirm your choice at Oak’s lab, Elm’s lab or Lake Verity. Pick up Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City. Older saves keep their shoes.

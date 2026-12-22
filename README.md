@@ -1,17 +1,18 @@
 # Pokémon Horizon: World Champion
 
 **Four regions. One team. 32 badges.** Start in Kanto or Johto and sail to Hoenn and Sinnoh with your first partner.<br>
-Chase the world title and catch all **493 Pokémon** in one save in this English-language [GBA Public Beta](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.1.1).
+Chase the world title and catch all **493 Pokémon** in one save in this English & German [GBA Public Beta](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.2.0).
 
 ## Play in 3 Steps
 
 1. **Prepare four US Rev 0 ROMs.** Unzip your own legally obtained cartridge dumps of
    **Emerald** and **FireRed** (`.gba`) plus full, untrimmed **HeartGold** and **Platinum** (`.nds`).
+   The exact same 4 US Rev 0 cartridges build both English and German ROMs.
 2. **Patch on your device.** Select all four files in a desktop browser and download the verified 32 MiB `.gba`.
    - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
-     ([Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)), choose **Build my GBA game**, then **Download verified .gba**.
-   - Offline, open [horizon-patcher.html for beta-3.1.1](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.1.1/horizon-patcher.html)
-     with the patch included. Choose **Build my GBA game**, then **Download verified .gba**.
+     ([Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)), pick **English ROM** or **German ROM**, then choose **Build my GBA game** and **Download verified .gba**.
+   - Offline, open [horizon-patcher.html for beta-3.2.0](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html)
+     with the English patch included (or select the German `.hzmp` release asset). Choose **Build my GBA game**, then **Download verified .gba**.
 3. **Play in your emulator.** Open the `.gba` in **mGBA** (tested), **Delta** on iOS or
    **RetroArch** with the mGBA core. Choose **New Game** and save in-game.
    Returning to Horizon? [Back up and copy your save](#save-compatibility) before choosing **Continue**.
@@ -40,13 +41,13 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
   before release. Aerodactyl is a family of one, so you can release your only one as soon as you revive it.
   [Check the rules and prices](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#pokedex)
 
-### What’s new in beta-3.1.1
+### What’s new in beta-3.2.0
 
-Inspect the Poké Balls on the lab table to see and hear each Pokémon before you choose. Once you have a partner, get your Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City. Hold **B** while moving to run.
+**Complete German in-game translation alongside English.** Build either the English or German ROM from the exact same four US Rev 0 cartridges — `33,488` translated strings across menus, battles, moves, items, abilities, map names, Pokédex entries and dialogue, plus `85` localized GBA UI graphics (`DRÜCKE START`, `WELTKARTE` / `STADION`, `KP`/`EP`, battle & summary sheets).
 
-Your first partner still arrives at Lv. 5. Starters in other regions can now join at up to Lv. 30 as you earn badges and seals. The three Johto Beasts and wild Mythicals now scale with your progress regardless of difficulty. League opponents bring new moves and held items, and two opponents change tactics when you defend your title.
+The German Pokédex sorts all **493 National** and **211 Hoenn** species in German A–Z order (`Aalabyss`, `Abra`, `Absol`, `Aerodactyl`…). Your `.sav` files are **100% shared between English and German**: swap languages at any time while keeping your team, badges, custom nicknames and automatic species-name updates on evolution (`EvolutionRenameMon`).
 
-Oak’s greeting now clears the region menu. System Options, the World Map, Trainer Card and battle prompts are easier to read. Busy music passages use fewer backing notes, and both save inspectors warn you when they recover an older save.
+Earlier Public Beta highlights remain included: starter previews on the lab table, Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City (hold **B** to run), guest starters up to Lv. 30, and save recovery warnings in both inspectors.
 
 ### Gym levels
 
@@ -56,9 +57,17 @@ as you earn each badge. [Level caps by difficulty](docs/progression-rules.md#dif
 
 ## In-game screenshots
 
-[Browse all 38 screenshots](https://auda29.github.io/pokemon-horizon-world-champion/#showcase) at 3× native resolution.
-The beta-3.1.1 showcase refreshes 12 frames, including the World Map, Trainer Card and Career Options.
+[Browse all 42 screenshots](https://auda29.github.io/pokemon-horizon-world-champion/#showcase) at 3× native resolution.
+The beta-3.2.0 showcase adds 4 live German frames (title screen, World Map, battle HUD and German Pokédex A–Z) alongside the 12 refreshed beta-3.1.1 frames.
 Story scenes, Legendary locations and the finale stay hidden until you expand the gallery.
+
+| German title screen (`DRÜCKE START`) | German World Map (`WELTKARTE`) |
+| --- | --- |
+| ![Horizon title screen above a dusk coastline with DRÜCKE START](docs/images/screenshots/39-de-title.png) | ![German WELTKARTE overview highlighting STADION](docs/images/screenshots/40-de-world-map.png) |
+
+| German battle HUD (`KP`/`EP`) | German Pokédex A–Z (`Aalabyss`–`Aerodactyl`) |
+| --- | --- |
+| ![Endivie battles Fiffyen with KP and EP gauges](docs/images/screenshots/41-de-battle.png) | ![German National Pokédex in A–Z mode showing Aalabyss, Abra, Absol and Aerodactyl](docs/images/screenshots/42-de-pokedex-az.png) |
 
 | Snow on Route 217 | Steelix follows you underground |
 | --- | --- |
@@ -107,14 +116,15 @@ If your Bag is full, collect both gifts from the Lobby registrar later.
 
 ## Save compatibility
 
-Upgrading from **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0 or beta-3.1.0**?
+Upgrading from **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0 or beta-3.1.1**?
 Use **START → SAVE**, close the emulator and keep a separate backup of your `.sav` or `.srm`.
 Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. It checks a 128 KiB FLASH1M battery save with or
 without a 16-byte RTC footer locally on your device. If a newer save is damaged,
 compare the selected older save with your backup before saving in-game.
+The same `.sav` works seamlessly in both English and German ROMs.
 
-Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.1.1.sav`.
+Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.2.0-en.sav` (or match your German ROM’s filename).
 Match the save name your emulator creates for the ROM. For example, use
 `Horizon.sav` in mGBA or `Horizon.srm` with RetroArch’s mGBA core for `Horizon.gba`.
 Rename only the copy. In Delta, long-press the game and select
@@ -136,19 +146,21 @@ For vulnerabilities, follow the [security policy](SECURITY.md).
 
 - The Python [Multi-ROM Patcher CLI](docs/multirom-patcher.md#command-line-patcher)
   verifies inputs, creates bundles from verified builds, inspects them and applies them.
-  The checkout and tools archives use a [separate HZMP1 bundle](docs/patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp).
+  The checkout and tools archives use separate [EN](docs/patches/pokemon-horizon-world-champion-beta-3.2.0-en.hzmp) and [DE](docs/patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp) HZMP1 bundles.
 - Follow the [build and Docker guide](docs/build-and-release.md) to stage dependencies
-  and run `make release-repro` from the beta-3.1.1 tag for two byte-identical source builds.
+  and run `make release-repro` from the beta-3.2.0 tag for two byte-identical source builds.
 - Run `make check` for documentation, data and host-code checks.
   [Contributing](CONTRIBUTING.md) · [![Public Checks](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml/badge.svg)](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml)
 
-The [beta-3.1.1 release manifest](config/release-beta-3.1.1.json) records **23,111,396 bytes**
-of linked space. The 9,794,938-byte patch has SHA-256
-`1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030`. The padded ROM’s SHA-256 is
-`4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1`.
+The [beta-3.2.0 release manifest](config/release-beta-3.2.0.json) records **23,116,980 bytes**
+of linked space for EN (**23,210,744 bytes** for DE, `0 B` static IWRAM/EWRAM growth).
+The 9,798,053-byte EN patch has SHA-256 `e6516fa9ce16a7b701e2857d8b22aa1a92773e78c52f4578f69430db6fa0c104`
+(EN ROM SHA-256 `08e981dcd2f29ffbf9ee9f043815c16df704705e2498fff260b7c80da80db92c`), and the
+10,272,663-byte DE patch has SHA-256 `26f017e8220ba03bc6087af1bc7fd558127d7cf857f6072554b44bc999706f9a`
+(DE ROM SHA-256 `bd424c85bd60a840291f85de9dbc066712b779c36052deced56dc0c26b27b2b9`).
 
-The [four-ROM audit (gameplay spoilers)](docs/gba-beta-3-1-1-release-evidence.md#four-rom-hzmp1)
-found zero retail matches of 16 bytes or more within individual inserts.
+The [four-ROM audit (gameplay spoilers)](docs/gba-beta-3-2-0-release-evidence.md#four-rom-hzmp1)
+found zero retail matches of 16 bytes or more within individual inserts on both patches.
 A full four-region human playthrough and a listening review of the soundtrack are still pending.
 
 </details>
@@ -159,6 +171,7 @@ A full four-region human playthrough and a listening review of the soundtrack ar
 Public history starts with the curated **alpha-2.2.0** snapshot. Earlier
 milestones are documented in the changelog and verification notes.
 
+- [beta-3.2.0 release verification (gameplay spoilers)](docs/gba-beta-3-2-0-release-evidence.md)
 - [beta-3.1.1 release verification (gameplay spoilers)](docs/gba-beta-3-1-1-release-evidence.md)
 - [Items and Itemfinder](docs/gba-m15-donor-items-evidence.md), [Trainers and residents](docs/gba-m14-donor-parity-evidence.md) and [Playtest results](docs/gba-m13-playtest-polish-evidence.md)
 - [Player guide](docs/player-guide.md) and [game design](docs/game-design.md)
@@ -173,8 +186,8 @@ milestones are documented in the changelog and verification notes.
 Pokémon Horizon: World Champion is an unofficial, non-commercial fan project.
 Pokémon and related names belong to their respective owners. Use legally
 obtained dumps of your own cartridges. Keep ROMs, local patches, saves and
-extracted game assets out of Git and public CI. The tracked beta-3.1.1 HZMP1 bundle
-uses zlib to compress literal bytes (`TargetInsert`), donor references
+extracted game assets out of Git and public CI. The tracked beta-3.2.0 HZMP1 bundles
+use zlib to compress literal bytes (`TargetInsert`), donor references
 (`SourceCopy`) and output references (`TargetCopy`). There is no XOR step.
 The literals include compiled Horizon changes and adapted GBA maps and tilesets.
 They are readable without the ROMs and may contain shorter retail matches.

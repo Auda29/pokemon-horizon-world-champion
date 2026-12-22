@@ -981,8 +981,8 @@ for (const length of [131072, 131088]) {
         assert.equal(result.counter, valid ? 8 : 7, length + "/" + offset + "/" + mask);
         if (valid && (offset === 406 || (offset >= 479 && offset < 483))) {
             assert.equal(result.extended, true);
-            assert.match(api.saveReport(result), /Compatible with beta-3\.1\.1 via Continue\nContains beta data/);
-            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.1\.1 über Continue\nEnthält Beta-Daten/);
+            assert.match(api.saveReport(result), /Compatible with beta-3\.2\.0 via Continue\nContains beta data/);
+            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.2\.0 über Continue\nEnthält Beta-Daten/);
         }
         record[offset] = 0;
     }
@@ -1084,7 +1084,7 @@ for (const bytes of [original, Buffer.concat([original, Buffer.alloc(16, 0xa5)])
         }
     }
     assert.equal(link.hidden, false);
-    assert.equal(link.download, "pokemon-horizon-world-champion-beta-3.1.1.sav");
+    assert.equal(link.download, "pokemon-horizon-world-champion-beta-3.2.0-en.sav");
     assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
     input.files = [{size: 923456, name: "emulator.state", arrayBuffer: () => assert.fail("read state")}];
     await change();
@@ -1252,8 +1252,8 @@ for (const [index, raw] of fixtures.entries()) {
     assert.equal(save.total, bank + 1);
     assert.equal(save.qualifications, 1 << (bank % 3));
     assert.deepEqual(api.inspectSave(Buffer.concat([bytes, Buffer.alloc(16, 0x77)])), save);
-    assert.match(api.saveReport(save), /Compatible with beta-3.1.1 via Continue/);
-    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.1.1 über Continue/);
+    assert.match(api.saveReport(save), /Compatible with beta-3.2.0 via Continue/);
+    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.2.0 über Continue/);
 }
 """, [p.read_bytes().hex() for p in paths])
 
@@ -1493,17 +1493,17 @@ assert.equal(assemble.disabled, false);
         }
     }
     await checkFailure(radios[0], Buffer.from(fixtures.badStream, "hex"),
-        "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.1.1.",
-        "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.1.1.");
+        "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.2.0.",
+        "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.2.0.");
     const broken = Buffer.from(fixtures.bps, "hex");
     broken[broken.length - 1] ^= 1;
     await checkFailure(radios[1], broken,
-        "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.1.1.",
-        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.1.1.");
+        "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.2.0.",
+        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.2.0.");
     pins.target_rom_sha256 = "0".repeat(64);
     await checkFailure(radios[1], Buffer.from(fixtures.bps, "hex"),
-        "The patch target does not match beta-3.1.1. Select the patch for this release.",
-        "Das Patch-Ziel stimmt nicht mit beta-3.1.1 überein. Wähle den Patch für diese Version.");
+        "The patch target does not match beta-3.2.0. Select the patch for this release.",
+        "Das Patch-Ziel stimmt nicht mit beta-3.2.0 überein. Wähle den Patch für diese Version.");
 """, {
             "size": len(TARGET),
             "sha256": hashlib.sha256(TARGET).hexdigest(),
@@ -1701,7 +1701,7 @@ const { applyHzmp, applyBps, applyCustom } = HorizonCodecs;
     await assert.rejects(applyCustom("hzmp", inputs, bytes(fixtures.retail_branch), testPins, "fixture.gba"),
         /target differs/);
     await assert.rejects(applyCustom("bps", [inputs[0]], bytes(fixtures.bps), testPins, "fixture.gba"),
-        /does not match the beta-3.1.1 SHA-256/);
+        /does not match the beta-3.2.0 SHA-256/);
 })().catch(error => {
     console.error(error);
     process.exitCode = 1;

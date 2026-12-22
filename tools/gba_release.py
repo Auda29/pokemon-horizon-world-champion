@@ -19,12 +19,12 @@ from time import perf_counter
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "config/gba-engine.lock.json"
-RELEASE_VERSION = "beta-3.1.1"
+RELEASE_VERSION = "beta-3.2.0"
 MANIFEST_PATH = ROOT / f"config/release-{RELEASE_VERSION}.json"
 DEFAULT_OUT = ROOT / "dist" / RELEASE_VERSION
 RELEASE_STEM = f"pokemon-horizon-world-champion-{RELEASE_VERSION}"
-ROM_FILENAME = f"{RELEASE_STEM}.gba"
-HOSTED_PATCH = f"docs/patches/{RELEASE_STEM}.hzmp"
+ROM_FILENAME = f"{RELEASE_STEM}-en.gba"
+HOSTED_PATCH = f"docs/patches/{RELEASE_STEM}-en.hzmp"
 BUILD_FILENAMES = {"rom": "pokeemerald-release.gba", "elf": "pokeemerald-release.elf"}
 SUPPORTED_LANGS = ("en", "de")
 # The BIOS and exception stacks live above the initial system SP. Reserve

@@ -42,6 +42,7 @@ HINTS = {
     "Mindy": ("Everstone", "Linking Cord", "Poké Mart", "department store", "without trading"),
 }
 REFUSAL = "Last of its line! Keep it."
+REFUSAL_DE = "Letztes seiner Art! Behalte es."
 
 
 def audit(ids, maps, actors):
@@ -219,8 +220,9 @@ def release(g, reset, cases=None):
             g.wait(lambda: g.task("Task_PokeStorageMain") is not None, "release "+species, 2000, A)
             require(g.gba.read(addr, 80) == (spare[:80] if party else bytes(80)), "Release did not clear target")
         else:
+            refusal = REFUSAL_DE if getattr(g, "lang", "en") == "de" else REFUSAL
             require(g.task("Task_OnSelectedMon") is not None and
-                    dialogue_bytes(REFUSAL) in g.gba.read(g.read("sStorage"), 0x4000), "No refusal "+species)
+                    dialogue_bytes(refusal) in g.gba.read(g.read("sStorage"), 0x4000), "No refusal "+species)
             g.gba.press(B)
             wait_task(g, "Task_PokeStorageMain")
             if cursor:
@@ -298,6 +300,7 @@ def main():
     with cartridge(rom, ids, args.out, "m184", Game) as (g, _, _):
         g.maps = maps
         g.world = receipt["conversion"]["m5_world"]
+        g.lang = receipt.get("lang", "en")
         g.begin(KANTO)
         block, b2 = g.blocks()
         g.write(block+0x490, struct.pack("<I", g.gba.read32(g.gba.core, b2+0x44) ^ 100000))

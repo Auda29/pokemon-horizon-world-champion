@@ -164,9 +164,11 @@ class DualLanguageManifestTests(unittest.TestCase):
                     gba_check.check_release_manifest(altered, LOCK, expected_version="beta-3.2.0")
 
     def test_legacy_manifest_rejects_unconfigured_de_language(self):
-        self.assertEqual(gba_release.language_spec(BASE_MANIFEST, "en")["rom_filename"], gba_release.ROM_FILENAME)
+        legacy = gba_release.read_json(ROOT / "config/release-beta-3.1.1.json")
+        self.assertEqual(gba_release.language_spec(legacy, "en")["rom_filename"],
+                         "pokemon-horizon-world-champion-beta-3.1.1.gba")
         with self.assertRaisesRegex(gba_release.ReleaseError, "Language 'de' is not defined"):
-            gba_release.language_spec(BASE_MANIFEST, "de")
+            gba_release.language_spec(legacy, "de")
 
     def test_build_command_plumbs_strict_l10n_for_non_english(self):
         en_cmd = gba_release.build_command("m5", "en")

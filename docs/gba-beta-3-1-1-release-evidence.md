@@ -47,7 +47,7 @@ All three clean runs use `python3 tools/gba_build.py build --clean --profile m5`
 | --- | ---: | --- |
 | ROM | 33,554,432 | `4443f94ddfc6f9004d8a2b1b3190b4074bf40be297b4cc0171bb274ea98d3bb1` |
 | ELF | 35,019,052 | `4eb75e9ad6f88d9ea49c8b095ca4cca6f859849372b3daadf909c4812aa4828f` |
-| [HZMP1](patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp) | 9,794,938 | `1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030` |
+| [HZMP1](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.1.1/docs/patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp) | 9,794,938 | `1de11d5ab306fa113230336562d633f7264a71a8b2d7b48dde2f5a61aa40d030` |
 
 | Resource | Bytes used | Limit |
 | --- | ---: | ---: |

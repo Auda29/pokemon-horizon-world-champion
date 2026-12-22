@@ -235,10 +235,16 @@ def _inspect(patch: bytes) -> None:
         manifest = gba_release.read_json(MANIFEST_PATH)
         pins = read_pins(manifest)
         sources = bundle["sources"]
+        allowed_targets = {manifest["target_rom_sha256"]}
+        if gba_release.MANIFEST_PATH.is_file():
+            release = gba_release.read_json(gba_release.MANIFEST_PATH)
+            allowed_targets.update(
+                spec["target_rom"]["sha256"] for spec in gba_release.manifest_languages(release).values()
+            )
         if (len(sources) == len(pins)
                 and all(declared[field] == pin[field]
                         for declared, pin in zip(sources, pins) for field in RETAIL_SOURCE_FIELDS)
-                and bundle["target"]["sha256"] == manifest["target_rom_sha256"]):
+                and bundle["target"]["sha256"] in allowed_targets):
             kind = "official retail pins matched"
         else:
             kind = "non-retail inputs (does not match shipped retail pins; manifest custom_inputs=false)"

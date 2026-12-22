@@ -152,11 +152,13 @@ def card_and_map(g, shot, out, *, locked=False):
         if name == "world-map":
             names = ("JOHTO", "KANTO", "HOENN", "SINNOH", "INDIGO", "STADIUM")
             visited = set()
+            lang = getattr(g, "lang", "en")
             for _ in names:
                 active = names[g.read("sWorldMapLandmark", 8)]
                 frame = picture(shot, out, "map-" + active.lower())
                 for label in names:
-                    ink = stadium._chart_ink(label, *stadium._CHART_LABELS[label])
+                    text = stadium._CHART_LABELS_DE.get(label, label) if lang == "de" else label
+                    ink = stadium._chart_ink(text, *stadium._CHART_LABELS[label])
                     colors = {frame.getpixel(p) for p in ink}
                     expected = (247, 198, 107) if label == active else (255, 255, 255)
                     require(colors == {expected}, ("World Map selection", active, label, colors))

@@ -204,8 +204,9 @@ def encoded(value):
 
 def dialogue_bytes(text):
     glyphs = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", range(0xBB, 0xEF), strict=True))
-    glyphs.update({" ": 0, "é": 0x1B, "!": 0xAB, "?": 0xAC, ".": 0xAD,
-                   "…": 0xB0, "'": 0xB4, ",": 0xB8, ":": 0xF0,
+    glyphs.update({" ": 0, "ß": 0x15, "é": 0x1B, "!": 0xAB, "?": 0xAC, ".": 0xAD,
+                   "-": 0xAE, "…": 0xB0, "'": 0xB4, ",": 0xB8, ":": 0xF0,
+                   "Ä": 0xF1, "Ö": 0xF2, "Ü": 0xF3, "ä": 0xF4, "ö": 0xF5, "ü": 0xF6,
                    "\n": 0xFE, "\r": 0xFB})
     return bytes(glyphs[char] for char in text)
 
@@ -225,8 +226,13 @@ def dialogue_lines(text):
 def assert_hall_caption(game, frame, *, world):
     widths = game.gba.read(game.symbols["gFontNormalLatinGlyphWidths"], 256)
     glyphs = game.symbols["gFontNormalLatinGlyphs"]
-    title = "WORLD CHAMPION!" if world else "LEAGUE CHAMPION!"
-    for text, y in ((title, 121), ("CONGRATULATIONS!", 137)):
+    if getattr(game, "lang", "en") == "de":
+        title = "WELTMEISTER!" if world else "LIGA-CHAMP!"
+        rows = ((title, 121), ("HERZLICHEN GLÜCKWUNSCH!", 137))
+    else:
+        title = "WORLD CHAMPION!" if world else "LEAGUE CHAMPION!"
+        rows = ((title, 121), ("CONGRATULATIONS!", 137))
+    for text, y in rows:
         # Match the displayed foreground ink against the cartridge's linked
         # FONT_NORMAL glyphs. The white window and light-gray shadow are excluded.
         actual = frame.crop((12, y, 160, y + 15)).convert("L").point(
@@ -841,10 +847,16 @@ class WorldGame(SinnohRuntimeGame):
         self.gba.press(A)
         self.wait(lambda: self.literal_message_is(intro), f"Stadium {name} {title}", 1200)
         if title == "Intro":
-            expected = dialogue_bytes(stadium.FIRST_CHALLENGE_INTROS[name.upper()].replace(r"\n", "\n")) + b"\xff"
-            require(self.gba.read(self.symbols[intro], len(expected)) == expected,
-                    f"Stadium {name} first-challenge dialogue differs from the authored intro")
-            assert_dialogue_width(self, expected)
+            if getattr(self, "lang", "en") == "en":
+                expected = dialogue_bytes(stadium.FIRST_CHALLENGE_INTROS[name.upper()].replace(r"\n", "\n")) + b"\xff"
+                require(self.gba.read(self.symbols[intro], len(expected)) == expected,
+                        f"Stadium {name} first-challenge dialogue differs from the authored intro")
+                assert_dialogue_width(self, expected)
+            else:
+                raw = self.gba.read(self.symbols[intro], 256)
+                actual = raw.split(b"\xff", 1)[0] + b"\xff"
+                require(len(actual) > 1, f"Stadium {name} localized intro is empty")
+                assert_dialogue_width(self, actual)
         self.gba.step(140)  # Let both lines finish printing.
         capture(shot, out, f"stadium-{name.lower()}-{title.lower()}")
 
@@ -3699,7 +3711,8 @@ class WorldMapGame(WorldGame):
         self.wait(ready, "world overview" if browse is None else "regional map", 300)
         self.gba.step(4)
         if browse is None:
-            tiles, tilemap, _ = stadium.world_map_assets()
+            lang = getattr(self, "lang", "en")
+            tiles, tilemap, _ = stadium.world_map_assets(lang=lang)
             require(self.gba.read(0x06000000, len(tiles)) == tiles
                     and self.gba.read(0x0600F800, len(tilemap)) == tilemap
                     and not any(self.gba.read(0x06008000, 32)),
@@ -3726,6 +3739,18 @@ class WorldMapGame(WorldGame):
         badge_counts = [value.bit_count() for value in self.badges()]
         qualifications = self.record()[13]
         name = ATLAS_LANDMARKS[choice]
+        if getattr(self, "lang", "en") == "de":
+            if choice == 4:
+                return f"INDIGO-LIGA  J+K {sum(badge_counts[:2])}/16", "ROT " + ("OK" if qualifications & 1 else "--")
+            if choice == 5:
+                state = "OFFEN" if qualifications == 7 else "GESPERRT"
+                return "WELTSTADION  " + state, f"QUALIF. {qualifications.bit_count()}/3  TITEL {self.titles()}"
+            harbor = self.discovered(choice)
+            port = ("OLIVIANA" if harbor else "HAFEN", "ORANIA", "GRAPHITPORT", "FLEETBURG")[choice]
+            detail = port + (" OK" if harbor else " --")
+            if choice >= HOENN:
+                detail += "  " + name + (" OK" if qualifications & (1 << (choice - 1)) else " --")
+            return f"{name}  ORDEN {badge_counts[choice]}/8", detail
         if choice == 4:
             return f"INDIGO LEAGUE  J+K {sum(badge_counts[:2])}/16", "RED " + ("OK" if qualifications & 1 else "--")
         if choice == 5:

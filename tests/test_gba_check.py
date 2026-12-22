@@ -53,9 +53,10 @@ class ReleasePatchTests(unittest.TestCase):
             root = Path(work)
             (root / "config").mkdir()
             (root / "docs/patches").mkdir(parents=True)
+            old = "docs/patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp"
             current = root / gba_check.gba_release.HOSTED_PATCH
-            manifest = root / "config/release-beta-3.1.1.json"
-            for version, path, data in (("3.1.0", root / old, b"old"), ("3.1.1", current, b"new")):
+            manifest = root / "config/release-beta-3.2.0.json"
+            for version, path, data in (("3.1.1", root / old, b"old"), ("3.2.0", current, b"new")):
                 pin = {"filename": path.name, "sha256": hashlib.sha256(data).hexdigest()}
                 (root / f"config/release-beta-{version}.json").write_text(json.dumps({"patch": pin}))
             with patch.object(gba_check.gba_release, "MANIFEST_PATH", manifest), \

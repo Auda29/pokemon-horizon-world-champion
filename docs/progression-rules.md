@@ -1,6 +1,6 @@
 # Progression and Battle Rules, Version 1
 
-The beta-3.1.1 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
+The beta-3.2.0 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
 The [trainer data](../content/rules/trainers.json) records the current values under
 `m5`. The top-level interpolation anchors and two-level step belong to the frozen
 M2a–M4 profiles.

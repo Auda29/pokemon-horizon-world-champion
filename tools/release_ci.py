@@ -27,7 +27,7 @@ else:
 
 ROOT = gba_release.ROOT
 # Update only when the hand-written release notes below have been reviewed.
-RELEASE_NOTES_TAG = "beta-3.1.1"
+RELEASE_NOTES_TAG = "beta-3.2.0"
 PATCHER = "patcher/horizon-patcher.html"
 HOSTED_PATCH = gba_release.HOSTED_PATCH
 RELEASE_MANIFEST = gba_release.MANIFEST_PATH.relative_to(ROOT).as_posix()
@@ -59,6 +59,7 @@ ARCHIVE_FILES = (
     "config/release-alpha-2.2.0.json",
     "config/release-beta-3.0.0.json",
     "config/release-beta-3.1.0.json",
+    "config/release-beta-3.1.1.json",
     RELEASE_MANIFEST,
     "content/rules/hoenn_trainers.json",
     "content/rules/trainers.json",
@@ -109,6 +110,7 @@ ARCHIVE_FILES = (
     "docs/gba-alpha-2-2-0-release-evidence.md",
     "docs/gba-beta-3-0-0-release-evidence.md",
     "docs/gba-beta-3-1-0-release-evidence.md",
+    "docs/gba-beta-3-1-1-release-evidence.md",
     EVIDENCE,
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
@@ -444,23 +446,40 @@ def release_notes(metadata: dict) -> str:
         patch_assets = "\n".join(patch_asset_rows)
         audit_summary = "; ".join(audit_notes)
         return f"""**Four regions. One team. 32 badges.**<br>
-Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and compete for the world title in English or German.
+Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and compete for the world title in this English and German Public Beta.
 
 ## How to play
 
 1. **Prepare four US Rev 0 ROMs.** Unzip your own Emerald and FireRed (`.gba`) dumps plus full, untrimmed HeartGold and Platinum (`.nds`) dumps. All four stay on your device. The same 4 US Rev 0 cartridges build both English and German ROMs, and `.sav` files are 100% shared between languages.
 2. **Build in your browser.** Select all four files in a desktop browser and download the verified 32 MiB `.gba`.
-   - In the [Web Patcher]({WEB_PATCHER_URL}) ([Deutsch]({site}/patcher-de.html)), choose your ROM language, then select **Build my GBA game** and **Download verified .gba**.
-   - In the [{tag} offline download]({offline_url}), choose **Build my GBA game**, then **Download verified .gba**. To build the alternate language offline, select its `.hzmp` file from the release assets.
-3. **Play in your emulator.** Open `{metadata['rom_filename']}` (or the German `.gba`) in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
+   - In the [Web Patcher]({WEB_PATCHER_URL}) ([Deutsch]({site}/patcher-de.html)), choose your ROM language (**English ROM** or **German ROM**), then select **Build my GBA game** and **Download verified .gba**.
+   - In the [{tag} offline download]({offline_url}), choose **Build my GBA game**, then **Download verified .gba**. The English patch is embedded; select the German `.hzmp` release asset to build the German ROM offline.
+3. **Play in your emulator.** Open `{metadata['rom_filename']}` (or `pokemon-horizon-world-champion-{tag}-de.gba`) in **mGBA** (tested), Delta on iOS or RetroArch with the mGBA core. Choose **New Game** and save in-game.
+
+**Already playing Horizon?** Save in-game, close the emulator and back up your `.sav` or `.srm`. Use the [Web Patcher’s save inspector]({WEB_PATCHER_URL}#saves) or the offline inspector. If a warning names an older save, compare its progress with your backup. Import the unchanged copy, choose **Continue** and check your party and badges before saving again. You can swap the same `.sav` freely between English and German ROMs.
 
 [Report a bug]({REPOSITORY}/issues/new?template=bug_report.yml) · [Player guide]({site}/guide.html)
+
+## What’s new in {tag}
+
+- **Complete German in-game translation alongside English** · Play the full four-region adventure in German (`33,488` translated strings across all menus, battles, items, moves, abilities, map names, Pokédex entries and dialogue) with `85` localized GBA UI graphics (`DRÜCKE START`, `WELTKARTE` / `STADION`, `KP`/`EP`, battle & summary sheets, menus).
+- **German Pokédex A–Z and seamless cross-language saves** · The German ROM sorts all `493` National and `211` Hoenn entries in German alphabetical order (`Aalabyss`, `Abra`, `Absol`, `Aerodactyl`…). Swapping an existing `.sav` between English and German preserves your team, badges, custom nicknames and automatically updates un-nicknamed species names on evolution (`EvolutionRenameMon`).
+- **Same 4 US Rev 0 cartridges, dual official HZMP1 patches** · Both the [Web Patcher]({WEB_PATCHER_URL}) and offline patcher support English and German ROM builds from the exact same four US Rev 0 cartridge dumps, with zero static IWRAM/EWRAM growth.
+
+## Public Beta features
+
+- **Regional music** · Hear 168 authentic tracks across all 634 maps in Johto and Sinnoh. Johto has 63 tracks and Sinnoh has 105.
+- **The final stretch** · First-clear Gym levels rise more gradually at 20–24 badges. Wild Mythicals and the three Johto Beasts scale with base progress on every difficulty.
+- **Complete the Pokédex solo** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps, including all nine Mythicals. Track hints in the [quest tracker]({site}/guide.html#mythicals).
+- **Career Options** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All and show or hide your follower.
+- **Shopping and storage** · There are 36 adjusted prices (45 audited total). The PC checks 27 families before release, and Aerodactyl is a family of one.
+- **First steps & save recovery** · Preview starters on the lab table, pick up Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City, and inspect saves locally without uploading them.
 
 ## Verification and audit
 
 ROM version `{tag}`. [Pinned release manifest]({source}/{RELEASE_MANIFEST}) · [Technical verification (late-game spoilers)]({source}/{EVIDENCE})
 
-Every HZMP1 patch uses `SourceCopy` references to your cartridges. Literal audit results: {audit_summary}.
+Every HZMP1 patch uses `SourceCopy` references to your cartridges. Literal audit results: {audit_summary}. Both tools archives include `verification-summary.json` with source revisions, cartridge and output hashes, memory limits and test counts.
 
 | File | SHA-256 |
 | --- | --- |

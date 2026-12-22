@@ -1033,6 +1033,7 @@ def main():
     parser.add_argument("--beta-rom", type=Path, help="compare title-screen slot choices with a private beta-3.0.0 ROM")
     args = parser.parse_args()
     rom, receipt, ids, maps = load_bundle(args.bundle)
+    WorldMapGame.lang = receipt.get("lang", "en")
     ids = symbols(rom) | ids
     bounds = check_tables(maps, ids, receipt, args.write_tables)
     start = stack_start(maps.elf, receipt["measured"]["iwram_used_bytes"])
