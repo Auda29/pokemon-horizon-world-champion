@@ -3,6 +3,21 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## beta-3.3.0 showcase
+
+On 23 December 2026 the [verified English and German builds](../../../config/release-beta-3.3.0.json) from `51b080c` rendered these eight frames. Controlled verification saves and staged progress in memory supplied the menu and card data. Press A to flip the Trainer Card, then SELECT to open the illustrated guide. Frames 13, 45, 48 and 49 show earned qualifications and may spoil late-game goals.
+
+| Frame | View | SHA-256 |
+| --- | --- | --- |
+| [13](13-trainer-card-32-badges.png) | EN · Normal, 32 badges, three redesigned seals and zero titles | `03b7c4c9b031300ee941acc4be164eec3718b96b985e7c6d0a266bf3d28ab076` |
+| [43](43-sunset-main-menu.png) | EN · Continue selected over the sunset coast | `8114de186218c9e4178ce08deac0fa9391002d36656781cd124eb0db92c2298f` |
+| [44](44-world-map-journal.png) | EN · Adventure Journal on the World Map (START) | `d236d5a25c202961db1bed7069adf433b497522bbb72b36560b6a316d86d7577` |
+| [45](45-de-trainer-card-32-badges.png) | DE · Trainerpass with 32 Orden, three seals and T = 78 | `b437e0a393942beffda103bc4e8b531c28655ca68cdc2646bf2bd894ebac7a08` |
+| [46](46-de-sunset-main-menu.png) | DE · WEITER selected above the sea | `c02de7d7044901a0d2b7c20692f1b242165db2957110d0ac850e4d472d6c7e95` |
+| [47](47-de-world-map-journal.png) | DE · Abenteuer-Journal on the Weltkarte (START) | `d3308f0fc9c769c086c7a564e7b51c2b6835bff18cc63632c498ab2a1cb0cd77` |
+| [48](48-seals-guide.png) | EN · SELECT opens Seals & Guide with the Red Seal, Emerald Seal and Platinum Seal | `2fbf8c1323af3edc6f6a94951782c4fc5cbfbbbcd7474f6d60c23f0fdc6d0860` |
+| [49](49-de-seals-guide.png) | DE · SELECT opens Siegel & Hilfe with Rot-Siegel, Smaragd-Siegel and Platin-Siegel | `033e363d5ab23bbfce905ee4dfc64b8e41febe1e61ec2fcc2d2c1ef3d6da0b90` |
+
 ## beta-3.2.0 showcase
 
 On 22 December 2026, four unedited German in-game frames came directly from the
@@ -32,7 +47,7 @@ The game rendered each scene. Capture paths below are relative to the private ve
 | [03 world stadium battle](03-world-stadium-battle.png) | `checks/final-gallery/red-intro165.png` | `3dcdd3c334898fb7a5db70266b5eeeeeb735c4d34a4641378e4d3204e9bbbfdd` |
 | [11 sinnoh spear pillar](11-sinnoh-spear-pillar.png) | `checks/final-gallery/rift-center.png` | `b0b4b3c7e7ae78fc7067787b5b7350418baa6f6841d38ee5ddfac0dc6e55f7a2` |
 | [12 sinnoh distortion world](12-sinnoh-distortion-world.png) | `checks/final-art_options/d-cyrus.png` | `c489476f7e89bb9a8c95838d0f043f31bb09f2724ecf5c26eff600fa5e08a8eb` |
-| [13 trainer card 32 badges](13-trainer-card-32-badges.png) | `checks/final-183/trainer-card.png` | `1744fc82b13fa0ae7375f41f0fdf2f93d2e667ca17f27aebdf6beffec99358da` |
+| 13 original Trainer Card (superseded) | `checks/final-183/trainer-card.png` | `1744fc82b13fa0ae7375f41f0fdf2f93d2e667ca17f27aebdf6beffec99358da` |
 | [14 night snowpoint](14-night-snowpoint.png) | `checks/final-art_options/snow-16-9.png` | `bdfad34ca5f4cc9921036d818df6b12ff38b0b5b5ec09cfbfade0c6810e5d0ef` |
 | [18 sinnoh lake verity](18-sinnoh-lake-verity.png) | `checks/final-164-guests/lake-verity.png` | `1550d74cf3fbe756445601a637deaf3c139dde231fa714f420fe7d07daba5aa8` |
 | [27 world coronation professors](27-world-coronation-professors.png) | `checks/final-art_options/hall7.png` | `fd9ea3a3d86a4c3ba30ec635ce781d15b7e5dd855f50001cdcd6b3e0ca6917a1` |

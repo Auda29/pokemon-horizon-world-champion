@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "version": "beta-3.3.0",
+  "release_date": "2026-12-22",
+  "profile": "m5",
+  "rom": {
+    "filename": "pokemon-horizon-world-champion-beta-3.3.0-en.gba",
+    "sha256": "daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53",
+    "game_code": "BPEE",
+    "revision": 0
+  },
+  "elf": {
+    "sha256": "104a78d82671b8e19b59606731bdae590181f185a76917b91cfc7e92768f61f0"
+  },
+  "languages": {
+    "en": {
+      "lang": "en",
+      "label_en": "English ROM",
+      "label_de": "Englische ROM",
+      "rom_filename": "pokemon-horizon-world-champion-beta-3.3.0-en.gba",
+      "target_rom": {
+        "size_bytes": 33554432,
+        "sha256": "daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53",
+        "game_code": "BPEE",
+        "revision": 0
+      },
+      "elf_sha256": "104a78d82671b8e19b59606731bdae590181f185a76917b91cfc7e92768f61f0",
+      "measured": {
+        "box_pokemon_bytes": 80,
+        "ewram_used_bytes": 224534,
+        "hzsv_v3_bytes": 1024,
+        "hzsv_v3_trainer_defeat_bits": 4096,
+        "iwram_used_bytes": 27240,
+        "pokemon_storage_bytes": 34144,
+        "rom_file_bytes": 33554432,
+        "rom_used_bytes": 23139476,
+        "save_block1_bytes": 14144,
+        "save_block1_headroom_after_hzsv_bytes": 1728,
+        "save_block2_bytes": 2544,
+        "save_block3_bytes": 4
+      },
+      "multirom_patch": {
+        "filename": "pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
+        "size_bytes": 9809655,
+        "sha256": "a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4",
+        "literal_audit_min_bytes": 16,
+        "literal_audit_matches": 0
+      }
+    },
+    "de": {
+      "lang": "de",
+      "label_en": "German ROM",
+      "label_de": "Deutsche ROM",
+      "rom_filename": "pokemon-horizon-world-champion-beta-3.3.0-de.gba",
+      "target_rom": {
+        "size_bytes": 33554432,
+        "sha256": "40a07e91d8b2eddb88cd25af4284e3d292910a7f878b3950fd2865252b311dc8",
+        "game_code": "BPEE",
+        "revision": 0
+      },
+      "elf_sha256": "ca8be4e2fe8e1df488c31d78a9b73e00cd12d2f8fe2b5fa191c4b4f6a4356370",
+      "measured": {
+        "box_pokemon_bytes": 80,
+        "ewram_used_bytes": 224534,
+        "hzsv_v3_bytes": 1024,
+        "hzsv_v3_trainer_defeat_bits": 4096,
+        "iwram_used_bytes": 27240,
+        "pokemon_storage_bytes": 34144,
+        "rom_file_bytes": 33554432,
+        "rom_used_bytes": 23233544,
+        "save_block1_bytes": 14144,
+        "save_block1_headroom_after_hzsv_bytes": 1728,
+        "save_block2_bytes": 2544,
+        "save_block3_bytes": 4
+      },
+      "multirom_patch": {
+        "filename": "pokemon-horizon-world-champion-beta-3.3.0-de.hzmp",
+        "size_bytes": 10283750,
+        "sha256": "11cbd328f90eafd3dc0b843ef3157c2d4d1739cc510294fb4a98987ea728fffd",
+        "literal_audit_min_bytes": 16,
+        "literal_audit_matches": 0
+      }
+    }
+  },
+  "compiler": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+  "upstream_commit": "79dd436920845ebc145577649de624f65298c209",
+  "donor_commits": {
+    "kanto": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+    "johto": "708163e10169173d2bbab252538231721d983155",
+    "johto_gba": "167aa6d537b109bb229c231ddce4616974c4da71",
+    "sinnoh": "1dc13dcea40c04ab53f1f607de46023dc409ef20",
+    "sinnoh_gba": "762efac5eda195c59af3962cb39043c899720dc3"
+  },
+  "retail_base_rom": {
+    "title": "Pokemon Emerald (US, Rev 0)",
+    "game_code": "BPEE",
+    "revision": 0,
+    "size_bytes": 16777216,
+    "sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+  },
+  "budgets": {
+    "rom_hardware_max_bytes": 33554432,
+    "rom_ci_ceiling_bytes": 31457280,
+    "rom_reserve_bytes": 2097152,
+    "save_block1_ceiling_bytes": 15872,
+    "save_block2_ceiling_bytes": 3968,
+    "pokemon_storage_ceiling_bytes": 35712,
+    "save_block3_ceiling_bytes": 1624,
+    "hzsv_v3_bytes": 1024,
+    "hzsv_v3_trainer_defeat_bits": 4096,
+    "save_block1_min_headroom_after_hzsv_bytes": 512
+  },
+  "ram_budgets": {
+    "ewram_ceiling_bytes": 262144,
+    "iwram_ceiling_bytes": 32768
+  },
+  "measured": {
+    "box_pokemon_bytes": 80,
+    "ewram_used_bytes": 224534,
+    "hzsv_v3_bytes": 1024,
+    "hzsv_v3_trainer_defeat_bits": 4096,
+    "iwram_used_bytes": 27240,
+    "pokemon_storage_bytes": 34144,
+    "rom_file_bytes": 33554432,
+    "rom_used_bytes": 23139476,
+    "save_block1_bytes": 14144,
+    "save_block1_headroom_after_hzsv_bytes": 1728,
+    "save_block2_bytes": 2544,
+    "save_block3_bytes": 4
+  },
+  "frozen_m4": {
+    "profile": "m4",
+    "rom_sha256": "d4a399fdb9ab133496b041dc6205de79963f24dabfcd3e9b3e4de975c167b4f1",
+    "rom_used_bytes": 20597820
+  },
+  "patch": {
+    "filename": "pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
+    "size_bytes": 9809655,
+    "sha256": "a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4"
+  },
+  "docker_image": {
+    "tag": "horizon-release:v1.1.0",
+    "id": "sha256:6ac8513845e053b622a455ad9287cafae2b3b4ec0f25678019e8338e585e1c52"
+  },
+  "source_commit": "51b080c33e3ae6c7f9bb4606e26860bc5c8615ab",
+  "retail_inputs": [
+    {
+      "id": "emerald",
+      "title": "Pokémon Emerald (US, Rev 0)",
+      "platform": "gba",
+      "game_code": "BPEE",
+      "revision": 0,
+      "size_bytes": 16777216,
+      "sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+    },
+    {
+      "id": "firered",
+      "title": "Pokémon FireRed (US, Rev 0)",
+      "platform": "gba",
+      "game_code": "BPRE",
+      "revision": 0,
+      "size_bytes": 16777216,
+      "sha1": "41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc"
+    },
+    {
+      "id": "heartgold",
+      "title": "Pokémon HeartGold (US, Rev 0)",
+      "platform": "nds",
+      "game_code": "IPKE",
+      "revision": 0,
+      "size_bytes": 134217728,
+      "sha1": "30793e274fb4c7ba070ae226edbdfe355504b1f5",
+      "alt_sha1s": [
+        "4fcded0e2713dc03929845de631d0932ea2b5a37"
+      ]
+    },
+    {
+      "id": "platinum",
+      "title": "Pokémon Platinum (US, Rev 0)",
+      "platform": "nds",
+      "game_code": "CPUE",
+      "revision": 0,
+      "size_bytes": 134217728,
+      "sha1": "c5072bf51a5ecc51ade99d3506c023f5bac3eeb3",
+      "alt_sha1s": [
+        "ce81046eda7d232513069519cb2085349896dec7"
+      ]
+    }
+  ]
+}

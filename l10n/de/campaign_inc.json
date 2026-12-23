@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "campaign_inc",
   "group": "bucket3",
-  "count": 550,
+  "count": 551,
   "entries": {
     "inc:data/scripts/horizon_johto_alpha.inc:HorizonM2b_Text_Frontier": {
       "file": "data/scripts/horizon_johto_alpha.inc",
@@ -4404,6 +4404,14 @@
       "en": "The time has not yet come.$",
       "symbol": "HorizonM186_LockedText",
       "tr": "Die Zeit ist noch nicht gekommen.$"
+    },
+    "inc:data/scripts/horizon_opening_m8.inc:HorizonM8_Text_ShortIntro": {
+      "file": "data/scripts/horizon_opening_m8.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Short introduction?$",
+      "symbol": "HorizonM8_Text_ShortIntro",
+      "tr": "Kurzfassung?$"
     }
   }
 }

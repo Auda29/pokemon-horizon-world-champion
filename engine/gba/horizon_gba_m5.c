@@ -9,6 +9,7 @@
 #include "battle.h"
 #include "battle_setup.h"
 #include "bg.h"
+#include "constants/characters.h"
 #include "constants/event_objects.h"
 #include "constants/metatile_behaviors.h"
 #include "constants/region_map_sections.h"
@@ -33,6 +34,7 @@
 #include "field_screen_effect.h"
 #include "fieldmap.h"
 #include "hall_of_fame.h"
+#include "horizon_gba_m2b.h"
 #include "horizon_gba_m3.h"
 #include "horizon_gba_m4.h"
 #include "horizon_gba_entry.h"
@@ -49,6 +51,8 @@
 #include "roamer.h"
 #include "load_save.h"
 #include "main.h"
+#include "main_menu.h"
+#include "save.h"
 #include "m4a.h"
 #include "menu.h"
 #include "metatile_behavior.h"
@@ -354,7 +358,7 @@ u8 HorizonM5_BattleBadgeCount(void)
     return min(HorizonSave_GetTotalBadges(), 8);
 }
 
-static bool8 RegionGraduated(u16 region)
+bool8 HorizonM5_HasRegionGraduated(u16 region)
 {
     switch (region)
     {
@@ -377,11 +381,52 @@ static bool8 RegionGraduated(u16 region)
     return TRUE;
 }
 
+struct HorizonCareerIcon HorizonM5_CardBadge(u8 region, u8 bit)
+{
+    if (!HorizonSave_HasBadge(region, bit))
+        return (struct HorizonCareerIcon){496, 3};
+    return (struct HorizonCareerIcon){352 + 32 * region + 4 * bit, 11 + region};
+}
+
+struct HorizonCareerIcon HorizonM5_CardSealPreview(u8 qualification)
+{
+    static const u8 palettes[] = {
+        [HORIZON_QUALIFICATION_RED] = 11,
+        [HORIZON_QUALIFICATION_HOENN] = 13,
+        [HORIZON_QUALIFICATION_SINNOH] = 14,
+    };
+    if (qualification >= ARRAY_COUNT(palettes))
+        return (struct HorizonCareerIcon){0, 0};
+    return (struct HorizonCareerIcon){480 + 4 * qualification, palettes[qualification]};
+}
+
+struct HorizonCareerIcon HorizonM5_CardSeal(u8 qualification)
+{
+    struct HorizonCareerIcon pin = HorizonM5_CardSealPreview(qualification);
+    if (pin.tile && !(HorizonSave_GetQualificationMask() & (1 << qualification)))
+        pin.palette = 3;
+    return pin;
+}
+
+struct HorizonCareerIcon HorizonM5_CardTrophy(void)
+{
+    if (!HorizonM5_IsWorldChampion())
+        return (struct HorizonCareerIcon){492, 3};
+    return (struct HorizonCareerIcon){HorizonM5_GetTitleCount() >= 2 ? 504 : 492, 11};
+}
+
+struct HorizonCareerIcon HorizonM5_CardRibbon(u8 region)
+{
+    if (!HorizonM5_HasRegionGraduated(region))
+        return (struct HorizonCareerIcon){0, 0};
+    return (struct HorizonCareerIcon){500 + region, 11 + region};
+}
+
 // Return the original 1-based choice only after this region's League.
 u16 HorizonM5_GraduateChoice(void)
 {
     u16 region = gSpecialVar_0x8004;
-    return RegionGraduated(region) ? HorizonEntry_GetChoice(region) : 0;
+    return HorizonM5_HasRegionGraduated(region) ? HorizonEntry_GetChoice(region) : 0;
 }
 
 u16 HorizonM5_AdoptionLevel(void)
@@ -395,17 +440,17 @@ u16 HorizonM5_MythicalEligible(void)
     switch (gSpecialVar_0x8004)
     {
     case HORIZON_MYTHICAL_MEW:
-        return RegionGraduated(HORIZON_REGION_KANTO);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_KANTO);
     case HORIZON_MYTHICAL_CELEBI:
-        return RegionGraduated(HORIZON_REGION_JOHTO);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_JOHTO);
     case HORIZON_MYTHICAL_JIRACHI:
     case HORIZON_MYTHICAL_DEOXYS:
-        return RegionGraduated(HORIZON_REGION_HOENN);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_HOENN);
     case HORIZON_MYTHICAL_DARKRAI:
-        return RegionGraduated(HORIZON_REGION_SINNOH) && FlagGet(FLAG_HORIZON_M94_AWAKE);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_SINNOH) && FlagGet(FLAG_HORIZON_M94_AWAKE);
     case HORIZON_MYTHICAL_MANAPHY:
     case HORIZON_MYTHICAL_SHAYMIN:
-        return RegionGraduated(HORIZON_REGION_SINNOH);
+        return HorizonM5_HasRegionGraduated(HORIZON_REGION_SINNOH);
     case HORIZON_MYTHICAL_ARCEUS:
         return HorizonM5_GetTitleCount() >= 1;
     default:
@@ -1122,6 +1167,31 @@ static bool8 ValidSecondaryWarp(const u8 *chunk, size_t offset)
         && warp.x < header->mapLayout->width && warp.y < header->mapLayout->height;
 }
 
+bool8 HorizonM5_ValidPlayer(const u8 *chunk)
+{
+    _Static_assert(offsetof(struct SaveBlock2, playerName) == 0
+                && sizeof(gSaveBlock2Ptr->playerName) == 8
+                && offsetof(struct SaveBlock2, playerGender) == 8, "Continue player ABI");
+
+    for (u32 i = 0; i < sizeof(gSaveBlock2Ptr->playerName); i++)
+    {
+        u8 ch = chunk[i];
+        if (ch == EOS)
+            return i != 0 && chunk[offsetof(struct SaveBlock2, playerGender)] < GENDER_COUNT;
+        if (ch >= CHAR_DYNAMIC)
+            return FALSE;
+    }
+    return FALSE;
+}
+
+void HorizonM5_CopyPlayerName(u8 *dest)
+{
+    u32 i;
+    for (i = 0; i < PLAYER_NAME_LENGTH && gSaveBlock2Ptr->playerName[i] != EOS; i++)
+        dest[i] = gSaveBlock2Ptr->playerName[i];
+    dest[i] = EOS;
+}
+
 // Check only offsets in the first authenticated SaveBlock1 sector. Never
 // install a candidate in live state before both slots have been evaluated.
 // Keep a callable copy of the exact release predicate for the optional
@@ -1267,8 +1337,103 @@ void HorizonM5_DiscoverFlyLocations(bool8 continuing)
     }
 }
 
+// Only deliberate title edits carry over to New Game. Never inherit a loaded
+// career's other settings or its Exp. Share unlock.
+struct TitleCareerOptions
+{
+    u8 difficulty;
+    bool8 followerHidden;
+    bool8 difficultySet;
+    bool8 followerSet;
+};
+
+static EWRAM_DATA struct TitleCareerOptions sTitleCareerOptions;
+
+static bool8 IsTitleOptions(void)
+{
+    return gMain.savedCallback == CB2_ReinitMainMenu || gMain.savedCallback == CB2_InitMainMenu;
+}
+
+bool8 HorizonM5_CanOpenCareerOptions(void)
+{
+    return gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu || IsTitleOptions();
+}
+
+static bool8 HasOptionCareer(void)
+{
+    // TryLoadSaveSlot validates HZSV for both Continue statuses, including
+    // recovery from a damaged slot. A fresh field game may still report EMPTY.
+    return gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu
+        || (IsTitleOptions() && (gSaveFileStatus == SAVE_STATUS_OK || gSaveFileStatus == SAVE_STATUS_ERROR));
+}
+
+u8 HorizonM5_GetOptionDifficulty(void)
+{
+    return HasOptionCareer() ? HorizonSave_GetDifficulty() : sTitleCareerOptions.difficulty;
+}
+
+void HorizonM5_SetOptionDifficulty(u8 mode)
+{
+    if (mode > HORIZON_DIFFICULTY_EXPERT)
+        return;
+    if (HasOptionCareer())
+        HorizonSave_SetDifficulty(mode);
+    if (IsTitleOptions())
+    {
+        sTitleCareerOptions.difficulty = mode;
+        sTitleCareerOptions.difficultySet = TRUE;
+    }
+}
+
+bool8 HorizonM5_CanToggleOptionExpShare(void)
+{
+    return HasOptionCareer() && HorizonRules_HasExpShare();
+}
+
+bool8 HorizonM5_GetOptionExpShare(void)
+{
+    return HorizonM5_CanToggleOptionExpShare() && HorizonSave_GetExpShareEnabled();
+}
+
+void HorizonM5_SetOptionExpShare(bool8 enabled)
+{
+    if (HorizonM5_CanToggleOptionExpShare())
+        HorizonSave_SetExpShareEnabled(enabled);
+}
+
+bool8 HorizonM5_GetOptionFollowerHidden(void)
+{
+    return HasOptionCareer() ? HorizonSave_GetFollowerHidden() : sTitleCareerOptions.followerHidden;
+}
+
+void HorizonM5_SetOptionFollowerHidden(bool8 hidden)
+{
+    if (HasOptionCareer())
+        HorizonSave_SetFollowerHidden(hidden);
+    if (IsTitleOptions())
+    {
+        sTitleCareerOptions.followerHidden = hidden;
+        sTitleCareerOptions.followerSet = TRUE;
+    }
+}
+
+void HorizonM5_ResetTitleCareerOptions(void)
+{
+    sTitleCareerOptions = (struct TitleCareerOptions){.difficulty = HORIZON_DIFFICULTY_NORMAL};
+}
+
+void HorizonM5_ApplyTitleCareerOptions(void)
+{
+    if (sTitleCareerOptions.difficultySet)
+        HorizonSave_SetDifficulty(sTitleCareerOptions.difficulty);
+    if (sTitleCareerOptions.followerSet)
+        HorizonSave_SetFollowerHidden(sTitleCareerOptions.followerHidden);
+    HorizonM5_ResetTitleCareerOptions();
+}
+
 void HorizonM5_ResumeCareer(void)
 {
+    HorizonM5_ResetTitleCareerOptions();
     HorizonM5_ValidateSavedMusic();
     // Older releases stored level zero on floors that now need Flash.
     if (gMapHeader.cave && !gSaveBlock1Ptr->flashLevel)
@@ -1625,6 +1790,782 @@ void HorizonM5_FormatWorldMapStatus(u8 landmark, struct HorizonM5WorldMapStatus 
     }
 }
 
+// The map can inspect a different region from the player's. Read the
+// regional receipts directly, never the map-bound script specials.
+static const u8 sJournalNextSurf[] = _("Next: Get Surf in the Dance Theater.");
+static const u8 sJournalNextElectrode[] = _("Next: Free the remaining Electrode.");
+static const u8 sJournalNextAttendTheGalacticHqAssembly[] = _("Next: Attend the Galactic HQ assembly.");
+static const u8 sJournalNextBattleBarryAtTheLake[] = _("Next: Battle Barry at the lake.");
+static const u8 sJournalNextBattleInTheStadium[] = _("Next: Battle in the Stadium.");
+static const u8 sJournalNextBeatProtonInSlowpokeWell[] = _("Next: Beat Proton in Slowpoke Well.");
+static const u8 sJournalNextBeatRedOnMtSilver[] = _("Next: Beat Red on Mt. Silver.");
+static const u8 sJournalNextChaseTheGruntOnRoute213[] = _("Next: Chase the grunt on Route 213.");
+static const u8 sJournalNextCheckTheCaseAtLakeVerity[] = _("Next: Check the case at Lake Verity.");
+static const u8 sJournalNextCheckTheCeladonGameCornerPoster[] = _("Next: Check the Celadon Game Corner poster.");
+static const u8 sJournalNextCheckTheWorldStadium[] = _("Next: Check the World Stadium.");
+static const u8 sJournalNextChooseAPartnerAtElmSLab[] = _("Next: Choose a partner at Elm's lab.");
+static const u8 sJournalNextClaimYourPrizeAtTheStadium[] = _("Next: Claim your prize at the Stadium.");
+static const u8 sJournalNextClearTheRocketHideout[] = _("Next: Clear the Rocket Hideout.");
+static const u8 sJournalNextClimbSkyPillarOnRoute131[] = _("Next: Climb Sky Pillar on Route 131.");
+static const u8 sJournalNextCollect4Badges[] = _("Next: Collect 4 badges.");
+static const u8 sJournalNextCrossRoute218ToCanalaveGym[] = _("Next: Cross Route 218 to Canalave Gym.");
+static const u8 sJournalNextDefendTheRuinsInCelesticTown[] = _("Next: Defend the ruins in Celestic Town.");
+static const u8 sJournalNextDefendYourTitleAtTheStadium[] = _("Next: Defend your title at the Stadium.");
+static const u8 sJournalNextDeliverTheGoodsInSlateportCity[] = _("Next: Deliver the goods in Slateport City.");
+static const u8 sJournalNextDiveOnRoute128ToSeafloorCavern[] = _("Next: Dive on Route 128 to Seafloor Cavern.");
+static const u8 sJournalNextEarn8BadgesInJohtoOrKanto[] = _("Next: Earn 8 badges in Johto or Kanto.");
+static const u8 sJournalNextEnterTheHallOfChampions[] = _("Next: Enter the Hall of Champions.");
+static const u8 sJournalNextEnterTheHallOfFame[] = _("Next: Enter the Hall of Fame.");
+static const u8 sJournalNextExploreMtMoon[] = _("Next: Explore Mt. Moon.");
+static const u8 sJournalNextExploreTheBurnedTowerCellar[] = _("Next: Explore the Burned Tower cellar.");
+static const u8 sJournalNextFaceArianaInTheHideout[] = _("Next: Face Ariana in the hideout.");
+static const u8 sJournalNextFaceBlaineAtSeafoamIslands[] = _("Next: Face Blaine at Seafoam Islands.");
+static const u8 sJournalNextFaceBlueInViridianCity[] = _("Next: Face Blue in Viridian City.");
+static const u8 sJournalNextFaceBrawlyAtDewfordGym[] = _("Next: Face Brawly at Dewford Gym.");
+static const u8 sJournalNextFaceBrockInPewterCity[] = _("Next: Face Brock in Pewter City.");
+static const u8 sJournalNextFaceBugsyInAzaleaTown[] = _("Next: Face Bugsy in Azalea Town.");
+static const u8 sJournalNextFaceCandiceInSnowpointCity[] = _("Next: Face Candice in Snowpoint City.");
+static const u8 sJournalNextFaceChuckInCianwoodCity[] = _("Next: Face Chuck in Cianwood City.");
+static const u8 sJournalNextFaceClairInBlackthornCity[] = _("Next: Face Clair in Blackthorn City.");
+static const u8 sJournalNextFaceCyrusInTheDistortionWorld[] = _("Next: Face Cyrus in the Distortion World.");
+static const u8 sJournalNextFaceCyrusInTheRuins[] = _("Next: Face Cyrus in the ruins.");
+static const u8 sJournalNextFaceCyrusOnGalacticHq4F[] = _("Next: Face Cyrus on Galactic HQ 4F.");
+static const u8 sJournalNextFaceErikaAtCeladonGym[] = _("Next: Face Erika at Celadon Gym.");
+static const u8 sJournalNextFaceFalknerInVioletCity[] = _("Next: Face Falkner in Violet City.");
+static const u8 sJournalNextFaceFantinaInHearthomeCity[] = _("Next: Face Fantina in Hearthome City.");
+static const u8 sJournalNextFaceFlanneryAtLavaridgeGym[] = _("Next: Face Flannery at Lavaridge Gym.");
+static const u8 sJournalNextFaceGardeniaInEternaCity[] = _("Next: Face Gardenia in Eterna City.");
+static const u8 sJournalNextFaceJanineAtFuchsiaGym[] = _("Next: Face Janine at Fuchsia Gym.");
+static const u8 sJournalNextFaceJasmineInOlivineCity[] = _("Next: Face Jasmine in Olivine City.");
+static const u8 sJournalNextFaceJuanInSootopolisCity[] = _("Next: Face Juan in Sootopolis City.");
+static const u8 sJournalNextFaceJupiterInEternaCity[] = _("Next: Face Jupiter in Eterna City.");
+static const u8 sJournalNextFaceLtSurgeInVermilionCity[] = _("Next: Face Lt. Surge in Vermilion City.");
+static const u8 sJournalNextFaceMarsAtLakeVerity[] = _("Next: Face Mars at Lake Verity.");
+static const u8 sJournalNextFaceMarsAtValleyWindworks[] = _("Next: Face Mars at Valley Windworks.");
+static const u8 sJournalNextFaceMayleneInVeilstoneCity[] = _("Next: Face Maylene in Veilstone City.");
+static const u8 sJournalNextFaceMistyInCeruleanCity[] = _("Next: Face Misty in Cerulean City.");
+static const u8 sJournalNextFaceMortyInEcruteakCity[] = _("Next: Face Morty in Ecruteak City.");
+static const u8 sJournalNextFacePryceInMahoganyTown[] = _("Next: Face Pryce in Mahogany Town.");
+static const u8 sJournalNextFaceRoarkInOreburghCity[] = _("Next: Face Roark in Oreburgh City.");
+static const u8 sJournalNextFaceRoxanneAtRustboroGym[] = _("Next: Face Roxanne at Rustboro Gym.");
+static const u8 sJournalNextFaceSabrinaInSaffronCity[] = _("Next: Face Sabrina in Saffron City.");
+static const u8 sJournalNextFaceSaturnInTheControlRoom[] = _("Next: Face Saturn in the control room.");
+static const u8 sJournalNextFaceSaturnInValorCavern[] = _("Next: Face Saturn in Valor Cavern.");
+static const u8 sJournalNextFaceTateAndLizaAtTheGym[] = _("Next: Face Tate and Liza at the Gym.");
+static const u8 sJournalNextFaceTheGruntsAtSpearPillar[] = _("Next: Face the grunts at Spear Pillar.");
+static const u8 sJournalNextFaceVolknerInSunyshoreCity[] = _("Next: Face Volkner in Sunyshore City.");
+static const u8 sJournalNextFaceWakeInPastoriaCity[] = _("Next: Face Wake in Pastoria City.");
+static const u8 sJournalNextFaceWattsonAtMauvilleGym[] = _("Next: Face Wattson at Mauville Gym.");
+static const u8 sJournalNextFaceWhitneyInGoldenrodCity[] = _("Next: Face Whitney in Goldenrod City.");
+static const u8 sJournalNextFaceWinonaInFortreeCity[] = _("Next: Face Winona in Fortree City.");
+static const u8 sJournalNextFaceYourRivalInBurnedTower[] = _("Next: Face your rival in Burned Tower.");
+static const u8 sJournalNextFindBothGymSwitches[] = _("Next: Find both Gym switches.");
+static const u8 sJournalNextFindPetrelInTheRocketHideout[] = _("Next: Find Petrel in the Rocket Hideout.");
+static const u8 sJournalNextFindRoarkInOreburghMine[] = _("Next: Find Roark in Oreburgh Mine.");
+static const u8 sJournalNextFindRockClimbOnRoute217[] = _("Next: Find Rock Climb on Route 217.");
+static const u8 sJournalNextFindTheCardKeyAtSilphCo[] = _("Next: Find the Card Key at Silph Co.");
+static const u8 sJournalNextFindTheGalacticKeyDownstairs[] = _("Next: Find the Galactic Key downstairs.");
+static const u8 sJournalNextFindTheGruntInPastoriaCity[] = _("Next: Find the grunt in Pastoria City.");
+static const u8 sJournalNextFindTheLiftKeyInTheHideout[] = _("Next: Find the Lift Key in the hideout.");
+static const u8 sJournalNextFinishTheJohtoGyms[] = _("Next: Finish the Johto Gyms.");
+static const u8 sJournalNextFinishTheKantoGyms[] = _("Next: Finish the Kanto Gyms.");
+static const u8 sJournalNextFollowTheThiefInRustboroCity[] = _("Next: Follow the thief in Rustboro City.");
+static const u8 sJournalNextFreeGoldenrodRadioTower[] = _("Next: Free Goldenrod Radio Tower.");
+static const u8 sJournalNextFreeSilphCoInSaffronCity[] = _("Next: Free Silph Co. in Saffron City.");
+static const u8 sJournalNextFreeTheTrioAtTheConsole[] = _("Next: Free the trio at the console.");
+static const u8 sJournalNextGetCutInIlexForest[] = _("Next: Get Cut in Ilex Forest.");
+static const u8 sJournalNextGetCutOnTheSSAqua[] = _("Next: Get Cut on the S.S. Aqua.");
+static const u8 sJournalNextGetDiveFromStevenInMossdeep[] = _("Next: Get Dive from Steven in Mossdeep.");
+static const u8 sJournalNextGetFlashAtopSproutTower[] = _("Next: Get Flash atop Sprout Tower.");
+static const u8 sJournalNextGetMedicineInCianwoodCity[] = _("Next: Get medicine in Cianwood City.");
+static const u8 sJournalNextGetSurfFromTheElderInCelestic[] = _("Next: Get Surf from the elder in Celestic.");
+static const u8 sJournalNextGetTheBottleAtTheFlowerShop[] = _("Next: Get the bottle at the flower shop.");
+static const u8 sJournalNextGetTheKeyAtVeilstoneWarehouse[] = _("Next: Get the key at Veilstone Warehouse.");
+static const u8 sJournalNextGetTheOldCharmOnRoute210[] = _("Next: Get the Old Charm on Route 210.");
+static const u8 sJournalNextGoToCanalaveLibrary3F[] = _("Next: Go to Canalave Library, 3F.");
+static const u8 sJournalNextGoToFloaromaMeadow[] = _("Next: Go to Floaroma Meadow.");
+static const u8 sJournalNextGoToMossdeepSpaceCenter[] = _("Next: Go to Mossdeep Space Center.");
+static const u8 sJournalNextHelpProfBirchOnRoute101[] = _("Next: Help Prof. Birch on Route 101.");
+static const u8 sJournalNextHelpPsyduckOnRoute210[] = _("Next: Help Psyduck on Route 210.");
+static const u8 sJournalNextHelpRowanInJubilifeCity[] = _("Next: Help Rowan in Jubilife City.");
+static const u8 sJournalNextHitTheCianwoodGymSwitch[] = _("Next: Hit the Cianwood Gym switch.");
+static const u8 sJournalNextHoennSinnoh[] = _("Next: Hoenn / Sinnoh.");
+static const u8 sJournalNextInvestigateTheLakeOfRage[] = _("Next: Investigate the Lake of Rage.");
+static const u8 sJournalNextJoinBarryAtSpearPillar[] = _("Next: Join Barry at Spear Pillar.");
+static const u8 sJournalNextLeaveEternaForestTogether[] = _("Next: Leave Eterna Forest together.");
+static const u8 sJournalNextLeaveTheMovingTruck[] = _("Next: Leave the moving truck.");
+static const u8 sJournalNextMeetCherylInEternaForest[] = _("Next: Meet Cheryl in Eterna Forest.");
+static const u8 sJournalNextMeetGiratinaInTheDistortionWorld[] = _("Next: Meet Giratina in the Distortion World.");
+static const u8 sJournalNextMoveAllThreeBoulders[] = _("Next: Move all three boulders.");
+static const u8 sJournalNextRecoverThePokedexInVeilstone[] = _("Next: Recover the Pokédex in Veilstone.");
+static const u8 sJournalNextRedHoenn[] = _("Next: Red / Hoenn.");
+static const u8 sJournalNextRedHoennSinnoh[] = _("Next: Red / Hoenn / Sinnoh.");
+static const u8 sJournalNextRedSinnoh[] = _("Next: Red / Sinnoh.");
+static const u8 sJournalNextRegisterInTheStadiumLobby[] = _("Next: Register in the Stadium lobby.");
+static const u8 sJournalNextRescueBirchOnRoute101[] = _("Next: Rescue Birch on Route 101.");
+static const u8 sJournalNextReturnHomeViaTheGuestHouse[] = _("Next: Return home via the guest house.");
+static const u8 sJournalNextReturnThroughCherrygroveCity[] = _("Next: Return through Cherrygrove City.");
+static const u8 sJournalNextReturnToDevonInRustboroCity[] = _("Next: Return to Devon in Rustboro City.");
+static const u8 sJournalNextReturnToThePowerPlant[] = _("Next: Return to the Power Plant.");
+static const u8 sJournalNextSearchRusturfTunnel[] = _("Next: Search Rusturf Tunnel.");
+static const u8 sJournalNextSearchTheCeruleanGymPool[] = _("Next: Search the Cerulean Gym pool.");
+static const u8 sJournalNextSeeALeagueEnvoyAtAPort[] = _("Next: See a League Envoy at a port.");
+static const u8 sJournalNextSeeCynthiaAtSendoffSpring[] = _("Next: See Cynthia at Sendoff Spring.");
+static const u8 sJournalNextSeeCynthiaAtValorLakefront[] = _("Next: See Cynthia at Valor Lakefront.");
+static const u8 sJournalNextSeeMrPokemonOnRoute30[] = _("Next: See Mr. Pokémon on Route 30.");
+static const u8 sJournalNextSeeNormanInPetalburgCity[] = _("Next: See Norman in Petalburg City.");
+static const u8 sJournalNextSeeProfElmInNewBarkTown[] = _("Next: See Prof. Elm in New Bark Town.");
+static const u8 sJournalNextSeeProfOakInPalletTown[] = _("Next: See Prof. Oak in Pallet Town.");
+static const u8 sJournalNextSeeRowanInSandgemTown[] = _("Next: See Rowan in Sandgem Town.");
+static const u8 sJournalNextSeeStevenOnRoute120[] = _("Next: See Steven on Route 120.");
+static const u8 sJournalNextSeeTheLeadersInSootopolisCity[] = _("Next: See the leaders in Sootopolis City.");
+static const u8 sJournalNextSeeYourProfessorBackHome[] = _("Next: See your professor back home.");
+static const u8 sJournalNextStopTheSignalInTheHideout[] = _("Next: Stop the signal in the hideout.");
+static const u8 sJournalNextStudyTheMuralInCelesticTown[] = _("Next: Study the mural in Celestic Town.");
+static const u8 sJournalNextTakeItToAmphyInTheLighthouse[] = _("Next: Take it to Amphy in the lighthouse.");
+static const u8 sJournalNextTakeRoute28ToMtSilver[] = _("Next: Take Route 28 to Mt. Silver.");
+static const u8 sJournalNextTakeTheEggToElm[] = _("Next: Take the Egg to Elm.");
+static const u8 sJournalNextTakeTheFerryAtThePort[] = _("Next: Take the ferry at the port.");
+static const u8 sJournalNextTalkToCynthiaInTheDistortionWorld[] = _("Next: Talk to Cynthia in the Distortion World.");
+static const u8 sJournalNextTalkToTheLocalFerryStaff[] = _("Next: Talk to the local ferry staff.");
+static const u8 sJournalNextTransferListFull[] = _("Next: Transfer list full.");
+static const u8 sJournalNextVisitAmphyInTheLighthouse[] = _("Next: Visit Amphy in the lighthouse.");
+static const u8 sJournalNextVisitBarryInTwinleafTown[] = _("Next: Visit Barry in Twinleaf Town.");
+static const u8 sJournalNextVisitLakeAcuity[] = _("Next: Visit Lake Acuity.");
+static const u8 sJournalNextVisitLavenderRadioTower[] = _("Next: Visit Lavender Radio Tower.");
+static const u8 sJournalNextVisitOlivineHarbor[] = _("Next: Visit Olivine Harbor.");
+static const u8 sJournalNextVisitProfOakSLabInPalletTown[] = _("Next: Visit Prof. Oak's lab in Pallet Town.");
+static const u8 sJournalNextVisitTheCaveOfOriginInSootopolis[] = _("Next: Visit the Cave of Origin in Sootopolis.");
+static const u8 sJournalNextVisitTheLabInLittlerootTown[] = _("Next: Visit the lab in Littleroot Town.");
+static const u8 sJournalNextVisitThePowerPlantManager[] = _("Next: Visit the Power Plant manager.");
+static const u8 sJournalNextVisitTheShrineInDragonSDen[] = _("Next: Visit the shrine in Dragon's Den.");
+static const u8 sJournalNextVisitVermilionHarbor[] = _("Next: Visit Vermilion Harbor.");
+static const u8 sJournalNextWakeSnorlaxOnRoute11[] = _("Next: Wake Snorlax on Route 11.");
+static const u8 sJournalNextWatchTvInTwinleafTown[] = _("Next: Watch TV in Twinleaf Town.");
+static const u8 sJournalNextWaterSudowoodoOnRoute36[] = _("Next: Water Sudowoodo on Route 36.");
+static const u8 sJournalNextWinTheHoennLeague[] = _("Next: Win the Hoenn League.");
+static const u8 sJournalNextWinTheIndigoLeague[] = _("Next: Win the Indigo League.");
+static const u8 sJournalNextWinTheLeagueInEverGrandeCity[] = _("Next: Win the League in Ever Grande City.");
+static const u8 sJournalNextWinTheSinnohLeague[] = _("Next: Win the Sinnoh League.");
+static const u8 sJournalNextWinTheWorksKeyInTheMeadow[] = _("Next: Win the Works Key in the meadow.");
+static const u8 sJournalStatus16Badges[] = _("Status: 16 badges");
+static const u8 sJournalStatusAmphyHealed[] = _("Status: Amphy healed");
+static const u8 sJournalStatusAmphyIsIll[] = _("Status: Amphy is ill");
+static const u8 sJournalStatusArianaBeaten[] = _("Status: Ariana beaten");
+static const u8 sJournalStatusAzaleaGymWon[] = _("Status: Azalea Gym won");
+static const u8 sJournalStatusBarryBattled[] = _("Status: Barry battled");
+static const u8 sJournalStatusBarryVisited[] = _("Status: Barry visited");
+static const u8 sJournalStatusBeastsRoaming[] = _("Status: Beasts roaming");
+static const u8 sJournalStatusBirchRescued[] = _("Status: Birch rescued");
+static const u8 sJournalStatusBottleReady[] = _("Status: Bottle ready");
+static const u8 sJournalStatusBouldersMoved[] = _("Status: Boulders moved");
+static const u8 sJournalStatusCanalaveGymWon[] = _("Status: Canalave Gym won");
+static const u8 sJournalStatusCardKeyReady[] = _("Status: Card Key ready");
+static const u8 sJournalStatusCeladonCity[] = _("Status: Celadon City");
+static const u8 sJournalStatusCeruleanGymWon[] = _("Status: Cerulean Gym won");
+static const u8 sJournalStatusChaseStarted[] = _("Status: Chase started");
+static const u8 sJournalStatusCianwoodGym[] = _("Status: Cianwood Gym");
+static const u8 sJournalStatusClairBeaten[] = _("Status: Clair beaten");
+static const u8 sJournalStatusClimbReady[] = _("Status: Climb ready");
+static const u8 sJournalStatusCrisisOver[] = _("Status: Crisis over");
+static const u8 sJournalStatusCutLearned[] = _("Status: Cut learned");
+static const u8 sJournalStatusCynthiaVisited[] = _("Status: Cynthia visited");
+static const u8 sJournalStatusCyrusBeaten[] = _("Status: Cyrus beaten");
+static const u8 sJournalStatusDevonGoods[] = _("Status: Devon Goods");
+static const u8 sJournalStatusDevonScopeReady[] = _("Status: Devon Scope ready");
+static const u8 sJournalStatusDewfordTown[] = _("Status: Dewford Town");
+static const u8 sJournalStatusDistortionWorld[] = _("Status: Distortion World");
+static const u8 sJournalStatusDiveReady[] = _("Status: Dive ready");
+static const u8 sJournalStatusEcruteakGymWon[] = _("Status: Ecruteak Gym won");
+static const u8 sJournalStatusEggDelivered[] = _("Status: Egg delivered");
+static const u8 sJournalStatusEggReceived[] = _("Status: Egg received");
+static const u8 sJournalStatusEightBadges[] = _("Status: Eight badges");
+static const u8 sJournalStatusEternaGymWon[] = _("Status: Eterna Gym won");
+static const u8 sJournalStatusFinal[] = _("Status: Final");
+static const u8 sJournalStatusFinalWon[] = _("Status: Final won");
+static const u8 sJournalStatusFirstGruntBeaten[] = _("Status: First grunt beaten");
+static const u8 sJournalStatusFlashLearned[] = _("Status: Flash learned");
+static const u8 sJournalStatusForestCrossed[] = _("Status: Forest crossed");
+static const u8 sJournalStatusFourBadges[] = _("Status: Four badges");
+static const u8 sJournalStatusFuchsiaCity[] = _("Status: Fuchsia City");
+static const u8 sJournalStatusGalacticKeyReady[] = _("Status: Galactic Key ready");
+static const u8 sJournalStatusGoldenrodGymWon[] = _("Status: Goldenrod Gym won");
+static const u8 sJournalStatusGoodsRecovered[] = _("Status: Goods recovered");
+static const u8 sJournalStatusGoodsStolen[] = _("Status: Goods stolen");
+static const u8 sJournalStatusGruntBeaten[] = _("Status: Grunt beaten");
+static const u8 sJournalStatusGruntsBeaten[] = _("Status: Grunts beaten");
+static const u8 sJournalStatusGuest[] = _("Status: Guest");
+static const u8 sJournalStatusHearthomeGymWon[] = _("Status: Hearthome Gym won");
+static const u8 sJournalStatusHideoutCleared[] = _("Status: Hideout cleared");
+static const u8 sJournalStatusHideoutOpen[] = _("Status: Hideout open");
+static const u8 sJournalStatusEmeraldSeal[] = _("Status: Emerald Seal");
+static const u8 sJournalStatusJubilifeSafe[] = _("Status: Jubilife safe");
+static const u8 sJournalStatusJupiterBeaten[] = _("Status: Jupiter beaten");
+static const u8 sJournalStatusLakeExplored[] = _("Status: Lake explored");
+static const u8 sJournalStatusLakeVeritySafe[] = _("Status: Lake Verity safe");
+static const u8 sJournalStatusLakeVisited[] = _("Status: Lake visited");
+static const u8 sJournalStatusLavaridgeTown[] = _("Status: Lavaridge Town");
+static const u8 sJournalStatusLeagueLocked[] = _("Status: League locked");
+static const u8 sJournalStatusLeagueOpen[] = _("Status: League open");
+static const u8 sJournalStatusLeagueWon[] = _("Status: League won");
+static const u8 sJournalStatusLibraryVisited[] = _("Status: Library visited");
+static const u8 sJournalStatusLiftKeyReady[] = _("Status: Lift Key ready");
+static const u8 sJournalStatusLittlerootTown[] = _("Status: Littleroot Town");
+static const u8 sJournalStatusMahoganyTown[] = _("Status: Mahogany Town");
+static const u8 sJournalStatusMauvilleCity[] = _("Status: Mauville City");
+static const u8 sJournalStatusMedicineReady[] = _("Status: Medicine ready");
+static const u8 sJournalStatusMossdeepCity[] = _("Status: Mossdeep City");
+static const u8 sJournalStatusMossdeepGymWon[] = _("Status: Mossdeep Gym won");
+static const u8 sJournalStatusMovingDay[] = _("Status: Moving day");
+static const u8 sJournalStatusMtMoonClear[] = _("Status: Mt. Moon clear");
+static const u8 sJournalStatusMuralSeen[] = _("Status: Mural seen");
+static const u8 sJournalStatusNewJourney[] = _("Status: New journey");
+static const u8 sJournalStatusNoPass[] = _("Status: No pass");
+static const u8 sJournalStatusNoSeals[] = _("Status: No seals");
+static const u8 sJournalStatusNormanBeaten[] = _("Status: Norman beaten");
+static const u8 sJournalStatusOldCharmReady[] = _("Status: Old Charm ready");
+static const u8 sJournalStatusOlivineCity[] = _("Status: Olivine City");
+static const u8 sJournalStatusOneSeal[] = _("Status: One seal");
+static const u8 sJournalStatusOreburghGymWon[] = _("Status: Oreburgh Gym won");
+static const u8 sJournalStatusPartFound[] = _("Status: Part found");
+static const u8 sJournalStatusPartStolen[] = _("Status: Part stolen");
+static const u8 sJournalStatusPartnerChosen[] = _("Status: Partner chosen");
+static const u8 sJournalStatusPassReady[] = _("Status: Pass ready");
+static const u8 sJournalStatusPastoriaGymWon[] = _("Status: Pastoria Gym won");
+static const u8 sJournalStatusPetrelBeaten[] = _("Status: Petrel beaten");
+static const u8 sJournalStatusPewterGymWon[] = _("Status: Pewter Gym won");
+static const u8 sJournalStatusPokedexSafe[] = _("Status: Pokédex safe");
+static const u8 sJournalStatusPowerOutage[] = _("Status: Power outage");
+static const u8 sJournalStatusPowerRestored[] = _("Status: Power restored");
+static const u8 sJournalStatusRadioUpgraded[] = _("Status: Radio upgraded");
+static const u8 sJournalStatusRedSeal[] = _("Status: Red Seal");
+static const u8 sJournalStatusRivalBeaten[] = _("Status: Rival beaten");
+static const u8 sJournalStatusRoarkFound[] = _("Status: Roark found");
+static const u8 sJournalStatusRound1[] = _("Status: Round 1");
+static const u8 sJournalStatusRound2[] = _("Status: Round 2");
+static const u8 sJournalStatusRound3[] = _("Status: Round 3");
+static const u8 sJournalStatusRoute210Clear[] = _("Status: Route 210 clear");
+static const u8 sJournalStatusRoute36Clear[] = _("Status: Route 36 clear");
+static const u8 sJournalStatusRoute44Open[] = _("Status: Route 44 open");
+static const u8 sJournalStatusRuinsSafe[] = _("Status: Ruins safe");
+static const u8 sJournalStatusRustboroCity[] = _("Status: Rustboro City");
+static const u8 sJournalStatusRustboroGymWon[] = _("Status: Rustboro Gym won");
+static const u8 sJournalStatusSandgemLab[] = _("Status: Sandgem lab");
+static const u8 sJournalStatusSaturnBeaten[] = _("Status: Saturn beaten");
+static const u8 sJournalStatusSeafoamIslands[] = _("Status: Seafoam Islands");
+static const u8 sJournalStatusSevenBadges[] = _("Status: Seven badges");
+static const u8 sJournalStatusSignalStopped[] = _("Status: Signal stopped");
+static const u8 sJournalStatusSilphCoFree[] = _("Status: Silph Co. free");
+static const u8 sJournalStatusPlatinumSeal[] = _("Status: Platinum Seal");
+static const u8 sJournalStatusSkyPillarVisited[] = _("Status: Sky Pillar visited");
+static const u8 sJournalStatusSnowpointGymWon[] = _("Status: Snowpoint Gym won");
+static const u8 sJournalStatusSpaceCenterSafe[] = _("Status: Space Center safe");
+static const u8 sJournalStatusSpeechHeard[] = _("Status: Speech heard");
+static const u8 sJournalStatusSpringVisited[] = _("Status: Spring visited");
+static const u8 sJournalStatusStorageKeyReady[] = _("Status: Storage Key ready");
+static const u8 sJournalStatusSunyshoreOpen[] = _("Status: Sunyshore open");
+static const u8 sJournalStatusSurfReady[] = _("Status: Surf ready");
+static const u8 sJournalStatusSwitchOn[] = _("Status: Switch on");
+static const u8 sJournalStatusSwitchesOn[] = _("Status: Switches on");
+static const u8 sJournalStatusTeamRocket[] = _("Status: Team Rocket");
+static const u8 sJournalStatusThreeSeals[] = _("Status: Three seals");
+static const u8 sJournalStatusTitles[] = _("Status: TITLES ");
+static const u8 sJournalStatusTravelLocked[] = _("Status: Travel locked");
+static const u8 sJournalStatusTrioFreed[] = _("Status: Trio freed");
+static const u8 sJournalStatusTvReport[] = _("Status: TV report");
+static const u8 sJournalStatusTwoSeals[] = _("Status: Two seals");
+static const u8 sJournalStatusVeilstoneGymWon[] = _("Status: Veilstone Gym won");
+static const u8 sJournalStatusVermilionGym[] = _("Status: Vermilion Gym");
+static const u8 sJournalStatusVioletGymWon[] = _("Status: Violet Gym won");
+static const u8 sJournalStatusWeatherCrisis[] = _("Status: Weather crisis");
+static const u8 sJournalStatusWellCleared[] = _("Status: Well cleared");
+static const u8 sJournalStatusWindworksSafe[] = _("Status: Windworks safe");
+static const u8 sJournalStatusWithCheryl[] = _("Status: With Cheryl");
+static const u8 sJournalStatusWorksKeyReady[] = _("Status: Works Key ready");
+static const u8 sJournalStatusWorldChampion[] = _("Status: World Champion");
+
+static struct HorizonJournalHint JournalIndigo(void)
+{
+    if (HorizonSave_GetQualificationMask() & (1 << HORIZON_QUALIFICATION_RED))
+        return (struct HorizonJournalHint){sJournalStatusRedSeal, sJournalNextCheckTheWorldStadium};
+    if (!HorizonM4_HasIndigoLeagueBadges())
+        return (struct HorizonJournalHint){sJournalStatusLeagueLocked, sJournalNextEarn8BadgesInJohtoOrKanto};
+    if (!HorizonM4_HasIndigoVictory())
+        return (struct HorizonJournalHint){sJournalStatusLeagueOpen, sJournalNextWinTheIndigoLeague};
+    if (HorizonSave_GetBadges(HORIZON_REGION_JOHTO) != 0xFF)
+        return (struct HorizonJournalHint){sJournalStatusLeagueWon, sJournalNextFinishTheJohtoGyms};
+    if (HorizonSave_GetBadges(HORIZON_REGION_KANTO) != 0xFF)
+        return (struct HorizonJournalHint){sJournalStatusLeagueWon, sJournalNextFinishTheKantoGyms};
+    return (struct HorizonJournalHint){sJournalStatus16Badges, sJournalNextTakeRoute28ToMtSilver};
+}
+
+static struct HorizonJournalHint JournalStadium(void)
+{
+    switch (HorizonM5_GetMissingQualificationMask())
+    {
+    case 7:
+        return (struct HorizonJournalHint){sJournalStatusNoSeals, sJournalNextRedHoennSinnoh};
+    case 6:
+        return (struct HorizonJournalHint){sJournalStatusOneSeal, sJournalNextHoennSinnoh};
+    case 5:
+        return (struct HorizonJournalHint){sJournalStatusOneSeal, sJournalNextRedSinnoh};
+    case 3:
+        return (struct HorizonJournalHint){sJournalStatusOneSeal, sJournalNextRedHoenn};
+    case 4:
+        return (struct HorizonJournalHint){sJournalStatusTwoSeals, sJournalNextWinTheSinnohLeague};
+    case 2:
+        return (struct HorizonJournalHint){sJournalStatusTwoSeals, sJournalNextWinTheHoennLeague};
+    case 1:
+        return (struct HorizonJournalHint){sJournalStatusTwoSeals, sJournalNextBeatRedOnMtSilver};
+    }
+    switch (HorizonM5_GetBracketState())
+    {
+    case HORIZON_M5_ROUND_1:
+        return (struct HorizonJournalHint){sJournalStatusRound1, sJournalNextBattleInTheStadium};
+    case HORIZON_M5_ROUND_2:
+        return (struct HorizonJournalHint){sJournalStatusRound2, sJournalNextBattleInTheStadium};
+    case HORIZON_M5_ROUND_3:
+        return (struct HorizonJournalHint){sJournalStatusRound3, sJournalNextBattleInTheStadium};
+    case HORIZON_M5_ROUND_4:
+        return (struct HorizonJournalHint){sJournalStatusFinal, sJournalNextBattleInTheStadium};
+    case HORIZON_M5_HALL_PENDING:
+        return (struct HorizonJournalHint){sJournalStatusFinalWon, sJournalNextEnterTheHallOfChampions};
+    }
+    if (!HorizonM5_IsWorldChampion())
+    {
+        if (HorizonM5_IsStadiumMap(MAP_GROUP(CurrentMap()), MAP_NUM(CurrentMap())))
+            return (struct HorizonJournalHint){sJournalStatusThreeSeals, sJournalNextRegisterInTheStadiumLobby};
+        return (struct HorizonJournalHint){sJournalStatusThreeSeals, sJournalNextSeeALeagueEnvoyAtAPort};
+    }
+    if (!HorizonM5_HasClaimedFirstReward())
+        return (struct HorizonJournalHint){sJournalStatusWorldChampion, sJournalNextClaimYourPrizeAtTheStadium};
+    return (struct HorizonJournalHint){sJournalStatusTitles, sJournalNextDefendYourTitleAtTheStadium};
+}
+
+static struct HorizonJournalHint JournalTravel(u8 from, u8 target, u8 home)
+{
+    if (HorizonEntry_IsGuest(from) && !HorizonEntry_HasDiscoveredPier(from)
+        && HorizonEntry_CheckReturn(HorizonEntry_RegionalDestination(from),
+                                    HorizonEntry_RegionalDestination(home)) == HORIZON_ENTRY_OK)
+        return (struct HorizonJournalHint){sJournalStatusGuest, sJournalNextReturnHomeViaTheGuestHouse};
+    if (HorizonSave_GetTotalBadges() < 4)
+        return (struct HorizonJournalHint){sJournalStatusTravelLocked, sJournalNextCollect4Badges};
+    if (!HorizonSave_GetFlag(home, HORIZON_ENTRY_PASS))
+    {
+        if (home == HORIZON_REGION_JOHTO)
+            return (struct HorizonJournalHint){sJournalStatusNoPass, sJournalNextSeeProfElmInNewBarkTown};
+        return (struct HorizonJournalHint){sJournalStatusNoPass, sJournalNextSeeProfOakInPalletTown};
+    }
+    if (HorizonEntry_HasDiscoveredPier(from))
+    {
+        switch (HorizonEntry_Check(HorizonEntry_RegionalDestination(from),
+                                   HorizonEntry_RegionalDestination(target)))
+        {
+        case HORIZON_ENTRY_OK:
+            return (struct HorizonJournalHint){sJournalStatusPassReady, sJournalNextTakeTheFerryAtThePort};
+        case HORIZON_ENTRY_CAPACITY:
+            return (struct HorizonJournalHint){sJournalStatusTravelLocked, sJournalNextTransferListFull};
+        case HORIZON_ENTRY_LOCKED:
+            return (struct HorizonJournalHint){sJournalStatusTravelLocked, sJournalNextSeeYourProfessorBackHome};
+        default:
+            break;
+        }
+    }
+    if (from == HORIZON_REGION_JOHTO)
+        return (struct HorizonJournalHint){sJournalStatusPassReady, sJournalNextVisitOlivineHarbor};
+    if (from == HORIZON_REGION_KANTO)
+        return (struct HorizonJournalHint){sJournalStatusPassReady, sJournalNextVisitVermilionHarbor};
+    return (struct HorizonJournalHint){sJournalStatusPassReady, sJournalNextTalkToTheLocalFerryStaff};
+}
+
+static struct HorizonJournalHint JournalJohto(u8 badges)
+{
+    const u8 region = HORIZON_REGION_JOHTO;
+
+    if (badges == 0xFF)
+        return JournalIndigo();
+    if (!(badges & 1))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_PROLOGUE))
+        {
+            if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_STARTER))
+                return (struct HorizonJournalHint){sJournalStatusNewJourney, sJournalNextChooseAPartnerAtElmSLab};
+            if (!HorizonSave_GetFlag(region, HORIZON_M2B_FLAG_MYSTERY_EGG) || !FlagGet(FLAG_SYS_POKEDEX_GET))
+                return (struct HorizonJournalHint){sJournalStatusPartnerChosen, sJournalNextSeeMrPokemonOnRoute30};
+            if (HorizonSave_GetStartRegion() == region && !HorizonSave_GetTrainerDefeated(region, TRAINER_SILVER))
+                return (struct HorizonJournalHint){sJournalStatusEggReceived, sJournalNextReturnThroughCherrygroveCity};
+            return (struct HorizonJournalHint){sJournalStatusEggReceived, sJournalNextTakeTheEggToElm};
+        }
+        if (!HorizonSave_GetFlag(region, HORIZON_M2B_FLAG_FLASH))
+            return (struct HorizonJournalHint){sJournalStatusEggDelivered, sJournalNextGetFlashAtopSproutTower};
+        return (struct HorizonJournalHint){sJournalStatusFlashLearned, sJournalNextFaceFalknerInVioletCity};
+    }
+    if (!(badges & 2))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_PROTON))
+            return (struct HorizonJournalHint){sJournalStatusVioletGymWon, sJournalNextBeatProtonInSlowpokeWell};
+        return (struct HorizonJournalHint){sJournalStatusWellCleared, sJournalNextFaceBugsyInAzaleaTown};
+    }
+    if (!(badges & 4))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_CUT))
+            return (struct HorizonJournalHint){sJournalStatusAzaleaGymWon, sJournalNextGetCutInIlexForest};
+        return (struct HorizonJournalHint){sJournalStatusCutLearned, sJournalNextFaceWhitneyInGoldenrodCity};
+    }
+    if (!(badges & 8))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_BOTTLE))
+            return (struct HorizonJournalHint){sJournalStatusGoldenrodGymWon, sJournalNextGetTheBottleAtTheFlowerShop};
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_SUDOWOODO))
+            return (struct HorizonJournalHint){sJournalStatusBottleReady, sJournalNextWaterSudowoodoOnRoute36};
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_BURNED_RIVAL))
+            return (struct HorizonJournalHint){sJournalStatusRoute36Clear, sJournalNextFaceYourRivalInBurnedTower};
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_BEASTS))
+            return (struct HorizonJournalHint){sJournalStatusRivalBeaten, sJournalNextExploreTheBurnedTowerCellar};
+        return (struct HorizonJournalHint){sJournalStatusBeastsRoaming, sJournalNextFaceMortyInEcruteakCity};
+    }
+    if (!(badges & 32))
+    {
+        bool8 amphyHealed = HorizonSave_GetFlag(region, HORIZON_M4_FLAG_JASMINE);
+
+        if (!amphyHealed && HorizonSave_GetFlag(region, HORIZON_M4_FLAG_POTION))
+            return (struct HorizonJournalHint){sJournalStatusMedicineReady, sJournalNextTakeItToAmphyInTheLighthouse};
+        if (!(badges & 16) && !HorizonSave_HasFieldAction(HORIZON_ACTION_SURF)
+            && !HorizonSave_GetFlag(region, HORIZON_M4_FLAG_SURF))
+            return (struct HorizonJournalHint){sJournalStatusEcruteakGymWon, sJournalNextSurf};
+        if (!amphyHealed && HorizonSave_GetFlag(region, HORIZON_M4_FLAG_AMPHY))
+            return (struct HorizonJournalHint){sJournalStatusAmphyIsIll, sJournalNextGetMedicineInCianwoodCity};
+    }
+    if (!(badges & 16))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_CIANWOOD_SWITCH))
+            return (struct HorizonJournalHint){sJournalStatusCianwoodGym, sJournalNextHitTheCianwoodGymSwitch};
+        return (struct HorizonJournalHint){sJournalStatusSwitchOn, sJournalNextFaceChuckInCianwoodCity};
+    }
+    if (!(badges & 32))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_JASMINE))
+            return (struct HorizonJournalHint){sJournalStatusOlivineCity, sJournalNextVisitAmphyInTheLighthouse};
+        return (struct HorizonJournalHint){sJournalStatusAmphyHealed, sJournalNextFaceJasmineInOlivineCity};
+    }
+    if (!(badges & 64))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_RAGE))
+            return (struct HorizonJournalHint){sJournalStatusMahoganyTown, sJournalNextInvestigateTheLakeOfRage};
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_PETREL))
+            return (struct HorizonJournalHint){sJournalStatusLakeExplored, sJournalNextFindPetrelInTheRocketHideout};
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_ARIANA))
+            return (struct HorizonJournalHint){sJournalStatusPetrelBeaten, sJournalNextFaceArianaInTheHideout};
+        if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_SIGNAL))
+        {
+            for (u16 flag = FLAG_HIDE_HORIZON_ELECTRODE_1; flag <= FLAG_HIDE_HORIZON_ELECTRODE_6; flag++)
+                if (FlagGet(flag))
+                    return (struct HorizonJournalHint){sJournalStatusArianaBeaten, sJournalNextElectrode};
+            return (struct HorizonJournalHint){sJournalStatusArianaBeaten, sJournalNextStopTheSignalInTheHideout};
+        }
+        return (struct HorizonJournalHint){sJournalStatusSignalStopped, sJournalNextFacePryceInMahoganyTown};
+    }
+    if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_ROCKET_CLIMAX))
+        return (struct HorizonJournalHint){sJournalStatusSevenBadges, sJournalNextFreeGoldenrodRadioTower};
+    if (!HorizonSave_GetFlag(region, HORIZON_M4_FLAG_CLAIR))
+        return (struct HorizonJournalHint){sJournalStatusRoute44Open, sJournalNextFaceClairInBlackthornCity};
+    return (struct HorizonJournalHint){sJournalStatusClairBeaten, sJournalNextVisitTheShrineInDragonSDen};
+}
+
+static struct HorizonJournalHint JournalKanto(u8 badges)
+{
+    const u8 region = HORIZON_REGION_KANTO;
+
+    if (badges == 0xFF)
+        return JournalIndigo();
+    if (!(badges & 1))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_STARTER) || !HorizonSave_GetFlag(region, HORIZON_ENTRY_PROLOGUE))
+            return (struct HorizonJournalHint){sJournalStatusNewJourney, sJournalNextVisitProfOakSLabInPalletTown};
+        return (struct HorizonJournalHint){sJournalStatusPartnerChosen, sJournalNextFaceBrockInPewterCity};
+    }
+    if (!(badges & 2))
+        return (struct HorizonJournalHint){sJournalStatusPewterGymWon, sJournalNextFaceMistyInCeruleanCity};
+    if (!(badges & 4))
+    {
+        if (!HorizonField_CanUseActionInMap(HORIZON_ACTION_CUT, MAP_GROUP(MAP_VERMILION_CITY), MAP_NUM(MAP_VERMILION_CITY)))
+            return (struct HorizonJournalHint){sJournalStatusCeruleanGymWon, sJournalNextGetCutOnTheSSAqua};
+        if (!HorizonSave_GetFlag(region, HORIZON_KANTO_SURGE_SWITCH))
+            return (struct HorizonJournalHint){sJournalStatusVermilionGym, sJournalNextFindBothGymSwitches};
+        return (struct HorizonJournalHint){sJournalStatusSwitchesOn, sJournalNextFaceLtSurgeInVermilionCity};
+    }
+    // The energy episode is independent of Silph. Never gate the League
+    // on the train or point back to Snorlax after all eight Gym wins.
+    if (!HorizonSave_GetFlag(region, HORIZON_KANTO_SNORLAX)
+        && (HorizonSave_GetFlag(region, HORIZON_KANTO_THEFT) || (badges & 32)))
+    {
+        if (HorizonSave_GetFlag(region, HORIZON_KANTO_EXPANSION))
+            return (struct HorizonJournalHint){sJournalStatusRadioUpgraded, sJournalNextWakeSnorlaxOnRoute11};
+        if (HorizonSave_GetFlag(region, HORIZON_KANTO_POWER))
+            return (struct HorizonJournalHint){sJournalStatusPowerRestored, sJournalNextVisitLavenderRadioTower};
+        if (HorizonSave_GetFlag(region, HORIZON_KANTO_PART))
+            return (struct HorizonJournalHint){sJournalStatusPartFound, sJournalNextReturnToThePowerPlant};
+        if (HorizonSave_GetFlag(region, HORIZON_KANTO_THEFT))
+            return (struct HorizonJournalHint){sJournalStatusPartStolen, sJournalNextSearchTheCeruleanGymPool};
+        return (struct HorizonJournalHint){sJournalStatusPowerOutage, sJournalNextVisitThePowerPlantManager};
+    }
+    if (!(badges & 32) && ((badges & 24) == 24 || HorizonSave_GetFlag(region, HORIZON_KANTO_POSTER)))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_KANTO_SILPH))
+        {
+            if (HorizonSave_GetFlag(region, HORIZON_KANTO_CARD_KEY))
+                return (struct HorizonJournalHint){sJournalStatusCardKeyReady, sJournalNextFreeSilphCoInSaffronCity};
+            if (HorizonSave_GetFlag(region, HORIZON_KANTO_HIDEOUT))
+                return (struct HorizonJournalHint){sJournalStatusHideoutCleared, sJournalNextFindTheCardKeyAtSilphCo};
+            if (HorizonSave_GetFlag(region, HORIZON_KANTO_LIFT_KEY))
+                return (struct HorizonJournalHint){sJournalStatusLiftKeyReady, sJournalNextClearTheRocketHideout};
+            if (HorizonSave_GetFlag(region, HORIZON_KANTO_POSTER))
+                return (struct HorizonJournalHint){sJournalStatusHideoutOpen, sJournalNextFindTheLiftKeyInTheHideout};
+            if (HorizonSave_GetFlag(region, HORIZON_KANTO_MOON))
+                return (struct HorizonJournalHint){sJournalStatusMtMoonClear, sJournalNextCheckTheCeladonGameCornerPoster};
+            return (struct HorizonJournalHint){sJournalStatusTeamRocket, sJournalNextExploreMtMoon};
+        }
+        return (struct HorizonJournalHint){sJournalStatusSilphCoFree, sJournalNextFaceSabrinaInSaffronCity};
+    }
+    if (!(badges & 8))
+        return (struct HorizonJournalHint){sJournalStatusCeladonCity, sJournalNextFaceErikaAtCeladonGym};
+    if (!(badges & 16))
+        return (struct HorizonJournalHint){sJournalStatusFuchsiaCity, sJournalNextFaceJanineAtFuchsiaGym};
+    if (!(badges & 64))
+        return (struct HorizonJournalHint){sJournalStatusSeafoamIslands, sJournalNextFaceBlaineAtSeafoamIslands};
+    return (struct HorizonJournalHint){sJournalStatusSevenBadges, sJournalNextFaceBlueInViridianCity};
+}
+
+static struct HorizonJournalHint JournalHoenn(u8 badges)
+{
+    const u8 region = HORIZON_REGION_HOENN;
+
+    if (HorizonSave_GetQualificationMask() & (1 << HORIZON_QUALIFICATION_HOENN))
+        return (struct HorizonJournalHint){sJournalStatusEmeraldSeal, sJournalNextCheckTheWorldStadium};
+    if (!(badges & 1))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_PROLOGUE))
+        {
+            if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_TRUCK_FINISHED))
+                return (struct HorizonJournalHint){sJournalStatusMovingDay, sJournalNextLeaveTheMovingTruck};
+            if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_STARTER))
+                return (struct HorizonJournalHint){sJournalStatusLittlerootTown, sJournalNextHelpProfBirchOnRoute101};
+            if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_BIRCH_RESCUED))
+                return (struct HorizonJournalHint){sJournalStatusPartnerChosen, sJournalNextRescueBirchOnRoute101};
+            return (struct HorizonJournalHint){sJournalStatusBirchRescued, sJournalNextVisitTheLabInLittlerootTown};
+        }
+        return (struct HorizonJournalHint){sJournalStatusRustboroCity, sJournalNextFaceRoxanneAtRustboroGym};
+    }
+    if (!FlagGet(FLAG_DELIVERED_DEVON_GOODS) && !(badges & 4))
+    {
+        if (FlagGet(FLAG_RETURNED_DEVON_GOODS))
+            return (struct HorizonJournalHint){sJournalStatusDevonGoods, sJournalNextDeliverTheGoodsInSlateportCity};
+        if (FlagGet(FLAG_RECOVERED_DEVON_GOODS))
+            return (struct HorizonJournalHint){sJournalStatusGoodsRecovered, sJournalNextReturnToDevonInRustboroCity};
+        if (FlagGet(FLAG_DEVON_GOODS_STOLEN))
+            return (struct HorizonJournalHint){sJournalStatusGoodsStolen, sJournalNextSearchRusturfTunnel};
+        return (struct HorizonJournalHint){sJournalStatusRustboroGymWon, sJournalNextFollowTheThiefInRustboroCity};
+    }
+    if (!(badges & 16) && HorizonM4_CountHoennBadges() >= 4)
+        return (struct HorizonJournalHint){sJournalStatusFourBadges, sJournalNextSeeNormanInPetalburgCity};
+    if (!(badges & 2))
+        return (struct HorizonJournalHint){sJournalStatusDewfordTown, sJournalNextFaceBrawlyAtDewfordGym};
+    if (!(badges & 4))
+        return (struct HorizonJournalHint){sJournalStatusMauvilleCity, sJournalNextFaceWattsonAtMauvilleGym};
+    if (!(badges & 8))
+        return (struct HorizonJournalHint){sJournalStatusLavaridgeTown, sJournalNextFaceFlanneryAtLavaridgeGym};
+    if (!(badges & 32))
+    {
+        if (!FlagGet(FLAG_RECEIVED_DEVON_SCOPE))
+            return (struct HorizonJournalHint){sJournalStatusNormanBeaten, sJournalNextSeeStevenOnRoute120};
+        return (struct HorizonJournalHint){sJournalStatusDevonScopeReady, sJournalNextFaceWinonaInFortreeCity};
+    }
+    if (!(badges & 64))
+        return (struct HorizonJournalHint){sJournalStatusMossdeepCity, sJournalNextFaceTateAndLizaAtTheGym};
+    if (!(badges & 128))
+    {
+        u16 state = VarGet(VAR_SOOTOPOLIS_CITY_STATE);
+        if (state == 0)
+        {
+            if (!FlagGet(FLAG_DEFEATED_MAGMA_SPACE_CENTER))
+                return (struct HorizonJournalHint){sJournalStatusMossdeepGymWon, sJournalNextGoToMossdeepSpaceCenter};
+            if (!HorizonSave_HasFieldAction(HORIZON_ACTION_DIVE))
+                return (struct HorizonJournalHint){sJournalStatusSpaceCenterSafe, sJournalNextGetDiveFromStevenInMossdeep};
+            return (struct HorizonJournalHint){sJournalStatusDiveReady, sJournalNextDiveOnRoute128ToSeafloorCavern};
+        }
+        if (state < 5)
+        {
+            if (!FlagGet(FLAG_WALLACE_GOES_TO_SKY_PILLAR))
+                return (struct HorizonJournalHint){sJournalStatusWeatherCrisis, sJournalNextVisitTheCaveOfOriginInSootopolis};
+            return (struct HorizonJournalHint){sJournalStatusWeatherCrisis, sJournalNextClimbSkyPillarOnRoute131};
+        }
+        if (state == 5)
+            return (struct HorizonJournalHint){sJournalStatusSkyPillarVisited, sJournalNextSeeTheLeadersInSootopolisCity};
+        return (struct HorizonJournalHint){sJournalStatusCrisisOver, sJournalNextFaceJuanInSootopolisCity};
+    }
+    return (struct HorizonJournalHint){sJournalStatusEightBadges, sJournalNextWinTheLeagueInEverGrandeCity};
+}
+
+// Ordered local receipts from sinnoh_campaign.EVENTS. The mural precedes
+// Cyrus and 197 (encounter resolved), not 196 (caught), opens the spring.
+static struct HorizonJournalHint JournalSinnoh(u8 badges)
+{
+    const u8 region = HORIZON_REGION_SINNOH;
+
+    if ((HorizonSave_GetQualificationMask() & (1 << HORIZON_QUALIFICATION_SINNOH))
+        || HorizonSave_GetFlag(region, 203))
+        return (struct HorizonJournalHint){sJournalStatusPlatinumSeal, sJournalNextCheckTheWorldStadium};
+    if (badges == 0xFF)
+    {
+        if (VarGet(SINNOH_LEAGUE_VAR) == SINNOH_HALL_PENDING)
+            return (struct HorizonJournalHint){sJournalStatusLeagueWon, sJournalNextEnterTheHallOfFame};
+        return (struct HorizonJournalHint){sJournalStatusEightBadges, sJournalNextWinTheSinnohLeague};
+    }
+    if (!(badges & 1))
+    {
+        if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_PROLOGUE))
+        {
+            if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_TV_WATCHED))
+                return (struct HorizonJournalHint){sJournalStatusNewJourney, sJournalNextWatchTvInTwinleafTown};
+            if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_BARRY_VISITED))
+                return (struct HorizonJournalHint){sJournalStatusTvReport, sJournalNextVisitBarryInTwinleafTown};
+            if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_STARTER))
+                return (struct HorizonJournalHint){sJournalStatusBarryVisited, sJournalNextCheckTheCaseAtLakeVerity};
+            if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_BARRY_BATTLED))
+                return (struct HorizonJournalHint){sJournalStatusPartnerChosen, sJournalNextBattleBarryAtTheLake};
+            return (struct HorizonJournalHint){sJournalStatusBarryBattled, sJournalNextSeeRowanInSandgemTown};
+        }
+        if (!HorizonSave_GetFlag(region, 128))
+            return (struct HorizonJournalHint){sJournalStatusSandgemLab, sJournalNextFindRoarkInOreburghMine};
+        return (struct HorizonJournalHint){sJournalStatusRoarkFound, sJournalNextFaceRoarkInOreburghCity};
+    }
+    if (!(badges & 2))
+    {
+        if (!HorizonSave_GetFlag(region, 132))
+            return (struct HorizonJournalHint){sJournalStatusOreburghGymWon, sJournalNextHelpRowanInJubilifeCity};
+        if (!HorizonSave_GetFlag(region, 133))
+            return (struct HorizonJournalHint){sJournalStatusJubilifeSafe, sJournalNextGoToFloaromaMeadow};
+        if (!HorizonSave_GetFlag(region, 134))
+            return (struct HorizonJournalHint){sJournalStatusFirstGruntBeaten, sJournalNextWinTheWorksKeyInTheMeadow};
+        if (!HorizonSave_GetFlag(region, 135))
+            return (struct HorizonJournalHint){sJournalStatusWorksKeyReady, sJournalNextFaceMarsAtValleyWindworks};
+        if (!HorizonSave_GetFlag(region, 136))
+            return (struct HorizonJournalHint){sJournalStatusWindworksSafe, sJournalNextMeetCherylInEternaForest};
+        if (!HorizonSave_GetFlag(region, 204))
+            return (struct HorizonJournalHint){sJournalStatusWithCheryl, sJournalNextLeaveEternaForestTogether};
+        return (struct HorizonJournalHint){sJournalStatusForestCrossed, sJournalNextFaceGardeniaInEternaCity};
+    }
+    if (!(badges & 4))
+    {
+        if (!HorizonSave_GetFlag(region, 137))
+            return (struct HorizonJournalHint){sJournalStatusEternaGymWon, sJournalNextFaceJupiterInEternaCity};
+        return (struct HorizonJournalHint){sJournalStatusJupiterBeaten, sJournalNextFaceFantinaInHearthomeCity};
+    }
+    if (!(badges & 8))
+        return (struct HorizonJournalHint){sJournalStatusHearthomeGymWon, sJournalNextFaceMayleneInVeilstoneCity};
+    if (!HorizonSave_GetFlag(region, HORIZON_SINNOH_DEX_RECOVERED))
+        return (struct HorizonJournalHint){sJournalStatusVeilstoneGymWon, sJournalNextRecoverThePokedexInVeilstone};
+    if (!(badges & 16))
+        return (struct HorizonJournalHint){sJournalStatusPokedexSafe, sJournalNextFaceWakeInPastoriaCity};
+    if (!(badges & 32) || !HorizonSave_GetFlag(region, HORIZON_SINNOH_CYRUS_CELESTIC))
+    {
+        if (!HorizonSave_GetFlag(region, 139))
+            return (struct HorizonJournalHint){sJournalStatusPastoriaGymWon, sJournalNextFindTheGruntInPastoriaCity};
+        if (!HorizonSave_GetFlag(region, 140))
+            return (struct HorizonJournalHint){sJournalStatusChaseStarted, sJournalNextChaseTheGruntOnRoute213};
+        if (!HorizonSave_GetFlag(region, 141))
+            return (struct HorizonJournalHint){sJournalStatusGruntBeaten, sJournalNextSeeCynthiaAtValorLakefront};
+        if (!HorizonSave_GetFlag(region, 142))
+            return (struct HorizonJournalHint){sJournalStatusMedicineReady, sJournalNextHelpPsyduckOnRoute210};
+        if (!HorizonSave_GetFlag(region, 143))
+            return (struct HorizonJournalHint){sJournalStatusRoute210Clear, sJournalNextGetTheOldCharmOnRoute210};
+        if (!HorizonSave_GetFlag(region, 144))
+            return (struct HorizonJournalHint){sJournalStatusOldCharmReady, sJournalNextDefendTheRuinsInCelesticTown};
+        if (!HorizonSave_GetFlag(region, 146))
+            return (struct HorizonJournalHint){sJournalStatusRuinsSafe, sJournalNextStudyTheMuralInCelesticTown};
+        if (!HorizonSave_GetFlag(region, HORIZON_SINNOH_CYRUS_CELESTIC))
+            return (struct HorizonJournalHint){sJournalStatusMuralSeen, sJournalNextFaceCyrusInTheRuins};
+        if (!HorizonSave_HasFieldAction(HORIZON_ACTION_SURF))
+            return (struct HorizonJournalHint){sJournalStatusCyrusBeaten, sJournalNextGetSurfFromTheElderInCelestic};
+        return (struct HorizonJournalHint){sJournalStatusSurfReady, sJournalNextCrossRoute218ToCanalaveGym};
+    }
+    if (!(badges & 64))
+    {
+        if (!HorizonSave_GetFlag(region, 147))
+            return (struct HorizonJournalHint){sJournalStatusCanalaveGymWon, sJournalNextGoToCanalaveLibrary3F};
+        if (!HorizonSave_GetFlag(region, 148))
+            return (struct HorizonJournalHint){sJournalStatusLibraryVisited, sJournalNextFaceSaturnInValorCavern};
+        if (!HorizonSave_GetFlag(region, 149))
+            return (struct HorizonJournalHint){sJournalStatusSaturnBeaten, sJournalNextFaceMarsAtLakeVerity};
+        return (struct HorizonJournalHint){sJournalStatusLakeVeritySafe, sJournalNextFaceCandiceInSnowpointCity};
+    }
+    if (!HorizonSave_GetFlag(region, 150) && !HorizonSave_HasFieldAction(HORIZON_ACTION_ROCK_CLIMB))
+        return (struct HorizonJournalHint){sJournalStatusSnowpointGymWon, sJournalNextFindRockClimbOnRoute217};
+    if (!HorizonSave_GetFlag(region, 150))
+        return (struct HorizonJournalHint){sJournalStatusClimbReady, sJournalNextVisitLakeAcuity};
+    if (!HorizonSave_GetFlag(region, 151))
+        return (struct HorizonJournalHint){sJournalStatusLakeVisited, sJournalNextGetTheKeyAtVeilstoneWarehouse};
+    if (!HorizonSave_GetFlag(region, 156))
+        return (struct HorizonJournalHint){sJournalStatusStorageKeyReady, sJournalNextFindTheGalacticKeyDownstairs};
+    if (!HorizonSave_GetFlag(region, 201))
+        return (struct HorizonJournalHint){sJournalStatusGalacticKeyReady, sJournalNextAttendTheGalacticHqAssembly};
+    if (!HorizonSave_GetFlag(region, 157))
+        return (struct HorizonJournalHint){sJournalStatusSpeechHeard, sJournalNextFaceCyrusOnGalacticHq4F};
+    if (!HorizonSave_GetFlag(region, 158))
+        return (struct HorizonJournalHint){sJournalStatusCyrusBeaten, sJournalNextFaceSaturnInTheControlRoom};
+    if (!HorizonSave_GetFlag(region, 159))
+        return (struct HorizonJournalHint){sJournalStatusSaturnBeaten, sJournalNextFreeTheTrioAtTheConsole};
+    if (!HorizonSave_GetFlag(region, 174))
+        return (struct HorizonJournalHint){sJournalStatusTrioFreed, sJournalNextFaceTheGruntsAtSpearPillar};
+    if (!HorizonSave_GetFlag(region, 175))
+        return (struct HorizonJournalHint){sJournalStatusGruntsBeaten, sJournalNextJoinBarryAtSpearPillar};
+    if (!HorizonSave_GetFlag(region, 197))
+    {
+        if (!HorizonSave_GetFlag(region, 192) || !HorizonSave_GetFlag(region, 193) || !HorizonSave_GetFlag(region, 194))
+            return (struct HorizonJournalHint){sJournalStatusDistortionWorld, sJournalNextMoveAllThreeBoulders};
+        if (!HorizonSave_GetFlag(region, 195))
+            return (struct HorizonJournalHint){sJournalStatusBouldersMoved, sJournalNextFaceCyrusInTheDistortionWorld};
+        if (!HorizonSave_GetFlag(region, 200))
+            return (struct HorizonJournalHint){sJournalStatusCyrusBeaten, sJournalNextTalkToCynthiaInTheDistortionWorld};
+        return (struct HorizonJournalHint){sJournalStatusCynthiaVisited, sJournalNextMeetGiratinaInTheDistortionWorld};
+    }
+    if (!HorizonSave_GetFlag(region, 198))
+        return (struct HorizonJournalHint){sJournalStatusCrisisOver, sJournalNextSeeCynthiaAtSendoffSpring};
+    if (!HorizonSave_GetFlag(region, 199))
+        return (struct HorizonJournalHint){sJournalStatusSpringVisited, sJournalNextSeeRowanInSandgemTown};
+    return (struct HorizonJournalHint){sJournalStatusSunyshoreOpen, sJournalNextFaceVolknerInSunyshoreCity};
+}
+
+struct HorizonJournalHint ResolveJournalHint(u8 landmark)
+{
+    u8 home = HorizonSave_GetStartRegion();
+    u8 from = HorizonWorld_GetRegionForMap(MAP_GROUP(CurrentMap()), MAP_NUM(CurrentMap()));
+    u8 badges = HorizonSave_GetBadges(landmark);
+
+    if (landmark == HORIZON_M5_LANDMARK_STADIUM)
+        return JournalStadium();
+    if (landmark == HORIZON_M5_LANDMARK_INDIGO)
+        return JournalIndigo();
+    if (landmark != from && HorizonEntry_IsEnabled()
+        && ((landmark == home && HorizonEntry_IsGuest(from) && !HorizonEntry_HasDiscoveredPier(from))
+            || (landmark != home && !badges && !HorizonSave_GetFlag(landmark, HORIZON_ENTRY_ARRIVED))))
+        return JournalTravel(from, landmark, home);
+
+    switch (landmark)
+    {
+    case HORIZON_REGION_JOHTO:
+        return JournalJohto(badges);
+    case HORIZON_REGION_KANTO:
+        return JournalKanto(badges);
+    case HORIZON_REGION_HOENN:
+        return JournalHoenn(badges);
+    case HORIZON_REGION_SINNOH:
+        return JournalSinnoh(badges);
+    default:
+        return JournalIndigo();
+    }
+}
+
 struct WorldMapPoint
 {
     u8 x, y;
@@ -1708,8 +2649,9 @@ static MainCallback sWorldMapReturn;
 static u8 sWorldMapLandmark;
 static u8 sWorldMapPlayerLandmark;
 static u8 sWorldMapCursor;
-static u8 sWorldMapAction;
-static struct HorizonM5WorldMapStatus sWorldMapStatus;
+// Preserve the World Map BSS word boundary across LTO partitions.
+static ALIGNED(4) u8 sWorldMapAction;
+static EWRAM_DATA struct HorizonM5WorldMapStatus sWorldMapStatus;
 
 enum
 {
@@ -1743,17 +2685,27 @@ static void DrawWorldMapStatus(void)
     CopyToWindowPixelBuffer(1, label->tiles, sizeof(label->tiles), 0);
     PutWindowTilemap(1);
     CopyWindowToVram(1, COPYWIN_FULL);
-    HorizonM5_FormatWorldMapStatus(sWorldMapLandmark, &sWorldMapStatus);
     FillWindowPixelBuffer(0, PIXEL_FILL(0));
     if (sWorldMapAction == WORLD_MAP_HELP)
     {
-        AddTextPrinterParameterized3(0, FONT_SMALL, 3, 3, gold, TEXT_SKIP_DRAW,
-                                     COMPOUND_STRING("Port OK = visited. Badges count Gym wins."));
-        AddTextPrinterParameterized3(0, FONT_SMALL, 3, 17, cream, TEXT_SKIP_DRAW,
-                                     COMPOUND_STRING("Red or region OK = Stadium seal.  START: back"));
+        struct HorizonJournalHint hint = ResolveJournalHint(sWorldMapLandmark);
+        const u8 *back = COMPOUND_STRING("START: BACK");
+
+        AddTextPrinterParameterized3(0, FONT_SMALL, 3, 3, gold, TEXT_SKIP_DRAW, hint.status);
+        if (hint.status == sJournalStatusTitles)
+        {
+            u8 count[4];
+            ConvertIntToDecimalStringN(count, HorizonM5_GetTitleCount(), STR_CONV_MODE_LEFT_ALIGN, 3);
+            AddTextPrinterParameterized3(0, FONT_SMALL, 3 + GetStringWidth(FONT_SMALL, hint.status, 0),
+                                         3, gold, TEXT_SKIP_DRAW, count);
+        }
+        AddTextPrinterParameterized3(0, FONT_SMALL, 221 - GetStringWidth(FONT_SMALL, back, 0),
+                                     3, mint, TEXT_SKIP_DRAW, back);
+        AddTextPrinterParameterized3(0, FONT_SMALL, 3, 17, cream, TEXT_SKIP_DRAW, hint.next);
         CopyWindowToVram(0, COPYWIN_GFX);
         return;
     }
+    HorizonM5_FormatWorldMapStatus(sWorldMapLandmark, &sWorldMapStatus);
     AddTextPrinterParameterized3(0, FONT_NORMAL, 3, 3, gold, TEXT_SKIP_DRAW, sWorldMapStatus.title);
     AddTextPrinterParameterized3(0, FONT_SMALL, 224 - 3 - GetStringWidth(FONT_SMALL, cycle, 0),
                                  4, mint, TEXT_SKIP_DRAW, cycle);
@@ -1853,7 +2805,6 @@ static void CB2_WorldMap(void)
         {
             PlaySE(SE_SELECT);
             sWorldMapLandmark = next;
-            sWorldMapAction = WORLD_MAP_STAY;
             DrawWorldMapStatus();
         }
     }
@@ -1923,7 +2874,7 @@ void HorizonM5_OpenWorldMap(MainCallback returnTo)
     HorizonM5_ResumeWorldMap();
 }
 
-const u8 *HorizonM5_DifficultyName(void)
+const u8 *HorizonM5_DifficultyName(u8 mode)
 {
     static const u8 *const names[] = {
         [HORIZON_DIFFICULTY_NORMAL] = COMPOUND_STRING("NORMAL"),
@@ -1931,7 +2882,7 @@ const u8 *HorizonM5_DifficultyName(void)
         [HORIZON_DIFFICULTY_HARD] = COMPOUND_STRING("HARD"),
         [HORIZON_DIFFICULTY_EXPERT] = COMPOUND_STRING("EXPERT"),
     };
-    return names[HorizonSave_GetDifficulty()];
+    return names[mode];
 }
 
 void HorizonM5_FormatCareerBadges(u8 *line)

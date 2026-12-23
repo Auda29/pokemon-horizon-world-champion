@@ -110,7 +110,16 @@ function buildHzmp(sources, sourcePins, targetBytes, releaseVersion, targetFilen
 }
 
 // Shared synthetic 4-cartridge & EN/DE ROM fixtures.
-const RELEASE_VERSION = "beta-3.2.0";
+const RELEASE_VERSION = "beta-3.3.0";
+const release = JSON.parse(readFileSync(`config/release-${RELEASE_VERSION}.json`, "utf8"));
+assert.equal(hosted.PINS.release_version, RELEASE_VERSION);
+for (const [lang, spec] of Object.entries(release.languages)) {
+  const pin = hosted.HOSTED_HZMP_PATCHES[lang];
+  assert.equal(pin.rom_filename, spec.rom_filename);
+  assert.equal(pin.target_rom_sha256, spec.target_rom.sha256);
+  assert.equal(pin.target_rom_size_bytes, spec.target_rom.size_bytes);
+  for (const key of ["filename", "sha256", "size_bytes"]) assert.equal(pin[key], spec.multirom_patch[key]);
+}
 const retailSources = hosted.PINS.sources.map(makeRetailFixture);
 const fixturePins = {
   release_version: RELEASE_VERSION,
@@ -125,8 +134,8 @@ const fixturePins = {
   })),
 };
 
-const enRomBytes = Uint8Array.from(Buffer.concat([Buffer.from(retailSources[0].subarray(0, 32)), Buffer.from("HORIZON-EN-ROM-PAYLOAD-3.2.0")]));
-const deRomBytes = Uint8Array.from(Buffer.concat([Buffer.from(retailSources[0].subarray(0, 32)), Buffer.from("HORIZON-DE-ROM-PAYLOAD-3.2.0")]));
+const enRomBytes = Uint8Array.from(Buffer.concat([Buffer.from(retailSources[0].subarray(0, 32)), Buffer.from("HORIZON-EN-ROM-PAYLOAD-3.3.0")]));
+const deRomBytes = Uint8Array.from(Buffer.concat([Buffer.from(retailSources[0].subarray(0, 32)), Buffer.from("HORIZON-DE-ROM-PAYLOAD-3.3.0")]));
 const badRomBytes = Uint8Array.from(Buffer.concat([Buffer.from(retailSources[0].subarray(0, 32)), Buffer.from("HORIZON-TAMPERED-TARGET-ROM!")]));
 
 fixturePins.target_rom_size_bytes = enRomBytes.length;
@@ -185,6 +194,10 @@ class MockElement {
     this.textContent = "";
     this.value = "";
     this.files = [];
+  }
+  replaceChildren(...nodes) {
+    this.children = nodes;
+    this.textContent = nodes.map(node => node.textContent ?? node).join("");
   }
   append(...nodes) {
     for (const node of nodes) this.children.push(node);
@@ -371,12 +384,16 @@ async function testPlayerGuard(api, saves, switchLanguage) {
     for (const [counter, other, selected] of [[2, 1, 2], [0, 0xffffffff, 0], [0, 1, 1]]) {
       const flash = makeHorizonSave({ ...profile, counter, rotation: 13, rtcFooter: true });
       const original = flash.slice();
-      const check = (expected, reason) => {
+      const check = (expected, reason, discarded) => {
         const save = api.inspectSave(flash);
         assert.equal(save.counter, expected);
         assert.equal(save.status, reason ? "invalid" : "horizon");
         assert.equal(save.issue, reason);
-        assert.equal(save.recovered, undefined);
+        if (discarded) {
+          assert.deepEqual({ ...save.recovered }, { status: "invalid", issue, counter });
+        } else {
+          assert.equal(save.recovered, undefined);
+        }
         assert.ok(!("sb2" in save));
         if (reason) assert.deepEqual({ ...save }, { status: "invalid", issue: reason, counter: expected });
       };
@@ -384,7 +401,12 @@ async function testPlayerGuard(api, saves, switchLanguage) {
       assert.deepEqual(flash, original);
       const second = makeHorizonSave({ counter: other, rotation: 3 });
       flash.set(second.subarray(slotSize, 2 * slotSize), slotSize);
-      check(selected, selected === counter ? issue : undefined);
+      check(issue ? other : selected, undefined, issue && selected === counter);
+      if (issue) {
+        const bad = makeHorizonSave({ ...profile, counter: other, rotation: 3 });
+        flash.set(bad.subarray(slotSize, 2 * slotSize), slotSize);
+        check(selected, issue);
+      }
     }
   }
 
@@ -406,16 +428,29 @@ async function testPlayerGuard(api, saves, switchLanguage) {
     assert.ok(!link.hidden && link.href);
     const [profile] = vectors.find(([, reason]) => reason === issue);
     const broken = makeHorizonSave({ ...profile, rotation: 5, counter: 2 });
+    for (const both of [false, true]) {
+      if (both) {
+        const older = makeHorizonSave({ gender: issue === "gender" ? 0 : 2,
+          name: issue === "gender" ? noEnd : undefined });
+        broken.set(older.subarray(slotSize, 2 * slotSize), slotSize);
+      }
+      await select(broken);
+      for (const lang of ["en", "de", "en"]) {
+        switchLanguage(lang);
+        assert.equal(report.dataset.state, "error");
+        assert.match(report.textContent, lang === "en" ? en : de);
+        assert.match(report.textContent, lang === "en" ? /Save #2.*another backup/ : /Spielstand #2.*andere Sicherung/);
+        assert.doesNotMatch(report.textContent, /Compatible|Kompatibel|Warning|Warnung|layout|Layout/);
+        assert.equal(link.hidden, true);
+        assert.equal(link.href, undefined);
+      }
+    }
     broken.set(makeHorizonSave().subarray(slotSize, 2 * slotSize), slotSize);
     await select(broken);
     for (const lang of ["en", "de", "en"]) {
       switchLanguage(lang);
-      assert.equal(report.dataset.state, "error");
-      assert.match(report.textContent, lang === "en" ? en : de);
-      assert.match(report.textContent, lang === "en" ? /Save #2.*another backup/ : /Spielstand #2.*andere Sicherung/);
-      assert.doesNotMatch(report.textContent, /Compatible|Kompatibel|Warning|Warnung|layout|Layout/);
-      assert.equal(link.hidden, true);
-      assert.equal(link.href, undefined);
+      assert.match(report.textContent, lang === "en" ? /Warning: .*counter 2.*counter 1/ : /Warnung: .*Speicherzähler 2.*Speicherzähler 1/);
+      assert.ok(!link.hidden && link.href);
     }
   }
 }
@@ -1008,6 +1043,9 @@ async function testOfflinePatcherDualLanguageAutoDetect() {
     focus() {
       this._focused = true;
     }
+    replaceChildren(...nodes) {
+      this.textContent = nodes.map(node => node.textContent ?? node).join("");
+    }
     append() {}
     removeAttribute(name) {
       if (name === "href") delete this.href;
@@ -1087,7 +1125,7 @@ globalThis.__offlineTest = {
   // U1: Verify standalone HTML visibly names DE patch & steps, and DE UI with embedded patch explicitly identifies EN!
   assert.match(html, /Interface language/);
   assert.match(html, /Sprache der Oberfläche/);
-  assert.match(html, /pokemon-horizon-world-champion-beta-3\.2\.0-de\.hzmp/);
+  assert.match(html, /pokemon-horizon-world-champion-beta-3\.3\.0-de\.hzmp/);
   assert.equal(ctx.patchStatus.textContent, "Included · English ROM");
   ctx.switchLanguage("de");
   assert.equal(ctx.patchStatus.textContent, "Enthalten · Englische ROM", "DE UI with embedded patch must explicitly state English ROM");
@@ -1097,6 +1135,12 @@ globalThis.__offlineTest = {
 
   await testPlayerGuard(ctx.HorizonCodecs, ctx.saves, ctx.switchLanguage);
   for (const api of [hosted, ctx.HorizonCodecs]) {
+    // Official patch identity must be available before selecting any cartridges.
+    for (const pin of Object.values(hosted.HOSTED_HZMP_PATCHES)) {
+      const file = new File([readFileSync(`docs/patches/${pin.filename}`)], "renamed.hzmp");
+      const detected = await api.knownPatchTarget(file, hosted.HOSTED_HZMP_PATCHES);
+      assert.equal(detected.rom_filename, pin.rom_filename);
+    }
     assert.equal(await api.knownPatchTarget({ size: 1, arrayBuffer: () => assert.fail("Wrong size read") }, dualHostedPatches), null);
     await assert.rejects(api.knownPatchTarget({
       size: dePatchBytes.length, arrayBuffer: () => { throw new Error("unreadable"); },
@@ -1237,15 +1281,15 @@ globalThis.__offlineTest = {
   assert.equal(ctx.outputNewGameEl.textContent, "New Game");
   assert.equal(ctx.outputContinueEl.textContent, "Continue");
   assert.equal(ctx.result.dataset.state, "ok");
-  assert.match(ctx.result.textContent, /Verified · beta-3\.2\.0 \(English\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.3\.0 \(English\) SHA-256 matches/);
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(enRomBytes));
 
   ctx.switchLanguage("de");
-  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.2\.0 \(Englisch\) stimmt überein/);
+  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.3\.0 \(Englisch\) stimmt überein/);
   assert.equal(ctx.outputNewGameEl.textContent, "New Game", "EN ROM keeps English game menu labels even in DE UI");
   assert.equal(ctx.outputContinueEl.textContent, "Continue");
   ctx.switchLanguage("en");
-  assert.match(ctx.result.textContent, /Verified · beta-3\.2\.0 \(English\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.3\.0 \(English\) SHA-256 matches/);
 
   // 2. Dropping official DE .hzmp (without even checking Custom HZMP) matches DE official pin,
   //    updates game menu labels to NEUES SPIEL / WEITER even in EN UI, and updates save inspector basename to -de.sav!
@@ -1257,7 +1301,7 @@ globalThis.__offlineTest = {
   assert.equal(ctx.outputNewGameEl.textContent, "NEUES SPIEL");
   assert.equal(ctx.outputContinueEl.textContent, "WEITER");
   assert.equal(ctx.refreshInspector.getTargetFilename(), deRomName.replace(/\.gba$/, ".sav"));
-  assert.match(ctx.result.textContent, /Verified · beta-3\.2\.0 \(German\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.3\.0 \(German\) SHA-256 matches/);
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(deRomBytes));
 
   // U3 + U5 (offline): Inspect World Stadium save with 16-byte RTC footer after DE build -> -de.sav & Weltstadion in DE!
@@ -1271,7 +1315,7 @@ globalThis.__offlineTest = {
   assert.deepEqual(Buffer.from(await blobs.get(saveBlobHref).arrayBuffer()), Buffer.from(stadiumSaveRtc));
 
   ctx.switchLanguage("de");
-  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.2\.0 \(Deutsch\) stimmt überein/);
+  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.3\.0 \(Deutsch\) stimmt überein/);
   assert.match(saveReportEl.textContent, /Aktuelle Region Weltstadion/);
 
   // Clicking "Use included patch" refreshes already-inspected save copy back to -en.sav without altering bytes!
@@ -1291,10 +1335,10 @@ globalThis.__offlineTest = {
   assert.equal(ctx.download.hidden, false);
   assert.equal(ctx.download.download, deRomName);
   assert.equal(saveDownload.download, deRomName.replace(/\.gba$/, ".sav"));
-  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.2\.0 \(Deutsch\) stimmt überein/);
+  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.3\.0 \(Deutsch\) stimmt überein/);
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(deRomBytes));
   ctx.switchLanguage("en");
-  assert.match(ctx.result.textContent, /Verified · beta-3\.2\.0 \(German\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.3\.0 \(German\) SHA-256 matches/);
 
   // 4. Custom HZMP mode auto-detects EN target SHA-256 and sets -en.gba!
   await ctx.choosePatch(new File([enPatchBytes], "repacked-en.hzmp"));
@@ -1302,7 +1346,7 @@ globalThis.__offlineTest = {
   assert.equal(ctx.download.hidden, false);
   assert.equal(ctx.download.download, enRomName);
   assert.equal(saveDownload.download, enRomName.replace(/\.gba$/, ".sav"));
-  assert.match(ctx.result.textContent, /Verified · beta-3\.2\.0 \(English\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.3\.0 \(English\) SHA-256 matches/);
 
   // 5. Tampered / mismatched target SHA-256 is rejected and re-translates cleanly on EN <-> DE toggle!
   await ctx.choosePatch(new File([tamperedTargetPatchBytes], "tampered.hzmp"));
@@ -1468,8 +1512,8 @@ globalThis.__state = {
     assert.equal(st.separateGuide.hidden, false, "Empty template must show separate-patch guidance");
     assert.equal(st.useIncluded.hidden, true);
     assert.match(st.separateGuide.textContent, /docs\/patches\//);
-    assert.match(st.separateGuide.textContent, /beta-3\.2\.0-en\.hzmp/);
-    assert.match(st.separateGuide.textContent, /beta-3\.2\.0-de\.hzmp/);
+    assert.match(st.separateGuide.textContent, /beta-3\.3\.0-en\.hzmp/);
+    assert.match(st.separateGuide.textContent, /beta-3\.3\.0-de\.hzmp/);
     assert.match(st.separateGuide.textContent, /Use a separate patch.*Choose patch/);
     assert.match(st.separateGuide.textContent, /Custom HZMP/);
     assert.doesNotMatch(st.patchStatus.textContent, /Included/);
@@ -1500,14 +1544,14 @@ globalThis.__state = {
     assert.equal(st.includedGuide.hidden, false, "Filled standalone must show included-patch guidance");
     assert.equal(st.separateGuide.hidden, true, "Filled standalone must hide empty-template guidance");
     assert.match(st.includedGuide.textContent, /The included patch builds the English ROM/);
-    assert.match(st.includedGuide.textContent, /beta-3\.2\.0-de\.hzmp/);
+    assert.match(st.includedGuide.textContent, /beta-3\.3\.0-de\.hzmp/);
     assert.equal(st.patchStatus.textContent, "Included · English ROM");
 
     st.switchLanguage("de");
     assert.equal(st.includedGuide.hidden, false);
     assert.equal(st.separateGuide.hidden, true);
     assert.match(st.includedGuide.textContent, /Der mitgelieferte Patch erstellt die englische ROM/);
-    assert.match(st.includedGuide.textContent, /beta-3\.2\.0-de\.hzmp/);
+    assert.match(st.includedGuide.textContent, /beta-3\.3\.0-de\.hzmp/);
     assert.equal(st.patchStatus.textContent, "Enthalten · Englische ROM");
 
     // BPS mode suppresses HZMP guidance cleanly even when an embedded patch exists.

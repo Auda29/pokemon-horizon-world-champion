@@ -15,7 +15,7 @@ from gba_m3_verify import A, ARRIVALS, B, DOWN, HOENN, JOHTO, KANTO, LEFT, PROFE
 from gba_m4_sinnoh_battery import native_save
 from gba_m4_kanto_verify import DIRECTIONS, fresh_process, symbols
 from gba_m5_verify import (
-    BIRCH_LAB, EXTRA, FOLLOWER, GUEST_HOUSES, ROM_NAME, ROWAN_LAB, WorldGame, add, assert_dialogue_width, dialogue_bytes,
+    BIRCH_LAB, EXTRA, FOLLOWER, GUEST_HOUSES, MAP_R, ROM_NAME, ROWAN_LAB, WorldGame, add, assert_dialogue_width, dialogue_bytes,
     live_object, open_game, release, require, train,
 )
 from gba_m56_playtest import (
@@ -147,7 +147,7 @@ def no_fade(game):
 def show_title(game, shot, out, checks):
     game.wait(lambda: game.task("Task_TitleScreenPhase3") is not None and no_fade(game),
               "animated Horizon title", 3600, START)
-    coast, logo = title_layers()
+    coast, logo = title_layers(lang=getattr(game, "lang", "en"))
     logo_tiles, logo_map = pack_layer(logo, 1)
     coast_tiles, coast_map = pack_layer(coast, 0)
     expected_vram = ((0x06000000, logo_tiles), (0x06004000, coast_tiles),
@@ -194,7 +194,7 @@ def next_page(game, previous):
     return page()
 
 
-def opening(game, shot, out, home, checks):
+def opening(game, shot, out, home, checks, *, short=False):
     label = REGIONS[home].lower()
     show_intro = home == KANTO
 
@@ -204,11 +204,17 @@ def opening(game, shot, out, home, checks):
     game.gba.press(A)
 
     previous = None
-    for index, name in enumerate(INTROS, 1):
+    german = getattr(game, "lang", "en") == "de"
+    pages = (*INTROS[:2], "short", INTROS[-1]) if short else INTROS
+    for index, name in enumerate(pages, 1):
         previous = next_page(game, previous)
         assert_dialogue_width(game, previous[0].replace(b"\xfc\x08\x60", b""))
+        if name == "short":
+            expected = "Vier Regionen warten auf dich." if german else "Four regions await you."
+            require(previous[0].startswith(dialogue_bytes(expected)), "Oak did not shorten his speech")
         if name == "pikachu":
-            require(previous[0].startswith(dialogue_bytes("Come on out, PIKACHU!")), "Wrong Oak showcase dialogue")
+            welcome = "Komm heraus, PIKACHU!" if german else "Come on out, PIKACHU!"
+            require(previous[0].startswith(dialogue_bytes(welcome)), "Wrong Oak showcase dialogue")
             def showcase_settled():
                 task = game.task("Task_NewGameBirchSpeechSub_WaitForLotad")
                 # The shared release task leaves state 0 once the front sprite
@@ -218,7 +224,13 @@ def opening(game, shot, out, home, checks):
             game.wait(showcase_settled, "Pikachu to finish its release animation", 600)
         if show_intro:
             picture(shot, out, f"intro-{index:02}-{name}")
-        game.gba.press(A)
+        if name == "pikachu" and short:
+            game.gba.step(8, MAP_R)
+            game.gba.step(2, MAP_R | A)
+            game.gba.step(12, MAP_R)
+            game.gba.step(2)
+        else:
+            game.gba.press(A)
 
     game.wait(lambda: game.task("Task_NewGameBirchSpeech_ChooseGender") is not None,
               "appearance selection", 900)
@@ -247,7 +259,7 @@ def opening(game, shot, out, home, checks):
         picture(shot, out, "intro-12-confirm-name")
     game.gba.press(A)
     # Earlier M5 builds go straight to the selector.
-    prompt = dialogue_bytes("In Johto, choose")
+    prompt = dialogue_bytes("In Johto" if german else "In Johto, choose")
     game.wait(lambda: game.task("Task_HorizonChooseStartRegion") is not None
               or game.gba.read(game.symbols["gStringVar4"], len(prompt)) == prompt, "home prompt", 900)
     if game.task("Task_HorizonChooseStartRegion") is None:
@@ -708,7 +720,18 @@ def assert_table(game, home, removed=()):
     return actual
 
 
-def ceremony(game, shot, out, home, via):
+def ceremony(game, shot, out, home, via, *, short=False, cancel=False):
+    if "HorizonM8_Text_ShortIntro" in game.symbols:
+        capture_pages(game, shot, out, f"{REGIONS[home].lower()}-short-prompt", "HorizonM8_Text_ShortIntro")
+        game.wait(lambda: game.task("Task_HandleMultichoiceInput") is not None, "short introduction", 300)
+        game.gba.step(20)
+        picture(shot, out, f"{REGIONS[home].lower()}-intro-choice")
+        if short:
+            game.gba.press(UP, 10)
+        game.gba.press(B if cancel else A)
+        require(not game.flag(home, 227), "Intro prompt delivered a starter")
+        if short:
+            return
     professor = "Oak" if home == KANTO else "Elm"
     for part in ("Welcome", "Partners"):
         capture_pages(game, shot, out, f"{REGIONS[home].lower()}-{via}-{part.lower()}",
@@ -717,7 +740,7 @@ def ceremony(game, shot, out, home, via):
     require(not game.flag(home, 227), "The ceremony committed a choice before confirmation")
 
 
-def inspect_starters(game, data, shot, out, home, chosen):
+def inspect_starters(game, data, shot, out, home, chosen, *, short=False, cancel=False):
     label = REGIONS[home].lower()
     initial = assert_table(game, home)
     picture(shot, out, f"{label}-table-three-balls")
@@ -729,7 +752,7 @@ def inspect_starters(game, data, shot, out, home, chosen):
         game.face_for_step(UP)
         game.gba.press(A)
         if name == order[0][0]:
-            ceremony(game, shot, out, home, "ball")
+            ceremony(game, shot, out, home, "ball", short=short, cancel=cancel)
         capture_pages(game, shot, out, f"{label}-inspect-{name.lower()}", f"HorizonM8_Text_{name}")
         if name == chosen:
             game.wait(lambda: game.task("Task_HandleYesNoInput") is not None, "ball confirmation menu", 600)
@@ -1343,6 +1366,8 @@ def main():
         except ValueError as error:
             if str(error) != "Missing symbols: HorizonM8_Text_KantoMomOpening":
                 raise
+    if b"HorizonM8_Text_ShortIntro" in elf:
+        ids |= elf_symbols(elf, {"HorizonM8_Text_ShortIntro"})
     legacy_ids = symbols(legacy)
     if not args.m81:
         legacy_ids |= elf_symbols(legacy.with_suffix(".elf").read_bytes(), {"SCR_OP_SETTRAINERFLAG"})

@@ -316,6 +316,8 @@ def install(tree, lang="en"):
     counts = {}
     for slot, (name, image) in enumerate(zip(("coast", "logo"), title_layers(lang=lang), strict=True)):
         tiles, tilemap = pack_layer(image, slot)
+        if name == "coast" and (len(tiles) > 448 * 32 or len(tilemap) != 32 * 32 * 2):
+            raise ValueError("Menu BG1 requires at most 448 coast tiles and a 32x32 map at screenblock 7")
         (directory / f"{name}.4bpp").write_bytes(tiles)
         (directory / f"{name}.bin").write_bytes(tilemap)
         counts[name] = len(tiles) // 32

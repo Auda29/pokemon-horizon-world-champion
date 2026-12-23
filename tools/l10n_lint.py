@@ -61,9 +61,19 @@ CONTAINER_PIXEL_LIMITS: dict[str, tuple[str, int]] = {
     "career_value": ("FONT_NORMAL", 60),
     "career_header": ("FONT_SMALL", 111),
     "career_hint": ("FONT_SMALL", 216),
+    # PrintCareerGuide screen coordinates, with four pixels before the
+    # next field, the cup at x=112 or the inside edge at x=224.
+    "guide_heading": ("FONT_NORMAL", 146 - 4 - 20),
+    "guide_back": ("FONT_SMALL", 220 - 146),
+    "guide_seal": ("FONT_SMALL", 220 - 36),
+    "guide_ribbon": ("FONT_SMALL", 112 - 4 - 36),
+    "guide_cup": ("FONT_SMALL", 220 - 132),
+    "guide_footer": ("FONT_SMALL", 220 - 20),
     "world_map_row": ("FONT_NORMAL", 218),
     "world_map_left": ("FONT_NORMAL", 218),
     "world_map_right": ("FONT_SMALL", 218),
+    "journal_status": ("FONT_SMALL", 218),
+    "journal_next": ("FONT_SMALL", 218),
 }
 
 # Container -> exact max encoded GBA bytes (excluding trailing 0xFF EOS)
@@ -742,6 +752,15 @@ def lint_entry(
     issues: list[LintIssue] = []
     en_text = entry.get("en", "")
     tr_text = entry.get("tr")
+    # The guide has fixed single-line slots. Check both ROM languages
+    # even when the catalog contains a complete translation.
+    if entry.get("container", "").startswith("guide_"):
+        if tr_text is not None:
+            issues.extend(lint_entry(key, {**entry, "tr": None}, env, check_source=True))
+        check_source = True
+        line = tr_text if tr_text is not None else en_text
+        if isinstance(line, str) and any(c in line for c in (r"\n", r"\l", r"\p", "\n")):
+            issues.append(LintIssue("error", "guide_line_break", key, "Expected one line"))
     if tr_text is None:
         if not check_source:
             return issues
@@ -905,6 +924,30 @@ def lint_catalog_file(
         if entry.get("tr") is not None or check_source:
             checked += 1
         issues.extend(lint_entry(key, entry, env, glossary=glossary, check_source=check_source))
+
+    # Help uses ROM pointers and a separate right-aligned START label.
+    # Measure both languages even when a translated catalog is supplied.
+    journal = {key: e for key, e in normalized_entries.items()
+               if e.get("container") in ("journal_status", "journal_next")}
+    if journal:
+        back = next((e for e in normalized_entries.values() if e.get("symbol") == "DrawWorldMapStatus"
+                     and e.get("en") == "START: BACK"), None)
+        if back is None:
+            issues.append(LintIssue("error", "unresolved_rule_key", "journal", "Missing START: BACK"))
+        else:
+            for field in ("en", "tr"):
+                for key, entry in journal.items():
+                    line = entry.get(field)
+                    if line is None:
+                        continue
+                    if any(c in line for c in (r"\n", r"\l", r"\p", "\n")):
+                        issues.append(LintIssue("error", "journal_line_break", key, "Expected one line"))
+                    top = entry["container"] == "journal_status"
+                    if entry.get("symbol") == "sJournalStatusTitles":
+                        line += "255"
+                    right = (back.get(field) or back["en"]) if top else ""
+                    issues.extend(lint_world_map_pairs([(key, line, right)], env,
+                                                       left_font="FONT_SMALL", gap_px=4 if top else 0))
 
     # Assembled buffer checks (from catalog metadata, or synthesized automatically for Horizon M5 keys)
     assembled_rules = data.get("assembled_buffers")

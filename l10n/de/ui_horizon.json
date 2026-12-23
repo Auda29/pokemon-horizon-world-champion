@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "ui_horizon",
   "group": "bucket2",
-  "count": 154,
+  "count": 462,
   "entries": {
     "c_sym:src/battle_message.c:sText_SpearCommandersChallenge": {
       "file": "src/battle_message.c",
@@ -637,22 +637,6 @@
       "symbol": "DrawWorldMapStatus",
       "tr": "A: KARTE  B: ZURÜCK"
     },
-    "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:3": {
-      "file": "src/horizon/horizon_gba_m5.c",
-      "kind": "c_inline",
-      "container": "world_map_right",
-      "en": "Port OK = visited. Badges count Gym wins.",
-      "symbol": "DrawWorldMapStatus",
-      "tr": "Hafen OK = besucht. Orden = Arenasieg."
-    },
-    "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:4": {
-      "file": "src/horizon/horizon_gba_m5.c",
-      "kind": "c_inline",
-      "container": "world_map_right",
-      "en": "Red or region OK = Stadium seal.  START: back",
-      "symbol": "DrawWorldMapStatus",
-      "tr": "Rot/Region OK = Siegel.  START: zurück"
-    },
     "c_enum:src/horizon/horizon_gba_m5.c:HORIZON_DIFFICULTY_NORMAL": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_enum",
@@ -889,9 +873,9 @@
       "file": "src/main_menu.c",
       "kind": "c_symbol",
       "container": "dialogue",
-      "en": "Come on out, PIKACHU!{PAUSE 96}\\p",
+      "en": "Come on out, PIKACHU!\\nHold R for short intro{PAUSE 96}\\p",
       "symbol": "sHorizonText_OakPokemon",
-      "tr": "Komm heraus, PIKACHU!{PAUSE 96}\\p"
+      "tr": "Komm heraus, PIKACHU!\\nFür Kurzfassung R halten{PAUSE 96}\\p"
     },
     "c_sym:src/main_menu.c:sHorizonText_OakMainSpeech": {
       "file": "src/main_menu.c",
@@ -1174,6 +1158,94 @@
       "symbol": "MENU_ACTION_WORLD_MAP",
       "tr": "WELTKARTE"
     },
+    "c_sym:src/trainer_card.c:sGuideHeading": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_heading",
+      "en": "SEALS & GUIDE",
+      "symbol": "sGuideHeading",
+      "tr": "SIEGEL & HILFE"
+    },
+    "c_sym:src/trainer_card.c:sGuideBack": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_back",
+      "en": "SELECT: BACK",
+      "symbol": "sGuideBack",
+      "tr": "SELECT: ZURÜCK"
+    },
+    "c_sym:src/trainer_card.c:sGuideRibbon": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_ribbon",
+      "en": "Ribbon: League",
+      "symbol": "sGuideRibbon",
+      "tr": "Band: Liga"
+    },
+    "c_sym:src/trainer_card.c:sGuideCup": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_cup",
+      "en": "Cup: World Titles",
+      "symbol": "sGuideCup",
+      "tr": "Pokal: WM-Titel"
+    },
+    "c_sym:src/trainer_card.c:sGuideFooter": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_footer",
+      "en": "3 Seals: World Stadium · T: Scaling",
+      "symbol": "sGuideFooter",
+      "tr": "3 Siegel: Weltstadion · T: Skalierung"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:0": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Red Seal",
+      "symbol": "PrintCareerGuide",
+      "tr": "Rot-Siegel"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:1": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Emerald Seal",
+      "symbol": "PrintCareerGuide",
+      "tr": "Smaragd-Siegel"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:2": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Platinum Seal",
+      "symbol": "PrintCareerGuide",
+      "tr": "Platin-Siegel"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:3": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Kanto & Johto · Beat Red on Mt. Silver",
+      "symbol": "PrintCareerGuide",
+      "tr": "Kanto & Johto · Rot am Silberberg"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:4": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Win the Hoenn League",
+      "symbol": "PrintCareerGuide",
+      "tr": "Sieg in der Hoenn-Liga"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:5": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Win the Sinnoh League",
+      "symbol": "PrintCareerGuide",
+      "tr": "Sieg in der Sinnoh-Liga"
+    },
     "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:0": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
@@ -1182,61 +1254,2453 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "HORIZON-KARRIERE"
     },
+    "c_enum:src/trainer_card.c:HORIZON_REGION_JOHTO": {
+      "file": "src/trainer_card.c",
+      "kind": "c_enum",
+      "container": "career_line",
+      "en": "JOHTO",
+      "symbol": "HORIZON_REGION_JOHTO",
+      "tr": "JOHTO"
+    },
+    "c_enum:src/trainer_card.c:HORIZON_REGION_KANTO": {
+      "file": "src/trainer_card.c",
+      "kind": "c_enum",
+      "container": "career_line",
+      "en": "KANTO",
+      "symbol": "HORIZON_REGION_KANTO",
+      "tr": "KANTO"
+    },
+    "c_enum:src/trainer_card.c:HORIZON_REGION_HOENN": {
+      "file": "src/trainer_card.c",
+      "kind": "c_enum",
+      "container": "career_line",
+      "en": "HOENN",
+      "symbol": "HORIZON_REGION_HOENN",
+      "tr": "HOENN"
+    },
+    "c_enum:src/trainer_card.c:HORIZON_REGION_SINNOH": {
+      "file": "src/trainer_card.c",
+      "kind": "c_enum",
+      "container": "career_line",
+      "en": "SINNOH",
+      "symbol": "HORIZON_REGION_SINNOH",
+      "tr": "SINNOH"
+    },
     "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:1": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "career_line",
-      "en": "CAREER GUIDE     SELECT: BACK",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "KARRIERE-HILFE  SELECT: ZURÜCK"
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:2": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": "T sets battle levels and Exp. scaling.",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "T regelt Kampflevel und EP-Skalierung."
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:3": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": "Earn three seals to enter the Stadium.",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "Drei Siegel öffnen das Weltstadion."
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:4": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "career_line",
-      "en": "Beat Red, Wallace and Cynthia.",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "Besiege Rot, Wassili & Cynthia."
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:5": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": "Harbor OK means you visited the port.",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "Hafen OK = Hafen bereits besucht."
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:6": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": "Change difficulty in Options (SELECT).",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "Schwierigkeit: Optionen (SELECT)."
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:7": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
       "en": "SELECT: HELP",
       "symbol": "PrintHorizonCareerSummary",
       "tr": "SELECT: HILFE"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:2": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "/8",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "/8"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:3": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "/32",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "/32"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:4": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "/3",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "/3"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:5": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "TITLES ",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "TITEL "
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:6": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "T=",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "T="
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:7": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "EXP LOCK",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "EP GESP."
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:8": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "EXP ON",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "EP AN"
+    },
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:9": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "career_line",
+      "en": "EXP OFF",
+      "symbol": "PrintHorizonCareerSummary",
+      "tr": "EP AUS"
+    },
+    "c_inline:src/horizon/horizon_gba_m5.c:DrawWorldMapStatus:3": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_inline",
+      "container": "world_map_right",
+      "en": "START: BACK",
+      "symbol": "DrawWorldMapStatus",
+      "tr": "START: ZURÜCK"
+    },
+    "c_sym:src/main_menu.c:sHorizonText_OakShort": {
+      "file": "src/main_menu.c",
+      "kind": "c_symbol",
+      "container": "dialogue",
+      "en": "Four regions await you.\\nFind your first partner!\\p",
+      "symbol": "sHorizonText_OakShort",
+      "tr": "Vier Regionen warten auf dich.\\nFinde deinen ersten Partner!\\p"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextAttendTheGalacticHqAssembly": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Attend the Galactic HQ assembly.",
+      "symbol": "sJournalNextAttendTheGalacticHqAssembly",
+      "tr": "Weiter: Zur Versammlung in der Zentrale."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextBattleBarryAtTheLake": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Battle Barry at the lake.",
+      "symbol": "sJournalNextBattleBarryAtTheLake",
+      "tr": "Weiter: Kämpfe am See gegen Barry."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextBattleInTheStadium": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Battle in the Stadium.",
+      "symbol": "sJournalNextBattleInTheStadium",
+      "tr": "Weiter: Kämpfe im Weltstadion."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextBeatProtonInSlowpokeWell": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Beat Proton in Slowpoke Well.",
+      "symbol": "sJournalNextBeatProtonInSlowpokeWell",
+      "tr": "Weiter: Besiege Lance im Flegmon-Brunnen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextBeatRedOnMtSilver": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Beat Red on Mt. Silver.",
+      "symbol": "sJournalNextBeatRedOnMtSilver",
+      "tr": "Weiter: Besiege Rot auf dem Silberberg."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextChaseTheGruntOnRoute213": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Chase the grunt on Route 213.",
+      "symbol": "sJournalNextChaseTheGruntOnRoute213",
+      "tr": "Weiter: Verfolge den Rüpel auf Route 213."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextCheckTheCaseAtLakeVerity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Check the case at Lake Verity.",
+      "symbol": "sJournalNextCheckTheCaseAtLakeVerity",
+      "tr": "Weiter: Zum Koffer am See der Wahrheit."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextCheckTheCeladonGameCornerPoster": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Check the Celadon Game Corner poster.",
+      "symbol": "sJournalNextCheckTheCeladonGameCornerPoster",
+      "tr": "Weiter: Prüfe das Plakat in der Spielhalle."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextCheckTheWorldStadium": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Check the World Stadium.",
+      "symbol": "sJournalNextCheckTheWorldStadium",
+      "tr": "Weiter: Sieh beim Weltstadion nach."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextChooseAPartnerAtElmSLab": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Choose a partner at Elm's lab.",
+      "symbol": "sJournalNextChooseAPartnerAtElmSLab",
+      "tr": "Weiter: Wähle bei Prof. Lind einen Partner."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextClaimYourPrizeAtTheStadium": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Claim your prize at the Stadium.",
+      "symbol": "sJournalNextClaimYourPrizeAtTheStadium",
+      "tr": "Weiter: Hol deinen Preis im Weltstadion ab."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextClearTheRocketHideout": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Clear the Rocket Hideout.",
+      "symbol": "sJournalNextClearTheRocketHideout",
+      "tr": "Weiter: Räume das Rocket-Versteck."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextClimbSkyPillarOnRoute131": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Climb Sky Pillar on Route 131.",
+      "symbol": "sJournalNextClimbSkyPillarOnRoute131",
+      "tr": "Weiter: Zum Himmelsturm auf Route 131."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextCollect4Badges": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Collect 4 badges.",
+      "symbol": "sJournalNextCollect4Badges",
+      "tr": "Weiter: Sammle 4 Orden."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextCrossRoute218ToCanalaveGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Cross Route 218 to Canalave Gym.",
+      "symbol": "sJournalNextCrossRoute218ToCanalaveGym",
+      "tr": "Weiter: Über Route 218 zur Arena Fleetburg."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextDefendTheRuinsInCelesticTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Defend the ruins in Celestic Town.",
+      "symbol": "sJournalNextDefendTheRuinsInCelesticTown",
+      "tr": "Weiter: Verteidige die Ruinen in Elyses."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextDefendYourTitleAtTheStadium": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Defend your title at the Stadium.",
+      "symbol": "sJournalNextDefendYourTitleAtTheStadium",
+      "tr": "Weiter: Verteidige deinen Titel im Stadion."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextDeliverTheGoodsInSlateportCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Deliver the goods in Slateport City.",
+      "symbol": "sJournalNextDeliverTheGoodsInSlateportCity",
+      "tr": "Weiter: Waren in Graphitport City abgeben."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextDiveOnRoute128ToSeafloorCavern": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Dive on Route 128 to Seafloor Cavern.",
+      "symbol": "sJournalNextDiveOnRoute128ToSeafloorCavern",
+      "tr": "Weiter: Über Route 128 zur Tiefseehöhle."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextEarn8BadgesInJohtoOrKanto": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Earn 8 badges in Johto or Kanto.",
+      "symbol": "sJournalNextEarn8BadgesInJohtoOrKanto",
+      "tr": "Weiter: Hol 8 Orden in Johto oder Kanto."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextEnterTheHallOfChampions": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Enter the Hall of Champions.",
+      "symbol": "sJournalNextEnterTheHallOfChampions",
+      "tr": "Weiter: Geh in die Halle der Champs."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextEnterTheHallOfFame": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Enter the Hall of Fame.",
+      "symbol": "sJournalNextEnterTheHallOfFame",
+      "tr": "Weiter: Betritt die Ruhmeshalle."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextExploreMtMoon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Explore Mt. Moon.",
+      "symbol": "sJournalNextExploreMtMoon",
+      "tr": "Weiter: Erkunde den Mondberg."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextExploreTheBurnedTowerCellar": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Explore the Burned Tower cellar.",
+      "symbol": "sJournalNextExploreTheBurnedTowerCellar",
+      "tr": "Weiter: Erkunde den Keller der Turmruine."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceArianaInTheHideout": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Ariana in the hideout.",
+      "symbol": "sJournalNextFaceArianaInTheHideout",
+      "tr": "Weiter: Besiege Athena im Versteck."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceBlaineAtSeafoamIslands": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Blaine at Seafoam Islands.",
+      "symbol": "sJournalNextFaceBlaineAtSeafoamIslands",
+      "tr": "Weiter: Zu Pyro auf den Seeschauminseln."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceBlueInViridianCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Blue in Viridian City.",
+      "symbol": "sJournalNextFaceBlueInViridianCity",
+      "tr": "Weiter: Zu Blau nach Vertania City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceBrawlyAtDewfordGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Brawly at Dewford Gym.",
+      "symbol": "sJournalNextFaceBrawlyAtDewfordGym",
+      "tr": "Weiter: Besiege Kamillo in der Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceBrockInPewterCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Brock in Pewter City.",
+      "symbol": "sJournalNextFaceBrockInPewterCity",
+      "tr": "Weiter: Zu Rocko nach Marmoria City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceBugsyInAzaleaTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Bugsy in Azalea Town.",
+      "symbol": "sJournalNextFaceBugsyInAzaleaTown",
+      "tr": "Weiter: Zu Kai nach Azalea City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceCandiceInSnowpointCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Candice in Snowpoint City.",
+      "symbol": "sJournalNextFaceCandiceInSnowpointCity",
+      "tr": "Weiter: Zu Frida nach Blizzach."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceChuckInCianwoodCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Chuck in Cianwood City.",
+      "symbol": "sJournalNextFaceChuckInCianwoodCity",
+      "tr": "Weiter: Zu Hartwig nach Anemonia City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceClairInBlackthornCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Clair in Blackthorn City.",
+      "symbol": "sJournalNextFaceClairInBlackthornCity",
+      "tr": "Weiter: Zu Sandra nach Ebenholz City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceCyrusInTheDistortionWorld": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Cyrus in the Distortion World.",
+      "symbol": "sJournalNextFaceCyrusInTheDistortionWorld",
+      "tr": "Weiter: Stell dich Zyrus in der Zerrwelt."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceCyrusInTheRuins": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Cyrus in the ruins.",
+      "symbol": "sJournalNextFaceCyrusInTheRuins",
+      "tr": "Weiter: Besiege Zyrus in den Ruinen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceCyrusOnGalacticHq4F": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Cyrus on Galactic HQ 4F.",
+      "symbol": "sJournalNextFaceCyrusOnGalacticHq4F",
+      "tr": "Weiter: Zu Zyrus in der Zentrale, 3. OG."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceErikaAtCeladonGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Erika at Celadon Gym.",
+      "symbol": "sJournalNextFaceErikaAtCeladonGym",
+      "tr": "Weiter: Besiege Erika in der Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceFalknerInVioletCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Falkner in Violet City.",
+      "symbol": "sJournalNextFaceFalknerInVioletCity",
+      "tr": "Weiter: Zu Falk nach Viola City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceFantinaInHearthomeCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Fantina in Hearthome City.",
+      "symbol": "sJournalNextFaceFantinaInHearthomeCity",
+      "tr": "Weiter: Zu Lamina nach Herzhofen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceFlanneryAtLavaridgeGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Flannery at Lavaridge Gym.",
+      "symbol": "sJournalNextFaceFlanneryAtLavaridgeGym",
+      "tr": "Weiter: Besiege Flavia in der Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceGardeniaInEternaCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Gardenia in Eterna City.",
+      "symbol": "sJournalNextFaceGardeniaInEternaCity",
+      "tr": "Weiter: Zu Silvana nach Ewigenau."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceJanineAtFuchsiaGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Janine at Fuchsia Gym.",
+      "symbol": "sJournalNextFaceJanineAtFuchsiaGym",
+      "tr": "Weiter: Besiege Janina in der Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceJasmineInOlivineCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Jasmine in Olivine City.",
+      "symbol": "sJournalNextFaceJasmineInOlivineCity",
+      "tr": "Weiter: Zu Jasmin nach Oliviana City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceJuanInSootopolisCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Juan in Sootopolis City.",
+      "symbol": "sJournalNextFaceJuanInSootopolisCity",
+      "tr": "Weiter: Zu Juan nach Xeneroville."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceJupiterInEternaCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Jupiter in Eterna City.",
+      "symbol": "sJournalNextFaceJupiterInEternaCity",
+      "tr": "Weiter: Besiege Jupiter in Ewigenau."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceLtSurgeInVermilionCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Lt. Surge in Vermilion City.",
+      "symbol": "sJournalNextFaceLtSurgeInVermilionCity",
+      "tr": "Weiter: Zu Major Bob nach Orania City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceMarsAtLakeVerity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Mars at Lake Verity.",
+      "symbol": "sJournalNextFaceMarsAtLakeVerity",
+      "tr": "Weiter: Zu Mars am See der Wahrheit."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceMarsAtValleyWindworks": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Mars at Valley Windworks.",
+      "symbol": "sJournalNextFaceMarsAtValleyWindworks",
+      "tr": "Weiter: Stell dich Mars im Windkraftwerk."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceMayleneInVeilstoneCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Maylene in Veilstone City.",
+      "symbol": "sJournalNextFaceMayleneInVeilstoneCity",
+      "tr": "Weiter: Zu Hilda nach Schleiede."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceMistyInCeruleanCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Misty in Cerulean City.",
+      "symbol": "sJournalNextFaceMistyInCeruleanCity",
+      "tr": "Weiter: Zu Misty nach Azuria City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceMortyInEcruteakCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Morty in Ecruteak City.",
+      "symbol": "sJournalNextFaceMortyInEcruteakCity",
+      "tr": "Weiter: Zu Jens nach Teak City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFacePryceInMahoganyTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Pryce in Mahogany Town.",
+      "symbol": "sJournalNextFacePryceInMahoganyTown",
+      "tr": "Weiter: Zu Norbert nach Mahagonia City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceRoarkInOreburghCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Roark in Oreburgh City.",
+      "symbol": "sJournalNextFaceRoarkInOreburghCity",
+      "tr": "Weiter: Zu Veit nach Erzelingen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceRoxanneAtRustboroGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Roxanne at Rustboro Gym.",
+      "symbol": "sJournalNextFaceRoxanneAtRustboroGym",
+      "tr": "Weiter: Besiege Felizia in der Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceSabrinaInSaffronCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Sabrina in Saffron City.",
+      "symbol": "sJournalNextFaceSabrinaInSaffronCity",
+      "tr": "Weiter: Zu Sabrina nach Saffronia City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceSaturnInTheControlRoom": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Saturn in the control room.",
+      "symbol": "sJournalNextFaceSaturnInTheControlRoom",
+      "tr": "Weiter: Zu Saturn im Kontrollraum."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceSaturnInValorCavern": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Saturn in Valor Cavern.",
+      "symbol": "sJournalNextFaceSaturnInValorCavern",
+      "tr": "Weiter: Zu Saturn in die Kühnheitshöhle."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceTateAndLizaAtTheGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Tate and Liza at the Gym.",
+      "symbol": "sJournalNextFaceTateAndLizaAtTheGym",
+      "tr": "Weiter: Besiege Ben und Svenja in der Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceTheGruntsAtSpearPillar": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face the grunts at Spear Pillar.",
+      "symbol": "sJournalNextFaceTheGruntsAtSpearPillar",
+      "tr": "Weiter: Zu den Rüpeln an der Speersäule."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceVolknerInSunyshoreCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Volkner in Sunyshore City.",
+      "symbol": "sJournalNextFaceVolknerInSunyshoreCity",
+      "tr": "Weiter: Zu Volkner nach Sonnewik."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceWakeInPastoriaCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Wake in Pastoria City.",
+      "symbol": "sJournalNextFaceWakeInPastoriaCity",
+      "tr": "Weiter: Zu Marinus nach Weideburg."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceWattsonAtMauvilleGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Wattson at Mauville Gym.",
+      "symbol": "sJournalNextFaceWattsonAtMauvilleGym",
+      "tr": "Weiter: Besiege Walter in der Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceWhitneyInGoldenrodCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Whitney in Goldenrod City.",
+      "symbol": "sJournalNextFaceWhitneyInGoldenrodCity",
+      "tr": "Weiter: Zu Bianka nach Dukatia City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceWinonaInFortreeCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face Winona in Fortree City.",
+      "symbol": "sJournalNextFaceWinonaInFortreeCity",
+      "tr": "Weiter: Zu Wibke nach Baumhausen City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFaceYourRivalInBurnedTower": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Face your rival in Burned Tower.",
+      "symbol": "sJournalNextFaceYourRivalInBurnedTower",
+      "tr": "Weiter: Zum Rivalen in der Turmruine."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFindBothGymSwitches": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Find both Gym switches.",
+      "symbol": "sJournalNextFindBothGymSwitches",
+      "tr": "Weiter: Finde beide Schalter in der Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFindPetrelInTheRocketHideout": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Find Petrel in the Rocket Hideout.",
+      "symbol": "sJournalNextFindPetrelInTheRocketHideout",
+      "tr": "Weiter: Suche Lambda im Rocket-Versteck."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFindRoarkInOreburghMine": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Find Roark in Oreburgh Mine.",
+      "symbol": "sJournalNextFindRoarkInOreburghMine",
+      "tr": "Weiter: Suche Veit in der Erzelingen-Mine."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFindRockClimbOnRoute217": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Find Rock Climb on Route 217.",
+      "symbol": "sJournalNextFindRockClimbOnRoute217",
+      "tr": "Weiter: Such Kraxler auf Route 217."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFindTheCardKeyAtSilphCo": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Find the Card Key at Silph Co.",
+      "symbol": "sJournalNextFindTheCardKeyAtSilphCo",
+      "tr": "Weiter: Such den Türöffner bei Silph Co."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFindTheGalacticKeyDownstairs": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Find the Galactic Key downstairs.",
+      "symbol": "sJournalNextFindTheGalacticKeyDownstairs",
+      "tr": "Weiter: Hol den Galaktik-Schlüssel im UG."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFindTheGruntInPastoriaCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Find the grunt in Pastoria City.",
+      "symbol": "sJournalNextFindTheGruntInPastoriaCity",
+      "tr": "Weiter: Such den Rüpel in Weideburg."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFindTheLiftKeyInTheHideout": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Find the Lift Key in the hideout.",
+      "symbol": "sJournalNextFindTheLiftKeyInTheHideout",
+      "tr": "Weiter: Such den Liftöffner im Versteck."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFinishTheJohtoGyms": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Finish the Johto Gyms.",
+      "symbol": "sJournalNextFinishTheJohtoGyms",
+      "tr": "Weiter: Hol die restlichen Johto-Orden."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFinishTheKantoGyms": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Finish the Kanto Gyms.",
+      "symbol": "sJournalNextFinishTheKantoGyms",
+      "tr": "Weiter: Hol die restlichen Kanto-Orden."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFollowTheThiefInRustboroCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Follow the thief in Rustboro City.",
+      "symbol": "sJournalNextFollowTheThiefInRustboroCity",
+      "tr": "Weiter: Folge dem Dieb in Metarost City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFreeGoldenrodRadioTower": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Free Goldenrod Radio Tower.",
+      "symbol": "sJournalNextFreeGoldenrodRadioTower",
+      "tr": "Weiter: Befreie den Radioturm in Dukatia City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFreeSilphCoInSaffronCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Free Silph Co. in Saffron City.",
+      "symbol": "sJournalNextFreeSilphCoInSaffronCity",
+      "tr": "Weiter: Befreie Silph Co. in Saffronia City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextFreeTheTrioAtTheConsole": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Free the trio at the console.",
+      "symbol": "sJournalNextFreeTheTrioAtTheConsole",
+      "tr": "Weiter: Befreie das Trio am Schaltpult."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetCutInIlexForest": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get Cut in Ilex Forest.",
+      "symbol": "sJournalNextGetCutInIlexForest",
+      "tr": "Weiter: Hol Zerschneider im Steineichenwald."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetCutOnTheSSAqua": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get Cut on the S.S. Aqua.",
+      "symbol": "sJournalNextGetCutOnTheSSAqua",
+      "tr": "Weiter: Hol Zerschneider auf der M.S. Aqua."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetDiveFromStevenInMossdeep": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get Dive from Steven in Mossdeep.",
+      "symbol": "sJournalNextGetDiveFromStevenInMossdeep",
+      "tr": "Weiter: Hol Taucher bei Troy in Moosbach."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetFlashAtopSproutTower": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get Flash atop Sprout Tower.",
+      "symbol": "sJournalNextGetFlashAtopSproutTower",
+      "tr": "Weiter: Hol Blitz oben im Knofensa-Turm."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetMedicineInCianwoodCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get medicine in Cianwood City.",
+      "symbol": "sJournalNextGetMedicineInCianwoodCity",
+      "tr": "Weiter: Hol den Geheimtrank in Anemonia City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetSurfFromTheElderInCelestic": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get Surf from the elder in Celestic.",
+      "symbol": "sJournalNextGetSurfFromTheElderInCelestic",
+      "tr": "Weiter: Hol Surfer bei der Ältesten in Elyses."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetTheBottleAtTheFlowerShop": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get the bottle at the flower shop.",
+      "symbol": "sJournalNextGetTheBottleAtTheFlowerShop",
+      "tr": "Weiter: Hol die Schiggykanne im Blumenladen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetTheKeyAtVeilstoneWarehouse": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get the key at Veilstone Warehouse.",
+      "symbol": "sJournalNextGetTheKeyAtVeilstoneWarehouse",
+      "tr": "Weiter: Hol den Lagerschlüssel in Schleiede."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGetTheOldCharmOnRoute210": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get the Old Charm on Route 210.",
+      "symbol": "sJournalNextGetTheOldCharmOnRoute210",
+      "tr": "Weiter: Hol den Talisman auf Route 210."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGoToCanalaveLibrary3F": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Go to Canalave Library, 3F.",
+      "symbol": "sJournalNextGoToCanalaveLibrary3F",
+      "tr": "Weiter: Zur Bibliothek in Fleetburg, 2. OG."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGoToFloaromaMeadow": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Go to Floaroma Meadow.",
+      "symbol": "sJournalNextGoToFloaromaMeadow",
+      "tr": "Weiter: Zu den Auen von Flori."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextGoToMossdeepSpaceCenter": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Go to Mossdeep Space Center.",
+      "symbol": "sJournalNextGoToMossdeepSpaceCenter",
+      "tr": "Weiter: Zum Raumfahrtzentrum in Moosbach."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextHelpProfBirchOnRoute101": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Help Prof. Birch on Route 101.",
+      "symbol": "sJournalNextHelpProfBirchOnRoute101",
+      "tr": "Weiter: Hilf Prof. Birk auf Route 101."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextHelpPsyduckOnRoute210": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Help Psyduck on Route 210.",
+      "symbol": "sJournalNextHelpPsyduckOnRoute210",
+      "tr": "Weiter: Hilf Enton auf Route 210."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextHelpRowanInJubilifeCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Help Rowan in Jubilife City.",
+      "symbol": "sJournalNextHelpRowanInJubilifeCity",
+      "tr": "Weiter: Hilf Prof. Eibe in Jubelstadt."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextHitTheCianwoodGymSwitch": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Hit the Cianwood Gym switch.",
+      "symbol": "sJournalNextHitTheCianwoodGymSwitch",
+      "tr": "Weiter: Drück den Schalter in der Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextHoennSinnoh": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Hoenn / Sinnoh.",
+      "symbol": "sJournalNextHoennSinnoh",
+      "tr": "Weiter: Hoenn / Sinnoh."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextInvestigateTheLakeOfRage": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Investigate the Lake of Rage.",
+      "symbol": "sJournalNextInvestigateTheLakeOfRage",
+      "tr": "Weiter: Untersuche den See des Zorns."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextJoinBarryAtSpearPillar": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Join Barry at Spear Pillar.",
+      "symbol": "sJournalNextJoinBarryAtSpearPillar",
+      "tr": "Weiter: Hilf Barry an der Speersäule."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextLeaveEternaForestTogether": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Leave Eterna Forest together.",
+      "symbol": "sJournalNextLeaveEternaForestTogether",
+      "tr": "Weiter: Verlasst gemeinsam den Ewigwald."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextLeaveTheMovingTruck": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Leave the moving truck.",
+      "symbol": "sJournalNextLeaveTheMovingTruck",
+      "tr": "Weiter: Steig aus dem Umzugswagen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextMeetCherylInEternaForest": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Meet Cheryl in Eterna Forest.",
+      "symbol": "sJournalNextMeetCherylInEternaForest",
+      "tr": "Weiter: Triff Raissa im Ewigwald."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextMeetGiratinaInTheDistortionWorld": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Meet Giratina in the Distortion World.",
+      "symbol": "sJournalNextMeetGiratinaInTheDistortionWorld",
+      "tr": "Weiter: Begegne Giratina in der Zerrwelt."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextMoveAllThreeBoulders": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Move all three boulders.",
+      "symbol": "sJournalNextMoveAllThreeBoulders",
+      "tr": "Weiter: Verschiebe alle drei Felsen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextRecoverThePokedexInVeilstone": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Recover the Pokédex in Veilstone.",
+      "symbol": "sJournalNextRecoverThePokedexInVeilstone",
+      "tr": "Weiter: Hol den Pokédex in Schleiede zurück."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextRedHoenn": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Red / Hoenn.",
+      "symbol": "sJournalNextRedHoenn",
+      "tr": "Weiter: Rot / Hoenn."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextRedHoennSinnoh": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Red / Hoenn / Sinnoh.",
+      "symbol": "sJournalNextRedHoennSinnoh",
+      "tr": "Weiter: Rot / Hoenn / Sinnoh."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextRedSinnoh": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Red / Sinnoh.",
+      "symbol": "sJournalNextRedSinnoh",
+      "tr": "Weiter: Rot / Sinnoh."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextRegisterInTheStadiumLobby": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Register in the Stadium lobby.",
+      "symbol": "sJournalNextRegisterInTheStadiumLobby",
+      "tr": "Weiter: Melde dich in der Stadionhalle an."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextRescueBirchOnRoute101": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Rescue Birch on Route 101.",
+      "symbol": "sJournalNextRescueBirchOnRoute101",
+      "tr": "Weiter: Rette Prof. Birk auf Route 101."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextReturnHomeViaTheGuestHouse": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Return home via the guest house.",
+      "symbol": "sJournalNextReturnHomeViaTheGuestHouse",
+      "tr": "Weiter: Im Gästehaus die Heimreise antreten."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextReturnThroughCherrygroveCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Return through Cherrygrove City.",
+      "symbol": "sJournalNextReturnThroughCherrygroveCity",
+      "tr": "Weiter: Über Rosalia City zurück nach Hause."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextReturnToDevonInRustboroCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Return to Devon in Rustboro City.",
+      "symbol": "sJournalNextReturnToDevonInRustboroCity",
+      "tr": "Weiter: Zu Devon in Metarost City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextReturnToThePowerPlant": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Return to the Power Plant.",
+      "symbol": "sJournalNextReturnToThePowerPlant",
+      "tr": "Weiter: Zurück zum Kraftwerk."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSearchRusturfTunnel": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Search Rusturf Tunnel.",
+      "symbol": "sJournalNextSearchRusturfTunnel",
+      "tr": "Weiter: Durchsuche den Metaflurtunnel."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSearchTheCeruleanGymPool": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Search the Cerulean Gym pool.",
+      "symbol": "sJournalNextSearchTheCeruleanGymPool",
+      "tr": "Weiter: Zum Becken in Azurias Arena."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeALeagueEnvoyAtAPort": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See a League Envoy at a port.",
+      "symbol": "sJournalNextSeeALeagueEnvoyAtAPort",
+      "tr": "Weiter: Zum Liga-Gesandten am Hafen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeCynthiaAtSendoffSpring": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See Cynthia at Sendoff Spring.",
+      "symbol": "sJournalNextSeeCynthiaAtSendoffSpring",
+      "tr": "Weiter: Triff Cynthia an der Scheidequelle."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeCynthiaAtValorLakefront": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See Cynthia at Valor Lakefront.",
+      "symbol": "sJournalNextSeeCynthiaAtValorLakefront",
+      "tr": "Weiter: Triff Cynthia am Kühnheitsufer."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeMrPokemonOnRoute30": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See Mr. Pokémon on Route 30.",
+      "symbol": "sJournalNextSeeMrPokemonOnRoute30",
+      "tr": "Weiter: Zu Mr. Pokémon auf Route 30."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeNormanInPetalburgCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See Norman in Petalburg City.",
+      "symbol": "sJournalNextSeeNormanInPetalburgCity",
+      "tr": "Weiter: Zu Norman nach Blütenburg City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeProfElmInNewBarkTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See Prof. Elm in New Bark Town.",
+      "symbol": "sJournalNextSeeProfElmInNewBarkTown",
+      "tr": "Weiter: Zu Prof. Lind nach Neuborkia."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeProfOakInPalletTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See Prof. Oak in Pallet Town.",
+      "symbol": "sJournalNextSeeProfOakInPalletTown",
+      "tr": "Weiter: Zu Prof. Eich nach Alabastia."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeRowanInSandgemTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See Rowan in Sandgem Town.",
+      "symbol": "sJournalNextSeeRowanInSandgemTown",
+      "tr": "Weiter: Zu Prof. Eibe nach Sandgemme."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeStevenOnRoute120": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See Steven on Route 120.",
+      "symbol": "sJournalNextSeeStevenOnRoute120",
+      "tr": "Weiter: Zu Troy auf Route 120."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeTheLeadersInSootopolisCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See the leaders in Sootopolis City.",
+      "symbol": "sJournalNextSeeTheLeadersInSootopolisCity",
+      "tr": "Weiter: Zu den Anführern in Xeneroville."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSeeYourProfessorBackHome": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: See your professor back home.",
+      "symbol": "sJournalNextSeeYourProfessorBackHome",
+      "tr": "Weiter: Zum Professor in deiner Heimat."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextStopTheSignalInTheHideout": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Stop the signal in the hideout.",
+      "symbol": "sJournalNextStopTheSignalInTheHideout",
+      "tr": "Weiter: Stoppe das Signal im Versteck."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextStudyTheMuralInCelesticTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Study the mural in Celestic Town.",
+      "symbol": "sJournalNextStudyTheMuralInCelesticTown",
+      "tr": "Weiter: Untersuche das Wandbild in Elyses."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextTakeItToAmphyInTheLighthouse": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Take it to Amphy in the lighthouse.",
+      "symbol": "sJournalNextTakeItToAmphyInTheLighthouse",
+      "tr": "Weiter: Bring ihn zu Amphi im Leuchtturm."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextTakeRoute28ToMtSilver": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Take Route 28 to Mt. Silver.",
+      "symbol": "sJournalNextTakeRoute28ToMtSilver",
+      "tr": "Weiter: Über Route 28 zum Silberberg."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextTakeTheEggToElm": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Take the Egg to Elm.",
+      "symbol": "sJournalNextTakeTheEggToElm",
+      "tr": "Weiter: Bring das Ei zu Prof. Lind."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextTakeTheFerryAtThePort": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Take the ferry at the port.",
+      "symbol": "sJournalNextTakeTheFerryAtThePort",
+      "tr": "Weiter: Nimm die Fähre am Hafen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextTalkToCynthiaInTheDistortionWorld": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Talk to Cynthia in the Distortion World.",
+      "symbol": "sJournalNextTalkToCynthiaInTheDistortionWorld",
+      "tr": "Weiter: Sprich mit Cynthia in der Zerrwelt."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextTalkToTheLocalFerryStaff": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Talk to the local ferry staff.",
+      "symbol": "sJournalNextTalkToTheLocalFerryStaff",
+      "tr": "Weiter: Sprich mit dem Hafenpersonal."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextTransferListFull": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Transfer list full.",
+      "symbol": "sJournalNextTransferListFull",
+      "tr": "Weiter: Die Reiseliste ist voll."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitAmphyInTheLighthouse": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit Amphy in the lighthouse.",
+      "symbol": "sJournalNextVisitAmphyInTheLighthouse",
+      "tr": "Weiter: Besuche Amphi im Leuchtturm."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitBarryInTwinleafTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit Barry in Twinleaf Town.",
+      "symbol": "sJournalNextVisitBarryInTwinleafTown",
+      "tr": "Weiter: Besuche Barry in Zweiblattdorf."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitLakeAcuity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit Lake Acuity.",
+      "symbol": "sJournalNextVisitLakeAcuity",
+      "tr": "Weiter: Zum See der Stärke."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitLavenderRadioTower": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit Lavender Radio Tower.",
+      "symbol": "sJournalNextVisitLavenderRadioTower",
+      "tr": "Weiter: Zum Radioturm in Lavandia."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitOlivineHarbor": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit Olivine Harbor.",
+      "symbol": "sJournalNextVisitOlivineHarbor",
+      "tr": "Weiter: Zum Hafen von Oliviana City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitProfOakSLabInPalletTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit Prof. Oak's lab in Pallet Town.",
+      "symbol": "sJournalNextVisitProfOakSLabInPalletTown",
+      "tr": "Weiter: Zu Prof. Eich nach Alabastia."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitTheCaveOfOriginInSootopolis": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit the Cave of Origin in Sootopolis.",
+      "symbol": "sJournalNextVisitTheCaveOfOriginInSootopolis",
+      "tr": "Weiter: Zur Urzeithöhle in Xeneroville."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitTheLabInLittlerootTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit the lab in Littleroot Town.",
+      "symbol": "sJournalNextVisitTheLabInLittlerootTown",
+      "tr": "Weiter: Zum Labor in Wurzelheim."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitThePowerPlantManager": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit the Power Plant manager.",
+      "symbol": "sJournalNextVisitThePowerPlantManager",
+      "tr": "Weiter: Zum Leiter des Kraftwerks."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitTheShrineInDragonSDen": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit the shrine in Dragon's Den.",
+      "symbol": "sJournalNextVisitTheShrineInDragonSDen",
+      "tr": "Weiter: Zum Schrein in der Drachenhöhle."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextVisitVermilionHarbor": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Visit Vermilion Harbor.",
+      "symbol": "sJournalNextVisitVermilionHarbor",
+      "tr": "Weiter: Zum Hafen von Orania City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextWakeSnorlaxOnRoute11": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Wake Snorlax on Route 11.",
+      "symbol": "sJournalNextWakeSnorlaxOnRoute11",
+      "tr": "Weiter: Wecke Relaxo auf Route 11."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextWatchTvInTwinleafTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Watch TV in Twinleaf Town.",
+      "symbol": "sJournalNextWatchTvInTwinleafTown",
+      "tr": "Weiter: Sieh in Zweiblattdorf fern."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextWaterSudowoodoOnRoute36": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Water Sudowoodo on Route 36.",
+      "symbol": "sJournalNextWaterSudowoodoOnRoute36",
+      "tr": "Weiter: Gieße Mogelbaum auf Route 36."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextWinTheHoennLeague": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Win the Hoenn League.",
+      "symbol": "sJournalNextWinTheHoennLeague",
+      "tr": "Weiter: Gewinne die Hoenn-Liga."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextWinTheIndigoLeague": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Win the Indigo League.",
+      "symbol": "sJournalNextWinTheIndigoLeague",
+      "tr": "Weiter: Gewinne die Indigo-Liga."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextWinTheLeagueInEverGrandeCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Win the League in Ever Grande City.",
+      "symbol": "sJournalNextWinTheLeagueInEverGrandeCity",
+      "tr": "Weiter: Gewinne die Liga in Prachtpolis City."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextWinTheSinnohLeague": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Win the Sinnoh League.",
+      "symbol": "sJournalNextWinTheSinnohLeague",
+      "tr": "Weiter: Gewinne die Sinnoh-Liga."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextWinTheWorksKeyInTheMeadow": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Win the Works Key in the meadow.",
+      "symbol": "sJournalNextWinTheWorksKeyInTheMeadow",
+      "tr": "Weiter: Hol den Schlüssel in den Auen."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatus16Badges": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: 16 badges",
+      "symbol": "sJournalStatus16Badges",
+      "tr": "Stand: 16 Orden"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusAmphyHealed": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Amphy healed",
+      "symbol": "sJournalStatusAmphyHealed",
+      "tr": "Stand: Amphi geheilt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusAmphyIsIll": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Amphy is ill",
+      "symbol": "sJournalStatusAmphyIsIll",
+      "tr": "Stand: Amphi ist krank"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusArianaBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Ariana beaten",
+      "symbol": "sJournalStatusArianaBeaten",
+      "tr": "Stand: Athena besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusAzaleaGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Azalea Gym won",
+      "symbol": "sJournalStatusAzaleaGymWon",
+      "tr": "Stand: Azalea geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusBarryBattled": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Barry battled",
+      "symbol": "sJournalStatusBarryBattled",
+      "tr": "Stand: Kampf mit Barry"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusBarryVisited": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Barry visited",
+      "symbol": "sJournalStatusBarryVisited",
+      "tr": "Stand: Barry besucht"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusBeastsRoaming": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Beasts roaming",
+      "symbol": "sJournalStatusBeastsRoaming",
+      "tr": "Stand: Bestien unterwegs"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusBirchRescued": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Birch rescued",
+      "symbol": "sJournalStatusBirchRescued",
+      "tr": "Stand: Birk gerettet"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusBottleReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Bottle ready",
+      "symbol": "sJournalStatusBottleReady",
+      "tr": "Stand: Kanne erhalten"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusBouldersMoved": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Boulders moved",
+      "symbol": "sJournalStatusBouldersMoved",
+      "tr": "Stand: Felsen bewegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCanalaveGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Canalave Gym won",
+      "symbol": "sJournalStatusCanalaveGymWon",
+      "tr": "Stand: Fleetburg geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCardKeyReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Card Key ready",
+      "symbol": "sJournalStatusCardKeyReady",
+      "tr": "Stand: Türöffner da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCeladonCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Celadon City",
+      "symbol": "sJournalStatusCeladonCity",
+      "tr": "Stand: Prismania City"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCeruleanGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Cerulean Gym won",
+      "symbol": "sJournalStatusCeruleanGymWon",
+      "tr": "Stand: Azuria geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusChaseStarted": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Chase started",
+      "symbol": "sJournalStatusChaseStarted",
+      "tr": "Stand: Verfolgung läuft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCianwoodGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Cianwood Gym",
+      "symbol": "sJournalStatusCianwoodGym",
+      "tr": "Stand: Arena Anemonia"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusClairBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Clair beaten",
+      "symbol": "sJournalStatusClairBeaten",
+      "tr": "Stand: Sandra besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusClimbReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Climb ready",
+      "symbol": "sJournalStatusClimbReady",
+      "tr": "Stand: Kraxler bereit"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCrisisOver": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Crisis over",
+      "symbol": "sJournalStatusCrisisOver",
+      "tr": "Stand: Krise vorbei"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCutLearned": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Cut learned",
+      "symbol": "sJournalStatusCutLearned",
+      "tr": "Stand: Zerschneider da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCynthiaVisited": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Cynthia visited",
+      "symbol": "sJournalStatusCynthiaVisited",
+      "tr": "Stand: Cynthia getroffen"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusCyrusBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Cyrus beaten",
+      "symbol": "sJournalStatusCyrusBeaten",
+      "tr": "Stand: Zyrus besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusDevonGoods": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Devon Goods",
+      "symbol": "sJournalStatusDevonGoods",
+      "tr": "Stand: Devon-Waren"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusDevonScopeReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Devon Scope ready",
+      "symbol": "sJournalStatusDevonScopeReady",
+      "tr": "Stand: Devon-Scope da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusDewfordTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Dewford Town",
+      "symbol": "sJournalStatusDewfordTown",
+      "tr": "Stand: Faustauhaven"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusDistortionWorld": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Distortion World",
+      "symbol": "sJournalStatusDistortionWorld",
+      "tr": "Stand: Zerrwelt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusDiveReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Dive ready",
+      "symbol": "sJournalStatusDiveReady",
+      "tr": "Stand: Taucher bereit"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusEggDelivered": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Egg delivered",
+      "symbol": "sJournalStatusEggDelivered",
+      "tr": "Stand: Ei abgegeben"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusEggReceived": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Egg received",
+      "symbol": "sJournalStatusEggReceived",
+      "tr": "Stand: Rätsel-Ei erhalten"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusEightBadges": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Eight badges",
+      "symbol": "sJournalStatusEightBadges",
+      "tr": "Stand: Acht Orden"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusEternaGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Eterna Gym won",
+      "symbol": "sJournalStatusEternaGymWon",
+      "tr": "Stand: Ewigenau geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusFinal": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Final",
+      "symbol": "sJournalStatusFinal",
+      "tr": "Stand: Finale"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusFinalWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Final won",
+      "symbol": "sJournalStatusFinalWon",
+      "tr": "Stand: Finale gewonnen"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusFirstGruntBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: First grunt beaten",
+      "symbol": "sJournalStatusFirstGruntBeaten",
+      "tr": "Stand: Rüpel besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusFlashLearned": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Flash learned",
+      "symbol": "sJournalStatusFlashLearned",
+      "tr": "Stand: Blitz erhalten"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusForestCrossed": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Forest crossed",
+      "symbol": "sJournalStatusForestCrossed",
+      "tr": "Stand: Wald durchquert"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusFourBadges": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Four badges",
+      "symbol": "sJournalStatusFourBadges",
+      "tr": "Stand: Vier Orden"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusFuchsiaCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Fuchsia City",
+      "symbol": "sJournalStatusFuchsiaCity",
+      "tr": "Stand: Fuchsania City"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusGalacticKeyReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Galactic Key ready",
+      "symbol": "sJournalStatusGalacticKeyReady",
+      "tr": "Stand: Schlüssel da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusGoldenrodGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Goldenrod Gym won",
+      "symbol": "sJournalStatusGoldenrodGymWon",
+      "tr": "Stand: Dukatia geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusGoodsRecovered": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Goods recovered",
+      "symbol": "sJournalStatusGoodsRecovered",
+      "tr": "Stand: Waren gerettet"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusGoodsStolen": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Goods stolen",
+      "symbol": "sJournalStatusGoodsStolen",
+      "tr": "Stand: Waren gestohlen"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusGruntBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Grunt beaten",
+      "symbol": "sJournalStatusGruntBeaten",
+      "tr": "Stand: Rüpel besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusGruntsBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Grunts beaten",
+      "symbol": "sJournalStatusGruntsBeaten",
+      "tr": "Stand: Rüpel besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusGuest": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Guest",
+      "symbol": "sJournalStatusGuest",
+      "tr": "Stand: Zu Gast"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusHearthomeGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Hearthome Gym won",
+      "symbol": "sJournalStatusHearthomeGymWon",
+      "tr": "Stand: Herzhofen geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusHideoutCleared": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Hideout cleared",
+      "symbol": "sJournalStatusHideoutCleared",
+      "tr": "Stand: Versteck geräumt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusHideoutOpen": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Hideout open",
+      "symbol": "sJournalStatusHideoutOpen",
+      "tr": "Stand: Versteck offen"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusEmeraldSeal": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Emerald Seal",
+      "symbol": "sJournalStatusEmeraldSeal",
+      "tr": "Stand: Smaragd-Siegel"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusJubilifeSafe": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Jubilife safe",
+      "symbol": "sJournalStatusJubilifeSafe",
+      "tr": "Stand: Jubelstadt sicher"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusJupiterBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Jupiter beaten",
+      "symbol": "sJournalStatusJupiterBeaten",
+      "tr": "Stand: Jupiter besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLakeExplored": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Lake explored",
+      "symbol": "sJournalStatusLakeExplored",
+      "tr": "Stand: See erkundet"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLakeVeritySafe": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Lake Verity safe",
+      "symbol": "sJournalStatusLakeVeritySafe",
+      "tr": "Stand: See gerettet"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLakeVisited": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Lake visited",
+      "symbol": "sJournalStatusLakeVisited",
+      "tr": "Stand: See besucht"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLavaridgeTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Lavaridge Town",
+      "symbol": "sJournalStatusLavaridgeTown",
+      "tr": "Stand: Bad Lavastadt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLeagueLocked": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: League locked",
+      "symbol": "sJournalStatusLeagueLocked",
+      "tr": "Stand: Liga gesperrt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLeagueOpen": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: League open",
+      "symbol": "sJournalStatusLeagueOpen",
+      "tr": "Stand: Liga offen"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLeagueWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: League won",
+      "symbol": "sJournalStatusLeagueWon",
+      "tr": "Stand: Liga gewonnen"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLibraryVisited": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Library visited",
+      "symbol": "sJournalStatusLibraryVisited",
+      "tr": "Stand: Bibliothek besucht"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLiftKeyReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Lift Key ready",
+      "symbol": "sJournalStatusLiftKeyReady",
+      "tr": "Stand: Liftöffner da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusLittlerootTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Littleroot Town",
+      "symbol": "sJournalStatusLittlerootTown",
+      "tr": "Stand: Wurzelheim"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusMahoganyTown": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Mahogany Town",
+      "symbol": "sJournalStatusMahoganyTown",
+      "tr": "Stand: Mahagonia City"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusMauvilleCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Mauville City",
+      "symbol": "sJournalStatusMauvilleCity",
+      "tr": "Stand: Malvenfroh City"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusMedicineReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Medicine ready",
+      "symbol": "sJournalStatusMedicineReady",
+      "tr": "Stand: Geheimtrank da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusMossdeepCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Mossdeep City",
+      "symbol": "sJournalStatusMossdeepCity",
+      "tr": "Stand: Moosbach City"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusMossdeepGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Mossdeep Gym won",
+      "symbol": "sJournalStatusMossdeepGymWon",
+      "tr": "Stand: Moosbach geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusMovingDay": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Moving day",
+      "symbol": "sJournalStatusMovingDay",
+      "tr": "Stand: Umzug"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusMtMoonClear": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Mt. Moon clear",
+      "symbol": "sJournalStatusMtMoonClear",
+      "tr": "Stand: Mondberg frei"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusMuralSeen": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Mural seen",
+      "symbol": "sJournalStatusMuralSeen",
+      "tr": "Stand: Wandbild entdeckt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusNewJourney": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: New journey",
+      "symbol": "sJournalStatusNewJourney",
+      "tr": "Stand: Aufbruch"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusNoPass": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: No pass",
+      "symbol": "sJournalStatusNoPass",
+      "tr": "Stand: Kein Pass"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusNoSeals": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: No seals",
+      "symbol": "sJournalStatusNoSeals",
+      "tr": "Stand: Keine Siegel"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusNormanBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Norman beaten",
+      "symbol": "sJournalStatusNormanBeaten",
+      "tr": "Stand: Norman besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusOldCharmReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Old Charm ready",
+      "symbol": "sJournalStatusOldCharmReady",
+      "tr": "Stand: Talisman da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusOlivineCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Olivine City",
+      "symbol": "sJournalStatusOlivineCity",
+      "tr": "Stand: Oliviana City"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusOneSeal": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: One seal",
+      "symbol": "sJournalStatusOneSeal",
+      "tr": "Stand: Ein Siegel"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusOreburghGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Oreburgh Gym won",
+      "symbol": "sJournalStatusOreburghGymWon",
+      "tr": "Stand: Erzelingen geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPartFound": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Part found",
+      "symbol": "sJournalStatusPartFound",
+      "tr": "Stand: Spule gefunden"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPartStolen": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Part stolen",
+      "symbol": "sJournalStatusPartStolen",
+      "tr": "Stand: Spule gestohlen"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPartnerChosen": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Partner chosen",
+      "symbol": "sJournalStatusPartnerChosen",
+      "tr": "Stand: Partner gewählt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPassReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Pass ready",
+      "symbol": "sJournalStatusPassReady",
+      "tr": "Stand: Pass erhalten"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPastoriaGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Pastoria Gym won",
+      "symbol": "sJournalStatusPastoriaGymWon",
+      "tr": "Stand: Weideburg geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPetrelBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Petrel beaten",
+      "symbol": "sJournalStatusPetrelBeaten",
+      "tr": "Stand: Lambda besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPewterGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Pewter Gym won",
+      "symbol": "sJournalStatusPewterGymWon",
+      "tr": "Stand: Marmoria geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPokedexSafe": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Pokédex safe",
+      "symbol": "sJournalStatusPokedexSafe",
+      "tr": "Stand: Pokédex gerettet"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPowerOutage": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Power outage",
+      "symbol": "sJournalStatusPowerOutage",
+      "tr": "Stand: Stromausfall"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPowerRestored": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Power restored",
+      "symbol": "sJournalStatusPowerRestored",
+      "tr": "Stand: Strom wieder da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRadioUpgraded": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Radio upgraded",
+      "symbol": "sJournalStatusRadioUpgraded",
+      "tr": "Stand: Radio erweitert"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRedSeal": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Red Seal",
+      "symbol": "sJournalStatusRedSeal",
+      "tr": "Stand: Rot-Siegel"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRivalBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Rival beaten",
+      "symbol": "sJournalStatusRivalBeaten",
+      "tr": "Stand: Rivale besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRoarkFound": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Roark found",
+      "symbol": "sJournalStatusRoarkFound",
+      "tr": "Stand: Veit gefunden"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRound1": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Round 1",
+      "symbol": "sJournalStatusRound1",
+      "tr": "Stand: Runde 1"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRound2": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Round 2",
+      "symbol": "sJournalStatusRound2",
+      "tr": "Stand: Runde 2"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRound3": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Round 3",
+      "symbol": "sJournalStatusRound3",
+      "tr": "Stand: Runde 3"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRoute210Clear": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Route 210 clear",
+      "symbol": "sJournalStatusRoute210Clear",
+      "tr": "Stand: Route 210 frei"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRoute36Clear": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Route 36 clear",
+      "symbol": "sJournalStatusRoute36Clear",
+      "tr": "Stand: Route 36 frei"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRoute44Open": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Route 44 open",
+      "symbol": "sJournalStatusRoute44Open",
+      "tr": "Stand: Route 44 offen"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRuinsSafe": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Ruins safe",
+      "symbol": "sJournalStatusRuinsSafe",
+      "tr": "Stand: Ruinen sicher"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRustboroCity": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Rustboro City",
+      "symbol": "sJournalStatusRustboroCity",
+      "tr": "Stand: Metarost City"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRustboroGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Rustboro Gym won",
+      "symbol": "sJournalStatusRustboroGymWon",
+      "tr": "Stand: Metarost geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSandgemLab": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Sandgem lab",
+      "symbol": "sJournalStatusSandgemLab",
+      "tr": "Stand: Labor in Sandgemme"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSaturnBeaten": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Saturn beaten",
+      "symbol": "sJournalStatusSaturnBeaten",
+      "tr": "Stand: Saturn besiegt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSeafoamIslands": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Seafoam Islands",
+      "symbol": "sJournalStatusSeafoamIslands",
+      "tr": "Stand: Seeschauminseln"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSevenBadges": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Seven badges",
+      "symbol": "sJournalStatusSevenBadges",
+      "tr": "Stand: Sieben Orden"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSignalStopped": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Signal stopped",
+      "symbol": "sJournalStatusSignalStopped",
+      "tr": "Stand: Signal gestoppt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSilphCoFree": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Silph Co. free",
+      "symbol": "sJournalStatusSilphCoFree",
+      "tr": "Stand: Silph Co. frei"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPlatinumSeal": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Platinum Seal",
+      "symbol": "sJournalStatusPlatinumSeal",
+      "tr": "Stand: Platin-Siegel"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSkyPillarVisited": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Sky Pillar visited",
+      "symbol": "sJournalStatusSkyPillarVisited",
+      "tr": "Stand: Turm besucht"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSnowpointGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Snowpoint Gym won",
+      "symbol": "sJournalStatusSnowpointGymWon",
+      "tr": "Stand: Blizzach geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSpaceCenterSafe": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Space Center safe",
+      "symbol": "sJournalStatusSpaceCenterSafe",
+      "tr": "Stand: Zentrum gerettet"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSpeechHeard": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Speech heard",
+      "symbol": "sJournalStatusSpeechHeard",
+      "tr": "Stand: Rede gehört"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSpringVisited": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Spring visited",
+      "symbol": "sJournalStatusSpringVisited",
+      "tr": "Stand: Quelle besucht"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusStorageKeyReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Storage Key ready",
+      "symbol": "sJournalStatusStorageKeyReady",
+      "tr": "Stand: Lagerschlüssel da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSunyshoreOpen": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Sunyshore open",
+      "symbol": "sJournalStatusSunyshoreOpen",
+      "tr": "Stand: Sonnewik offen"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSurfReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Surf ready",
+      "symbol": "sJournalStatusSurfReady",
+      "tr": "Stand: Surfer bereit"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSwitchOn": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Switch on",
+      "symbol": "sJournalStatusSwitchOn",
+      "tr": "Stand: Schalter an"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSwitchesOn": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Switches on",
+      "symbol": "sJournalStatusSwitchesOn",
+      "tr": "Stand: Schalter an"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusTeamRocket": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Team Rocket",
+      "symbol": "sJournalStatusTeamRocket",
+      "tr": "Stand: Team Rocket"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusThreeSeals": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Three seals",
+      "symbol": "sJournalStatusThreeSeals",
+      "tr": "Stand: Drei Siegel"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusTitles": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: TITLES ",
+      "symbol": "sJournalStatusTitles",
+      "tr": "Stand: TITEL "
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusTravelLocked": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Travel locked",
+      "symbol": "sJournalStatusTravelLocked",
+      "tr": "Stand: Reise gesperrt"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusTrioFreed": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Trio freed",
+      "symbol": "sJournalStatusTrioFreed",
+      "tr": "Stand: Trio befreit"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusTvReport": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: TV report",
+      "symbol": "sJournalStatusTvReport",
+      "tr": "Stand: Fernsehbericht"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusTwoSeals": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Two seals",
+      "symbol": "sJournalStatusTwoSeals",
+      "tr": "Stand: Zwei Siegel"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusVeilstoneGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Veilstone Gym won",
+      "symbol": "sJournalStatusVeilstoneGymWon",
+      "tr": "Stand: Schleiede geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusVermilionGym": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Vermilion Gym",
+      "symbol": "sJournalStatusVermilionGym",
+      "tr": "Stand: Arena Orania"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusVioletGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Violet Gym won",
+      "symbol": "sJournalStatusVioletGymWon",
+      "tr": "Stand: Viola geschafft"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusWeatherCrisis": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Weather crisis",
+      "symbol": "sJournalStatusWeatherCrisis",
+      "tr": "Stand: Wetterkrise"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusWellCleared": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Well cleared",
+      "symbol": "sJournalStatusWellCleared",
+      "tr": "Stand: Brunnen frei"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusWindworksSafe": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Windworks safe",
+      "symbol": "sJournalStatusWindworksSafe",
+      "tr": "Stand: Kraftwerk sicher"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusWithCheryl": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: With Cheryl",
+      "symbol": "sJournalStatusWithCheryl",
+      "tr": "Stand: Mit Raissa"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusWorksKeyReady": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Works Key ready",
+      "symbol": "sJournalStatusWorksKeyReady",
+      "tr": "Stand: Schlüssel da"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusWorldChampion": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: World Champion",
+      "symbol": "sJournalStatusWorldChampion",
+      "tr": "Stand: Weltmeister"
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextSurf": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Get Surf in the Dance Theater.",
+      "symbol": "sJournalNextSurf",
+      "tr": "Weiter: Hol Surfer im Tanztheater."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextElectrode": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_next",
+      "en": "Next: Free the remaining Electrode.",
+      "symbol": "sJournalNextElectrode",
+      "tr": "Weiter: Befreie die übrigen Lektrobal."
+    },
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusEcruteakGymWon": {
+      "file": "src/horizon/horizon_gba_m5.c",
+      "kind": "c_symbol",
+      "container": "journal_status",
+      "en": "Status: Ecruteak Gym won",
+      "symbol": "sJournalStatusEcruteakGymWon",
+      "tr": "Stand: Teak geschafft"
     }
   },
   "assembled_buffers": [

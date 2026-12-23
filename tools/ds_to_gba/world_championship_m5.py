@@ -33,6 +33,7 @@ from .intercepts_m5 import install as install_intercepts
 from .johto_m92_expansion import install as install_johto_m92
 from .johto_m93_legendaries import install as install_johto_m93
 from .title_m8_m5 import install as install_title
+from .career_card_m5 import install as install_career_card
 from .l10n_fonts_m5 import install_german_quote
 from .l10n_species_m5 import install as install_alt_species_names
 from .kanto_polish_m5 import convert as polish_kanto
@@ -2424,6 +2425,7 @@ def convert(tree, platinum, heartgold=None, *, lang="en"):
     report["sinnoh_polish"]["findings"].update(pokemon_actors)
     report["kanto_home"] = install_kanto_home(tree)
     report["title"] = install_title(tree, lang=lang)
+    install_career_card(tree)
     report["kanto_polish"] = polish_kanto(tree)
     report["visual_cohesion"] = install_visual_cohesion(tree)
     # Keep the native Rival class (and its payout). Only Horizon's two
@@ -2546,6 +2548,8 @@ def convert(tree, platinum, heartgold=None, *, lang="en"):
     report["doors"] = doors_m5.install_doors(tree)
     from . import scene_details_m5
     report["scene_details"] = scene_details_m5.install(tree)
+    from . import route_accents_m5
+    report["route_accents"] = route_accents_m5.install(tree)
     # mapjson indexes this final array from one, retaining NULL holes.
     report["layout_count"] = len(read(layouts_path)["layouts"])
     (tree / "include/horizon_m5_layout_count.h").write_text(

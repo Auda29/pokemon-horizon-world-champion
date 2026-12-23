@@ -121,6 +121,8 @@ HORIZON_C_FILES_SYMBOLS: dict[str, tuple[str, ...]] = {
     ),
     "src/trainer_card.c": (
         "PrintHorizonCareerSummary",
+        "PrintCareerGuide",
+        "sGuide",
     ),
     "src/pokenav_main_menu.c": (
         "DrawM5RegionMapHeader",
@@ -1429,6 +1431,10 @@ def _classify_horizon_container(relpath: str, symbol: str, en_text: str) -> str:
     if relpath == "src/horizon/horizon_gba_m5.c":
         if en_text in ("NORMAL", "STORY", "HARD", "EXPERT"):
             return "career_value"
+        if symbol.startswith("sJournalStatus"):
+            return "journal_status"
+        if symbol.startswith("sJournalNext"):
+            return "journal_next"
         if symbol == "DrawWorldMapStatus":
             return "world_map_right"
         if symbol in ("HorizonM5_FormatCareerBadges", "HorizonM5_FormatCareerSummary"):
@@ -1448,6 +1454,10 @@ def _classify_horizon_container(relpath: str, symbol: str, en_text: str) -> str:
         if en_text.endswith((r"\p", r"\n")) or len(en_text) > 20:
             return "dialogue"
     if relpath == "src/trainer_card.c":
+        if symbol == "PrintCareerGuide":
+            return "guide_seal"
+        if symbol.startswith("sGuide"):
+            return "guide_" + symbol.removeprefix("sGuide").lower()
         if len(en_text) <= 31:
             return "career_line"
     return "dialogue"
@@ -1468,7 +1478,7 @@ def _is_horizon_c_hit(relpath: str, hit: dict) -> bool:
     if relpath == "src/option_menu.c":
         return decl in ("DrawCareerOptions", "SwitchOptionsPage", "DrawHeaderText")
     if relpath == "src/trainer_card.c":
-        return decl == "PrintHorizonCareerSummary"
+        return decl in prefixes or sym.startswith("sGuide")
     if relpath == "src/pokenav_main_menu.c":
         return decl == "DrawM5RegionMapHeader"
     if relpath == "src/region_map.c":

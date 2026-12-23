@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
+        default: beta-3.3.0
         description: Release tag in vX.Y.Z, alpha-X.Y.Z or beta-X.Y.Z format (an uncut tag uses the default branch for a dry run)
         required: true
         type: string
@@ -182,6 +183,9 @@ jobs:
           diff -u <(printf '%s\n' "${assets[@]}" | LC_ALL=C sort) <(cut -c67- SHA256SUMS.txt)
           sha256sum -c --strict SHA256SUMS.txt
           assets+=(SHA256SUMS.txt)
+          for asset in "${assets[@]}"; do
+            [[ -f "$asset" && ! -L "$asset" ]] || exit 1
+          done
 
           verify_tag() {
             local ref="refs/tags/$RELEASE_TAG" refs commit

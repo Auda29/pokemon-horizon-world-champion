@@ -4,6 +4,8 @@
 #include "horizon_gba_m4.h"
 
 /* Canonical Sinnoh-local receipts. Native flags are never story truth. */
+#define SINNOH_LEAGUE_VAR 0x40DC
+#define SINNOH_HALL_PENDING 0x8105
 #define HORIZON_SINNOH_DEX_RECOVERED 138
 #define HORIZON_SINNOH_CYRUS_CELESTIC 145
 #define HORIZON_SINNOH_TM_BASE 176

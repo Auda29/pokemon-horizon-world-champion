@@ -54,7 +54,7 @@ def loop_ticks(asm, name, count):
 class RegionalSoundtrack(unittest.TestCase):
     def test_expanded_score_preserves_integrated_ram_and_save_budgets(self):
         measured = json.loads((ROOT / "config/release-beta-3.0.0.json").read_text())["measured"]
-        measured.update(ewram_used_bytes=223774, iwram_used_bytes=27996)
+        measured.update(ewram_used_bytes=224534, iwram_used_bytes=27240)
         budgets(measured)
         budgets({**measured, "ewram_used_bytes": measured["ewram_used_bytes"] - 4,
                  "iwram_used_bytes": measured["iwram_used_bytes"] - 4})

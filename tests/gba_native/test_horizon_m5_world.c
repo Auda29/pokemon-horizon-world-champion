@@ -4,6 +4,7 @@
 #include "agb_flash.h"
 #include "clock.h"
 #include "rtc.h"
+#include "random.h"
 #include "constants/region_map_sections.h"
 #include "battle.h"
 #include "battle_pyramid.h"
@@ -58,8 +59,10 @@
 #include "credits.h"
 #include "horizon_gba_sinnoh_story.h"
 #include "main.h"
+#include "main_menu.h"
 #include "pokedex.h"
 #include "trainer_card.h"
+#include "tv.h"
 #include "wild_encounter.h"
 
 void Test_CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum);
@@ -71,6 +74,347 @@ static void StartWorldFixture(void)
 }
 
 u16 HorizonM5_PrepareLegendaryBattle(void);
+
+static void JournalBadges(u8 region, u8 count)
+{
+    for (u8 i = 0; i < count; i++)
+        HorizonSave_GrantBadge(region, i);
+}
+
+static void JournalStep(u8 landmark, const u8 *next)
+{
+    struct HorizonJournalHint hint = ResolveJournalHint(landmark);
+    EXPECT_EQ(StringCompare(hint.next, next), 0);
+    EXPECT(GetStringWidth(FONT_SMALL, hint.next, 0) <= 218);
+    EXPECT(GetStringWidth(FONT_SMALL, hint.status, 0)
+           + GetStringWidth(FONT_SMALL, COMPOUND_STRING("START: BACK"), 0) + 4 <= 218);
+}
+
+TEST("Horizon journal reads the home pass and local pier, including guest returns")
+{
+    const u8 home = HORIZON_REGION_JOHTO;
+    const u8 target = HORIZON_REGION_SINNOH;
+    HorizonSave_InitNewGame(home);
+    EXPECT(HorizonEntry_InitFresh());
+    EXPECT(HorizonEntry_Arrive(HorizonEntry_RegionalDestination(home)));
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_JOHTO_NEW_BARK_TOWN),
+                                               .mapNum = MAP_NUM(MAP_JOHTO_NEW_BARK_TOWN)};
+    JournalBadges(home, 3);
+    JournalStep(target, COMPOUND_STRING("Next: Collect 4 badges."));
+    JournalBadges(home, 4);
+    HorizonSave_SetFlag(target, HORIZON_ENTRY_PASS, TRUE);
+    JournalStep(target, COMPOUND_STRING("Next: See Prof. Elm in New Bark Town."));
+    EXPECT(HorizonM3_GrantPass(home));
+    JournalStep(target, COMPOUND_STRING("Next: Visit Olivine Harbor."));
+    EXPECT(!HorizonEntry_HasDiscoveredPier(home));
+    EXPECT(HorizonEntry_DiscoverPier(HORIZON_MAP_JOHTO_OLIVINE_HARBOR));
+    JournalStep(target, COMPOUND_STRING("Next: Take the ferry at the port."));
+    EXPECT(HorizonEntry_Arrive(HorizonEntry_RegionalDestination(HORIZON_REGION_KANTO)));
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_PALLET_TOWN),
+                                               .mapNum = MAP_NUM(MAP_PALLET_TOWN)};
+    JournalStep(target, COMPOUND_STRING("Next: Return home via the guest house."));
+    JournalStep(home, COMPOUND_STRING("Next: Return home via the guest house."));
+    JournalStep(HORIZON_REGION_KANTO, COMPOUND_STRING("Next: Visit Prof. Oak's lab in Pallet Town."));
+}
+
+TEST("Horizon journal distinguishes Silver, the Egg, gym gates and the Dragon shrine")
+{
+    const u8 region = HORIZON_REGION_JOHTO;
+    HorizonSave_InitNewGame(region);
+    JournalStep(region, COMPOUND_STRING("Next: Choose a partner at Elm's lab."));
+    HorizonSave_SetFlag(region, HORIZON_ENTRY_STARTER, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: See Mr. Pokémon on Route 30."));
+    FlagSet(FLAG_SYS_POKEDEX_GET);
+    HorizonSave_SetFlag(region, HORIZON_M2B_FLAG_MYSTERY_EGG, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Return through Cherrygrove City."));
+    HorizonSave_SetTrainerDefeated(region, TRAINER_SILVER, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Take the Egg to Elm."));
+    HorizonSave_SetFlag(region, HORIZON_ENTRY_PROLOGUE, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Get Flash atop Sprout Tower."));
+    HorizonSave_SetFlag(region, HORIZON_M2B_FLAG_FLASH, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Face Falkner in Violet City."));
+    JournalBadges(region, 3);
+    JournalStep(region, COMPOUND_STRING("Next: Get the bottle at the flower shop."));
+    JournalBadges(region, 4);
+    JournalStep(region, COMPOUND_STRING("Next: Get Surf in the Dance Theater."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_AMPHY, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Get Surf in the Dance Theater."));
+    HorizonSave_GrantFieldAction(HORIZON_ACTION_SURF);
+    JournalStep(region, COMPOUND_STRING("Next: Get medicine in Cianwood City."));
+    JournalBadges(region, 6);
+    JournalStep(region, COMPOUND_STRING("Next: Investigate the Lake of Rage."));
+    for (u8 flag = HORIZON_M4_FLAG_RAGE; flag <= HORIZON_M4_FLAG_ARIANA; flag++)
+        HorizonSave_SetFlag(region, flag, TRUE);
+    FlagSet(FLAG_HIDE_HORIZON_ELECTRODE_4);
+    JournalStep(region, COMPOUND_STRING("Next: Free the remaining Electrode."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_SIGNAL, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Face Pryce in Mahogany Town."));
+    JournalBadges(region, 7);
+    JournalStep(region, COMPOUND_STRING("Next: Free Goldenrod Radio Tower."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_ROCKET_CLIMAX, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Face Clair in Blackthorn City."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_CLAIR, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Visit the shrine in Dragon's Den."));
+    JournalBadges(region, 8);
+    JournalStep(region, COMPOUND_STRING("Next: Win the Indigo League."));
+}
+
+TEST("Horizon journal respects Johto Surf, medicine and Gym progress after visiting Amphy")
+{
+    const u8 region = HORIZON_REGION_JOHTO;
+    HorizonSave_InitNewGame(region);
+    JournalBadges(region, 4);
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_AMPHY, TRUE);
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_SURF, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Get medicine in Cianwood City."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_SURF, FALSE);
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_POTION, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Take it to Amphy in the lighthouse."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_POTION, FALSE);
+    JournalBadges(region, 5);
+    JournalStep(region, COMPOUND_STRING("Next: Get medicine in Cianwood City."));
+    HorizonSave_SetFlag(region, HORIZON_M4_FLAG_JASMINE, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Face Jasmine in Olivine City."));
+}
+
+TEST("Horizon journal handles both Rocket episodes and skips optional travel")
+{
+    const u8 region = HORIZON_REGION_KANTO;
+    StartWorldFixture();
+    JournalBadges(region, 2);
+    JournalStep(region, COMPOUND_STRING("Next: Get Cut on the S.S. Aqua."));
+    HorizonSave_GrantFieldAction(HORIZON_ACTION_CUT);
+    JournalStep(region, COMPOUND_STRING("Next: Find both Gym switches."));
+    HorizonSave_SetFlag(region, HORIZON_KANTO_SURGE_SWITCH, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Face Lt. Surge in Vermilion City."));
+    JournalBadges(region, 4);
+    JournalStep(region, COMPOUND_STRING("Next: Face Janine at Fuchsia Gym."));
+    JournalBadges(region, 5);
+    JournalStep(region, COMPOUND_STRING("Next: Explore Mt. Moon."));
+    HorizonSave_SetFlag(region, HORIZON_KANTO_POSTER, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Find the Lift Key in the hideout."));
+    HorizonSave_SetFlag(region, HORIZON_KANTO_THEFT, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Search the Cerulean Gym pool."));
+    HorizonSave_SetFlag(region, HORIZON_KANTO_PART, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Return to the Power Plant."));
+    HorizonSave_SetFlag(region, HORIZON_KANTO_EXPANSION, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Wake Snorlax on Route 11."));
+    HorizonSave_SetFlag(region, HORIZON_KANTO_SNORLAX, TRUE);
+    HorizonSave_SetFlag(region, HORIZON_KANTO_CARD_KEY, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Free Silph Co. in Saffron City."));
+    HorizonSave_SetFlag(region, HORIZON_KANTO_SILPH, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Face Sabrina in Saffron City."));
+    JournalBadges(region, 6);
+    EXPECT_EQ(StringCompare(ResolveJournalHint(region).status, COMPOUND_STRING("Status: Seafoam Islands")), 0);
+    JournalStep(region, COMPOUND_STRING("Next: Face Blaine at Seafoam Islands."));
+    JournalBadges(region, 8);
+    JournalStep(region, COMPOUND_STRING("Next: Win the Indigo League."));
+}
+
+TEST("Horizon journal counts local Hoenn badges and follows the Sootopolis crisis")
+{
+    const u8 region = HORIZON_REGION_HOENN;
+    StartWorldFixture();
+    JournalStep(region, COMPOUND_STRING("Next: Leave the moving truck."));
+    HorizonSave_SetFlag(region, HORIZON_ENTRY_TRUCK_FINISHED, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Help Prof. Birch on Route 101."));
+    JournalBadges(region, 1);
+    FlagSet(FLAG_RECOVERED_DEVON_GOODS);
+    JournalStep(region, COMPOUND_STRING("Next: Return to Devon in Rustboro City."));
+    FlagSet(FLAG_DELIVERED_DEVON_GOODS);
+    JournalBadges(HORIZON_REGION_KANTO, 4);
+    JournalStep(region, COMPOUND_STRING("Next: Face Brawly at Dewford Gym."));
+    JournalBadges(region, 4);
+    JournalStep(region, COMPOUND_STRING("Next: See Norman in Petalburg City."));
+    JournalBadges(region, 7);
+    VarSet(VAR_SOOTOPOLIS_CITY_STATE, 0);
+    FlagSet(FLAG_DEFEATED_MAGMA_SPACE_CENTER);
+    HorizonSave_GrantFieldAction(HORIZON_ACTION_DIVE);
+    JournalStep(region, COMPOUND_STRING("Next: Dive on Route 128 to Seafloor Cavern."));
+    VarSet(VAR_SOOTOPOLIS_CITY_STATE, 1);
+    JournalStep(region, COMPOUND_STRING("Next: Visit the Cave of Origin in Sootopolis."));
+    FlagSet(FLAG_WALLACE_GOES_TO_SKY_PILLAR);
+    VarSet(VAR_SOOTOPOLIS_CITY_STATE, 4);
+    JournalStep(region, COMPOUND_STRING("Next: Climb Sky Pillar on Route 131."));
+    VarSet(VAR_SOOTOPOLIS_CITY_STATE, 5);
+    JournalStep(region, COMPOUND_STRING("Next: See the leaders in Sootopolis City."));
+    VarSet(VAR_SOOTOPOLIS_CITY_STATE, 6);
+    JournalStep(region, COMPOUND_STRING("Next: Face Juan in Sootopolis City."));
+    JournalBadges(region, 8);
+    JournalStep(region, COMPOUND_STRING("Next: Win the League in Ever Grande City."));
+}
+
+TEST("Horizon journal follows Sinnoh receipts through the mural, HQ, boulders and Hall")
+{
+    const u8 region = HORIZON_REGION_SINNOH;
+    StartWorldFixture();
+    HorizonSave_SetFlag(HORIZON_REGION_HOENN, 233, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Watch TV in Twinleaf Town."));
+    JournalBadges(region, 1);
+    JournalStep(region, COMPOUND_STRING("Next: Help Rowan in Jubilife City."));
+    JournalBadges(region, 5);
+    for (u8 i = 138; i <= 144; i++)
+        HorizonSave_SetFlag(region, i, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Study the mural in Celestic Town."));
+    HorizonSave_SetFlag(region, 146, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Face Cyrus in the ruins."));
+    HorizonSave_SetFlag(region, 145, TRUE);
+    JournalBadges(region, 7);
+    HorizonSave_SetFlag(region, 150, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Get the key at Veilstone Warehouse."));
+    for (u8 i = 151; i <= 159; i++)
+        HorizonSave_SetFlag(region, i, TRUE);
+    HorizonSave_SetFlag(region, 201, TRUE);
+    HorizonSave_SetFlag(region, 174, TRUE);
+    HorizonSave_SetFlag(region, 175, TRUE);
+    for (u8 mask = 0; mask < 8; mask++)
+    {
+        for (u8 i = 0; i < 3; i++)
+            HorizonSave_SetFlag(region, 192+i, (mask & (1 << i)) != 0);
+        if (mask != 7)
+            JournalStep(region, COMPOUND_STRING("Next: Move all three boulders."));
+    }
+    JournalStep(region, COMPOUND_STRING("Next: Face Cyrus in the Distortion World."));
+    HorizonSave_SetFlag(region, 197, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: See Cynthia at Sendoff Spring."));
+    HorizonSave_SetFlag(region, 198, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: See Rowan in Sandgem Town."));
+    HorizonSave_SetFlag(region, 199, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Face Volkner in Sunyshore City."));
+    JournalBadges(region, 8);
+    VarSet(SINNOH_LEAGUE_VAR, SINNOH_HALL_PENDING);
+    JournalStep(region, COMPOUND_STRING("Next: Enter the Hall of Fame."));
+    HorizonSave_SetFlag(region, 203, TRUE);
+    JournalStep(region, COMPOUND_STRING("Next: Check the World Stadium."));
+}
+
+TEST("Horizon journal separates Indigo eligibility from Mt. Silver and World qualification")
+{
+    const u8 league = HORIZON_M5_LANDMARK_INDIGO;
+    const u8 stadium = HORIZON_M5_LANDMARK_STADIUM;
+    StartWorldFixture();
+    JournalBadges(HORIZON_REGION_JOHTO, 4);
+    JournalBadges(HORIZON_REGION_KANTO, 4);
+    JournalStep(league, COMPOUND_STRING("Next: Earn 8 badges in Johto or Kanto."));
+    JournalBadges(HORIZON_REGION_KANTO, 8);
+    JournalStep(league, COMPOUND_STRING("Next: Win the Indigo League."));
+    HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, TRUE);
+    JournalStep(league, COMPOUND_STRING("Next: Finish the Johto Gyms."));
+    JournalBadges(HORIZON_REGION_JOHTO, 8);
+    JournalStep(league, COMPOUND_STRING("Next: Take Route 28 to Mt. Silver."));
+    JournalStep(stadium, COMPOUND_STRING("Next: Red / Hoenn / Sinnoh."));
+    HorizonSave_GrantQualification(HORIZON_QUALIFICATION_RED);
+    JournalStep(stadium, COMPOUND_STRING("Next: Hoenn / Sinnoh."));
+    HorizonSave_GrantQualification(HORIZON_QUALIFICATION_SINNOH);
+    JournalStep(stadium, COMPOUND_STRING("Next: Win the Hoenn League."));
+    HorizonSave_GrantQualification(HORIZON_QUALIFICATION_HOENN);
+    JournalStep(stadium, COMPOUND_STRING("Next: See a League Envoy at a port."));
+    for (u8 round = 1; round <= 4; round++)
+    {
+        VarSet(VAR_HORIZON_WORLD_STATE, round);
+        JournalStep(stadium, COMPOUND_STRING("Next: Battle in the Stadium."));
+    }
+    VarSet(VAR_HORIZON_WORLD_STATE, HORIZON_M5_HALL_PENDING);
+    JournalStep(stadium, COMPOUND_STRING("Next: Enter the Hall of Champions."));
+    HorizonM5_AbortOrLoseBracket();
+    HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION, TRUE);
+    JournalStep(stadium, COMPOUND_STRING("Next: Claim your prize at the Stadium."));
+    EXPECT(HorizonM5_MarkFirstRewardClaimed());
+    JournalStep(stadium, COMPOUND_STRING("Next: Defend your title at the Stadium."));
+}
+
+TEST("Horizon journal uses the career guide names for earned seals")
+{
+    StartWorldFixture();
+    JournalBadges(HORIZON_REGION_HOENN, 8);
+    JournalBadges(HORIZON_REGION_SINNOH, 8);
+    for (u8 seal = 0; seal < HORIZON_QUALIFICATION_COUNT; seal++)
+        EXPECT(HorizonSave_GrantQualification(seal));
+    EXPECT_EQ(StringCompare(ResolveJournalHint(HORIZON_M5_LANDMARK_INDIGO).status, COMPOUND_STRING("Status: Red Seal")), 0);
+    EXPECT_EQ(StringCompare(ResolveJournalHint(HORIZON_REGION_HOENN).status, COMPOUND_STRING("Status: Emerald Seal")), 0);
+    EXPECT_EQ(StringCompare(ResolveJournalHint(HORIZON_REGION_SINNOH).status, COMPOUND_STRING("Status: Platinum Seal")), 0);
+}
+
+TEST("Horizon journal omits every completed seal and prioritizes active title defenses")
+{
+    static const u8 *const missing[] =
+    {
+        NULL,
+        COMPOUND_STRING("Next: Beat Red on Mt. Silver."),
+        COMPOUND_STRING("Next: Win the Hoenn League."),
+        COMPOUND_STRING("Next: Red / Hoenn."),
+        COMPOUND_STRING("Next: Win the Sinnoh League."),
+        COMPOUND_STRING("Next: Red / Sinnoh."),
+        COMPOUND_STRING("Next: Hoenn / Sinnoh."),
+        COMPOUND_STRING("Next: Red / Hoenn / Sinnoh."),
+    };
+    static const u8 *const states[] =
+    {
+        COMPOUND_STRING("Status: TITLES "),
+        COMPOUND_STRING("Status: Round 1"),
+        COMPOUND_STRING("Status: Round 2"),
+        COMPOUND_STRING("Status: Round 3"),
+        COMPOUND_STRING("Status: Final"),
+        COMPOUND_STRING("Status: Final won"),
+    };
+    for (u8 mask = 0; mask <= 7; mask++)
+    {
+        StartWorldFixture();
+        for (u8 i = 0; i < 3; i++)
+            if (mask & (1 << i))
+                HorizonSave_GrantQualification(i);
+        HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION, TRUE);
+        EXPECT(HorizonM5_MarkFirstRewardClaimed());
+        for (u8 i = 0; i < 8; i++)
+            HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_TITLE_COUNT_FIRST_BIT + i, TRUE);
+        for (u8 state = 0; state < ARRAY_COUNT(states); state++)
+        {
+            VarSet(VAR_HORIZON_WORLD_STATE, state);
+            if (mask == 7)
+            {
+                struct HorizonJournalHint hint = ResolveJournalHint(HORIZON_M5_LANDMARK_STADIUM);
+                EXPECT_EQ(StringCompare(hint.status, states[state]), 0);
+                EXPECT_EQ(HorizonM5_GetTitleCount(), 255);
+            }
+            else
+                JournalStep(HORIZON_M5_LANDMARK_STADIUM, missing[7 ^ mask]);
+        }
+    }
+}
+
+TEST("Horizon journal queries leave the entire HZSV, native flags, vars and RNG unchanged")
+{
+    u8 save[1024], flags[NUM_FLAG_BYTES];
+    u16 vars[VARS_COUNT];
+    StartWorldFixture();
+    EXPECT(HorizonEntry_InitFresh());
+    JournalBadges(HORIZON_REGION_KANTO, 5);
+    EXPECT(HorizonM3_GrantPass(HORIZON_REGION_KANTO));
+    memcpy(save, gSaveBlock1Ptr->horizonSave, sizeof(save));
+    memcpy(flags, gSaveBlock1Ptr->flags, sizeof(flags));
+    memcpy(vars, gSaveBlock1Ptr->vars, sizeof(vars));
+    // Exclude asynchronous draws by the frame interrupt while checking
+    // both RNG streams across repeated calls to the pure resolver.
+    u16 ime = REG_IME;
+    REG_IME = 0;
+    rng_value_t first = gRngValue;
+    rng_value_t second = gRng2Value;
+    for (u8 i = 0; i < 100; i++)
+        for (u8 landmark = 0; landmark < HORIZON_M5_LANDMARK_COUNT; landmark++)
+        {
+            struct HorizonJournalHint hint = ResolveJournalHint(landmark);
+            EXPECT(hint.status == ResolveJournalHint(landmark).status);
+            EXPECT(hint.next == ResolveJournalHint(landmark).next);
+        }
+    rng_value_t afterFirst = gRngValue;
+    rng_value_t afterSecond = gRng2Value;
+    REG_IME = ime;
+    EXPECT_EQ(memcmp(save, gSaveBlock1Ptr->horizonSave, sizeof(save)), 0);
+    EXPECT_EQ(memcmp(flags, gSaveBlock1Ptr->flags, sizeof(flags)), 0);
+    EXPECT_EQ(memcmp(vars, gSaveBlock1Ptr->vars, sizeof(vars)), 0);
+    EXPECT_EQ(memcmp(&first, &afterFirst, sizeof(first)), 0);
+    EXPECT_EQ(memcmp(&second, &afterSecond, sizeof(second)), 0);
+}
 
 TEST("Horizon early Beasts and the Birth Island preview ignore difficulty changes")
 {
@@ -361,6 +705,121 @@ TEST("Horizon M16.2: scaled boss parties retain attacks and signatures at every 
             EXPECT(HorizonSave_GrantBadge(remove / 8, remove % 8));
         }
     }
+}
+
+TEST("Horizon title options without Continue never touch HZSV and apply only once")
+{
+    static const u8 statuses[] = {SAVE_STATUS_EMPTY, SAVE_STATUS_CORRUPT, SAVE_STATUS_NO_FLASH,
+                                  SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION};
+    u8 before[sizeof(gSaveBlock1Ptr->horizonSave)];
+    NewGameInitData();
+    FlagSet(FLAG_RECEIVED_EXP_SHARE);
+    HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_HARD);
+    memcpy(before, gSaveBlock1Ptr->horizonSave, sizeof(before));
+    gMain.savedCallback = CB2_ReinitMainMenu;
+    EXPECT(HorizonM5_CanOpenCareerOptions());
+    for (u8 i = 0; i < ARRAY_COUNT(statuses); i++)
+    {
+        gSaveFileStatus = statuses[i];
+        HorizonM5_ResetTitleCareerOptions();
+        EXPECT_EQ(HorizonM5_GetOptionDifficulty(), HORIZON_DIFFICULTY_NORMAL);
+        EXPECT(!HorizonM5_GetOptionFollowerHidden());
+        EXPECT(!HorizonM5_CanToggleOptionExpShare());
+        HorizonM5_SetOptionExpShare(TRUE);
+        HorizonM5_SetOptionDifficulty(HORIZON_DIFFICULTY_EXPERT);
+        HorizonM5_SetOptionFollowerHidden(TRUE);
+        EXPECT_EQ(HorizonM5_GetOptionDifficulty(), HORIZON_DIFFICULTY_EXPERT);
+        EXPECT(HorizonM5_GetOptionFollowerHidden());
+        EXPECT_EQ(memcmp(before, gSaveBlock1Ptr->horizonSave, sizeof(before)), 0);
+    }
+    gSaveFileStatus = SAVE_STATUS_EMPTY;
+    NewGameInitData();
+    EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_EXPERT);
+    EXPECT(HorizonSave_GetFollowerHidden());
+    EXPECT(!HorizonSave_GetExpShareEnabled());
+    EXPECT(!HorizonRules_HasExpShare());
+    NewGameInitData();
+    EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_NORMAL);
+    EXPECT(!HorizonSave_GetFollowerHidden());
+}
+
+TEST("Horizon title options update Continue and its CRC for either usable slot status")
+{
+    static const u8 statuses[] = {SAVE_STATUS_OK, SAVE_STATUS_ERROR};
+    for (u8 i = 0; i < ARRAY_COUNT(statuses); i++)
+    {
+        NewGameInitData();
+        gMain.savedCallback = CB2_ReinitMainMenu;
+        gSaveFileStatus = statuses[i];
+        HorizonM5_SetOptionExpShare(TRUE);
+        EXPECT(!HorizonSave_GetExpShareEnabled());
+        FlagSet(FLAG_RECEIVED_EXP_SHARE);
+        EXPECT(HorizonM5_CanToggleOptionExpShare());
+        HorizonM5_SetOptionDifficulty(HORIZON_DIFFICULTY_HARD);
+        HorizonM5_SetOptionFollowerHidden(TRUE);
+        HorizonM5_SetOptionExpShare(TRUE);
+        HorizonM5_ResumeCareer();
+        EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+        EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_HARD);
+        EXPECT(HorizonSave_GetFollowerHidden());
+        EXPECT(HorizonRules_IsExpShareActive());
+        NewGameInitData();
+        EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_NORMAL);
+        EXPECT(!HorizonSave_GetFollowerHidden());
+        EXPECT(!HorizonSave_GetExpShareEnabled());
+    }
+}
+
+TEST("Horizon New Game inherits only individually edited title options and never Exp Share")
+{
+    gMain.savedCallback = CB2_InitMainMenu;
+    EXPECT(HorizonM5_CanOpenCareerOptions());
+    gSaveFileStatus = SAVE_STATUS_OK;
+    for (u8 edits = 0; edits < 4; edits++)
+    {
+        NewGameInitData();
+        FlagSet(FLAG_RECEIVED_EXP_SHARE);
+        HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_HARD);
+        HorizonSave_SetFollowerHidden(TRUE);
+        EXPECT_EQ(HorizonM5_GetOptionDifficulty(), HORIZON_DIFFICULTY_HARD);
+        EXPECT(HorizonM5_GetOptionFollowerHidden());
+        if (edits & 1)
+            HorizonM5_SetOptionDifficulty(HORIZON_DIFFICULTY_EXPERT);
+        if (edits & 2)
+        {
+            HorizonM5_SetOptionFollowerHidden(FALSE);
+            HorizonM5_SetOptionFollowerHidden(TRUE);
+        }
+        if (edits)
+            HorizonM5_SetOptionExpShare(TRUE);
+        EXPECT_EQ(HorizonM5_GetOptionExpShare(), edits != 0);
+        NewGameInitData();
+        EXPECT_EQ(HorizonSave_GetDifficulty(), edits & 1 ? HORIZON_DIFFICULTY_EXPERT : HORIZON_DIFFICULTY_NORMAL);
+        EXPECT_EQ(HorizonSave_GetFollowerHidden(), (edits & 2) != 0);
+        EXPECT(!HorizonSave_GetExpShareEnabled());
+        EXPECT(!HorizonM5_CanToggleOptionExpShare());
+    }
+}
+
+TEST("Horizon field options work before the first save without staging title edits")
+{
+    NewGameInitData();
+    gMain.savedCallback = NULL;
+    EXPECT(!HorizonM5_CanOpenCareerOptions());
+    gMain.savedCallback = CB2_ReturnToFieldWithOpenMenu;
+    gSaveFileStatus = SAVE_STATUS_EMPTY;
+    EXPECT(HorizonM5_CanOpenCareerOptions());
+    FlagSet(FLAG_RECEIVED_EXP_SHARE);
+    HorizonM5_SetOptionDifficulty(HORIZON_DIFFICULTY_HARD);
+    HorizonM5_SetOptionFollowerHidden(TRUE);
+    HorizonM5_SetOptionExpShare(TRUE);
+    EXPECT_EQ(HorizonM5_GetOptionDifficulty(), HORIZON_DIFFICULTY_HARD);
+    EXPECT(HorizonM5_GetOptionFollowerHidden());
+    EXPECT(HorizonRules_IsExpShareActive());
+    NewGameInitData();
+    EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_NORMAL);
+    EXPECT(!HorizonSave_GetFollowerHidden());
+    EXPECT(!HorizonSave_GetExpShareEnabled());
 }
 
 TEST("Horizon M16.1: Continue distinguishes a pending shoe handoff from a legacy Johto starter")
@@ -1062,6 +1521,63 @@ TEST("Horizon M9.7: SELECT clears only when the registered quest key retires")
         EXPECT(!CheckBagHasItem(item, 1));
         EXPECT_EQ(gSaveBlock1Ptr->registeredItem, ITEM_NONE);
     }
+}
+
+TEST("Horizon M20.1: Continue validates the bounded SaveBlock2 name and gender")
+{
+    u8 player[] = {0xBB, EOS, 0xF7, 0xFE, 0xFF, 0, 0, 0, 0};
+    EXPECT(HorizonM5_ValidPlayer(player));
+    player[8] = 1;
+    EXPECT(HorizonM5_ValidPlayer(player));
+    player[8] = 2;
+    EXPECT(!HorizonM5_ValidPlayer(player));
+    player[8] = 255;
+    EXPECT(!HorizonM5_ValidPlayer(player));
+    player[8] = 0;
+    player[0] = EOS;
+    EXPECT(!HorizonM5_ValidPlayer(player));
+
+    for (u8 i = 0; i < 6; i++)
+        player[i] = 0xF1 + i;
+    player[6] = 0xBB;
+    player[7] = EOS;
+    EXPECT(HorizonM5_ValidPlayer(player));
+    player[1] = 0;
+    EXPECT(HorizonM5_ValidPlayer(player));
+    for (u8 ch = 0xF7; ch < EOS; ch++)
+    {
+        player[6] = ch;
+        EXPECT(!HorizonM5_ValidPlayer(player));
+    }
+    player[6] = player[7] = 0xBB;
+    EXPECT(!HorizonM5_ValidPlayer(player));
+}
+
+TEST("Horizon M20.1: rival TV show bounds an unterminated name before the HZSV record")
+{
+    NewGameInitData();
+    TVShow *show = &gSaveBlock1Ptr->tvShows[NUM_NORMAL_TVSHOW_SLOTS];
+    u8 *record = gSaveBlock1Ptr->horizonSave;
+    memset(record, 0xA5, HORIZON_SAVE_BYTES);
+    memset(gSaveBlock2Ptr->playerName, 0xBB, sizeof(gSaveBlock2Ptr->playerName));
+    // Stop a regressed unbounded copy deterministically after the canary.
+    gSaveBlock2Ptr->playerGender = MALE;
+    gSaveBlock2Ptr->playerTrainerId[0] = EOS;
+    show->common.data[25] = 0x5A; // padding at 0x1B immediately after playerName
+    TryPutTodaysRivalTrainerOnAir();
+    EXPECT_EQ(show->rivalTrainer.kind, TVSHOW_TODAYS_RIVAL_TRAINER);
+    EXPECT_EQ(sizeof(show->rivalTrainer.playerName), 8);
+    EXPECT_EQ(memcmp(show->rivalTrainer.playerName, gSaveBlock2Ptr->playerName, 7), 0);
+    EXPECT_EQ(show->rivalTrainer.playerName[7], EOS);
+    EXPECT_EQ(show->common.data[25], 0x5A);
+    for (u32 i = 0; i < HORIZON_SAVE_BYTES; i++)
+        EXPECT_EQ(record[i], 0xA5);
+
+    gSaveBlock2Ptr->playerName[1] = EOS;
+    gSaveBlock2Ptr->playerName[2] = 0xBC;
+    HorizonM5_CopyPlayerName(show->rivalTrainer.playerName);
+    EXPECT_EQ(show->rivalTrainer.playerName[1], EOS);
+    EXPECT_EQ(show->rivalTrainer.playerName[2], 0xBB);
 }
 
 TEST("Horizon M18.2: Continue checks signed player coordinates against the selected layout")
@@ -2403,6 +2919,7 @@ TEST("Horizon M5: Battle Pyramid Rest and Continue preserve generated trainer an
     // Rest pauses the challenge and writes a normal save.
     SaveMapView();
     PausePyramidChallenge();
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("A"));
     EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
     ClearSav1();
     ClearSav2();
@@ -2518,6 +3035,92 @@ TEST("Horizon M5: the Exp. Share describes the Bag toggle within the description
     EXPECT(matched);
     EXPECT(lastLineDrawn);
     EXPECT(!overflow);
+}
+
+TEST("Horizon M5: card sockets and league ribbons follow regional bits independently")
+{
+    static const u8 masks[] = {0, 0x81, 0xFF};
+    static const u8 regions[] = {HORIZON_REGION_JOHTO, HORIZON_REGION_KANTO,
+                                 HORIZON_REGION_HOENN, HORIZON_REGION_SINNOH};
+    StartWorldFixture();
+    FlagClear(FLAG_SYS_GAME_CLEAR);
+    for (u8 row = 0; row < ARRAY_COUNT(regions); row++)
+    {
+        u8 region = regions[row];
+        for (u8 i = 0; i < ARRAY_COUNT(masks); i++)
+        {
+            for (u8 bit = 0; bit < 8; bit++)
+            {
+                bool8 earned = (masks[i] >> bit) & 1;
+                if (earned)
+                    HorizonSave_GrantBadge(region, bit);
+                struct HorizonCareerIcon pin = HorizonM5_CardBadge(region, bit);
+                EXPECT_EQ(pin.tile, earned ? 352 + 32 * row + 4 * bit : 496);
+                EXPECT_EQ(pin.palette, earned ? 11 + row : 3);
+            }
+            EXPECT_EQ(HorizonSave_GetBadges(region), masks[i]);
+            EXPECT(!HorizonM5_HasRegionGraduated(region));
+            EXPECT_EQ(HorizonM5_CardRibbon(region).tile, 0);
+        }
+    }
+    EXPECT(HorizonSave_ClearBadge(HORIZON_REGION_KANTO, 7));
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, TRUE));
+    EXPECT(HorizonM5_HasRegionGraduated(HORIZON_REGION_JOHTO));
+    EXPECT(!HorizonM5_HasRegionGraduated(HORIZON_REGION_KANTO));
+    EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_KANTO, 7));
+    EXPECT(HorizonSave_ClearBadge(HORIZON_REGION_JOHTO, 0));
+    EXPECT(!HorizonM5_HasRegionGraduated(HORIZON_REGION_JOHTO));
+    EXPECT(HorizonM5_HasRegionGraduated(HORIZON_REGION_KANTO));
+    EXPECT(HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, 0));
+    FlagSet(FLAG_SYS_GAME_CLEAR);
+    EXPECT(!HorizonM5_HasRegionGraduated(HORIZON_REGION_SINNOH));
+    EXPECT(HorizonSave_SetFlag(HORIZON_REGION_SINNOH, 203, TRUE));
+    for (u8 row = 0; row < ARRAY_COUNT(regions); row++)
+    {
+        EXPECT(HorizonM5_HasRegionGraduated(regions[row]));
+        EXPECT_EQ(HorizonM5_CardRibbon(regions[row]).tile, 500 + row);
+        EXPECT_EQ(HorizonM5_CardRibbon(regions[row]).palette, 11 + row);
+    }
+    EXPECT(!HorizonM5_HasRegionGraduated(HORIZON_REGION_INVALID));
+    FlagClear(FLAG_SYS_GAME_CLEAR);
+}
+
+TEST("Horizon M5: card seal palettes and trophy distinguish every qualification and title tier")
+{
+    static const u8 palettes[] = {11, 13, 14};
+    static const u8 titles[] = {0, 1, 2, 255};
+    for (u8 mask = 0; mask < 8; mask++)
+    {
+        StartWorldFixture();
+        for (u8 seal = 0; seal < 3; seal++)
+            if (mask & (1 << seal))
+                EXPECT(HorizonSave_GrantQualification(seal));
+        for (u8 seal = 0; seal < 3; seal++)
+        {
+            struct HorizonCareerIcon pin = HorizonM5_CardSeal(seal);
+            struct HorizonCareerIcon preview = HorizonM5_CardSealPreview(seal);
+            EXPECT_EQ(preview.tile, 480 + 4 * seal);
+            EXPECT_EQ(preview.palette, palettes[seal]);
+            EXPECT_EQ(pin.tile, preview.tile);
+            EXPECT_EQ(pin.palette, mask & (1 << seal) ? palettes[seal] : 3);
+        }
+    }
+    for (u8 i = 0; i < ARRAY_COUNT(titles); i++)
+    {
+        StartWorldFixture();
+        for (u8 bit = 0; bit < 8; bit++)
+            if (titles[i] & (1 << bit))
+                EXPECT(HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_TITLE_COUNT_FIRST_BIT + bit, TRUE));
+        EXPECT_EQ(HorizonM5_GetTitleCount(), titles[i]);
+        EXPECT_EQ(HorizonM5_CardTrophy().tile, 492);
+        EXPECT_EQ(HorizonM5_CardTrophy().palette, 3);
+        if (titles[i])
+        {
+            EXPECT(HorizonSave_SetFlag(HORIZON_REGION_HOENN, HORIZON_M5_FLAG_WORLD_CHAMPION, TRUE));
+            EXPECT_EQ(HorizonM5_CardTrophy().tile, titles[i] == 1 ? 492 : 504);
+            EXPECT_EQ(HorizonM5_CardTrophy().palette, 11);
+        }
+    }
 }
 
 TEST("Horizon M5: Trainer Card career lines track badges, qualifications, titles and Exp. Share")
@@ -2996,6 +3599,7 @@ TEST("HZSV v3 FLASH round-trips the World Champion title, reward, and active bra
     EXPECT(HorizonM5_MarkFirstRewardClaimed());
     EXPECT(HorizonM5_BeginBracket(HORIZON_M5_SEED_AUTO));
     EXPECT(HorizonM5_RecordRoundWin(TRAINER_HORIZON_WORLD_BLUE));
+    StringCopy(gSaveBlock2Ptr->playerName, COMPOUND_STRING("A"));
     EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
     ClearSav1();
     Save_ResetSaveCounters();

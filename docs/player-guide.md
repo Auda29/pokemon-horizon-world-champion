@@ -1,13 +1,13 @@
 # Player guide
 
-Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.2.0 Public Beta** spans 1,358 maps and 32 Gyms in both **English and German** (with 100% shared `.sav` files built from the same four US Rev 0 cartridges). Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
+Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.3.0 Public Beta** spans 1,358 maps and 32 Gyms in both **English and German** (with 100% shared `.sav` files built from the same four US Rev 0 cartridges). Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
 
 Select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
 
 - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html),
   select English or German ROM, choose **Build my GBA game**, then **Download verified .gba** (32 MiB).
-- In the [beta-3.2.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.2.0/horizon-patcher.html),
-  the English patch is included. For the German ROM, also download [pokemon-horizon-world-champion-beta-3.2.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp),
+- In the [beta-3.3.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.3.0/horizon-patcher.html),
+  the English patch is included. For the German ROM, also download [pokemon-horizon-world-champion-beta-3.3.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp),
   open **Use a separate patch → Choose patch**, leave **Custom HZMP** unchecked, then choose **Build my GBA game** and **Download verified .gba**.
 
 [File requirements and troubleshooting](multirom-patcher.md)
@@ -15,9 +15,9 @@ Select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Plat
 ### Known limitations
 
 - **Four exact US Rev 0 dumps required.** European or German retail dumps are not supported for either language.
-- **Offline standalone embeds English.** Building the German ROM offline requires also selecting the separate [DE `.hzmp` patch](patches/pokemon-horizon-world-champion-beta-3.2.0-de.hzmp).
+- **Offline standalone embeds English.** Building the German ROM offline requires also selecting the separate [DE `.hzmp` patch](patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp).
 - **Mobile browser memory.** Mobile browsers read files one at a time to save RAM; a desktop browser is recommended for fastest patching.
-- **Backups, scope & open checks.** Back up your `.sav` before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed ([regional system inventory](regional-systems.md)). A full continuous human four-region playthrough and a subjective 168-track listening pass remain open external checks ([beta-3.2.0 verification report (gameplay spoilers)](gba-beta-3-2-0-release-evidence.md)).
+- **Backups, scope & open checks.** Back up your `.sav` before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed ([regional system inventory](regional-systems.md)). A full continuous human four-region playthrough and a subjective 168-track listening pass remain open external checks ([beta-3.3.0 verification report (gameplay spoilers)](gba-beta-3-3-0-release-evidence.md)).
 
 ## Emulator settings
 
@@ -25,11 +25,11 @@ Open the `.gba` in standalone mGBA (tested) and choose **New Game** for a fresh 
 
 In mGBA, let the emulator detect the save hardware and use the host's local clock for day and night. VBA-M is another option with GBA RTC and Flash size overrides. If your emulator or flashcart needs manual settings, choose **Flash 128 KiB (1 Mbit)** and enable RTC. Use the in-game Save command for portable progress.
 
-Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0 or beta-3.1.1. Close the emulator and back up your .sav or .srm.
+Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0, beta-3.1.1 or beta-3.2.0. Close the emulator and back up your .sav or .srm.
 
 Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. It checks your 128 KiB save locally and accepts an optional 16-byte RTC footer.
-Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.2.0-en.sav` (or match your German ROM’s filename).
+Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.3.0-en.sav` (or match your German ROM’s filename).
 Keep your backup separate. If the inspector warns about a damaged newer slot,
 compare the older progress with your backup before saving in-game. The download preserves both slots.
 
@@ -44,6 +44,8 @@ Choose **Continue** and confirm your party and badges before saving again.
 Choose **New Game** at the animated Horizon title screen to meet Professor Oak
 and Pikachu. Oak asks you to choose Johto or Kanto after naming your trainer.
 Both starts lead to the same four-region career.
+
+Hold **R** when Oak introduces Pikachu for the **Short Intro** (Kurzfassung). Your home lab also offers a shorter introduction before you choose a partner.
 
 Inspect the Poké Balls on the lab table to see each Pokémon and hear its cry. Choose **No** to inspect another or **Yes** to take it. At Lake Verity, you can also preview your choice before confirming.
 
@@ -73,7 +75,9 @@ Distortion World each have a separate theme.
 
 ## Career options
 
-After starting or continuing a game, open **START → OPTION** and press
+For **Title-Screen Career Options**, open **OPTION → SELECT** before New Game or Continue. Set your difficulty and follower, then save in-game to keep the changes.
+
+During play, open **START → OPTION** and press
 **SELECT** for Career. Use Up and Down to pick a row and Left and Right to
 change it. Press SELECT again for system settings. Choose DONE or press B to leave. Changes
 take effect immediately. Save in-game to keep them.
@@ -83,9 +87,12 @@ take effect immediately. Save in-game to keep them.
 - **Follower** hides or shows your lead Pokémon. When you switch it back on, take a step in an open area to see it follow you.
 
 Saves through alpha-2.2.0 start on Normal with the follower on. Your Exp. Share setting
-carries over. Flip the Trainer Card with A, then press SELECT for a guide to
-T, the three Stadium seals and harbor discovery. Press START on the World
-Map to see what the markers mean.
+carries over. Flip the Trainer Card with **A**, then press **SELECT** for **Seals & Guide**.
+The redesigned icons mark the **Red Seal**, **Emerald Seal** and **Platinum Seal**.
+Each row explains a qualification. The key distinguishes League ribbons from
+world titles and explains T. Press **SELECT** again to return.
+
+Press **START** on the **World Map** (Weltkarte) to open the **Adventure Journal** (Abenteuer-Journal). Select a region to see your progress and next step. Press START again to return.
 
 ## Travel and maps
 
@@ -150,7 +157,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Completing the Pokédex
 
-**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [Pokédex audit (spoilers)](gba-beta-3-2-0-release-evidence.md#dual-language-en-and-de-localization-checks) checks all 81 starter combinations with both Dojo choices.
+**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [Pokédex audit (spoilers)](gba-beta-3-3-0-release-evidence.md#dual-language-en-and-de-localization-checks) checks all 81 starter combinations with both Dojo choices.
 
 - Talk to Bill and Bebe about Eevee, and leave room for the Riolu and Togepi Eggs. Revisit the labs later to adopt the other starters.
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
@@ -286,7 +293,7 @@ Check the game code, US Rev 0, byte count and SHA-1 in the slot. Extract archive
 
 ### Why does the patch fail?
 
-Check that the patcher and HZMP1 both say beta-3.2.0. Use the paired files from the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.2.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
+Check that the patcher and HZMP1 both say beta-3.3.0. Use the paired files from the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.3.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
 
 ### Why is Continue missing?
 

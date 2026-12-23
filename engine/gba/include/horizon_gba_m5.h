@@ -85,6 +85,14 @@ enum HorizonM5WorldLandmark
     HORIZON_M5_LANDMARK_COUNT
 };
 
+struct HorizonJournalHint
+{
+    const u8 *status;
+    const u8 *next;
+};
+
+struct HorizonJournalHint ResolveJournalHint(u8 landmark);
+
 struct HorizonM5WorldMapStatus
 {
     u8 title[32];
@@ -117,6 +125,20 @@ enum HorizonM5CareerLine
 
 u16 HorizonM5_HasHallOfFameRecords(void);
 u8 HorizonM5_GetCareerStars(void);
+bool8 HorizonM5_HasRegionGraduated(u16 region);
+
+// Physical BG3 tile IDs. The atlas is packed in save region and badge bit order.
+struct HorizonCareerIcon
+{
+    u16 tile;
+    u8 palette;
+};
+
+struct HorizonCareerIcon HorizonM5_CardBadge(u8 region, u8 bit);
+struct HorizonCareerIcon HorizonM5_CardSealPreview(u8 qualification);
+struct HorizonCareerIcon HorizonM5_CardSeal(u8 qualification);
+struct HorizonCareerIcon HorizonM5_CardTrophy(void);
+struct HorizonCareerIcon HorizonM5_CardRibbon(u8 region);
 u8 HorizonM5_BattleBadgeCount(void);
 u8 HorizonM5_ObedienceLevel(void);
 u8 HorizonM5_TrainerAceLevel(u8 trainer);
@@ -169,12 +191,24 @@ bool8 HorizonM5_ValidRecovery(u32 id);
 bool8 HorizonM5_HiddenItemUnavailable(u16 flagId);
 void HorizonM5_RetireKeys(void);
 void HorizonM5_MigrateHoennEncounters(void);
+bool8 HorizonM5_ValidPlayer(const u8 *chunk);
+void HorizonM5_CopyPlayerName(u8 *dest);
 bool8 HorizonM5_ValidContinue(const u8 *chunk);
 bool8 HorizonM5_RepairPalletPosition(void);
 bool8 HorizonM5_MapExists(u8 group, u8 number);
 void HorizonM5_SetEscapeApproach(s16 x, s16 y, u8 behavior);
 void HorizonM5_RepairEscapeWarp(void);
-const u8 *HorizonM5_DifficultyName(void);
+bool8 HorizonM5_CanOpenCareerOptions(void);
+u8 HorizonM5_GetOptionDifficulty(void);
+void HorizonM5_SetOptionDifficulty(u8 mode);
+bool8 HorizonM5_CanToggleOptionExpShare(void);
+bool8 HorizonM5_GetOptionExpShare(void);
+void HorizonM5_SetOptionExpShare(bool8 enabled);
+bool8 HorizonM5_GetOptionFollowerHidden(void);
+void HorizonM5_SetOptionFollowerHidden(bool8 hidden);
+void HorizonM5_ResetTitleCareerOptions(void);
+void HorizonM5_ApplyTitleCareerOptions(void);
+const u8 *HorizonM5_DifficultyName(u8 mode);
 void HorizonM5_FormatCareerBadges(u8 *line);
 void HorizonM5_FormatCareerSummary(u8 lines[HORIZON_M5_CAREER_LINE_COUNT][HORIZON_M5_CAREER_LINE_LENGTH]);
 u16 HorizonM5_ProfessorTitleTier(void);
