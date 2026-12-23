@@ -386,7 +386,7 @@ struct HorizonCareerIcon HorizonM5_CardBadge(u8 region, u8 bit)
     return (struct HorizonCareerIcon){352 + 32 * region + 4 * bit, 11 + region};
 }
 
-struct HorizonCareerIcon HorizonM5_CardSeal(u8 qualification)
+struct HorizonCareerIcon HorizonM5_CardSealPreview(u8 qualification)
 {
     static const u8 palettes[] = {
         [HORIZON_QUALIFICATION_RED] = 11,
@@ -395,8 +395,15 @@ struct HorizonCareerIcon HorizonM5_CardSeal(u8 qualification)
     };
     if (qualification >= ARRAY_COUNT(palettes))
         return (struct HorizonCareerIcon){0, 0};
-    bool8 earned = HorizonSave_GetQualificationMask() & (1 << qualification);
-    return (struct HorizonCareerIcon){480 + 4 * qualification, earned ? palettes[qualification] : 3};
+    return (struct HorizonCareerIcon){480 + 4 * qualification, palettes[qualification]};
+}
+
+struct HorizonCareerIcon HorizonM5_CardSeal(u8 qualification)
+{
+    struct HorizonCareerIcon pin = HorizonM5_CardSealPreview(qualification);
+    if (pin.tile && !(HorizonSave_GetQualificationMask() & (1 << qualification)))
+        pin.palette = 3;
+    return pin;
 }
 
 struct HorizonCareerIcon HorizonM5_CardTrophy(void)
@@ -1894,7 +1901,7 @@ static const u8 sJournalStatusGuest[] = _("Status: Guest");
 static const u8 sJournalStatusHearthomeGymWon[] = _("Status: Hearthome Gym won");
 static const u8 sJournalStatusHideoutCleared[] = _("Status: Hideout cleared");
 static const u8 sJournalStatusHideoutOpen[] = _("Status: Hideout open");
-static const u8 sJournalStatusHoennSeal[] = _("Status: Hoenn seal");
+static const u8 sJournalStatusEmeraldSeal[] = _("Status: Emerald Seal");
 static const u8 sJournalStatusJubilifeSafe[] = _("Status: Jubilife safe");
 static const u8 sJournalStatusJupiterBeaten[] = _("Status: Jupiter beaten");
 static const u8 sJournalStatusLakeExplored[] = _("Status: Lake explored");
@@ -1934,7 +1941,7 @@ static const u8 sJournalStatusPokedexSafe[] = _("Status: Pokédex safe");
 static const u8 sJournalStatusPowerOutage[] = _("Status: Power outage");
 static const u8 sJournalStatusPowerRestored[] = _("Status: Power restored");
 static const u8 sJournalStatusRadioUpgraded[] = _("Status: Radio upgraded");
-static const u8 sJournalStatusRedSeal[] = _("Status: Red seal");
+static const u8 sJournalStatusRedSeal[] = _("Status: Red Seal");
 static const u8 sJournalStatusRivalBeaten[] = _("Status: Rival beaten");
 static const u8 sJournalStatusRoarkFound[] = _("Status: Roark found");
 static const u8 sJournalStatusRound1[] = _("Status: Round 1");
@@ -1952,7 +1959,7 @@ static const u8 sJournalStatusSeafoamIslands[] = _("Status: Seafoam Islands");
 static const u8 sJournalStatusSevenBadges[] = _("Status: Seven badges");
 static const u8 sJournalStatusSignalStopped[] = _("Status: Signal stopped");
 static const u8 sJournalStatusSilphCoFree[] = _("Status: Silph Co. free");
-static const u8 sJournalStatusSinnohSeal[] = _("Status: Sinnoh seal");
+static const u8 sJournalStatusPlatinumSeal[] = _("Status: Platinum Seal");
 static const u8 sJournalStatusSkyPillarVisited[] = _("Status: Sky Pillar visited");
 static const u8 sJournalStatusSnowpointGymWon[] = _("Status: Snowpoint Gym won");
 static const u8 sJournalStatusSpaceCenterSafe[] = _("Status: Space Center safe");
@@ -2237,7 +2244,7 @@ static struct HorizonJournalHint JournalHoenn(u8 badges)
     const u8 region = HORIZON_REGION_HOENN;
 
     if (HorizonSave_GetQualificationMask() & (1 << HORIZON_QUALIFICATION_HOENN))
-        return (struct HorizonJournalHint){sJournalStatusHoennSeal, sJournalNextCheckTheWorldStadium};
+        return (struct HorizonJournalHint){sJournalStatusEmeraldSeal, sJournalNextCheckTheWorldStadium};
     if (!(badges & 1))
     {
         if (!HorizonSave_GetFlag(region, HORIZON_ENTRY_PROLOGUE))
@@ -2310,7 +2317,7 @@ static struct HorizonJournalHint JournalSinnoh(u8 badges)
 
     if ((HorizonSave_GetQualificationMask() & (1 << HORIZON_QUALIFICATION_SINNOH))
         || HorizonSave_GetFlag(region, 203))
-        return (struct HorizonJournalHint){sJournalStatusSinnohSeal, sJournalNextCheckTheWorldStadium};
+        return (struct HorizonJournalHint){sJournalStatusPlatinumSeal, sJournalNextCheckTheWorldStadium};
     if (badges == 0xFF)
     {
         if (VarGet(SINNOH_LEAGUE_VAR) == SINNOH_HALL_PENDING)

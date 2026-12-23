@@ -52,8 +52,63 @@ BADGES = (
      (3, "60 93 86 d5 dc 8a 6d 49 0c 05 55 33"),
      (3, "40 60 64 94 90 b0 b5 d5 da 9a 8d 5d 4a 0a 05 25 20")),
 )
-SEALS = ((1, "0c 53 66 90 da dc"), (1, "0b 14 60 c1 85 97 d5 bb 7d 3d"),
-         (3, "60 70 d6 7d 6d 06"))
+# One hex digit per pixel, in banks 11, 13 and 14 respectively.
+SEALS = (
+    (  # Crimson cap over the gold and silver slopes of Mt. Silver
+        ".....111111.....",
+        "...11bbbbba11...",
+        "..1bbbaaaaaaa1..",
+        "..1baaa11aaaa1..",
+        ".1baa115511aaa1.",
+        ".15551555515551.",
+        ".1aaa115511aaa1.",
+        "..1aaaa11aaaa1..",
+        "...1111551111...",
+        "..143155551591..",
+        ".14515555881991.",
+        ".14315455891891.",
+        ".12144358899181.",
+        ".11143359988111.",
+        "....12339881....",
+        ".....111111.....",
+    ),
+    (  # Emerald, cut corners and a stepped gold bezel
+        "....11111111....",
+        "...1544444331...",
+        "..141111111131..",
+        ".14155bbb776131.",
+        "1415577777666131",
+        "141b5b7777666121",
+        "131bb77bb766a121",
+        "1317767b6766a131",
+        "13177676676aa131",
+        "13167666676aa131",
+        "1216677776abb131",
+        "12166666aabb7131",
+        ".13166aaaab7131.",
+        "..131111111131..",
+        "...1233333321...",
+        "....11111111....",
+    ),
+    (  # Crown prongs, platinum shield and an icy crystal
+        ".......11.......",
+        "..11..1441..11..",
+        "..141.1331.141..",
+        "..143143341341..",
+        ".11533344333311.",
+        ".15911111111951.",
+        ".1518cc11cc8151.",
+        ".1518c1ff1c8191.",
+        ".159815ffe18991.",
+        ".15981ffee18981.",
+        "..15981fe18981..",
+        "..159981189981..",
+        "...1599889981...",
+        "....15999981....",
+        ".....118811.....",
+        ".......11.......",
+    ),
+)
 # 1 ink, 3 gold, 4 glint, 6 green, 8 deep enamel, 9 light enamel.
 RIBBONS = (
     ("....1331", "..134691", ".1496961", "13996631", "1696631.", "136331..", ".131....", "11......"),
@@ -63,7 +118,7 @@ RIBBONS = (
 )
 
 
-def enamel(pair, path, seal=False):
+def enamel(pair, path):
     image = Image.new("P", (16, 16))
     mask = Image.new("1", image.size)
     ImageDraw.Draw(mask).polygon([(int(x, 16) + 1, int(y, 16) + 1) for x, y in path.split()], 1)
@@ -79,13 +134,17 @@ def enamel(pair, path, seal=False):
                 color = 8 + 2 * pair + (x + y < 16)
             image.putpixel((x, y), color)
     d = ImageDraw.Draw(image)
-    if seal:
-        d.polygon([(7, 5), (10, 8), (7, 11), (4, 8)], 4, 2)
-        d.point((7, 7), 5)
-    else:
-        for x, y in ((5, 6), (6, 5)):
-            if image.getpixel((x, y)) >= 8:
-                d.point((x, y), 5)
+    for x, y in ((5, 6), (6, 5)):
+        if image.getpixel((x, y)) >= 8:
+            d.point((x, y), 5)
+    return image
+
+
+def pixel_art(rows, size):
+    if len(rows) != size or any(len(row) != size for row in rows):
+        raise ValueError(f"Expected {size}×{size} career icon")
+    image = Image.new("P", (size, size))
+    image.putdata([int(c, 16) if c != "." else 0 for row in rows for c in row])
     return image
 
 
@@ -133,12 +192,9 @@ def install(tree):
     d.rounded_rectangle((2, 2, 13, 13), 4, 0, 5)
     d.rounded_rectangle((2, 2, 13, 12), 4, 0, 8)
     d.line((5, 3, 10, 3), 4)
-    atlas = b"".join(badges) + b"".join(tiles(enamel(*pin, seal=True)) for pin in SEALS)
+    atlas = b"".join(badges) + b"".join(tiles(pixel_art(rows, 16)) for rows in SEALS)
     atlas += tiles(cup(False)) + tiles(socket)
-    for rows in RIBBONS:
-        ribbon = Image.new("P", (8, 8))
-        ribbon.putdata([int(c) if c != "." else 0 for row in rows for c in row])
-        atlas += tiles(ribbon)
+    atlas += b"".join(tiles(pixel_art(rows, 8)) for rows in RIBBONS)
     atlas += tiles(cup(True))
     if len(atlas) != 156 * 32:
         raise ValueError("Career atlas must occupy BG tiles 352–507")

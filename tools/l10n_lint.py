@@ -61,6 +61,14 @@ CONTAINER_PIXEL_LIMITS: dict[str, tuple[str, int]] = {
     "career_value": ("FONT_NORMAL", 60),
     "career_header": ("FONT_SMALL", 111),
     "career_hint": ("FONT_SMALL", 216),
+    # PrintCareerGuide screen coordinates, with four pixels before the
+    # next field, the cup at x=112 or the inside edge at x=224.
+    "guide_heading": ("FONT_NORMAL", 146 - 4 - 20),
+    "guide_back": ("FONT_SMALL", 220 - 146),
+    "guide_seal": ("FONT_SMALL", 220 - 36),
+    "guide_ribbon": ("FONT_SMALL", 112 - 4 - 36),
+    "guide_cup": ("FONT_SMALL", 220 - 132),
+    "guide_footer": ("FONT_SMALL", 220 - 20),
     "world_map_row": ("FONT_NORMAL", 218),
     "world_map_left": ("FONT_NORMAL", 218),
     "world_map_right": ("FONT_SMALL", 218),
@@ -744,6 +752,15 @@ def lint_entry(
     issues: list[LintIssue] = []
     en_text = entry.get("en", "")
     tr_text = entry.get("tr")
+    # The guide has fixed single-line slots. Check both ROM languages
+    # even when the catalog contains a complete translation.
+    if entry.get("container", "").startswith("guide_"):
+        if tr_text is not None:
+            issues.extend(lint_entry(key, {**entry, "tr": None}, env, check_source=True))
+        check_source = True
+        line = tr_text if tr_text is not None else en_text
+        if isinstance(line, str) and any(c in line for c in (r"\n", r"\l", r"\p", "\n")):
+            issues.append(LintIssue("error", "guide_line_break", key, "Expected one line"))
     if tr_text is None:
         if not check_source:
             return issues

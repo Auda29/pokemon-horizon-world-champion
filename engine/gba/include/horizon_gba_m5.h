@@ -135,6 +135,7 @@ struct HorizonCareerIcon
 };
 
 struct HorizonCareerIcon HorizonM5_CardBadge(u8 region, u8 bit);
+struct HorizonCareerIcon HorizonM5_CardSealPreview(u8 qualification);
 struct HorizonCareerIcon HorizonM5_CardSeal(u8 qualification);
 struct HorizonCareerIcon HorizonM5_CardTrophy(void);
 struct HorizonCareerIcon HorizonM5_CardRibbon(u8 region);

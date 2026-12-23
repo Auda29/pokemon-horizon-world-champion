@@ -1313,6 +1313,15 @@ class SharedPrepAndBuildSafetyTests(unittest.TestCase):
             self.assertEqual(len(data), 156 * 32)
             self.assertEqual(atlas.with_suffix(".gbapal").stat().st_size, 160)
             self.assertEqual(len({data[i:i+128] for i in range(0, 4096, 128)}), 32)
+            seals = [data[i:i+128] for i in range(4096, 4480, 128)]
+            self.assertEqual(len(set(seals)), 3)
+            for seal, required in zip(seals, ("1345ab", "1234567", "134589ef"), strict=True):
+                pixels = {byte >> shift & 15 for byte in seal for shift in (0, 4)}
+                self.assertTrue({int(c, 16) for c in required} <= pixels)
+            # The front places seals in adjacent 2×2 tiles with no gutter.
+            for left, right in zip(career_card_m5.SEALS, career_card_m5.SEALS[1:]):
+                for a, b in zip(left, right, strict=True):
+                    self.assertTrue(a[-1] == "." or b[0] == ".")
             career_card_m5.install(tree)
             self.assertEqual(atlas.read_bytes(), data)
 
@@ -1336,6 +1345,20 @@ class SharedPrepAndBuildSafetyTests(unittest.TestCase):
             for lang in ("en", "tr"):
                 text = entry[lang] + suffix
                 self.assertLessEqual(l10n_lint.measure_line_px(text, "FONT_SMALL", env), limit, text)
+
+    def test_career_guide_checks_each_fixed_slot_in_both_languages(self):
+        env = l10n_lint.default_font_env()
+        entries = json.loads((ROOT / "l10n/de/ui_horizon.json").read_text())["entries"]
+        guide = {k: v for k, v in entries.items() if v["container"].startswith("guide_")}
+        self.assertEqual(len(guide), 11)
+        for key, entry in guide.items():
+            font, limit = l10n_lint.CONTAINER_PIXEL_LIMITS[entry["container"]]
+            too_long = "W" * (limit // env.glyph_width(font, "W") + 1)
+            for field in ("en", "tr"):
+                for value, code in ((too_long, "pixel_overflow"), (r"A\nB", "guide_line_break")):
+                    with self.subTest(key=key, field=field, code=code):
+                        issues = l10n_lint.lint_entry(key, {**entry, field: value}, env)
+                        self.assertIn(code, {issue.code for issue in issues})
 
     def test_german_field_action_badge_grammar_fits_208px(self):
         source = (ROOT / "engine/gba/horizon_gba_field_actions.c").read_text(encoding="utf-8")

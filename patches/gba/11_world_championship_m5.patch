@@ -6632,7 +6632,7 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
          if (JOY_NEW(B_BUTTON))
          {
              if (gReceivedRemoteLinkPlayers && sData->isLink && InUnionRoom() == TRUE)
-@@ -1002,14 +1017,35 @@
+@@ -1002,14 +1017,20 @@
  #ifdef HORIZON_M5_WORLD
  static void PrintHorizonCareerSummary(void)
  {
@@ -6644,21 +6644,6 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
      u8 lines[HORIZON_M5_CAREER_LINE_COUNT][HORIZON_M5_CAREER_LINE_LENGTH];
  
 +    LoadPalette(&navy, BG_PLTT_ID(15) + TEXT_DYNAMIC_COLOR_1, sizeof(navy));
-+    if (sData->careerHelp)
-+    {
-+        static const u8 *const help[] = {
-+            COMPOUND_STRING("CAREER GUIDE     SELECT: BACK"),
-+            COMPOUND_STRING("T sets battle levels and Exp. scaling."),
-+            COMPOUND_STRING("Earn three seals to enter the Stadium."),
-+            COMPOUND_STRING("Beat Red, Wallace and Cynthia."),
-+            COMPOUND_STRING("Harbor OK means you visited the port."),
-+            COMPOUND_STRING("Change difficulty in Options (SELECT)."),
-+        };
-+        for (u8 i = 0; i < ARRAY_COUNT(help); i++)
-+            AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 19, 10 + 20 * i,
-+                                         i == 0 ? title : sTrainerCardTextColors, TEXT_SKIP_DRAW, help[i]);
-+        return;
-+    }
      HorizonM5_FormatCareerSummary(lines);
      AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL,
 -                                 GetStringCenterAlignXOffset(FONT_NORMAL, heading, 224), 9,
@@ -7532,7 +7517,7 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
              DrawTrainerCardWindow(WIN_CARD_TEXT);
              break;
          }
-@@ -1015,13 +1018,21 @@
+@@ -1000,39 +1003,98 @@
  }
  
  #ifdef HORIZON_M5_WORLD
@@ -7541,6 +7526,40 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
 +{
 +    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, x - 8, y - 8,
 +                                 accent ? sTrainerCardStatColors : sTrainerCardTextColors, TEXT_SKIP_DRAW, text);
++}
++
++static const u8 sGuideHeading[] = _("SEALS & GUIDE");
++static const u8 sGuideBack[] = _("SELECT: BACK");
++static const u8 sGuideRibbon[] = _("Ribbon: League");
++static const u8 sGuideCup[] = _("Cup: World Titles");
++static const u8 sGuideFooter[] = _("T: Scaling · Options (SELECT)");
++
++static void PrintCareerGuide(const u8 *title)
++{
++    static const u8 *const names[] = {
++        COMPOUND_STRING("Red Seal"),
++        COMPOUND_STRING("Emerald Seal"),
++        COMPOUND_STRING("Platinum Seal"),
++    };
++    static const u8 *const goals[] = {
++        COMPOUND_STRING("Kanto & Johto · Beat Red on Mt. Silver"),
++        COMPOUND_STRING("Win the Hoenn League"),
++        COMPOUND_STRING("Win the Sinnoh League"),
++    };
++    u8 earned = HorizonSave_GetQualificationMask();
++
++    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 12, 9, title, TEXT_SKIP_DRAW, sGuideHeading);
++    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 138, 10, title, TEXT_SKIP_DRAW, sGuideBack);
++    for (u8 seal = 0; seal < HORIZON_QUALIFICATION_COUNT; seal++)
++    {
++        // FONT_SMALL ink begins four pixels below the printer origin.
++        u8 y = 34 + 24 * seal;
++        PrintCareerField(36, y, names[seal], earned & (1 << seal));
++        PrintCareerField(36, y + 11, goals[seal], FALSE);
++    }
++    PrintCareerField(36, 110, sGuideRibbon, FALSE);
++    PrintCareerField(132, 110, sGuideCup, FALSE);
++    PrintCareerField(20, 125, sGuideFooter, FALSE);
 +}
 +
  static void PrintHorizonCareerSummary(void)
@@ -7555,23 +7574,11 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
 +    u8 seals = HorizonSave_GetQualificationCount();
  
      LoadPalette(&navy, BG_PLTT_ID(15) + TEXT_DYNAMIC_COLOR_1, sizeof(navy));
-     if (sData->careerHelp)
-@@ -1030,39 +1041,52 @@
-             COMPOUND_STRING("CAREER GUIDE     SELECT: BACK"),
-             COMPOUND_STRING("T sets battle levels and Exp. scaling."),
-             COMPOUND_STRING("Earn three seals to enter the Stadium."),
--            COMPOUND_STRING("Beat Red, Wallace and Cynthia."),
-+            COMPOUND_STRING("Mountain: Red    Wave: Wallace"),
-+            COMPOUND_STRING("Diamond: Cynthia    Ribbon: League win"),
-             COMPOUND_STRING("Harbor OK means you visited the port."),
-             COMPOUND_STRING("Change difficulty in Options (SELECT)."),
-         };
-         for (u8 i = 0; i < ARRAY_COUNT(help); i++)
--            AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 19, 10 + 20 * i,
-+            AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 12, i ? 16 + 16 * i : 10,
-                                          i == 0 ? title : sTrainerCardTextColors, TEXT_SKIP_DRAW, help[i]);
-         return;
-     }
++    if (sData->careerHelp)
++    {
++        PrintCareerGuide(title);
++        return;
++    }
 -    HorizonM5_FormatCareerSummary(lines);
 -    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL,
 -                                 19, 9, title, TEXT_SKIP_DRAW, heading);
@@ -7644,7 +7651,7 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
          SetBgTilemapBuffer(0, sData->cardTilemapBuffer);
          SetBgTilemapBuffer(2, sData->bgTilemapBuffer);
          break;
-@@ -1645,11 +1679,36 @@
+@@ -1645,11 +1679,44 @@
      CopyBgTilemapBufferToVram(3);
  }
  
@@ -7678,7 +7685,15 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
 +    if (!sData->isLink && sData->isHoenn)
 +    {
 +        FillBgTilemapBufferRect_Palette0(3, 0, 0, 0, 32, 32);
-+        if (!sData->careerHelp)
++        if (sData->careerHelp)
++        {
++            for (u8 seal = 0; seal < HORIZON_QUALIFICATION_COUNT; seal++)
++                DrawCareerPin(2, 5 + 3 * seal, HorizonM5_CardSealPreview(seal));
++            // Show the Johto ribbon and single-title cup even on a new save.
++            FillBgTilemapBufferRect(3, 500, 3, 14, 1, 1, 11);
++            DrawCareerPin(14, 14, (struct HorizonCareerIcon){492, 11});
++        }
++        else
 +            DrawCareerPins();
          CopyBgTilemapBufferToVram(3);
          return;

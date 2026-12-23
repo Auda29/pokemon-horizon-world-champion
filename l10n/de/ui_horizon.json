@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "ui_horizon",
   "group": "bucket2",
-  "count": 458,
+  "count": 462,
   "entries": {
     "c_sym:src/battle_message.c:sText_SpearCommandersChallenge": {
       "file": "src/battle_message.c",
@@ -1158,6 +1158,94 @@
       "symbol": "MENU_ACTION_WORLD_MAP",
       "tr": "WELTKARTE"
     },
+    "c_sym:src/trainer_card.c:sGuideHeading": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_heading",
+      "en": "SEALS & GUIDE",
+      "symbol": "sGuideHeading",
+      "tr": "SIEGEL & HILFE"
+    },
+    "c_sym:src/trainer_card.c:sGuideBack": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_back",
+      "en": "SELECT: BACK",
+      "symbol": "sGuideBack",
+      "tr": "SELECT: ZURÜCK"
+    },
+    "c_sym:src/trainer_card.c:sGuideRibbon": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_ribbon",
+      "en": "Ribbon: League",
+      "symbol": "sGuideRibbon",
+      "tr": "Band: Liga"
+    },
+    "c_sym:src/trainer_card.c:sGuideCup": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_cup",
+      "en": "Cup: World Titles",
+      "symbol": "sGuideCup",
+      "tr": "Pokal: WM-Titel"
+    },
+    "c_sym:src/trainer_card.c:sGuideFooter": {
+      "file": "src/trainer_card.c",
+      "kind": "c_symbol",
+      "container": "guide_footer",
+      "en": "T: Scaling · Options (SELECT)",
+      "symbol": "sGuideFooter",
+      "tr": "T: Skalierung · Optionen (SELECT)"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:0": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Red Seal",
+      "symbol": "PrintCareerGuide",
+      "tr": "Rot-Siegel"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:1": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Emerald Seal",
+      "symbol": "PrintCareerGuide",
+      "tr": "Smaragd-Siegel"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:2": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Platinum Seal",
+      "symbol": "PrintCareerGuide",
+      "tr": "Platin-Siegel"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:3": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Kanto & Johto · Beat Red on Mt. Silver",
+      "symbol": "PrintCareerGuide",
+      "tr": "Kanto & Johto · Rot am Silberberg"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:4": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Win the Hoenn League",
+      "symbol": "PrintCareerGuide",
+      "tr": "Sieg in der Hoenn-Liga"
+    },
+    "c_inline:src/trainer_card.c:PrintCareerGuide:5": {
+      "file": "src/trainer_card.c",
+      "kind": "c_inline",
+      "container": "guide_seal",
+      "en": "Win the Sinnoh League",
+      "symbol": "PrintCareerGuide",
+      "tr": "Sieg in der Sinnoh-Liga"
+    },
     "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:0": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
@@ -1165,62 +1253,6 @@
       "en": "HORIZON CAREER",
       "symbol": "PrintHorizonCareerSummary",
       "tr": "HORIZON-KARRIERE"
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:1": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "career_line",
-      "en": "CAREER GUIDE     SELECT: BACK",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "KARRIERE-HILFE  SELECT: ZURÜCK"
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:2": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": "T sets battle levels and Exp. scaling.",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "T regelt Kampflevel und EP-Skalierung."
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:3": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": "Earn three seals to enter the Stadium.",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "Drei Siegel öffnen das Weltstadion."
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:4": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "career_line",
-      "en": "Mountain: Red    Wave: Wallace",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "Berg: Rot    Welle: Wassili"
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:5": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": "Diamond: Cynthia    Ribbon: League win",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "Raute: Cynthia    Band: Ligasieg"
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:6": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": "Harbor OK means you visited the port.",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "Hafen OK = Hafen bereits besucht."
-    },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:7": {
-      "file": "src/trainer_card.c",
-      "kind": "c_inline",
-      "container": "dialogue",
-      "en": "Change difficulty in Options (SELECT).",
-      "symbol": "PrintHorizonCareerSummary",
-      "tr": "Schwierigkeit: Optionen (SELECT)."
     },
     "c_enum:src/trainer_card.c:HORIZON_REGION_JOHTO": {
       "file": "src/trainer_card.c",
@@ -1254,7 +1286,7 @@
       "symbol": "HORIZON_REGION_SINNOH",
       "tr": "SINNOH"
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:8": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:1": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
@@ -1262,7 +1294,7 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "SELECT: HILFE"
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:9": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:2": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
@@ -1270,7 +1302,7 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "/8"
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:10": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:3": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
@@ -1278,7 +1310,7 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "/32"
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:11": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:4": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
@@ -1286,7 +1318,7 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "/3"
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:12": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:5": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
@@ -1294,7 +1326,7 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "TITEL "
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:13": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:6": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
@@ -1302,7 +1334,7 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "T="
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:14": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:7": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
@@ -1310,7 +1342,7 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "EP GESP."
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:15": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:8": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
@@ -1318,7 +1350,7 @@
       "symbol": "PrintHorizonCareerSummary",
       "tr": "EP AN"
     },
-    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:16": {
+    "c_inline:src/trainer_card.c:PrintHorizonCareerSummary:9": {
       "file": "src/trainer_card.c",
       "kind": "c_inline",
       "container": "career_line",
@@ -2966,13 +2998,13 @@
       "symbol": "sJournalStatusHideoutOpen",
       "tr": "Stand: Versteck offen"
     },
-    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusHoennSeal": {
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusEmeraldSeal": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
       "container": "journal_status",
-      "en": "Status: Hoenn seal",
-      "symbol": "sJournalStatusHoennSeal",
-      "tr": "Stand: Hoenn-Siegel"
+      "en": "Status: Emerald Seal",
+      "symbol": "sJournalStatusEmeraldSeal",
+      "tr": "Stand: Smaragd-Siegel"
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusJubilifeSafe": {
       "file": "src/horizon/horizon_gba_m5.c",
@@ -3290,9 +3322,9 @@
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
       "container": "journal_status",
-      "en": "Status: Red seal",
+      "en": "Status: Red Seal",
       "symbol": "sJournalStatusRedSeal",
-      "tr": "Stand: Siegel von Rot"
+      "tr": "Stand: Rot-Siegel"
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusRivalBeaten": {
       "file": "src/horizon/horizon_gba_m5.c",
@@ -3430,13 +3462,13 @@
       "symbol": "sJournalStatusSilphCoFree",
       "tr": "Stand: Silph Co. frei"
     },
-    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSinnohSeal": {
+    "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusPlatinumSeal": {
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
       "container": "journal_status",
-      "en": "Status: Sinnoh seal",
-      "symbol": "sJournalStatusSinnohSeal",
-      "tr": "Stand: Sinnoh-Siegel"
+      "en": "Status: Platinum Seal",
+      "symbol": "sJournalStatusPlatinumSeal",
+      "tr": "Stand: Platin-Siegel"
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusSkyPillarVisited": {
       "file": "src/horizon/horizon_gba_m5.c",

@@ -322,6 +322,18 @@ TEST("Horizon journal separates Indigo eligibility from Mt. Silver and World qua
     JournalStep(stadium, COMPOUND_STRING("Next: Defend your title at the Stadium."));
 }
 
+TEST("Horizon journal uses the career guide names for earned seals")
+{
+    StartWorldFixture();
+    JournalBadges(HORIZON_REGION_HOENN, 8);
+    JournalBadges(HORIZON_REGION_SINNOH, 8);
+    for (u8 seal = 0; seal < HORIZON_QUALIFICATION_COUNT; seal++)
+        EXPECT(HorizonSave_GrantQualification(seal));
+    EXPECT_EQ(StringCompare(ResolveJournalHint(HORIZON_M5_LANDMARK_INDIGO).status, COMPOUND_STRING("Status: Red Seal")), 0);
+    EXPECT_EQ(StringCompare(ResolveJournalHint(HORIZON_REGION_HOENN).status, COMPOUND_STRING("Status: Emerald Seal")), 0);
+    EXPECT_EQ(StringCompare(ResolveJournalHint(HORIZON_REGION_SINNOH).status, COMPOUND_STRING("Status: Platinum Seal")), 0);
+}
+
 TEST("Horizon journal omits every completed seal and prioritizes active title defenses")
 {
     static const u8 *const missing[] =
@@ -2970,7 +2982,10 @@ TEST("Horizon M5: card seal palettes and trophy distinguish every qualification 
         for (u8 seal = 0; seal < 3; seal++)
         {
             struct HorizonCareerIcon pin = HorizonM5_CardSeal(seal);
-            EXPECT_EQ(pin.tile, 480 + 4 * seal);
+            struct HorizonCareerIcon preview = HorizonM5_CardSealPreview(seal);
+            EXPECT_EQ(preview.tile, 480 + 4 * seal);
+            EXPECT_EQ(preview.palette, palettes[seal]);
+            EXPECT_EQ(pin.tile, preview.tile);
             EXPECT_EQ(pin.palette, mask & (1 << seal) ? palettes[seal] : 3);
         }
     }
