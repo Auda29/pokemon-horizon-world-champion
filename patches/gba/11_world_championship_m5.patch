@@ -5435,7 +5435,17 @@ diff --git a/src/horizon/horizon_gba_sinnoh_story.c b/src/horizon/horizon_gba_si
 diff --git a/src/new_game.c b/src/new_game.c
 --- a/src/new_game.c
 +++ b/src/new_game.c
-@@ -248,6 +248,9 @@
+@@ -209,6 +209,9 @@
+ #else
+     HorizonSave_InitNewGame(HORIZON_REGION_HOENN);
+ #endif
++#ifdef HORIZON_M5_WORLD
++    HorizonM5_ApplyTitleCareerOptions();
++#endif
+     HorizonEntry_InitFresh();
+     ClearSav3();
+     ClearAllMail();
+@@ -248,6 +251,9 @@
      ResetFanClub();
      ResetLotteryCorner();
      UpdateDailySeed();
@@ -6442,22 +6452,31 @@ diff --git a/src/event_object_movement.c b/src/event_object_movement.c
       || !GetFollowerInfo(&species, &shiny, &female)
       || SpeciesToGraphicsInfo(species, shiny, female) == NULL
       || (gMapHeader.mapType == MAP_TYPE_INDOOR && SpeciesToGraphicsInfo(species, shiny, female)->oam->size > ST_OAM_SIZE_2)
+diff --git a/include/main_menu.h b/include/main_menu.h
+--- a/include/main_menu.h
++++ b/include/main_menu.h
+@@ -2,5 +2,6 @@
+ #define GUARD_MAIN_MENU_H
+ 
+ void CB2_InitMainMenu(void);
++void CB2_ReinitMainMenu(void);
+ void CreateYesNoMenuParameterized(u8 x, u8 y, u16 baseTileNum, u16 baseBlock, u8 yesNoPalNum, u8 winPalNum);
+ void NewGameBirchSpeech_SetDefaultPlayerName(u8);
 diff --git a/src/option_menu.c b/src/option_menu.c
 --- a/src/option_menu.c
 +++ b/src/option_menu.c
-@@ -1,5 +1,11 @@
+@@ -1,5 +1,10 @@
  #include "global.h"
  #include "option_menu.h"
 +#ifdef HORIZON_M5_WORLD
 +#include "horizon_gba_m5.h"
 +#include "horizon_gba_save.h"
-+#include "overworld.h"
 +#define tCareerPage data[7]
 +#endif
  #include "bg.h"
  #include "gpu_regs.h"
  #include "international_string_util.h"
-@@ -277,8 +283,129 @@
+@@ -277,8 +282,129 @@
          gTasks[taskId].func = Task_OptionMenuProcessInput;
  }
  
@@ -6493,19 +6512,20 @@ diff --git a/src/option_menu.c b/src/option_menu.c
 +    static const u8 red[] = {TEXT_COLOR_WHITE, TEXT_COLOR_RED, TEXT_COLOR_LIGHT_RED};
 +    const u8 *on = COMPOUND_STRING("ON");
 +    const u8 *off = COMPOUND_STRING("OFF");
-+    bool8 unlocked = HorizonRules_HasExpShare();
++    u8 mode = HorizonM5_GetOptionDifficulty();
++    bool8 unlocked = HorizonM5_CanToggleOptionExpShare();
 +
 +    FillWindowPixelBuffer(WIN_OPTIONS, PIXEL_FILL(1));
 +    for (u8 i = 0; i < ARRAY_COUNT(labels); i++)
 +        AddTextPrinterParameterized3(WIN_OPTIONS, FONT_NORMAL, 8, i * 16 + 1, ink, TEXT_SKIP_DRAW, labels[i]);
-+    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_NORMAL, 104, 1, red, TEXT_SKIP_DRAW, HorizonM5_DifficultyName());
-+    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_SMALL, 164, 2, ink, TEXT_SKIP_DRAW, deltas[HorizonSave_GetDifficulty()]);
++    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_NORMAL, 104, 1, red, TEXT_SKIP_DRAW, HorizonM5_DifficultyName(mode));
++    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_SMALL, 164, 2, ink, TEXT_SKIP_DRAW, deltas[mode]);
 +    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_NORMAL, 104, 17, red, TEXT_SKIP_DRAW,
-+                                 !unlocked ? COMPOUND_STRING("LOCKED") : HorizonSave_GetExpShareEnabled() ? on : off);
++                                 !unlocked ? COMPOUND_STRING("LOCKED") : HorizonM5_GetOptionExpShare() ? on : off);
 +    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_NORMAL, 104, 33, red, TEXT_SKIP_DRAW,
-+                                 HorizonSave_GetFollowerHidden() ? off : on);
++                                 HorizonM5_GetOptionFollowerHidden() ? off : on);
 +    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_SMALL, 8, 78, ink, TEXT_SKIP_DRAW,
-+        row == CAREER_DIFFICULTY && HorizonSave_GetDifficulty() == HORIZON_DIFFICULTY_EXPERT
++        row == CAREER_DIFFICULTY && mode == HORIZON_DIFFICULTY_EXPERT
 +            ? COMPOUND_STRING("T +8 and smarter battle AI.")
 +            : row == CAREER_SHARE && !unlocked ? COMPOUND_STRING("Find the Exp. Share to unlock this.") : hints[row]);
 +    AddTextPrinterParameterized3(WIN_OPTIONS, FONT_SMALL, 8, 94, ink, TEXT_SKIP_DRAW,
@@ -6529,15 +6549,15 @@ diff --git a/src/option_menu.c b/src/option_menu.c
 +    {
 +        if (row == CAREER_DIFFICULTY)
 +        {
-+            u8 mode = HorizonSave_GetDifficulty();
++            u8 mode = HorizonM5_GetOptionDifficulty();
 +            for (u8 i = 0; i < ARRAY_COUNT(order); i++)
 +                if (order[i] == mode)
-+                    HorizonSave_SetDifficulty(order[(i + (JOY_NEW(DPAD_RIGHT) ? 1 : 3)) % 4]);
++                    HorizonM5_SetOptionDifficulty(order[(i + (JOY_NEW(DPAD_RIGHT) ? 1 : 3)) % 4]);
 +        }
-+        else if (row == CAREER_SHARE && HorizonRules_HasExpShare())
-+            HorizonSave_SetExpShareEnabled(!HorizonSave_GetExpShareEnabled());
++        else if (row == CAREER_SHARE)
++            HorizonM5_SetOptionExpShare(!HorizonM5_GetOptionExpShare());
 +        else if (row == CAREER_FOLLOWER)
-+            HorizonSave_SetFollowerHidden(!HorizonSave_GetFollowerHidden());
++            HorizonM5_SetOptionFollowerHidden(!HorizonM5_GetOptionFollowerHidden());
 +    }
 +    else
 +        return;
@@ -6578,8 +6598,7 @@ diff --git a/src/option_menu.c b/src/option_menu.c
  static void Task_OptionMenuProcessInput(u8 taskId)
  {
 +#ifdef HORIZON_M5_WORLD
-+    // Title-screen Options has no active career.
-+    if (JOY_NEW(SELECT_BUTTON) && gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu)
++    if (JOY_NEW(SELECT_BUTTON) && HorizonM5_CanOpenCareerOptions())
 +        return SwitchOptionsPage(taskId);
 +    if (gTasks[taskId].tCareerPage)
 +        return ProcessCareerOptions(taskId);
@@ -6587,14 +6606,14 @@ diff --git a/src/option_menu.c b/src/option_menu.c
      if (JOY_NEW(A_BUTTON))
      {
          if (gTasks[taskId].tMenuSelection == MENUITEM_CANCEL)
-@@ -635,6 +760,12 @@
+@@ -635,6 +759,12 @@
  {
      FillWindowPixelBuffer(WIN_HEADER, PIXEL_FILL(1));
      AddTextPrinterParameterized(WIN_HEADER, FONT_NORMAL, gText_Option, 8, 1, TEXT_SKIP_DRAW, NULL);
 +#ifdef HORIZON_M5_WORLD
 +    static const u16 colors[] = {RGB(5, 7, 13), RGB(24, 26, 29), RGB(18, 4, 4), RGB(29, 23, 22)};
 +    LoadPalette(colors, BG_PLTT_ID(1) + TEXT_COLOR_DARK_GRAY, sizeof(colors));
-+    if (gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu)
++    if (HorizonM5_CanOpenCareerOptions())
 +        AddTextPrinterParameterized(WIN_HEADER, FONT_SMALL, COMPOUND_STRING("SELECT: CAREER"), 113, 2, TEXT_SKIP_DRAW, NULL);
 +#endif
      CopyWindowToVram(WIN_HEADER, COPYWIN_FULL);
@@ -7620,7 +7639,7 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
 +    ConvertIntToDecimalStringN(StringCopy(line, COMPOUND_STRING("T=")), HorizonRules_Target(total, seals),
 +                               STR_CONV_MODE_LEFT_ALIGN, 2);
 +    PrintCareerField(16, 120, line, FALSE);
-+    PrintCareerField(56, 120, HorizonM5_DifficultyName(), FALSE);
++    PrintCareerField(56, 120, HorizonM5_DifficultyName(HorizonSave_GetDifficulty()), FALSE);
 +    PrintCareerField(120, 120, !HorizonRules_HasExpShare() ? COMPOUND_STRING("EXP LOCK")
 +                     : HorizonSave_GetExpShareEnabled() ? COMPOUND_STRING("EXP ON") : COMPOUND_STRING("EXP OFF"), FALSE);
  }

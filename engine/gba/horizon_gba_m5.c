@@ -51,6 +51,8 @@
 #include "roamer.h"
 #include "load_save.h"
 #include "main.h"
+#include "main_menu.h"
+#include "save.h"
 #include "m4a.h"
 #include "menu.h"
 #include "metatile_behavior.h"
@@ -1335,8 +1337,103 @@ void HorizonM5_DiscoverFlyLocations(bool8 continuing)
     }
 }
 
+// Only deliberate title edits carry over to New Game. Never inherit a loaded
+// career's other settings or its Exp. Share unlock.
+struct TitleCareerOptions
+{
+    u8 difficulty;
+    bool8 followerHidden;
+    bool8 difficultySet;
+    bool8 followerSet;
+};
+
+static EWRAM_DATA struct TitleCareerOptions sTitleCareerOptions;
+
+static bool8 IsTitleOptions(void)
+{
+    return gMain.savedCallback == CB2_ReinitMainMenu || gMain.savedCallback == CB2_InitMainMenu;
+}
+
+bool8 HorizonM5_CanOpenCareerOptions(void)
+{
+    return gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu || IsTitleOptions();
+}
+
+static bool8 HasOptionCareer(void)
+{
+    // TryLoadSaveSlot validates HZSV for both Continue statuses, including
+    // recovery from a damaged slot. A fresh field game may still report EMPTY.
+    return gMain.savedCallback == CB2_ReturnToFieldWithOpenMenu
+        || (IsTitleOptions() && (gSaveFileStatus == SAVE_STATUS_OK || gSaveFileStatus == SAVE_STATUS_ERROR));
+}
+
+u8 HorizonM5_GetOptionDifficulty(void)
+{
+    return HasOptionCareer() ? HorizonSave_GetDifficulty() : sTitleCareerOptions.difficulty;
+}
+
+void HorizonM5_SetOptionDifficulty(u8 mode)
+{
+    if (mode > HORIZON_DIFFICULTY_EXPERT)
+        return;
+    if (HasOptionCareer())
+        HorizonSave_SetDifficulty(mode);
+    if (IsTitleOptions())
+    {
+        sTitleCareerOptions.difficulty = mode;
+        sTitleCareerOptions.difficultySet = TRUE;
+    }
+}
+
+bool8 HorizonM5_CanToggleOptionExpShare(void)
+{
+    return HasOptionCareer() && HorizonRules_HasExpShare();
+}
+
+bool8 HorizonM5_GetOptionExpShare(void)
+{
+    return HorizonM5_CanToggleOptionExpShare() && HorizonSave_GetExpShareEnabled();
+}
+
+void HorizonM5_SetOptionExpShare(bool8 enabled)
+{
+    if (HorizonM5_CanToggleOptionExpShare())
+        HorizonSave_SetExpShareEnabled(enabled);
+}
+
+bool8 HorizonM5_GetOptionFollowerHidden(void)
+{
+    return HasOptionCareer() ? HorizonSave_GetFollowerHidden() : sTitleCareerOptions.followerHidden;
+}
+
+void HorizonM5_SetOptionFollowerHidden(bool8 hidden)
+{
+    if (HasOptionCareer())
+        HorizonSave_SetFollowerHidden(hidden);
+    if (IsTitleOptions())
+    {
+        sTitleCareerOptions.followerHidden = hidden;
+        sTitleCareerOptions.followerSet = TRUE;
+    }
+}
+
+void HorizonM5_ResetTitleCareerOptions(void)
+{
+    sTitleCareerOptions = (struct TitleCareerOptions){.difficulty = HORIZON_DIFFICULTY_NORMAL};
+}
+
+void HorizonM5_ApplyTitleCareerOptions(void)
+{
+    if (sTitleCareerOptions.difficultySet)
+        HorizonSave_SetDifficulty(sTitleCareerOptions.difficulty);
+    if (sTitleCareerOptions.followerSet)
+        HorizonSave_SetFollowerHidden(sTitleCareerOptions.followerHidden);
+    HorizonM5_ResetTitleCareerOptions();
+}
+
 void HorizonM5_ResumeCareer(void)
 {
+    HorizonM5_ResetTitleCareerOptions();
     HorizonM5_ValidateSavedMusic();
     // Older releases stored level zero on floors that now need Flash.
     if (gMapHeader.cave && !gSaveBlock1Ptr->flashLevel)
@@ -2777,7 +2874,7 @@ void HorizonM5_OpenWorldMap(MainCallback returnTo)
     HorizonM5_ResumeWorldMap();
 }
 
-const u8 *HorizonM5_DifficultyName(void)
+const u8 *HorizonM5_DifficultyName(u8 mode)
 {
     static const u8 *const names[] = {
         [HORIZON_DIFFICULTY_NORMAL] = COMPOUND_STRING("NORMAL"),
@@ -2785,7 +2882,7 @@ const u8 *HorizonM5_DifficultyName(void)
         [HORIZON_DIFFICULTY_HARD] = COMPOUND_STRING("HARD"),
         [HORIZON_DIFFICULTY_EXPERT] = COMPOUND_STRING("EXPERT"),
     };
-    return names[HorizonSave_GetDifficulty()];
+    return names[mode];
 }
 
 void HorizonM5_FormatCareerBadges(u8 *line)

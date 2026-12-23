@@ -59,6 +59,7 @@
 #include "credits.h"
 #include "horizon_gba_sinnoh_story.h"
 #include "main.h"
+#include "main_menu.h"
 #include "pokedex.h"
 #include "trainer_card.h"
 #include "tv.h"
@@ -704,6 +705,121 @@ TEST("Horizon M16.2: scaled boss parties retain attacks and signatures at every 
             EXPECT(HorizonSave_GrantBadge(remove / 8, remove % 8));
         }
     }
+}
+
+TEST("Horizon title options without Continue never touch HZSV and apply only once")
+{
+    static const u8 statuses[] = {SAVE_STATUS_EMPTY, SAVE_STATUS_CORRUPT, SAVE_STATUS_NO_FLASH,
+                                  SAVE_STATUS_HORIZON_UNSUPPORTED_VERSION};
+    u8 before[sizeof(gSaveBlock1Ptr->horizonSave)];
+    NewGameInitData();
+    FlagSet(FLAG_RECEIVED_EXP_SHARE);
+    HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_HARD);
+    memcpy(before, gSaveBlock1Ptr->horizonSave, sizeof(before));
+    gMain.savedCallback = CB2_ReinitMainMenu;
+    EXPECT(HorizonM5_CanOpenCareerOptions());
+    for (u8 i = 0; i < ARRAY_COUNT(statuses); i++)
+    {
+        gSaveFileStatus = statuses[i];
+        HorizonM5_ResetTitleCareerOptions();
+        EXPECT_EQ(HorizonM5_GetOptionDifficulty(), HORIZON_DIFFICULTY_NORMAL);
+        EXPECT(!HorizonM5_GetOptionFollowerHidden());
+        EXPECT(!HorizonM5_CanToggleOptionExpShare());
+        HorizonM5_SetOptionExpShare(TRUE);
+        HorizonM5_SetOptionDifficulty(HORIZON_DIFFICULTY_EXPERT);
+        HorizonM5_SetOptionFollowerHidden(TRUE);
+        EXPECT_EQ(HorizonM5_GetOptionDifficulty(), HORIZON_DIFFICULTY_EXPERT);
+        EXPECT(HorizonM5_GetOptionFollowerHidden());
+        EXPECT_EQ(memcmp(before, gSaveBlock1Ptr->horizonSave, sizeof(before)), 0);
+    }
+    gSaveFileStatus = SAVE_STATUS_EMPTY;
+    NewGameInitData();
+    EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_EXPERT);
+    EXPECT(HorizonSave_GetFollowerHidden());
+    EXPECT(!HorizonSave_GetExpShareEnabled());
+    EXPECT(!HorizonRules_HasExpShare());
+    NewGameInitData();
+    EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_NORMAL);
+    EXPECT(!HorizonSave_GetFollowerHidden());
+}
+
+TEST("Horizon title options update Continue and its CRC for either usable slot status")
+{
+    static const u8 statuses[] = {SAVE_STATUS_OK, SAVE_STATUS_ERROR};
+    for (u8 i = 0; i < ARRAY_COUNT(statuses); i++)
+    {
+        NewGameInitData();
+        gMain.savedCallback = CB2_ReinitMainMenu;
+        gSaveFileStatus = statuses[i];
+        HorizonM5_SetOptionExpShare(TRUE);
+        EXPECT(!HorizonSave_GetExpShareEnabled());
+        FlagSet(FLAG_RECEIVED_EXP_SHARE);
+        EXPECT(HorizonM5_CanToggleOptionExpShare());
+        HorizonM5_SetOptionDifficulty(HORIZON_DIFFICULTY_HARD);
+        HorizonM5_SetOptionFollowerHidden(TRUE);
+        HorizonM5_SetOptionExpShare(TRUE);
+        HorizonM5_ResumeCareer();
+        EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+        EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_HARD);
+        EXPECT(HorizonSave_GetFollowerHidden());
+        EXPECT(HorizonRules_IsExpShareActive());
+        NewGameInitData();
+        EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_NORMAL);
+        EXPECT(!HorizonSave_GetFollowerHidden());
+        EXPECT(!HorizonSave_GetExpShareEnabled());
+    }
+}
+
+TEST("Horizon New Game inherits only individually edited title options and never Exp Share")
+{
+    gMain.savedCallback = CB2_InitMainMenu;
+    EXPECT(HorizonM5_CanOpenCareerOptions());
+    gSaveFileStatus = SAVE_STATUS_OK;
+    for (u8 edits = 0; edits < 4; edits++)
+    {
+        NewGameInitData();
+        FlagSet(FLAG_RECEIVED_EXP_SHARE);
+        HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_HARD);
+        HorizonSave_SetFollowerHidden(TRUE);
+        EXPECT_EQ(HorizonM5_GetOptionDifficulty(), HORIZON_DIFFICULTY_HARD);
+        EXPECT(HorizonM5_GetOptionFollowerHidden());
+        if (edits & 1)
+            HorizonM5_SetOptionDifficulty(HORIZON_DIFFICULTY_EXPERT);
+        if (edits & 2)
+        {
+            HorizonM5_SetOptionFollowerHidden(FALSE);
+            HorizonM5_SetOptionFollowerHidden(TRUE);
+        }
+        if (edits)
+            HorizonM5_SetOptionExpShare(TRUE);
+        EXPECT_EQ(HorizonM5_GetOptionExpShare(), edits != 0);
+        NewGameInitData();
+        EXPECT_EQ(HorizonSave_GetDifficulty(), edits & 1 ? HORIZON_DIFFICULTY_EXPERT : HORIZON_DIFFICULTY_NORMAL);
+        EXPECT_EQ(HorizonSave_GetFollowerHidden(), (edits & 2) != 0);
+        EXPECT(!HorizonSave_GetExpShareEnabled());
+        EXPECT(!HorizonM5_CanToggleOptionExpShare());
+    }
+}
+
+TEST("Horizon field options work before the first save without staging title edits")
+{
+    NewGameInitData();
+    gMain.savedCallback = NULL;
+    EXPECT(!HorizonM5_CanOpenCareerOptions());
+    gMain.savedCallback = CB2_ReturnToFieldWithOpenMenu;
+    gSaveFileStatus = SAVE_STATUS_EMPTY;
+    EXPECT(HorizonM5_CanOpenCareerOptions());
+    FlagSet(FLAG_RECEIVED_EXP_SHARE);
+    HorizonM5_SetOptionDifficulty(HORIZON_DIFFICULTY_HARD);
+    HorizonM5_SetOptionFollowerHidden(TRUE);
+    HorizonM5_SetOptionExpShare(TRUE);
+    EXPECT_EQ(HorizonM5_GetOptionDifficulty(), HORIZON_DIFFICULTY_HARD);
+    EXPECT(HorizonM5_GetOptionFollowerHidden());
+    EXPECT(HorizonRules_IsExpShareActive());
+    NewGameInitData();
+    EXPECT_EQ(HorizonSave_GetDifficulty(), HORIZON_DIFFICULTY_NORMAL);
+    EXPECT(!HorizonSave_GetFollowerHidden());
+    EXPECT(!HorizonSave_GetExpShareEnabled());
 }
 
 TEST("Horizon M16.1: Continue distinguishes a pending shoe handoff from a legacy Johto starter")
