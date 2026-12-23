@@ -7551,7 +7551,7 @@ diff --git a/src/trainer_card.c b/src/trainer_card.c
 +static const u8 sGuideBack[] = _("SELECT: BACK");
 +static const u8 sGuideRibbon[] = _("Ribbon: League");
 +static const u8 sGuideCup[] = _("Cup: World Titles");
-+static const u8 sGuideFooter[] = _("T: Scaling · Options (SELECT)");
++static const u8 sGuideFooter[] = _("3 Seals: World Stadium · T: Scaling");
 +
 +static void PrintCareerGuide(const u8 *title)
 +{

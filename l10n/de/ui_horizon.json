@@ -1194,9 +1194,9 @@
       "file": "src/trainer_card.c",
       "kind": "c_symbol",
       "container": "guide_footer",
-      "en": "T: Scaling · Options (SELECT)",
+      "en": "3 Seals: World Stadium · T: Scaling",
       "symbol": "sGuideFooter",
-      "tr": "T: Skalierung · Optionen (SELECT)"
+      "tr": "3 Siegel: Weltstadion · T: Skalierung"
     },
     "c_inline:src/trainer_card.c:PrintCareerGuide:0": {
       "file": "src/trainer_card.c",
