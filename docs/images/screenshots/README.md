@@ -5,16 +5,18 @@ The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filterin
 
 ## beta-3.3.0 showcase
 
-On 22 December 2026 the [verified English and German builds](../../../config/release-beta-3.3.0.json) rendered these six frames. Controlled verification saves supplied the menu data and career progress. The card was flipped with A after setting badge and award flags. The journal was opened with START after setting regional progress. These captures demonstrate the interface, not a continuous playthrough. Frame 13 replaces the earlier English card.
+On 23 December 2026 the [verified English and German builds](../../../config/release-beta-3.3.0.json) from `51b080c` rendered these eight frames. Controlled verification saves and staged progress in memory supplied the menu and card data. Press A to flip the Trainer Card, then SELECT to open the illustrated guide. Frames 13, 45, 48 and 49 show earned qualifications and may spoil late-game goals.
 
 | Frame | View | SHA-256 |
 | --- | --- | --- |
-| [13](13-trainer-card-32-badges.png) | EN · Trainer Card | `70ec4c9e05ddf4b9452c85bc980a3028c48b8bea46b5b81932a40318894326e5` |
-| [43](43-sunset-main-menu.png) | EN · Horizon Sunset main menu | `58f578ac124c48cc6fc7fa45e1a429fb018e2a58bf2a5d2d25d16540248143b9` |
-| [44](44-world-map-journal.png) | EN · World Map Adventure Journal | `d236d5a25c202961db1bed7069adf433b497522bbb72b36560b6a316d86d7577` |
-| [45](45-de-trainer-card-32-badges.png) | DE · Trainer Card | `3eecccba614a367b358a82ee170a7629521000197c354e14c8a0ae44518290f9` |
-| [46](46-de-sunset-main-menu.png) | DE · Horizon Sunset main menu | `02b2b999f007421ded8aaf496d9d73df1dc309a0b0becdbf91a85c3a4d8adb6a` |
-| [47](47-de-world-map-journal.png) | DE · World Map Adventure Journal | `d3308f0fc9c769c086c7a564e7b51c2b6835bff18cc63632c498ab2a1cb0cd77` |
+| [13](13-trainer-card-32-badges.png) | EN · Normal, 32 badges, three redesigned seals and zero titles | `03b7c4c9b031300ee941acc4be164eec3718b96b985e7c6d0a266bf3d28ab076` |
+| [43](43-sunset-main-menu.png) | EN · Continue selected over the sunset coast | `8114de186218c9e4178ce08deac0fa9391002d36656781cd124eb0db92c2298f` |
+| [44](44-world-map-journal.png) | EN · Adventure Journal on the World Map (START) | `d236d5a25c202961db1bed7069adf433b497522bbb72b36560b6a316d86d7577` |
+| [45](45-de-trainer-card-32-badges.png) | DE · Trainerpass with 32 Orden, three seals and T = 78 | `b437e0a393942beffda103bc4e8b531c28655ca68cdc2646bf2bd894ebac7a08` |
+| [46](46-de-sunset-main-menu.png) | DE · WEITER selected above the sea | `c02de7d7044901a0d2b7c20692f1b242165db2957110d0ac850e4d472d6c7e95` |
+| [47](47-de-world-map-journal.png) | DE · Abenteuer-Journal on the Weltkarte (START) | `d3308f0fc9c769c086c7a564e7b51c2b6835bff18cc63632c498ab2a1cb0cd77` |
+| [48](48-seals-guide.png) | EN · SELECT opens Seals & Guide with the Red Seal, Emerald Seal and Platinum Seal | `2fbf8c1323af3edc6f6a94951782c4fc5cbfbbbcd7474f6d60c23f0fdc6d0860` |
+| [49](49-de-seals-guide.png) | DE · SELECT opens Siegel & Hilfe with Rot-Siegel, Smaragd-Siegel and Platin-Siegel | `033e363d5ab23bbfce905ee4dfc64b8e41febe1e61ec2fcc2d2c1ef3d6da0b90` |
 
 ## beta-3.2.0 showcase
 

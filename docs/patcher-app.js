@@ -1,7 +1,7 @@
 // Release pins mirror config/multirom-inputs.json and config/release-beta-3.3.0.json.
 export const PINS = {
   "release_version": "beta-3.3.0",
-  "target_rom_sha256": "e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75",
+  "target_rom_sha256": "daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53",
   "target_rom_size_bytes": 33554432,
   "sources": [
     {
@@ -52,8 +52,8 @@ export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.3.0-en.gba
 export const HOSTED_HZMP_PATCH = {
   "url": "./patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
   "filename": "pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
-  "size_bytes": 9807913,
-  "sha256": "d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b",
+  "size_bytes": 9809655,
+  "sha256": "a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4",
 };
 export const HOSTED_HZMP_PATCHES = {
   "en": {
@@ -61,24 +61,24 @@ export const HOSTED_HZMP_PATCHES = {
     "label_en": "English ROM",
     "label_de": "Englische ROM",
     "rom_filename": "pokemon-horizon-world-champion-beta-3.3.0-en.gba",
-    "target_rom_sha256": "e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75",
+    "target_rom_sha256": "daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53",
     "target_rom_size_bytes": 33554432,
     "url": "./patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
     "filename": "pokemon-horizon-world-champion-beta-3.3.0-en.hzmp",
-    "size_bytes": 9807913,
-    "sha256": "d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b",
+    "size_bytes": 9809655,
+    "sha256": "a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4",
   },
   "de": {
     "lang": "de",
     "label_en": "German ROM",
     "label_de": "Deutsche ROM",
     "rom_filename": "pokemon-horizon-world-champion-beta-3.3.0-de.gba",
-    "target_rom_sha256": "cf154d80d3b3fa0ddb71c7f032c851f9a5155666a107870cae9466b05bc64f87",
+    "target_rom_sha256": "40a07e91d8b2eddb88cd25af4284e3d292910a7f878b3950fd2865252b311dc8",
     "target_rom_size_bytes": 33554432,
     "url": "./patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp",
     "filename": "pokemon-horizon-world-champion-beta-3.3.0-de.hzmp",
-    "size_bytes": 10281580,
-    "sha256": "7ab1b673cb39c151857700716abcaf61628b7e5382e6f6cf6278c5af6a190d2e",
+    "size_bytes": 10283750,
+    "sha256": "11cbd328f90eafd3dc0b843ef3157c2d4d1739cc510294fb4a98987ea728fffd",
   },
 };
 

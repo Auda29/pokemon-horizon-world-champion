@@ -303,7 +303,7 @@ MOVED_TO_EWRAM = {
 def check_ram_symbols(rows, measured):
     # The linker can repack BSS padding across LTO partitions. Account
     # separately for the sized symbols and the linked extent.
-    for bank, memory, expected in ((2, "ewram", (706, 224209)), (3, "iwram", (305, 26739))):
+    for bank, memory, expected in ((2, "ewram", (707, 224213)), (3, "iwram", (305, 26739))):
         sizes = [size for _, addr, size, section in rows if section < 0xff00 and size and addr >> 24 == bank]
         require((len(sizes), sum(sizes)) == expected, f"Static {memory.upper()} symbol budget changed")
         print("PASS", memory.upper(), len(sizes), "sized symbols,", sum(sizes), "bytes in",

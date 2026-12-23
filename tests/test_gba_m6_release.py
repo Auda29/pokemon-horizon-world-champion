@@ -146,23 +146,23 @@ class ManifestTests(unittest.TestCase):
     def test_manifest_matches_lock_and_release_pins(self):
         gba_release.verify_manifest(self.manifest, self.lock)
         self.assertEqual(self.manifest["version"], "beta-3.3.0")
-        self.assertEqual(self.manifest["source_commit"], "99575f3bb0967250a080c0a06a36553413ef7fe2")
+        self.assertEqual(self.manifest["source_commit"], "51b080c33e3ae6c7f9bb4606e26860bc5c8615ab")
         self.assertEqual(self.manifest["release_date"], "2026-12-22")
         self.assertEqual(len(self.manifest["donor_commits"]), 5)
         self.assertEqual(self.manifest["rom"]["sha256"],
-                         "e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75")
+                         "daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53")
         self.assertEqual(self.manifest["elf"]["sha256"],
-                         "7aa63bd7fc19b542bcfbd4ed78b99d09396564d7e96d33393e82f7041e1235cc")
-        self.assertEqual(self.manifest["patch"]["size_bytes"], 9807913)
+                         "104a78d82671b8e19b59606731bdae590181f185a76917b91cfc7e92768f61f0")
+        self.assertEqual(self.manifest["patch"]["size_bytes"], 9809655)
         self.assertEqual(self.manifest["patch"]["sha256"],
-                         "d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b")
+                         "a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4")
         self.assertEqual(self.manifest["languages"]["de"]["target_rom"]["sha256"],
-                         "cf154d80d3b3fa0ddb71c7f032c851f9a5155666a107870cae9466b05bc64f87")
+                         "40a07e91d8b2eddb88cd25af4284e3d292910a7f878b3950fd2865252b311dc8")
         self.assertEqual(self.manifest["languages"]["de"]["elf_sha256"],
-                         "a4c44aad890a70a548be14febd83d66d8786b76e85a3a0cae21df0ffa85cbe57")
-        self.assertEqual(self.manifest["languages"]["de"]["multirom_patch"]["size_bytes"], 10281580)
+                         "ca8be4e2fe8e1df488c31d78a9b73e00cd12d2f8fe2b5fa191c4b4f6a4356370")
+        self.assertEqual(self.manifest["languages"]["de"]["multirom_patch"]["size_bytes"], 10283750)
         self.assertEqual(self.manifest["languages"]["de"]["multirom_patch"]["sha256"],
-                         "7ab1b673cb39c151857700716abcaf61628b7e5382e6f6cf6278c5af6a190d2e")
+                         "11cbd328f90eafd3dc0b843ef3157c2d4d1739cc510294fb4a98987ea728fffd")
         self.assertEqual(self.manifest["docker_image"]["id"],
                          "sha256:6ac8513845e053b622a455ad9287cafae2b3b4ec0f25678019e8338e585e1c52")
         self.assertEqual(self.manifest["frozen_m4"]["rom_sha256"],
@@ -170,8 +170,8 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(self.manifest["frozen_m4"]["rom_used_bytes"], 20597820)
         self.assertEqual(self.manifest["retail_base_rom"]["sha1"], "f3ae088181bf583e55daf962a92bb46f4f1d07b7")
         measured = self.manifest["measured"]
-        self.assertEqual((measured["rom_used_bytes"], measured["rom_file_bytes"]), (23138216, 33554432))
-        self.assertEqual((measured["ewram_used_bytes"], measured["iwram_used_bytes"]), (224526, 27240))
+        self.assertEqual((measured["rom_used_bytes"], measured["rom_file_bytes"]), (23139476, 33554432))
+        self.assertEqual((measured["ewram_used_bytes"], measured["iwram_used_bytes"]), (224534, 27240))
         self.assertEqual((measured["save_block1_bytes"], measured["save_block2_bytes"],
                           measured["save_block3_bytes"], measured["pokemon_storage_bytes"]),
                          (14144, 2544, 4, 34144))
@@ -319,7 +319,7 @@ gh() {
             self.assertNotIn(str(path).encode(), raw)
             summary = json.loads(raw)
             self.assertEqual(summary["public_tests"], {"total": 73, "passed": 68, "skipped": 5})
-            self.assertEqual(summary["native_checks"]["native_arm_tests"], 267)
+            self.assertEqual(summary["native_checks"]["native_arm_tests"], 272)
             self.assertEqual(summary["native_checks"]["reconstructions"], 16)
             self.assertEqual(summary["native_checks"]["tamper_rejections"], 52)
             self.assertEqual(summary["native_checks"]["cold_continues"], 10)

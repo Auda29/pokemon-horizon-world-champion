@@ -76,9 +76,9 @@ def budgets(measured):
     pin = Path(__file__).resolve().parents[1] / "config/release-beta-3.0.0.json"
     baseline = json.loads(pin.read_text())["measured"]
     require(measured["rom_used_bytes"] < 25*1024*1024, "Linked ROM exceeds regional music budget")
-    # M20.1 relocates six buffers (752 B). Keep the clean EN/DE linked
+    # Six relocated buffers (752 B) and sTitleCareerOptions (4 B). Keep the linked
     # extents as ceilings, including LTO alignment relative to beta-3.0.0.
-    for key, delta in {"ewram_used_bytes": 756, "iwram_used_bytes": -1148}.items():
+    for key, delta in {"ewram_used_bytes": 764, "iwram_used_bytes": -1148}.items():
         expected = baseline[key] + delta
         require(measured[key] <= expected, f"{key}: maximum {expected}, got {measured[key]}")
     for key in ("save_block1_bytes", "save_block2_bytes", "save_block3_bytes", "hzsv_v3_bytes",

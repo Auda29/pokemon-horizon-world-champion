@@ -1,6 +1,6 @@
 # Build and release beta-3.3.0
 
-The **beta-3.3.0 Public Beta** includes a complete **German in-game translation alongside English** (`33,793` strings, `85` localized GBA UI graphics, German Pokédex A–Z, and 100% shared `.sav` files from the same four US Rev 0 cartridges), while keeping [168 regional tracks](player-guide.md#regional-music) and save recovery warnings. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Compare your results with the [technical verification (late-game spoilers)](gba-beta-3-3-0-release-evidence.md).
+The **beta-3.3.0 Public Beta** includes a complete **German in-game translation alongside English** (`33,797` strings, `85` localized GBA UI graphics, German Pokédex A–Z, and 100% shared `.sav` files from the same four US Rev 0 cartridges), while keeping [168 regional tracks](player-guide.md#regional-music) and save recovery warnings. The [player guide](player-guide.md#completing-the-pokédex) covers 493/493 National and 211/211 Hoenn entries, including nine Mythicals. Compare your results with the [technical verification (late-game spoilers)](gba-beta-3-3-0-release-evidence.md).
 
 Only pushes of `v[0-9]*` tags trigger automatic release runs. The manual
 workflow for alpha and beta releases defaults to a dry run.
@@ -37,14 +37,14 @@ The local build package contains the ROM, `SHA256SUMS.txt` and `release-receipt.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| EN ROM (`33,554,432` bytes) | `e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75` |
-| EN ELF | `7aa63bd7fc19b542bcfbd4ed78b99d09396564d7e96d33393e82f7041e1235cc` |
-| EN HZMP1 (`9,807,913` bytes) | `d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b` |
-| DE ROM (`33,554,432` bytes) | `cf154d80d3b3fa0ddb71c7f032c851f9a5155666a107870cae9466b05bc64f87` |
-| DE ELF | `a4c44aad890a70a548be14febd83d66d8786b76e85a3a0cae21df0ffa85cbe57` |
-| DE HZMP1 (`10,281,580` bytes) | `7ab1b673cb39c151857700716abcaf61628b7e5382e6f6cf6278c5af6a190d2e` |
+| EN ROM (`33,554,432` bytes) | `daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53` |
+| EN ELF | `104a78d82671b8e19b59606731bdae590181f185a76917b91cfc7e92768f61f0` |
+| EN HZMP1 (`9,809,655` bytes) | `a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4` |
+| DE ROM (`33,554,432` bytes) | `40a07e91d8b2eddb88cd25af4284e3d292910a7f878b3950fd2865252b311dc8` |
+| DE ELF | `ca8be4e2fe8e1df488c31d78a9b73e00cd12d2f8fe2b5fa191c4b4f6a4356370` |
+| DE HZMP1 (`10,283,750` bytes) | `11cbd328f90eafd3dc0b843ef3157c2d4d1739cc510294fb4a98987ea728fffd` |
 
-The linked ROM occupies 23,138,216 bytes for EN and 23,232,416 bytes for DE (27,240 bytes of static IWRAM and 224,526 bytes of EWRAM in both builds). Padding brings each playable file to
+The linked ROM occupies 23,139,476 bytes for EN and 23,233,544 bytes for DE (27,240 bytes of static IWRAM and 224,534 bytes of EWRAM in both builds). Padding brings each playable file to
 33,554,432 bytes. SaveBlock1 retains 1,728 bytes after HZSV v3.
 
 ## Build offline with Docker

@@ -61,11 +61,11 @@ The [player guide](player-guide.md#completing-the-pokédex) covers the single-sa
 Check the standalone `horizon-patcher.html` against its entry in `SHA256SUMS.txt`.
 The download embeds the exact bundle listed below.
 
-The patcher assembles beta-3.3.0 from your own cartridge dumps. The English output is `pokemon-horizon-world-champion-beta-3.3.0-en.gba` (33,554,432 bytes, SHA-256 `e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75`), and the German output is `pokemon-horizon-world-champion-beta-3.3.0-de.gba` (33,554,432 bytes, SHA-256 `cf154d80d3b3fa0ddb71c7f032c851f9a5155666a107870cae9466b05bc64f87`). [Release manifest](../config/release-beta-3.3.0.json)
+The patcher assembles beta-3.3.0 from your own cartridge dumps. The English output is `pokemon-horizon-world-champion-beta-3.3.0-en.gba` (33,554,432 bytes, SHA-256 `daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53`), and the German output is `pokemon-horizon-world-champion-beta-3.3.0-de.gba` (33,554,432 bytes, SHA-256 `40a07e91d8b2eddb88cd25af4284e3d292910a7f878b3950fd2865252b311dc8`). [Release manifest](../config/release-beta-3.3.0.json)
 
 The official `pokemon-horizon-world-champion-beta-3.3.0-en.hzmp` bundle is
-**9,807,913 bytes** (SHA-256 `d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b`), and
-`pokemon-horizon-world-champion-beta-3.3.0-de.hzmp` is **10,281,580 bytes** (SHA-256 `7ab1b673cb39c151857700716abcaf61628b7e5382e6f6cf6278c5af6a190d2e`).
+**9,809,655 bytes** (SHA-256 `a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4`), and
+`pokemon-horizon-world-champion-beta-3.3.0-de.hzmp` is **10,283,750 bytes** (SHA-256 `11cbd328f90eafd3dc0b843ef3157c2d4d1739cc510294fb4a98987ea728fffd`).
 [Download the EN bundle](patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp) · [Download the DE bundle](patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp)
 
 The standalone browser and HZMP1 CLI cap stored patch files at 64 MiB (67,108,864 bytes), including metadata and checksums. The browser applies the same limit to both `.hzmp` and `.bps` files. Files above the limit are rejected before their contents are read. The reconstructed GBA target is limited to 32 MiB.

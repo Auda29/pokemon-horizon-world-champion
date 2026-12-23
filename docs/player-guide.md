@@ -75,7 +75,9 @@ Distortion World each have a separate theme.
 
 ## Career options
 
-After starting or continuing a game, open **START → OPTION** and press
+For **Title-Screen Career Options**, open **OPTION → SELECT** before New Game or Continue. Set your difficulty and follower, then save in-game to keep the changes.
+
+During play, open **START → OPTION** and press
 **SELECT** for Career. Use Up and Down to pick a row and Left and Right to
 change it. Press SELECT again for system settings. Choose DONE or press B to leave. Changes
 take effect immediately. Save in-game to keep them.
@@ -85,8 +87,10 @@ take effect immediately. Save in-game to keep them.
 - **Follower** hides or shows your lead Pokémon. When you switch it back on, take a step in an open area to see it follow you.
 
 Saves through alpha-2.2.0 start on Normal with the follower on. Your Exp. Share setting
-carries over. Flip the Trainer Card with A, then press SELECT for a guide to
-T, the three Stadium seals and harbor discovery.
+carries over. Flip the Trainer Card with **A**, then press **SELECT** for **Seals & Guide**.
+The redesigned icons mark the **Red Seal**, **Emerald Seal** and **Platinum Seal**.
+Each row explains a qualification. The key distinguishes League ribbons from
+world titles and explains T. Press **SELECT** again to return.
 
 Press **START** on the **World Map** (Weltkarte) to open the **Adventure Journal** (Abenteuer-Journal). Select a region to see your progress and next step. Press START again to return.
 

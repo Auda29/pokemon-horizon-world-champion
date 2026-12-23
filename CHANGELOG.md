@@ -3,7 +3,9 @@
 ## beta-3.3.0 (2026-12-22) · Public Beta
 
 - **Adventure Journal** · Press **START** on the World Map to see where you left off and what to do next in each region. Press **START** again to return.
-- **Trainer Card and Horizon Sunset** · Flip the card with **A** to see all 32 badges, regional ribbons, seals and a trophy. A sunset over the water frames the main menu. Look for new scenery on six routes.
+- **Trainer Card** · Flip the card with **A** and press **SELECT** for **Seals & Guide**. The guide shows the redesigned Red Seal, Emerald Seal and Platinum Seal alongside their qualification goals.
+- **Title-Screen Career Options** · Open **OPTION** and press **SELECT** before New Game or Continue to set your difficulty and follower. Save in-game to keep your choices.
+- **Horizon Sunset** · A sunset over the water frames the main menu. Look for new scenery on six routes.
 - **Optional Short Intro** · Hold **R** when Oak introduces Pikachu. At your home lab you can also choose the short introduction before picking a partner.
 - **Save recovery** · Continue and both save inspectors now check the player name and gender in each slot. If the newest slot fails, they can recover an older valid save. Check the selected progress against your backup before saving again.
 - **Native checks** · Player validation runs before slot selection. Static IWRAM use fell by 756 B, leaving 984 B under the ceiling and at least 2,196 B of untouched stack space across 48 probes. [Technical verification (late-game spoilers)](docs/gba-beta-3-3-0-release-evidence.md)

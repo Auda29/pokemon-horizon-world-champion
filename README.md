@@ -52,14 +52,16 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 ### What’s new in beta-3.3.0
 
 - **Adventure Journal** · Press **START** on the World Map to see where you left off and what to do next in each region. Press **START** again to return.
-- **Trainer Card and Horizon Sunset** · Flip the card with **A** to see all 32 badges, regional ribbons, seals and a trophy. A sunset over the water frames the main menu. Look for new scenery on six routes.
+- **Trainer Card** · Flip the card with **A** and press **SELECT** for **Seals & Guide**. The guide shows the redesigned Red Seal, Emerald Seal and Platinum Seal alongside their qualification goals.
+- **Title-Screen Career Options** · Open **OPTION** and press **SELECT** before New Game or Continue to set your difficulty and follower. Save in-game to keep your choices.
+- **Horizon Sunset** · A sunset over the water frames the main menu. Look for new scenery on six routes.
 - **Optional Short Intro** · Hold **R** when Oak introduces Pikachu. At your home lab you can also choose the short introduction before picking a partner.
 - **Save recovery** · Continue and both save inspectors now check the player name and gender in each slot. If the newest slot fails, they can recover an older valid save. Check the selected progress against your backup before saving again.
 - **Native checks** · Player validation runs before slot selection. Static IWRAM use fell by 756 B, leaving 984 B under the ceiling and at least 2,196 B of untouched stack space across 48 probes.
 
 ### English and German
 
-**Complete German in-game translation alongside English.** Build either the English or German ROM from the exact same four US Rev 0 cartridges — `33,793` translated strings across menus, battles, moves, items, abilities, map names, Pokédex entries and dialogue, plus `85` localized GBA UI graphics (`DRÜCKE START`, `WELTKARTE` / `STADION`, `KP`/`EP`, battle & summary sheets).
+**Complete German in-game translation alongside English.** Build either the English or German ROM from the exact same four US Rev 0 cartridges — `33,797` translated strings across menus, battles, moves, items, abilities, map names, Pokédex entries and dialogue, plus `85` localized GBA UI graphics (`DRÜCKE START`, `WELTKARTE` / `STADION`, `KP`/`EP`, battle & summary sheets).
 
 The German Pokédex sorts all **493 National** and **211 Hoenn** species in German A–Z order (`Aalabyss`, `Abra`, `Absol`, `Aerodactyl`…). Your `.sav` files are **100% shared between English and German**: swap languages at any time while keeping your team, badges, custom nicknames and automatic species-name updates on evolution (`EvolutionRenameMon`).
 
@@ -73,7 +75,7 @@ as you earn each badge. [Level caps by difficulty](docs/progression-rules.md#dif
 
 ## In-game screenshots
 
-[Browse all 47 screenshots](https://auda29.github.io/pokemon-horizon-world-champion/#showcase) at 3× native resolution.
+[Browse all 49 screenshots](https://auda29.github.io/pokemon-horizon-world-champion/#showcase) at 3× native resolution.
 The beta-3.3.0 showcase includes the new main menu, Adventure Journal and Trainer Card in both languages.
 Story scenes, Legendary locations and the finale stay hidden until you expand the gallery.
 
@@ -117,7 +119,10 @@ Leave Manaphy with Ditto at Day Care and hatch their Egg to register Phione.
 Until then the PC protects your only Manaphy, even if you have a Phione Egg.
 [All nine Mythical quests](docs/player-guide.md#mythical-quests)
 
-[The Expert Trainer Card](docs/images/screenshots/13-trainer-card-32-badges.png) shows all 32 badges and three seals. [German Trainer Card](docs/images/screenshots/45-de-trainer-card-32-badges.png)
+[The Trainer Card](docs/images/screenshots/13-trainer-card-32-badges.png) shows all 32 badges and three seals. [German Trainer Card](docs/images/screenshots/45-de-trainer-card-32-badges.png)
+
+[Seals & Guide](docs/images/screenshots/48-seals-guide.png) · [Siegel & Hilfe](docs/images/screenshots/49-de-seals-guide.png)
+
 Defeat Red at Mt. Silver, Wallace in Hoenn and Cynthia in Sinnoh in any order
 to qualify for the Stadium. Red returns for the Grand Final.
 
@@ -173,12 +178,12 @@ For vulnerabilities, follow the [security policy](SECURITY.md).
 - Run `make check` for documentation, data and host-code checks.
   [Contributing](CONTRIBUTING.md) · [![Public Checks](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml/badge.svg)](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml)
 
-The [beta-3.3.0 release manifest](config/release-beta-3.3.0.json) records **23,138,216 bytes**
-of linked space for EN (**23,232,416 bytes** for DE, 27,240 bytes of static IWRAM and 224,526 bytes of EWRAM in both languages).
-The 9,807,913-byte EN patch has SHA-256 `d80247244455159c317fdd743e38c8b0ec757a2b4033c3dec2315f15a149d38b`
-(EN ROM SHA-256 `e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75`), and the
-10,281,580-byte DE patch has SHA-256 `7ab1b673cb39c151857700716abcaf61628b7e5382e6f6cf6278c5af6a190d2e`
-(DE ROM SHA-256 `cf154d80d3b3fa0ddb71c7f032c851f9a5155666a107870cae9466b05bc64f87`).
+The [beta-3.3.0 release manifest](config/release-beta-3.3.0.json) records **23,139,476 bytes**
+of linked space for EN (**23,233,544 bytes** for DE, 27,240 bytes of static IWRAM and 224,534 bytes of EWRAM in both languages).
+The 9,809,655-byte EN patch has SHA-256 `a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4`
+(EN ROM SHA-256 `daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53`), and the
+10,283,750-byte DE patch has SHA-256 `11cbd328f90eafd3dc0b843ef3157c2d4d1739cc510294fb4a98987ea728fffd`
+(DE ROM SHA-256 `40a07e91d8b2eddb88cd25af4284e3d292910a7f878b3950fd2865252b311dc8`).
 
 The [four-ROM audit (gameplay spoilers)](docs/gba-beta-3-3-0-release-evidence.md#four-rom-hzmp1)
 found zero retail matches of 16 bytes or more within individual inserts on both patches.

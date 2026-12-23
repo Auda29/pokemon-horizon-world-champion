@@ -117,6 +117,7 @@ for (const [lang, spec] of Object.entries(release.languages)) {
   const pin = hosted.HOSTED_HZMP_PATCHES[lang];
   assert.equal(pin.rom_filename, spec.rom_filename);
   assert.equal(pin.target_rom_sha256, spec.target_rom.sha256);
+  assert.equal(pin.target_rom_size_bytes, spec.target_rom.size_bytes);
   for (const key of ["filename", "sha256", "size_bytes"]) assert.equal(pin[key], spec.multirom_patch[key]);
 }
 const retailSources = hosted.PINS.sources.map(makeRetailFixture);

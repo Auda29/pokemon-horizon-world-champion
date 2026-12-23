@@ -91,11 +91,13 @@ SCREENSHOTS = (
     "45-de-trainer-card-32-badges.png",
     "46-de-sunset-main-menu.png",
     "47-de-world-map-journal.png",
+    "48-seals-guide.png",
+    "49-de-seals-guide.png",
 )
-# Keep both completed cards and the rival’s entrance behind the spoiler warning.
-SPOILER_FRAMES = {2, 3, 11, 12, 13, 16, 44, *range(19, 30), *range(34, 38)}
+# Keep both completed cards, earned guides and the rival’s entrance behind the spoiler warning.
+SPOILER_FRAMES = {2, 3, 11, 12, 13, 16, 44, 47, 48, *range(19, 30), *range(34, 38)}
 SPOILER_TERMS = re.compile(
-    r"\b(?:Red|Rot|Cynthia|Wallace|Wassili|Lance|coronation|Krönung|Spear Pillar|Speersäule|"
+    r"\b(?:Red(?! Seal\b)|Rot(?!-Siegel\b)|Cynthia|Wallace|Wassili|Lance|coronation|Krönung|Spear Pillar|Speersäule|"
     r"Distortion World|Zerrwelt|Giratina|Mewtwo|Mewtu|Articuno|Arktos|Rayquaza|Ho-Oh|Lugia|"
     r"Regigigas|Heatran|Dialga|Palkia|Zapdos|Moltres|Lavados|Raikou|Entei|Suicune|Siegfried|"
     r"Kyogre|Groudon|Latias|Latios|Mew|Celebi|Jirachi|Deoxys|Manaphy|Phione|Ditto|"
@@ -327,12 +329,16 @@ class SiteTests(unittest.TestCase):
             return [(tag, attrs.get("class"), attrs.get("type"), attrs.get("value"))
                     for tag, attrs in page.tags if tag in structural]
 
-        def links(page):
+        def links(page, localized):
             routes = {de: en for en, de in PAGE_PAIRS}
             for tag, attrs in page.tags:
                 if tag == "a" and "href" in attrs and "data-language-link" not in attrs:
                     path, _, fragment = attrs["href"].partition("#")
-                    yield routes.get(path, path), fragment
+                    if attrs.get("id") in ("hosted-patch-link", "alternate-patch-link"):
+                        # Check each language's primary and alternate hrefs against the manifest separately.
+                        yield attrs["id"], fragment
+                    else:
+                        yield routes.get(path, localized.get(path, path)), fragment
 
         for en, de in PAGE_PAIRS:
             with self.subTest(pair=en):
@@ -340,9 +346,12 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual((english.lang, german.lang), ("en", "de"))
                 self.assertEqual(english.ids, german.ids)
                 self.assertEqual(outline(english), outline(german))
-                self.assertEqual(list(links(english)), list(links(german)))
-                self.assertEqual(english.gallery, german.gallery)
-                self.assertEqual(english.spoiler_gallery, german.spoiler_gallery)
+                localized = {}
+                if en == "guide.html":
+                    localized[f"images/screenshots/{SCREENSHOTS[44]}"] = f"images/screenshots/{SCREENSHOTS[13]}"
+                self.assertEqual(list(links(english, {})), list(links(german, localized)))
+                self.assertEqual(english.gallery, [localized.get(src, src) for src in german.gallery])
+                self.assertEqual(english.spoiler_gallery, [localized.get(src, src) for src in german.spoiler_gallery])
                 for page in (english, german):
                     switches = [(attrs["hreflang"], attrs["href"], attrs.get("aria-current"))
                                 for tag, attrs in page.tags if tag == "a" and "data-language-link" in attrs]
@@ -429,7 +438,7 @@ class SiteTests(unittest.TestCase):
                     self.assertLess(page.ids.index("play"), page.ids.index("showcase"))
                     expected = SPOILER_FRAMES
                 else:
-                    expected = {2, 13, 34, 35}
+                    expected = {2, 44 if page.lang == "de" else 13, 34, 35}
                 self.assertCountEqual(page.spoiler_gallery, [f"images/screenshots/{SCREENSHOTS[i]}" for i in expected])
                 [hero] = [a for t, a in page.tags if t == "img" and a.get("fetchpriority") == "high"]
                 self.assertIn(hero["src"], page.gallery)
@@ -454,6 +463,18 @@ class SiteTests(unittest.TestCase):
                 public = " ".join(Page(path).ungated)
                 for term in ("beta-3.3.0", "168 authentic", "634 maps", "63 tracks", "105", "20–24 badges"):
                     self.assertIn(term, public)
+
+    def test_seal_names_and_title_options_are_spoiler_free(self):
+        for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
+            page = Page(DOCS / name)
+            public = " ".join(page.ungated)
+            terms = (("Rot-Siegel", "Smaragd-Siegel", "Platin-Siegel", "Siegel & Hilfe", "OPTIONEN → SELECT")
+                     if page.lang == "de" else
+                     ("Red Seal", "Emerald Seal", "Platinum Seal", "Seals & Guide", "OPTION → SELECT"))
+            for term in terms:
+                self.assertIn(term, public)
+        for spoiler in ("Red on Mt. Silver", "Rot am Silberberg", "Red", "Rot"):
+            self.assertRegex(spoiler, SPOILER_TERMS)
 
     def test_journal_and_short_intro_controls(self):
         for name in ("guide.html", "guide-de.html", "player-guide.md"):
@@ -514,7 +535,8 @@ class SiteTests(unittest.TestCase):
             self.assertNotRegex((DOCS / name).read_text(), r"Archive image from v1|Archivbild aus v1")
             self.assertIn("gesperrt" if page.lang == "de" else "locked", descriptions[SCREENSHOTS[33]])
             self.assertIn("START", descriptions[SCREENSHOTS[1]])
-            self.assertIn("86", descriptions[SCREENSHOTS[13]])
+            for index in (13, 44):
+                self.assertIn("78", descriptions[SCREENSHOTS[index]])
             self.assertIn("Blumen" if page.lang == "de" else "flowers", descriptions[SCREENSHOTS[36]])
 
     def test_gallery_visual_descriptions_do_not_repeat_captions(self):
@@ -584,7 +606,7 @@ class SiteTests(unittest.TestCase):
                 for label in ("New Game", "Continue", "Career Options", "Hard", "Expert"):
                     self.assertEqual(html.count(f'<span lang="en">{label}</span>'), html.count(label))
                 if name != "patcher-de.html":
-                    self.assertIn("Auf EXPERTE (Expert)", copy)
+                    self.assertIn("Ziellevel 78 auf NORMAL", html)
                     self.assertIn("im Abendlicht des Weltstadions", copy)
                     self.assertIn("Halle der Champs", copy)
 
@@ -610,7 +632,13 @@ class SiteTests(unittest.TestCase):
             descriptions = {Path(a["src"]).name: a["alt"] for tag, a in page.tags if tag == "img" and "src" in a}
             self.assertEqual(labels[SCREENSHOTS[33]], "Bild vergrößern · KARRIERE (englischer Screenshot)")
             self.assertIn("NORMAL ist ausgewählt", descriptions[SCREENSHOTS[33]])
-            self.assertIn("Trainerpass auf EXPERTE (englischer Screenshot)", descriptions[SCREENSHOTS[13]])
+            self.assertIn("Deutscher Trainerpass", descriptions[SCREENSHOTS[44]])
+            if name == "guide-de.html":
+                self.assertNotIn(SCREENSHOTS[13], descriptions)
+            else:
+                self.assertIn("Englischer Trainerpass", descriptions[SCREENSHOTS[13]])
+                for label in ("Horizon Sunset", "Adventure Journal"):
+                    self.assertIn(f'<span lang="en">{label}</span>', (DOCS / name).read_text())
             if name == "de.html":
                 for index, title in ((31, "Tunnel an Route 214 (Maniac-Tunnel)"), (22, "Himmelsturm"),
                                      (27, "Halle der Champs")):
@@ -897,6 +925,19 @@ class SiteTests(unittest.TestCase):
                                   and a.get("class") == "patch-link"], ["#main"])
                 self.assertIn("hzmp-panel", page.ids)
                 self.assertIn("hosted-patch-card", page.ids)
+                html = (DOCS / name).read_text()
+                manifest = json.loads((ROOT / f"config/release-{TAG}.json").read_text())
+                for prefix, code in (("hosted", lang), ("alternate", "en" if lang == "de" else "de")):
+                    spec = manifest["languages"][code]
+                    patch = spec["multirom_patch"]
+                    self.assertIn(f'id="{prefix}-patch-link" href="patches/{patch["filename"]}"', html)
+                    size = f'{patch["size_bytes"]:,}'
+                    if lang == "de":
+                        size = size.replace(",", ".")
+                    self.assertIn(f'id="{prefix}-patch-size">{size} ', html)
+                    self.assertIn(f'id="{prefix}-patch-sha256">{patch["sha256"]}</code>', html)
+                    self.assertIn(f'id="{prefix}-rom-sha256">{spec["target_rom"]["sha256"]}</code>', html)
+                self.assertIn(f'id="output-rom-filename">{manifest["languages"][lang]["rom_filename"]}</code>', html)
                 self.assertNotIn("bps-panel", page.ids)
                 [csp] = [attrs["content"] for tag, attrs in page.tags if tag == "meta" and
                          attrs.get("http-equiv") == "Content-Security-Policy"]
@@ -1061,8 +1102,9 @@ class SiteTests(unittest.TestCase):
                              "SourceCopy", "16 Byte"):
                     self.assertIn(term.lower(), page.lower())
                 if name in PATCHER_PAGES:
+                    lang = "de" if name == "patcher-de.html" else "en"
                     for term in ("Desktop", "RAM", "Python", "offline", "mGBA", "Delta", "RetroArch",
-                                 "New Game", f"pokemon-horizon-world-champion-{TAG}-en.gba"):
+                                 "New Game", f"pokemon-horizon-world-champion-{TAG}-{lang}.gba"):
                         self.assertIn(term.lower(), page.lower())
                 self.assertRegex(page, r"v1\.0\.0, v1\.1\.0, alpha-1\.1\.0, alpha-1\.2\.0, "
                                        r"alpha-1\.3\.0, alpha-1\.4\.0, alpha-1\.5\.0, alpha-2\.0\.0, alpha-2\.1\.0, alpha-2\.2\.0, beta-3\.0\.0, beta-3\.1\.0, beta-3\.1\.1 (?:or|oder) beta-3\.2\.0")
@@ -1516,9 +1558,9 @@ class ReleaseKitTests(unittest.TestCase):
     def test_prepare_pins_and_tag_validation(self):
         manifest = json.loads((ROOT / "config/release-beta-3.3.0.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["rom"]["sha256"],
-                         "e43afcb8a301cf104d111453f3b8caf6615664b790d92131d5f73ed4246d5b75")
+                         "daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53")
         self.assertEqual(manifest["languages"]["de"]["target_rom"]["sha256"],
-                         "cf154d80d3b3fa0ddb71c7f032c851f9a5155666a107870cae9466b05bc64f87")
+                         "40a07e91d8b2eddb88cd25af4284e3d292910a7f878b3950fd2865252b311dc8")
         data = json.loads(self.release("prepare", "--tag", TAG).stdout)
         self.assertEqual(data["release_tag"], TAG)
         self.assertEqual(data["rom_version"], manifest["version"].removeprefix("v"))
