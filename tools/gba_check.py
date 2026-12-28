@@ -77,6 +77,15 @@ def check_markdown_files(root: Path, md_files: list[Path]) -> tuple[int, int]:
             if citation not in text:
                 errors.append(f"{md.relative_to(root)}: incorrect historical patch citation")
             text = text.replace(citation, "", 1)
+        if md == root / "docs/gba-beta-3-3-0-release-evidence.md":
+            archive = json.loads((root / "config/release-beta-3.3.0.json").read_text())
+            for language in archive["languages"].values():
+                patch = language["multirom_patch"]
+                name = patch["filename"]
+                url = f"https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.3.0/docs/patches/{name}"
+                citation = f"[{name}]({url}) | {patch['size_bytes']:,} | `{patch['sha256']}`"
+                if citation not in text:
+                    errors.append(f"{md.relative_to(root)}: incorrect historical patch citation for {name}")
         # Evidence can cite local artifacts as code without turning them into links.
         text = re.sub(r"```.*?```", "", text, flags=re.S)
         text = CODE_SPAN_RE.sub("", text)

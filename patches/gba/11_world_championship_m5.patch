@@ -3413,13 +3413,21 @@ diff --git a/src/intro.c b/src/intro.c
 index 0187d4d..502d44e 100644
 --- a/src/intro.c
 +++ b/src/intro.c
-@@ -1105,7 +1105,9 @@ static u8 SetUpCopyrightScreen(void)
+@@ -29,6 +29,7 @@
+ #include "constants/rgb.h"
+ #include "constants/battle_anim.h"
+ #include "pokemon.h"
++#include "horizon_gba_intro.h"
+ 
+ /*
+     The intro is grouped into the following scenes
+@@ -1105,7 +1106,9 @@ static u8 SetUpCopyrightScreen(void)
      case COPYRIGHT_START_INTRO:
          if (UpdatePaletteFade())
              break;
 -#if EXPANSION_INTRO == TRUE
 +#if defined(HORIZON_M5_WORLD)
-+        SetMainCallback2(CB2_InitTitleScreen);
++        SetMainCallback2(CB2_HorizonIntro);
 +#elif EXPANSION_INTRO == TRUE
          SetMainCallback2(CB2_ExpansionIntro);
          CreateTask(Task_HandleExpansionIntro, 0);
@@ -3711,7 +3719,7 @@ diff --git a/src/title_screen.c b/src/title_screen.c
 +    {
 +        SetVBlankCallback(NULL);
 +        ScanlineEffect_Stop();
-+        SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_FORCED_BLANK);
++        SetGpuReg(REG_OFFSET_DISPCNT, 0); // Keep the black backdrop during title DMA.
 +        SetGpuReg(REG_OFFSET_BLDCNT, 0);
 +        SetGpuReg(REG_OFFSET_BLDALPHA, 0);
 +        SetGpuReg(REG_OFFSET_BLDY, 0);

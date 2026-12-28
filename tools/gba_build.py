@@ -119,7 +119,7 @@ def build_inputs(root: Path, args: argparse.Namespace) -> dict[Path, Path]:
                 "test_horizon_m4_johto_maps", "test_horizon_m4_johto", "test_horizon_m4_kanto",
                 "test_horizon_m4_sinnoh"})
             and (args.profile == "m5" or file.stem not in {
-                "horizon_gba_m5", "horizon_gba_m5_data", "test_horizon_m5_world"})}
+                "horizon_gba_m5", "horizon_gba_m5_data", "horizon_gba_intro", "test_horizon_m5_world"})}
 
 
 def digest(path: Path) -> str:

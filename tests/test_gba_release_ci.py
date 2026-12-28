@@ -1,0 +1,25 @@
+"""Public beta release checks that do not require private cartridges."""
+
+import json
+import re
+import unittest
+
+from tools import release_ci
+
+
+class ReleaseEvidenceTests(unittest.TestCase):
+    def test_site_media_stays_out_of_tools_archives(self):
+        for path in release_ci.ARCHIVE_FILES:
+            self.assertFalse(path.startswith("docs/media/"), path)
+
+    def test_release_evidence_covers_both_languages_and_all_legacy_saves(self):
+        evidence = (release_ci.ROOT / release_ci.EVIDENCE).read_text(encoding="utf-8")
+        [block] = re.findall(r"## Recorded native checks\n\n```json\n(.*?)\n```", evidence, re.S)
+        checks = json.loads(block)
+        self.assertEqual(set(checks["languages"]), {"en", "de"})
+        self.assertEqual(checks["cold_continues"], 12)
+        self.assertEqual(checks["language_swaps"], 3)
+        self.assertEqual(checks["player_checks"], 4)
+        self.assertEqual(checks["title_options_checks"], 4)
+        for lang in checks["languages"]:
+            self.assertIn(f"| beta-3.3.0 | {release_ci.RELEASE_NOTES_TAG}-{lang} |", evidence)

@@ -1,5 +1,11 @@
 # Changelog
 
+## beta-3.4.0 (2026-12-28) · Public Beta
+
+- **Flight over four regions** · Fly across the mountains at sunset and watch the World Stadium light up on the coast. Press **A**, **B**, **START** or **SELECT** to skip straight to the title screen. Leave the title screen idle to replay the intro.
+- **World Stadium Plaza** · Walk under either side of the arch when you arrive by ship. Stand in front of the central plaque and press **A** to read it.
+- **Save compatibility** · Keep your existing battery save in either language. Back it up before upgrading. [Technical verification (late-game spoilers)](docs/gba-beta-3-4-0-release-evidence.md)
+
 ## beta-3.3.0 (2026-12-22) · Public Beta
 
 - **Adventure Journal** · Press **START** on the World Map to see where you left off and what to do next in each region. Press **START** again to return.

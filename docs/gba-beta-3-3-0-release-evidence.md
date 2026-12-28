@@ -25,11 +25,11 @@ Both Docker runs used `horizon-release:v1.1.0` (`sha256:6ac8513845e053b622a455ad
 | --- | ---: | --- |
 | `pokemon-horizon-world-champion-beta-3.3.0-de.elf` | 35,171,288 | `ca8be4e2fe8e1df488c31d78a9b73e00cd12d2f8fe2b5fa191c4b4f6a4356370` |
 | `pokemon-horizon-world-champion-beta-3.3.0-de.gba` | 33,554,432 | `40a07e91d8b2eddb88cd25af4284e3d292910a7f878b3950fd2865252b311dc8` |
-| [pokemon-horizon-world-champion-beta-3.3.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp) | 10,283,750 | `11cbd328f90eafd3dc0b843ef3157c2d4d1739cc510294fb4a98987ea728fffd` |
+| [pokemon-horizon-world-champion-beta-3.3.0-de.hzmp](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.3.0/docs/patches/pokemon-horizon-world-champion-beta-3.3.0-de.hzmp) | 10,283,750 | `11cbd328f90eafd3dc0b843ef3157c2d4d1739cc510294fb4a98987ea728fffd` |
 | `pokemon-horizon-world-champion-beta-3.3.0-de.map` | 7,124,788 | `1059486d9edde2935e9b2431b24ccd33d1ce7ecb720f05ad653b5a0ec78a73db` |
 | `pokemon-horizon-world-champion-beta-3.3.0-en.elf` | 35,077,256 | `104a78d82671b8e19b59606731bdae590181f185a76917b91cfc7e92768f61f0` |
 | `pokemon-horizon-world-champion-beta-3.3.0-en.gba` | 33,554,432 | `daa448c6a301cf84c5fee506a3b95e23594e154794209fd46f432fd6bdeacf53` |
-| [pokemon-horizon-world-champion-beta-3.3.0-en.hzmp](patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp) | 9,809,655 | `a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4` |
+| [pokemon-horizon-world-champion-beta-3.3.0-en.hzmp](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.3.0/docs/patches/pokemon-horizon-world-champion-beta-3.3.0-en.hzmp) | 9,809,655 | `a65a1dd71822d7313d0f867245447a0ec8f392f9f54903fcd273d5e7f79330d4` |
 | `pokemon-horizon-world-champion-beta-3.3.0-en.map` | 7,099,393 | `c1975880eced4ec663360db37601fc23fb7b6b2990e928a1e5d3d734c0f3e749` |
 | `receipt-de.json` | 10,433,539 | `04c6b9cf23ee2c8a77b1077705bf131147845641565479cbc71c133e60f4bf1a` |
 | `receipt-en.json` | 10,417,552 | `4d65b9a3b5cc7fd415f54be7c0be81292a2718e5e8d82a93e3866aed7e485438` |

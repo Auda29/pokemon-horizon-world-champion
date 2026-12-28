@@ -33,6 +33,7 @@ from .intercepts_m5 import install as install_intercepts
 from .johto_m92_expansion import install as install_johto_m92
 from .johto_m93_legendaries import install as install_johto_m93
 from .title_m8_m5 import install as install_title
+from .intro_m21_m5 import install as install_intro
 from .career_card_m5 import install as install_career_card
 from .l10n_fonts_m5 import install_german_quote
 from .l10n_species_m5 import install as install_alt_species_names
@@ -947,11 +948,16 @@ def plaza_rows():
             (0x208, 0x209, 0x20A), (0x210, 0x211, 0x212), (0x218, 0x219, 0x21A),
         )):
             line(x, 18 + dy, [left, middle, middle, middle, right], wall)
-    line(13, 15, [0x23C, 0x23D, 0x23E], wall)
-    line(12, 16, [0x20E, 0x20B, 0x20C, 0x20D, 0x20F], wall)
-    line(12, 17, [0x216, 0x213, 0x003, 0x215, 0x217], wall)
+    # Walk-under triumphal arch framing the commemorative plaque at (14, 17).
+    # Only the plaque itself and the two pillar bases at y=19 are solid,
+    # matching vanilla BattleFrontier_OutsideWest's overhead arch collision.
+    line(13, 15, [0x23C, 0x23D, 0x23E])
+    line(12, 16, [0x20E, 0x20B, 0x20C, 0x20D, 0x20F])
+    line(12, 17, [0x216, 0x213])
+    line(14, 17, [0x003], wall)
+    line(15, 17, [0x215, 0x217])
     for x in (12, 16):
-        line(x, 18, [0x21E], wall)
+        line(x, 18, [0x21E])
         line(x, 19, [0x226], wall)
     for x in (9, 18):
         line(x, 15, [0x39E], wall)
@@ -1003,6 +1009,16 @@ def validate_plaza(rows):
     for x in (11, 17):
         if (entry((x, 20)), entry((x, 21))) != (0x321E, 0x3626):
             raise ValueError(f"World Stadium Plaza pier post at {x} needs a walk-under cap and solid base")
+    for x in (12, 16):
+        if (entry((x, 18)), entry((x, 19))) != (0x321E, 0x3626):
+            raise ValueError(f"World Stadium Plaza arch pillar at {x} needs a walk-under shaft and solid base")
+    if entry(PLAZA_PLAQUE) & 0xFC00 != 0x3400:
+        raise ValueError("World Stadium Plaza monument plaque must be solid")
+    for arch_tile in ((13, 15), (14, 15), (15, 15),
+                      (12, 16), (13, 16), (14, 16), (15, 16), (16, 16),
+                      (12, 17), (13, 17), (15, 17), (16, 17)):
+        if not floor(arch_tile):
+            raise ValueError(f"World Stadium Plaza archway tile at {arch_tile} must be walkable")
 
     def reachable(start):
         if not floor(start) or start in actors:
@@ -2425,6 +2441,7 @@ def convert(tree, platinum, heartgold=None, *, lang="en"):
     report["sinnoh_polish"]["findings"].update(pokemon_actors)
     report["kanto_home"] = install_kanto_home(tree)
     report["title"] = install_title(tree, lang=lang)
+    report["intro"] = install_intro(tree)
     install_career_card(tree)
     report["kanto_polish"] = polish_kanto(tree)
     report["visual_cohesion"] = install_visual_cohesion(tree)

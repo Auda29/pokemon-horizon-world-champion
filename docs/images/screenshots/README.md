@@ -3,6 +3,15 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## beta-3.4.0 showcase
+
+The [English build](../../../config/release-beta-3.4.0.json) from `6d8fc87` rendered these two opening scenes on 28 December 2026. Each RGB image matches the 240 × 160 framebuffer at 3× nearest-neighbor scale.
+
+| Frame | Intro tick | Dimensions | SHA-256 |
+| --- | ---: | --- | --- |
+| [50](50-intro-stadium-panorama.png) | 830 | 720 × 480 | `be1c34558a468f3abd77e775d73c23f44966043f41f9e5737adc8373d990769a` |
+| [51](51-intro-four-regions-flight.png) | 234 | 720 × 480 | `ca4590f129972c6ca0197f9c5105bace07183d733d01353d42a54b3758ef788b` |
+
 ## beta-3.3.0 showcase
 
 On 23 December 2026 the [verified English and German builds](../../../config/release-beta-3.3.0.json) from `51b080c` rendered these eight frames. Controlled verification saves and staged progress in memory supplied the menu and card data. Press A to flip the Trainer Card, then SELECT to open the illustrated guide. Frames 13, 45, 48 and 49 show earned qualifications and may spoil late-game goals.
