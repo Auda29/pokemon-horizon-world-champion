@@ -792,7 +792,11 @@ def silver_scene(game, shot, out, chosen):
               "Silver reaches the counter-starter", 900)
     require(path[-1] == (x, 5) and live_object(game, 8)[24] & 15 == 2, "Silver did not face the ball")
     dialogue = game.gba.read(ids["gStringVar4"], 160)
-    require(any(dialogue_bytes(name) in dialogue for name in (stolen, stolen.upper())),
+    display_name = stolen
+    if getattr(game, "lang", "en") == "de":
+        species = json.loads((ROOT / "l10n/de/species.json").read_text(encoding="utf-8"))["entries"]
+        display_name = species[f"species:SPECIES_{stolen.upper()}:speciesName"]["tr"]
+    require(any(dialogue_bytes(name) in dialogue for name in (display_name, display_name.upper())),
             "Silver did not name his counter-starter")
     capture_pages(game, shot, out, "kanto-silver-theft-dialogue", "HorizonKanto_Text_OakSilver")
     game.gba.press(A)
@@ -1354,6 +1358,7 @@ def main():
         artifacts = ROOT / ".local/artifacts/gba"
         bundle = artifacts / json.loads((artifacts / "latest.json").read_text())["path"]
     rom, receipt = release(bundle, "m5")
+    OpeningGame.lang = receipt.get("lang", "en")
     legacy, old_receipt = release(args.legacy_bundle, "m5")
     require(old_receipt["sha256"][ROM_NAME] == LEGACY_SHA, "Expected the published v1.0.0 SHA-256")
     elf = rom.with_suffix(".elf").read_bytes()
