@@ -185,7 +185,7 @@ class Page(HTMLParser):
                     self.ungated.append(attrs[key])
         if "id" in attrs:
             self.ids.append(attrs["id"])
-        for attr in ("href", "src"):
+        for attr in ("href", "src", "poster"):
             if attr in attrs:
                 self.refs.append((tag, attrs.get("rel"), attr, attrs[attr]))
         if "data-gallery" in attrs:
@@ -347,6 +347,8 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(english.ids, german.ids)
                 self.assertEqual(outline(english), outline(german))
                 localized = {}
+                if en == "index.html":
+                    localized[f"media/pokemon-horizon-{TAG}-trailer-de.mp4"] = f"media/pokemon-horizon-{TAG}-trailer-en.mp4"
                 if en == "guide.html":
                     localized[f"images/screenshots/{SCREENSHOTS[44]}"] = f"images/screenshots/{SCREENSHOTS[13]}"
                 self.assertEqual(list(links(english, {})), list(links(german, localized)))
@@ -382,10 +384,13 @@ class SiteTests(unittest.TestCase):
                 if path.name not in PATCHER_PAGES:
                     [csp] = [attrs["content"] for tag, attrs in page.tags if tag == "meta"
                              and attrs.get("http-equiv") == "Content-Security-Policy"]
-                    self.assertEqual(dict(rule.strip().split(maxsplit=1) for rule in csp.split(";")), {
+                    expected = {
                         "default-src": "'none'", "base-uri": "'none'", "form-action": "'none'",
                         "script-src": "'self'", "style-src": "'self'", "img-src": "'self'",
-                    })
+                    }
+                    if path.name in PAGE_PAIRS[0]:
+                        expected["media-src"] = "'self'"
+                    self.assertEqual(dict(rule.strip().split(maxsplit=1) for rule in csp.split(";")), expected)
                 if page.gallery:
                     [dialog] = [attrs for tag, attrs in page.tags if tag == "dialog"]
                     self.assertTrue(dialog["aria-label"])
@@ -398,6 +403,37 @@ class SiteTests(unittest.TestCase):
                     self.assertEqual((zoom["aria-pressed"], zoom["aria-controls"]), ("false", "lightbox-view"))
                     [caption] = [a for _, a in page.tags if a.get("id") == "lightbox-caption"]
                     self.assertEqual((caption["aria-live"], caption["aria-atomic"]), ("polite", "true"))
+
+    def test_homepage_trailers(self):
+        self.assertIn(f"]({SITE}#trailer)", (ROOT / "README.md").read_text(encoding="utf-8"))
+        for name, lang in zip(PAGE_PAIRS[0], ("en", "de")):
+            with self.subTest(page=name):
+                page = Page(DOCS / name)
+                self.assertTrue(any(t == "section" and a.get("id") == "trailer" for t, a in page.tags))
+                self.assertTrue(any(t == "a" and a.get("href") == "#trailer" for t, a in page.tags))
+                [video] = [a for t, a in page.tags if t == "video"]
+                self.assertIn("controls", video)
+                self.assertIn("playsinline", video)
+                self.assertNotIn("autoplay", video)
+                self.assertEqual(video["preload"], "none")
+                self.assertEqual((video["width"], video["height"]), ("1920", "1080"))
+                self.assertTrue(video["aria-label"].strip())
+                poster = f"media/trailer-{TAG}-poster-{lang}.jpg"
+                self.assertEqual(video["poster"], poster)
+                jpeg = (DOCS / poster).read_bytes()
+                self.assertTrue(jpeg.startswith(b"\xff\xd8") and jpeg.endswith(b"\xff\xd9"))
+                self.assertLess(len(jpeg), 250_000)
+
+                mp4 = f"media/pokemon-horizon-{TAG}-trailer-{lang}.mp4"
+                self.assertIn(("source", {"src": mp4, "type": "video/mp4"}), page.tags)
+                self.assertTrue(any(t == "a" and a.get("href") == mp4 for t, a in page.tags))
+                # Fast-start MP4s put movie metadata ahead of the media payload.
+                with (DOCS / mp4).open("rb") as stream:
+                    size, kind = struct.unpack(">I4s", stream.read(8))
+                    self.assertEqual(kind, b"ftyp")
+                    self.assertLess(size, 4096)
+                    stream.seek(size)
+                    self.assertEqual(stream.read(8)[4:], b"moov")
 
     def test_primary_text_colors_meet_aaa_contrast(self):
         css = (DOCS / "site.css").read_text(encoding="utf-8")

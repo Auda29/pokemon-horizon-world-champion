@@ -172,6 +172,30 @@ code { font: .94em/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
 }
 .specs a { color: var(--gold); }
 
+#trailer {
+  scroll-margin-top: -1rem;
+  max-width: 60rem;
+  padding-block: clamp(2rem, 3.5vw, 3.5rem);
+  text-align: center;
+}
+#trailer h2 { font-size: clamp(2rem, 3.5vw, 3rem); }
+.trailer-frame { margin-top: 1.5rem; }
+.trailer-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: .65rem;
+  box-shadow: 0 0 0 4px var(--deep-emerald), 0 0 0 5px #699782;
+  background: #000;
+}
+.trailer-frame figcaption {
+  margin: 1.25rem auto 0;
+  max-width: 80ch;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
 .section-head {
   display: grid;
   gap: .85rem 2rem;
@@ -424,6 +448,7 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
   .specs ul { display: grid; grid-template-columns: repeat(3, auto); }
 }
 @media (max-width: 34rem) {
+  .home-intro .actions .button { flex-basis: 100%; }
   .specs ul { grid-template-columns: auto auto; font-size: .9375rem; column-gap: .6rem; }
   .hero-photo figcaption { font-size: .875rem; }
   .masthead { grid-template-columns: 1fr auto; gap: .25rem .5rem; padding-bottom: .3rem; }

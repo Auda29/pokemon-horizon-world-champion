@@ -18,7 +18,7 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
    **RetroArch** with the mGBA core. Choose **New Game** (or **NEUES SPIEL** in German) and save in-game.
    Returning to Horizon? [Back up and copy your save](#save-compatibility) before choosing **Continue** (or **WEITER** in German).
 
-[Player Guide](https://auda29.github.io/pokemon-horizon-world-champion/guide.html) · [Auf Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/de.html) · [Troubleshooting](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#faq) · [Report a bug](#report-a-bug)
+[Watch the 60-second trailer](https://auda29.github.io/pokemon-horizon-world-champion/#trailer) · [Player Guide](https://auda29.github.io/pokemon-horizon-world-champion/guide.html) · [Auf Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/de.html) · [Troubleshooting](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#faq) · [Report a bug](#report-a-bug)
 
 ### Known limitations
 
