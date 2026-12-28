@@ -279,7 +279,13 @@ class M5PlazaTests(unittest.TestCase):
     def test_plaza_is_appended_and_all_interactions_are_reachable(self):
         self.assertEqual(stadium.GROUP, 0x53)
         self.assertEqual(stadium.MAP_IDS[6], "MAP_HORIZON_WORLD_STADIUM_PLAZA")
-        stadium.validate_plaza(stadium.plaza_rows())
+        rows = stadium.plaza_rows()
+        stadium.validate_plaza(rows)
+        # Straight aisles on both sides of the monument plaque pass under the arch.
+        for x in (13, 15):
+            for y in range(14, 25):
+                self.assertEqual(rows[y][x] & 0xFC00, 0x3000, (x, y))
+        self.assertEqual(rows[17][14] & 0xFC00, 0x3400)
 
     def test_plaza_validation_rejects_blocked_paths_and_surf_access(self):
         x, y = stadium.PLAZA_PIER
@@ -859,7 +865,8 @@ class M5TrainerDataTests(unittest.TestCase):
                 profile=profile, command=command))}
 
         release_files = {
-            "include/horizon_gba_m5.h", "include/horizon_gba_m5_data.h", "src/horizon/horizon_gba_m5.c"
+            "include/horizon_gba_m5.h", "include/horizon_gba_m5_data.h", "src/horizon/horizon_gba_m5.c",
+            "include/horizon_gba_intro.h", "src/horizon/horizon_gba_intro.c",
         }
         test_file = "test/horizon/test_horizon_m5_world.c"
         self.assertEqual(overlay("m5", "build") - overlay("m4", "build"), release_files)
