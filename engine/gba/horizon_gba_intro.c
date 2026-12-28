@@ -160,7 +160,11 @@ static void Ocean(struct Task *task, s32 frame)
     if (frame > 110)
         BlendPalettes(1 << 1, min(7, (frame - 110) / 5), RGB(31, 20, 6));
     if (frame >= FLIGHT_START - 17)
-        BlendPalettes(PALETTES_ALL, frame - (FLIGHT_START - 17), RGB_WHITE);
+    {
+        u32 coeff = frame - (FLIGHT_START - 17);
+        BlendPalettes(PALETTES_ALL & ~(1 << 1), coeff, RGB_WHITE);
+        BlendPalettesFine(1 << 1, gPlttBufferFaded, gPlttBufferFaded, coeff, RGB_WHITE);
+    }
 }
 
 static void Flight(struct Task *task, s32 frame)

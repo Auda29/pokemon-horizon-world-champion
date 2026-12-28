@@ -160,7 +160,7 @@ def stadium():
         d.line((x, y, x + rng.randrange(3, 26), y), rng.choice((7, 9, 11)))
     # Headlands and distant marina.
     d.polygon([(0, 177), (24, 192), (49, 184), (138, 197), (178, 191),
-               (207, 183), (219, 190), (255, 168), (255, 208), (0, 208)], 3)
+               (207, 181), (226, 181), (255, 168), (255, 208), (0, 208)], 3)
     for x in range(0, 256, 4):
         y = rng.randrange(189, 206)
         d.rectangle((x, y, x + 3, 207), 1)
@@ -361,6 +361,8 @@ def install(tree):
             beam = unpack("<1024H", maps[2048:])
             maps.extend(pack("<1024H", *(beam[i ^ 31] ^ 0x400 for i in range(1024))))
             maps.extend(front)
+            if len(maps) > 8192:
+                raise ValueError("Screenblock overflow")
         else:
             tiles, maps = pack_layers(layers)
         counts[name] = len(tiles)//32
