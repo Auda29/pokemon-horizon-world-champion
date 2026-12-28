@@ -13,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GBA = ROOT / "engine/gba"
+# The pre-title renderer depends on the GBA engine and has no host implementation.
+HOST_SOURCES = sorted(p for p in GBA.glob("horizon_gba_*.c") if p.name != "horizon_gba_intro.c")
 PATCH = ROOT / "patches/gba/01_save_and_world.patch"
 RECORD_BYTES = 1024
 Record = ctypes.c_uint8 * RECORD_BYTES
@@ -143,7 +145,7 @@ class GbaSaveWorldTests(unittest.TestCase):
 
     def test_live_save_world_and_entry_core(self) -> None:
         harness = self.temp / "horizon_save_test"
-        compile_c("-DHORIZON_HOST_TEST", *sorted(GBA.glob("horizon_gba_*.c")),
+        compile_c("-DHORIZON_HOST_TEST", *HOST_SOURCES,
                   ROOT / "tests/gba_native/test_horizon_save.c", "-o", harness)
         subprocess.run([harness], check=True)
 
@@ -152,7 +154,7 @@ class GbaSaveWorldTests(unittest.TestCase):
         bridge.write_text('#include "horizon_gba_save.c"\nu8 *TestSaveBytes(void) { return sHostSave; }\n')
         harness = self.temp / "m5_safety"
         compile_c("-DHORIZON_HOST_TEST", "-DHORIZON_M5_WORLD", f"-I{GBA}", bridge,
-                  *(p for p in sorted(GBA.glob("horizon_gba_*.c")) if p.name != "horizon_gba_save.c"),
+                  *(p for p in HOST_SOURCES if p.name != "horizon_gba_save.c"),
                   ROOT / "tests/gba_native/test_horizon_save.c", "-o", harness)
         subprocess.run([harness], check=True)
 

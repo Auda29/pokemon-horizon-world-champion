@@ -27,7 +27,7 @@ else:
 
 ROOT = gba_release.ROOT
 # Update only when the hand-written release notes below have been reviewed.
-RELEASE_NOTES_TAG = "beta-3.3.0"
+RELEASE_NOTES_TAG = "beta-3.4.0"
 PATCHER = "patcher/horizon-patcher.html"
 HOSTED_PATCH = gba_release.HOSTED_PATCH
 RELEASE_MANIFEST = gba_release.MANIFEST_PATH.relative_to(ROOT).as_posix()
@@ -61,6 +61,7 @@ ARCHIVE_FILES = (
     "config/release-beta-3.1.0.json",
     "config/release-beta-3.1.1.json",
     "config/release-beta-3.2.0.json",
+    "config/release-beta-3.3.0.json",
     RELEASE_MANIFEST,
     "content/rules/hoenn_trainers.json",
     "content/rules/trainers.json",
@@ -113,6 +114,7 @@ ARCHIVE_FILES = (
     "docs/gba-beta-3-1-0-release-evidence.md",
     "docs/gba-beta-3-1-1-release-evidence.md",
     "docs/gba-beta-3-2-0-release-evidence.md",
+    "docs/gba-beta-3-3-0-release-evidence.md",
     EVIDENCE,
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
@@ -475,12 +477,17 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 
 ## What’s new in {tag}
 
+- **Flight over four regions** · Fly across the mountains at sunset and watch the World Stadium light up on the coast. Press **A**, **B**, **START** or **SELECT** to skip straight to the title screen. Leave the title screen idle to replay the intro.
+- **World Stadium Plaza** · Walk under either side of the arch when you arrive by ship. Stand in front of the central plaque and press **A** to read it.
+
+## Returning features
+
 - **Adventure Journal** · Press **START** on the World Map to see where you left off and what to do next in each region. Press **START** again to return.
 - **Trainer Card** · Flip the card with **A** and press **SELECT** for **Seals & Guide**. The guide shows the redesigned Red Seal, Emerald Seal and Platinum Seal alongside their qualification goals.
 - **Title-Screen Career Options** · Open **OPTION** and press **SELECT** before New Game or Continue to set your difficulty and follower. Save in-game to keep your choices.
-- **Horizon Sunset** · A sunset over the water frames the main menu. Look for new scenery on six routes.
+- **Horizon Sunset** · A sunset over the water frames the main menu. Look for scenery on six routes.
 - **Optional Short Intro** · Hold **R** when Oak introduces Pikachu. At your home lab you can also choose the short introduction before picking a partner.
-- **Save recovery** · Continue and both save inspectors now check the player name and gender in each slot. If the newest slot fails, they can recover an older valid save. Check the selected progress against your backup before saving again.
+- **Save recovery** · Continue and both save inspectors check the player name and gender in each slot. If the newest slot fails, they can recover an older valid save. Check the selected progress against your backup before saving again.
 
 Both versions use the same four US Rev 0 cartridges. The German translation covers 33,797 strings and 85 graphics. Save files work in either language.
 

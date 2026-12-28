@@ -1,5 +1,7 @@
 # Development milestones
 
+> **[beta-3.4.0 Public Beta](gba-beta-3-4-0-release-evidence.md) · 2026-12-28.** M21 adds a skippable 930-tick pre-title flight and stadium panorama. Both languages passed all 28 skip checks, the dusk transition and both walks under the World Stadium Plaza arch. Game source `6d8fc87` retains HZSV v3 and passed 12 legacy cold Continues.
+
 > **[beta-3.3.0 Public Beta](gba-beta-3-3-0-release-evidence.md) · 2026-12-23.** Published dual-language (`en` + `de`, `33,797` German strings) release (`51b080c`). Both languages add the World Map Adventure Journal (`START`), graphical 32-badge Trainer Card with redesigned **Red Seal**, **Emerald Seal** and **Platinum Seal** plus the illustrated `SELECT` **Seals & Guide** view, Title-Screen Career Options (`SELECT`), Horizon Sunset main menu, optional short intro and scenery on six routes. Continue validates player data before choosing a slot (`272/272` native ARM tests). Static IWRAM use fell by `756 B` to `27,240 B` (`984 B` headroom), with a minimum measured stack margin of `2,196 B` across `48` probes.
 
 > **[beta-3.2.0 Public Beta](gba-beta-3-2-0-release-evidence.md) · 2026-12-22.** Complete German in-game translation (`33,488` strings, `85` localized GBA UI graphics, German Pokédex A–Z, 100% shared `.sav` files) alongside English. Linked ROM uses 23,116,980 bytes (EN) and 23,210,744 bytes (DE) with `0 B` static IWRAM/EWRAM growth. SaveBlock1 retains 1,728 bytes of headroom. The bilingual offline patcher and website support both languages from the same four US Rev 0 cartridges.
