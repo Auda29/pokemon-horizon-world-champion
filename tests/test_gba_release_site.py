@@ -44,7 +44,7 @@ DOWNLOAD_LABELS = ("Download verified .gba", "Geprüfte .gba herunterladen")
 HOSTED_PATCH = "docs/patches/pokemon-horizon-world-champion-beta-3.4.0-en.hzmp"
 HOSTED_PATCH_DE = "docs/patches/pokemon-horizon-world-champion-beta-3.4.0-de.hzmp"
 HOSTED_PATCHES = (HOSTED_PATCH, HOSTED_PATCH_DE)
-SCREENSHOTS = (
+SCREENSHOT_FILES = (
     "00-horizon-title.png",
     "01-world-map.png",
     "02-world-stadium-plaza.png",
@@ -96,9 +96,37 @@ SCREENSHOTS = (
     "49-de-seals-guide.png",
     "50-intro-stadium-panorama.png",
     "51-intro-four-regions-flight.png",
+    "52-de-career-options-difficulty.png",
+    "53-de-battle-route217-snow.png",
+    "54-de-oak-pikachu.png",
+    "55-de-johto-elm.png",
+    "56-de-sinnoh-lake-verity.png",
+    "57-de-johto-goldenrod.png",
+    "58-de-kanto-saffron.png",
+    "59-de-hoenn-slateport.png",
+    "60-de-sinnoh-jubilife.png",
+    "61-de-night-snowpoint.png",
+    "62-de-kanto-silver.png",
+    "63-de-battle-distortion-world.png",
+    "64-de-world-stadium-plaza.png",
+    "65-de-world-stadium-battle.png",
+    "66-de-grand-final-sunset-battle.png",
+    "67-de-grand-final-red-aside.png",
 )
-# Keep both completed cards, earned guides and the rival’s entrance behind the spoiler warning.
-SPOILER_FRAMES = {2, 3, 11, 12, 13, 16, 44, 47, 48, *range(19, 30), *range(34, 38)}
+# Use the number in the filename, since frame 38 was retired.
+SCREENSHOTS = {int(name[:2]): name for name in SCREENSHOT_FILES}
+GERMAN_FRAMES = {
+    0: 39, 1: 40, 13: 45, 43: 46, 44: 47, 48: 49,
+    33: 52, 30: 53, 15: 54, 17: 55, 18: 56, 4: 57, 6: 58, 8: 59,
+    9: 60, 14: 61, 16: 62, 29: 63, 2: 64, 3: 65, 34: 66, 28: 67,
+}
+GERMAN_ONLY = {41, 42}
+HOME_FRAMES = {
+    "en": {i for i, name in SCREENSHOTS.items() if "-de-" not in name},
+    "de": SCREENSHOTS.keys() - GERMAN_FRAMES.keys(),
+}
+GUIDE_FRAMES = {1, 7, 33, 35, 13, 2, 34}
+SPOILER_FRAMES = {2, 3, 11, 12, 13, 16, *range(19, 30), *range(34, 38), 45, 48, 49, *range(62, 68)}
 SPOILER_TERMS = re.compile(
     r"\b(?:Red(?! Seal\b)|Rot(?!-Siegel\b)|Cynthia|Wallace|Wassili|Lance|coronation|Krönung|Spear Pillar|Speersäule|"
     r"Distortion World|Zerrwelt|Giratina|Mewtwo|Mewtu|Articuno|Arktos|Rayquaza|Ho-Oh|Lugia|"
@@ -148,6 +176,14 @@ OFFLINE_PATCHER_URL = (
 )
 
 
+def localized_frame(number, lang):
+    return GERMAN_FRAMES.get(number, number) if lang == "de" else number
+
+
+def screenshot_url(number):
+    return f"images/screenshots/{SCREENSHOTS[number]}"
+
+
 class Page(HTMLParser):
     def __init__(self, path: Path):
         super().__init__()
@@ -185,7 +221,7 @@ class Page(HTMLParser):
         if tag == "summary":
             self._summary = True
         if not any(item["gated"] for item in self._details):
-            for key in ("src", "href", "alt", "aria-label", "title", "content", "data-de", "data-caption", "poster"):
+            for key in ("src", "href", "alt", "aria-label", "title", "content", "data-de", "data-caption", "poster", "srcset"):
                 if attrs.get(key):
                     self.ungated.append(attrs[key])
         if "id" in attrs:
@@ -327,18 +363,25 @@ class SiteTests(unittest.TestCase):
                         self.assertIn(unquote(parts.fragment), pages[target].ids)
 
     def test_bilingual_structure_and_navigation(self):
+        extras = {screenshot_url(i) for i in GERMAN_ONLY}
+
         def outline(page):
             # Inline emphasis and language annotations can differ in translation.
             structural = {"main", "nav", "section", "h1", "h2", "h3", "figure", "table", "tr", "th", "td",
                           "ol", "li", "details", "summary", "dialog", "button", "input", "fieldset", "output"}
-            return [(tag, attrs.get("class"), attrs.get("type"), attrs.get("value"))
-                    for tag, attrs in page.tags if tag in structural]
+            for index, (tag, attrs) in enumerate(page.tags):
+                if tag == "figure" and page.tags[index + 1][1].get("href") in extras:
+                    continue
+                if tag in structural:
+                    yield tag, attrs.get("class"), attrs.get("type"), attrs.get("value")
 
         def links(page, localized):
             routes = {de: en for en, de in PAGE_PAIRS}
             for tag, attrs in page.tags:
                 if tag == "a" and "href" in attrs and "data-language-link" not in attrs:
                     path, _, fragment = attrs["href"].partition("#")
+                    if path in extras:
+                        continue
                     if attrs.get("id") in ("hosted-patch-link", "alternate-patch-link"):
                         # Check each language's primary and alternate hrefs against the manifest separately.
                         yield attrs["id"], fragment
@@ -350,14 +393,12 @@ class SiteTests(unittest.TestCase):
                 english, german = Page(DOCS / en), Page(DOCS / de)
                 self.assertEqual((english.lang, german.lang), ("en", "de"))
                 self.assertEqual(english.ids, german.ids)
-                self.assertEqual(outline(english), outline(german))
-                localized = {}
+                self.assertEqual(list(outline(english)), list(outline(german)))
+                localized = {screenshot_url(dst): screenshot_url(src) for src, dst in GERMAN_FRAMES.items()}
                 if en == "index.html":
                     localized[f"media/pokemon-horizon-world-champion-{TAG}-trailer-de.mp4"] = f"media/pokemon-horizon-world-champion-{TAG}-trailer-en.mp4"
-                if en == "guide.html":
-                    localized[f"images/screenshots/{SCREENSHOTS[44]}"] = f"images/screenshots/{SCREENSHOTS[13]}"
                 self.assertEqual(list(links(english, {})), list(links(german, localized)))
-                self.assertEqual(english.gallery, [localized.get(src, src) for src in german.gallery])
+                self.assertEqual(english.gallery, [localized.get(src, src) for src in german.gallery if src not in extras])
                 self.assertEqual(english.spoiler_gallery, [localized.get(src, src) for src in german.spoiler_gallery])
                 for page in (english, german):
                     switches = [(attrs["hreflang"], attrs["href"], attrs.get("aria-current"))
@@ -457,6 +498,30 @@ class SiteTests(unittest.TestCase):
                         dark, light = sorted(map(luminance, (foreground, background)))
                         self.assertGreaterEqual((light + .05) / (dark + .05), 7)
 
+    def test_screenshot_languages(self):
+        for english, german in PAGE_PAIRS:
+            for name, lang in ((english, "en"), (german, "de")):
+                with self.subTest(page=name):
+                    html = (DOCS / name).read_text(encoding="utf-8")
+                    # Check all references, including thumbnails, srcset and lightbox links.
+                    frames = re.findall(r"[\w.-]+\.png", unquote(html))
+                    if lang == "en":
+                        self.assertFalse([file for file in frames if "-de-" in file])
+                    else:
+                        forbidden = tuple(f"{i:02}-" for i in GERMAN_FRAMES)
+                        self.assertFalse([file for file in frames if file.startswith(forbidden)])
+                    page = Page(DOCS / name)
+                    if name in PAGE_PAIRS[0]:
+                        expected = HOME_FRAMES[lang]
+                    elif name in PAGE_PAIRS[1]:
+                        expected = {localized_frame(i, lang) for i in GUIDE_FRAMES}
+                    else:
+                        continue
+                    self.assertCountEqual(page.gallery, [screenshot_url(i) for i in expected])
+                    thumbnails = [a["src"] for tag, a in page.tags
+                                  if tag == "img" and "screenshots/" in a.get("src", "")]
+                    self.assertEqual(thumbnails, page.gallery)
+
     def test_endgame_content_requires_opt_in(self):
         for path in (*DOCS.glob("*.html"), ROOT / release_ci.PATCHER, ROOT / "README.md",
                      DOCS / "player-guide.md", DOCS / "save-compatibility.md", DOCS / "multirom-patcher.md"):
@@ -471,18 +536,21 @@ class SiteTests(unittest.TestCase):
                         self.assertTrue(item["gated"], item["summary"])
                 if not page.gallery:
                     continue
-                self.assertIn(SCREENSHOTS[33], public)
+                self.assertIn(SCREENSHOTS[localized_frame(33, page.lang)], public)
                 if path.name in PAGE_PAIRS[0]:
-                    self.assertEqual(sum(item["gated"] for item in page.disclosures), 1)
-                    self.assertCountEqual(page.gallery, [f"images/screenshots/{file}" for file in SCREENSHOTS])
-                    self.assertEqual(page.gallery[0], "images/screenshots/" + SCREENSHOTS[0])
+                    [warning] = [item for item in page.disclosures if item["gated"]]
+                    self.assertEqual(page.gallery[0], screenshot_url(localized_frame(0, page.lang)))
                     self.assertLess(page.ids.index("play"), page.ids.index("showcase"))
-                    self.assertEqual(len(page.gallery) - len(page.spoiler_gallery), 27)
-                    self.assertEqual(len(page.spoiler_gallery), 24)
-                    expected = SPOILER_FRAMES
+                    self.assertEqual(len(page.gallery), 45 if page.lang == "de" else 43)
+                    self.assertEqual(len(page.spoiler_gallery), 22)
+                    self.assertRegex(warning["summary"], r"\b22\b")
+                    html = path.read_text(encoding="utf-8")
+                    self.assertIn(f'href="#showcase">{len(page.gallery)} ', html)
+                    self.assertIn('href="#legends">22 ', html)
+                    expected = HOME_FRAMES[page.lang] & SPOILER_FRAMES
                 else:
-                    expected = {2, 44 if page.lang == "de" else 13, 34, 35}
-                self.assertCountEqual(page.spoiler_gallery, [f"images/screenshots/{SCREENSHOTS[i]}" for i in expected])
+                    expected = {localized_frame(i, page.lang) for i in GUIDE_FRAMES} & SPOILER_FRAMES
+                self.assertCountEqual(page.spoiler_gallery, [screenshot_url(i) for i in expected])
                 [hero] = [a for t, a in page.tags if t == "img" and a.get("fetchpriority") == "high"]
                 self.assertIn(hero["src"], page.gallery)
                 self.assertNotIn(hero["src"], page.spoiler_gallery)
@@ -543,12 +611,13 @@ class SiteTests(unittest.TestCase):
             self.assertIn(hashlib.sha256(frame.read_bytes()).hexdigest(), current)
         latest = showcase.split("## beta-3.2.0 showcase")[0]
         self.assertIn("Controlled verification saves", latest)
-        for name in (SCREENSHOTS[13], *SCREENSHOTS[42:]):
+        for i in (13, *range(43, 68)):
+            name = SCREENSHOTS[i]
             self.assertIn(f"]({name})", latest)
             self.assertIn(hashlib.sha256((DOCS / "images/screenshots" / name).read_bytes()).hexdigest(), latest)
         de_showcase = showcase.split("## beta-3.1.1 showcase")[0]
-        for name in SCREENSHOTS[38:42]:
-            frame = DOCS / "images/screenshots" / name
+        for i in range(39, 43):
+            frame = DOCS / "images/screenshots" / SCREENSHOTS[i]
             self.assertIn(f"]({frame.name})", de_showcase)
             self.assertIn(hashlib.sha256(frame.read_bytes()).hexdigest(), de_showcase)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -559,9 +628,11 @@ class SiteTests(unittest.TestCase):
         for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
             with self.subTest(page=name):
                 html = (DOCS / name).read_text(encoding="utf-8")
-                label = "(Entwicklungsversion)" if Page(DOCS / name).lang == "de" else "(development build)"
+                lang = Page(DOCS / name).lang
+                label = "(Entwicklungsversion)" if lang == "de" else "(development build)"
                 figures = re.findall(r"<figure\b[^>]*>(.*?)</figure>", html, re.S)
-                for i in refreshed:
+                for number in refreshed:
+                    i = localized_frame(number, lang)
                     source = f'src="images/screenshots/{SCREENSHOTS[i]}"'
                     captures = [figure for figure in figures if source in figure]
                     if name in PAGE_PAIRS[0]:
@@ -575,10 +646,10 @@ class SiteTests(unittest.TestCase):
             page = Page(DOCS / name)
             descriptions = {Path(a["src"]).name: a["alt"] for tag, a in page.tags if tag == "img" and "src" in a}
             self.assertNotRegex((DOCS / name).read_text(), r"Archive image from v1|Archivbild aus v1")
-            self.assertIn("gesperrt" if page.lang == "de" else "locked", descriptions[SCREENSHOTS[33]])
-            self.assertIn("START", descriptions[SCREENSHOTS[1]])
-            for index in (13, 44):
-                self.assertIn("78", descriptions[SCREENSHOTS[index]])
+            options = SCREENSHOTS[localized_frame(33, page.lang)]
+            self.assertIn("gesperrt" if page.lang == "de" else "locked", descriptions[options])
+            self.assertIn("START", descriptions[SCREENSHOTS[localized_frame(1, page.lang)]])
+            self.assertIn("78", descriptions[SCREENSHOTS[localized_frame(13, page.lang)]])
             self.assertIn("Blumen" if page.lang == "de" else "flowers", descriptions[SCREENSHOTS[36]])
 
     def test_gallery_visual_descriptions_do_not_repeat_captions(self):
@@ -595,7 +666,7 @@ class SiteTests(unittest.TestCase):
                 self.assertNotEqual(src[2].strip(), words, (name, src[1]))
                 covered.add(src[1])
             if name in PAGE_PAIRS[0]:
-                self.assertLessEqual(set(SCREENSHOTS[27:]), covered)
+                self.assertEqual({SCREENSHOTS[i] for i in HOME_FRAMES[Page(DOCS / name).lang]}, covered)
 
     def test_player_onboarding_precedes_optional_tools(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -669,20 +740,14 @@ class SiteTests(unittest.TestCase):
             page = Page(DOCS / name)
             labels = {Path(a["href"]).name: a["aria-label"] for tag, a in page.tags if "data-gallery" in a}
             descriptions = {Path(a["src"]).name: a["alt"] for tag, a in page.tags if tag == "img" and "src" in a}
-            self.assertEqual(labels[SCREENSHOTS[33]], "Bild vergrößern · KARRIERE (englischer Screenshot)")
-            self.assertIn("NORMAL ist ausgewählt", descriptions[SCREENSHOTS[33]])
-            self.assertIn("Deutscher Trainerpass", descriptions[SCREENSHOTS[44]])
-            if name == "guide-de.html":
-                self.assertNotIn(SCREENSHOTS[13], descriptions)
-            else:
-                self.assertIn("Englischer Trainerpass", descriptions[SCREENSHOTS[13]])
-                for label in ("Horizon Sunset", "Adventure Journal"):
-                    self.assertIn(f'<span lang="en">{label}</span>', (DOCS / name).read_text())
+            self.assertEqual(labels[SCREENSHOTS[52]], "Bild vergrößern · KARRIERE")
+            self.assertIn("NORMAL ist ausgewählt", descriptions[SCREENSHOTS[52]])
+            self.assertIn("Deutscher Trainerpass", descriptions[SCREENSHOTS[45]])
             if name == "de.html":
                 for index, title in ((31, "Tunnel an Route 214 (Maniac-Tunnel)"), (22, "Himmelsturm"),
                                      (27, "Halle der Champs")):
                     self.assertEqual(labels[SCREENSHOTS[index]], f"Bild vergrößern · {title}")
-                self.assertIn("zwischen Supermarkt und Kanal", descriptions[SCREENSHOTS[8]])
+                self.assertIn("am Kanal vor dem Museum", descriptions[SCREENSHOTS[59]])
                 self.assertIn("Deutscher Nationaldex", descriptions["42-de-pokedex-az.png"])
 
     def test_german_field_action_badges_match_glossary(self):
@@ -1259,15 +1324,21 @@ class SiteTests(unittest.TestCase):
         images = DOCS / "images/screenshots"
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         notes = (images / "README.md").read_text(encoding="utf-8")
-        for name in SCREENSHOTS[27:]:
-            self.assertIn(f"docs/images/screenshots/{name}", readme)
-            self.assertIn(name, notes)
-        self.assertEqual(sorted(path.name for path in images.glob("*.png")), list(SCREENSHOTS))
-        for name in SCREENSHOTS:
+        self.assertEqual(sorted(path.name for path in images.glob("*.png")), list(SCREENSHOT_FILES))
+        self.assertEqual(set(SCREENSHOTS), set(range(68)) - {38})
+        for number, name in SCREENSHOTS.items():
             with self.subTest(name=name):
+                if 27 <= number <= 51:
+                    self.assertIn(f"docs/images/screenshots/{name}", readme)
+                self.assertIn(name, notes)
                 data = (images / name).read_bytes()
                 self.assertEqual(data[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
                 self.assertEqual(struct.unpack_from(">II", data, 16), (720, 480))
+                if number >= 52:
+                    self.assertEqual(data[24:26], b"\x08\x02")  # 8-bit RGB
+                    [row] = [line for line in notes.splitlines() if f"]({name})" in line]
+                    self.assertIn("720 × 480", row)
+                    self.assertIn(hashlib.sha256(data).hexdigest(), row)
                 self.assertEqual(struct.unpack_from(">I", data, 29)[0], zlib.crc32(data[12:29]))
                 self.assertTrue(data.endswith(b"\0\0\0\0IEND\xaeB\x60\x82"))
 
