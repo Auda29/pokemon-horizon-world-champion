@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Set up beta-3.4.0, build offline, import a save or verify your patch and game files.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#112923">
+  <title>Technical Wiki · Pokémon Horizon: World Champion · Public Beta · beta-3.4.0</title>
+  <link rel="canonical" href="https://auda29.github.io/pokemon-horizon-world-champion/wiki.html">
+  <link rel="alternate" hreflang="en" href="https://auda29.github.io/pokemon-horizon-world-champion/wiki.html">
+  <link rel="alternate" hreflang="de" href="https://auda29.github.io/pokemon-horizon-world-champion/wiki-de.html">
+  <link rel="alternate" hreflang="x-default" href="https://auda29.github.io/pokemon-horizon-world-champion/wiki.html">
+  <meta property="og:site_name" content="Pokémon Horizon: World Champion">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://auda29.github.io/pokemon-horizon-world-champion/wiki.html">
+  <meta property="og:title" content="Technical Wiki · Pokémon Horizon: World Champion · Public Beta · beta-3.4.0">
+  <meta property="og:description" content="Set up beta-3.4.0, build offline, import a save or verify your patch and game files.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pokémon Horizon: World Champion — 4 regions, 32 badges, 1 save. A golden sun over the sea.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Technical Wiki · Pokémon Horizon: World Champion · Public Beta · beta-3.4.0">
+  <meta name="twitter:description" content="Set up beta-3.4.0, build offline, import a save or verify your patch and game files.">
+  <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview.png">
+  <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion — 4 regions, 32 badges, 1 save. A golden sun over the sea.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="language.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="wrap masthead" aria-label="Main navigation">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32">Pokémon Horizon</a>
+    <div class="nav-links">
+      <a href="index.html#play">Get started</a>
+      <a href="index.html#showcase">Gallery</a>
+      <a href="guide.html">Guide</a>
+      <a href="wiki.html" aria-current="page">Wiki</a>
+      <a class="patch-link" href="patcher.html">Web Patcher</a>
+    </div>
+    <div class="language" role="group" aria-label="Language">
+      <a href="wiki.html" lang="en" hreflang="en" aria-label="EN · English" data-language-link aria-current="page">EN</a>
+      <a href="wiki-de.html" lang="de" hreflang="de" aria-label="DE · Deutsch" data-language-link>DE</a>
+    </div>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <section class="hero guide-hero" aria-labelledby="wiki-title">
+    <div class="wrap hero-copy">
+      <a class="release-badge" href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.4.0">Public Beta · beta-3.4.0</a>
+      <h1 id="wiki-title">Technical Wiki</h1>
+      <p>Set up beta-3.4.0, build offline, import a save or verify your patch and game files.</p>
+    </div>
+  </section>
+  <div class="paper guide-main section">
+    <div class="wrap">
+      <nav class="guide-nav" aria-label="Wiki sections">
+        <h2 class="guide-nav-title">Contents</h2>
+        <ul>
+          <li><a href="#roms">Required ROMs</a></li>
+          <li><a href="#offline">Offline patcher</a></li>
+          <li><a href="#emulator">Emulator setup</a></li>
+          <li><a href="#saves">Save migration</a></li>
+          <li><a href="#limitations">Known limitations</a></li>
+          <li><a href="#technical">Checksums</a></li>
+          <li><a href="#legal">Distribution</a></li>
+        </ul>
+      </nav>
+      <div class="guide-content">
+        <section id="roms" aria-labelledby="roms-title">
+          <h2 id="roms-title">Four US Rev 0 cartridges</h2>
+          <p>Use unzipped, unmodified dumps of your own cartridges. Keep both DS files untrimmed. English and German builds use the same four US Rev 0 files.</p>
+          <table class="rom-table">
+            <thead>
+              <tr><th scope="col">Game</th><th scope="col">Code</th><th scope="col">File</th><th scope="col">Size</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Emerald</th><td>BPEE</td><td>.gba</td><td>16 MiB</td></tr>
+              <tr><th scope="row">FireRed</th><td>BPRE</td><td>.gba</td><td>16 MiB</td></tr>
+              <tr><th scope="row">HeartGold</th><td>IPKE</td><td>.nds</td><td>128 MiB</td></tr>
+              <tr><th scope="row">Platinum</th><td>CPUE</td><td>.nds</td><td>128 MiB</td></tr>
+            </tbody>
+          </table>
+          <p>The <a href="patcher.html">Web Patcher</a> checks the exact bytes it needs to copy. European and German editions differ from the US releases and fail verification.</p>
+          <details class="encounter"><summary>Why is my ROM rejected?</summary><p>Check the game code, US Rev 0, byte count and SHA-1 in the slot. Extract archives first. A correct header with a different hash calls for a fresh, unmodified dump. For both HeartGold and Platinum, either listed SHA-1 signature works (NTR or DSi-signed).</p></details>
+        </section>
+
+        <section id="offline" aria-labelledby="offline-title">
+          <h2 id="offline-title">Offline patcher for English and German</h2>
+          <p>Download these files before going offline. The standalone patcher includes the English patch and the save inspector.</p>
+          <ul>
+            <li>Both languages · <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.4.0/horizon-patcher.html">horizon-patcher.html</a></li>
+            <li>Extra file for German · <a href="patches/pokemon-horizon-world-champion-beta-3.4.0-de.hzmp" download>pokemon-horizon-world-champion-beta-3.4.0-de.hzmp</a></li>
+          </ul>
+          <ol class="checklist">
+            <li>Open <code>horizon-patcher.html</code> in a current desktop browser. Keep Multi-ROM (.hzmp) selected and choose your four dumps.</li>
+            <li>Choose the game language.
+              <ul>
+                <li><strong>English</strong> · Keep the included patch. You can switch the interface language independently.</li>
+                <li><strong>German</strong> · Open <strong>Use a separate patch → Choose patch</strong> and select the DE .hzmp file. Leave <strong>Custom HZMP</strong> unchecked.</li>
+              </ul>
+            </li>
+            <li>Once all files pass, choose <strong>Build my GBA game</strong>, then <strong>Download verified .gba</strong>.</li>
+          </ol>
+          <p>Mobile browsers read one ROM at a time to save RAM. If the tab closes, try a desktop browser or the <a href="#technical">Python CLI</a>.</p>
+          <details class="encounter"><summary>Why does the patch fail?</summary><p>Check that the patcher and HZMP1 both say beta-3.4.0. Use the paired files from the release kit if the public site shows a different version. Use a current desktop browser with Web Crypto and deflate support.</p></details>
+        </section>
+
+        <section id="emulator" aria-labelledby="emulator-title">
+          <h2 id="emulator-title">Emulator setup and save import</h2>
+          <p>In mGBA, let the emulator detect the save hardware and enable the real-time clock (RTC) for day and night. If your emulator or flashcart needs an override, choose <strong>FLASH1M (128 KiB)</strong>. VBA-M also offers RTC and flash-size overrides.</p>
+          <h3>Import a .sav or .srm</h3>
+          <p>Back up the original first. Close the game before importing. If you are unsure of the name or folder, make an in-game save with a separately named ROM, quit the emulator and match the file it created.</p>
+          <ul class="import-steps">
+            <li><a href="https://mgba.io/" target="_blank" rel="noopener noreferrer">mGBA</a> · Open the .gba with <strong lang="en">File → Load ROM</strong>. For <code>Horizon.gba</code>, put the copy named <code>Horizon.sav</code> in the configured save folder, usually beside the ROM.</li>
+            <li><a href="https://faq.deltaemulator.com/" target="_blank" rel="noopener noreferrer">Delta</a> · On iOS, import the .gba with +. Press and hold the game in your library, then choose <strong lang="en">Manage Save File → Import Save File</strong> and select the .sav copy.</li>
+            <li><a href="https://www.retroarch.com/" target="_blank" rel="noopener noreferrer">RetroArch</a> · Use the mGBA core. Check <strong lang="en">Settings → Directory → Save Files</strong> for the save folder. If <code>Horizon.gba</code> creates <code>Horizon.srm</code>, rename only the .sav copy to <code>Horizon.srm</code> and put it there.</li>
+            <li><strong>VBA-M</strong> · Enable RTC and select Flash 128 KiB if needed. With the game closed, place Horizon.sav in the battery folder for Horizon.gba.</li>
+          </ul>
+          <p>Keep matching names when switching languages · <code>…-en.gba</code> / <code>…-en.sav</code> · <code>…-de.gba</code> / <code>…-de.sav</code>.</p>
+          <details class="encounter"><summary>Why is Continue missing?</summary><p>Close the old emulator, check the save directory and remove any double extension such as .sav.sav. Import the battery save if necessary. Keep backups. Save states and retail Emerald saves cannot transfer a Horizon career.</p></details>
+        </section>
+
+        <section id="saves" aria-labelledby="saves-title">
+          <h2 id="saves-title">Save compatibility and migration</h2>
+          <p>The English and German versions share the same .sav file. Use a 128 KiB FLASH1M battery save with an optional 16-byte RTC footer. Keep the footer in mGBA.</p>
+          <ol class="checklist">
+            <li><strong>Save in-game</strong> with START → SAVE. Close the emulator.</li>
+            <li><strong>Back up the original</strong> .sav or .srm outside the save folder. Emulator save states cannot transfer a career.</li>
+            <li>Choose the target language in the <a href="patcher.html#saves">save inspector</a>, open your file and download the renamed .sav copy.</li>
+            <li><a href="#emulator">Import the copy</a> and choose Continue. Check your team and badges. If anything is missing, quit without saving and use your backup.</li>
+          </ol>
+          <details class="encounter">
+            <summary>Supported earlier versions</summary>
+            <p>v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0, beta-3.1.1, beta-3.2.0 or beta-3.3.0.</p>
+            <p>Saves through alpha-2.2.0 start on Normal with the follower on. Keep the original backup if you plan to return to the older ROM.</p>
+          </details>
+          <details class="encounter">
+            <summary>Why was an older save selected?</summary>
+            <p>The game alternates between two slots. Before comparing save counters, the game and inspector reject bad checksums, invalid maps or parties and invalid player data (P2). The player name must be nonempty, terminated and free of control codes. The gender value must be valid.</p>
+            <p>If the newer slot fails, compare the older progress with your backup before saving. Renaming preserves both slots and the RTC footer byte for byte. It cannot select a slot. If neither passes, restore a backup.</p>
+          </details>
+          <details class="encounter">
+            <summary>Recover lost fossils</summary>
+            <p>Lost a Root or Claw Fossil on an older save? The Fossil Maniac in the tunnel behind his Route 114 house replaces one collected fossil per visit unless Devon is reviving it or you already registered its Pokémon. Check held items in PC boxes and Day Care before asking.</p>
+          </details>
+          <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/save-compatibility.md">Save compatibility and migration</a></p>
+        </section>
+
+        <section id="limitations" aria-labelledby="limitations-title">
+          <h2 id="limitations-title">Known limitations and scope</h2>
+          <ul>
+            <li>Both languages require the same <a href="#roms">four US Rev 0 dumps</a>.</li>
+            <li>For German offline, select the <a href="#offline">separate DE patch</a>.</li>
+            <li>Mobile browsers may run out of memory even when reading files one at a time.</li>
+            <li>Optional activities such as Pokéathlon and the Sinnoh Underground are postponed. <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/regional-systems.md">Regional systems</a></li>
+            <li>A continuous human playthrough across all four regions and a 168-track listening test still await external review. <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/gba-beta-3-4-0-release-evidence.md">Release verification (contains gameplay spoilers)</a></li>
+          </ul>
+        </section>
+
+        <section id="technical" aria-labelledby="technical-title">
+          <h2 id="technical-title">Checksums, CLI and source builds</h2>
+          <p>Each verified ROM is 32 MiB. Compare the SHA-256 for the file and language you chose.</p>
+          <p><a href="patches/pokemon-horizon-world-champion-beta-3.4.0-en.hzmp" download>beta-3.4.0 EN HZMP1</a> · 9,846,078 bytes · <a href="patches/pokemon-horizon-world-champion-beta-3.4.0-de.hzmp" download>beta-3.4.0 DE HZMP1</a> · 10,318,214 bytes</p>
+          <div class="checksum"><strong>EN HZMP1 · SHA-256</strong><code>74c6d53bc3dbd120a0ff5834b97cf44b6a11f93b36eccc07a75fdeb3f8515894</code></div>
+          <div class="checksum"><strong>DE HZMP1 · SHA-256</strong><code>7c94c239a48157553e13db1033d52c6575905a3c60c1089e2a1211250c8ba169</code></div>
+          <div class="checksum"><strong>beta-3.4.0 EN · ROM SHA-256</strong><code>7576deb257bd2bd44354bda727f843b4c360730fee6b6eb79da487e58cecb0bb</code></div>
+          <div class="checksum"><strong>beta-3.4.0 DE · ROM SHA-256</strong><code>aa84fc2a6f5d779dff2a58b890a834869fbb3c638268d818aefc5d656cde58bf</code></div>
+          <details class="encounter">
+            <summary>HZMP1 patch format and Python CLI</summary>
+            <p>The Python CLI checks dumps of Emerald, FireRed, HeartGold and Platinum. It can create, inspect and apply HZMP1 bundles. The patch uses <code>SourceCopy</code> to read data directly from your dumps. The audit found no match of 16 bytes or longer between any single <code>TargetInsert</code> literal and the four cartridge dumps.</p>
+            <p>To inspect the English patch from the repository root, run <code>python3 -B -S tools/multirom_patcher.py inspect --patch docs/patches/pokemon-horizon-world-champion-beta-3.4.0-en.hzmp</code></p>
+            <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md">Command-line guide</a></p>
+          </details>
+          <details class="encounter">
+            <summary>Reproduce the build</summary>
+            <p>Set up the pinned dependencies and run <code>make release-repro</code> from the beta-3.4.0 tag. It builds twice and compares the ROM and ELF byte for byte. The build also runs in Docker.</p>
+            <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/build-and-release.md">Build and Docker guide</a></p>
+          </details>
+          <details class="encounter">
+            <summary>Music and localization</summary>
+            <p>Across all 634 maps in Johto and Sinnoh, the game uses 168 regional tracks (63 for Johto and 105 for Sinnoh). The German release includes 33,797 translated strings and 85 localized GBA graphics.</p>
+          </details>
+        </section>
+
+        <section id="legal" aria-labelledby="legal-title">
+          <h2 id="legal-title">Fan project and distribution</h2>
+          <p>This unofficial, noncommercial fan project distributes patches without complete ROMs. Each patch uses <code>SourceCopy</code> to read data from your verified dumps and includes compiled Horizon changes, adapted maps and tilesets. Short sequences can still match cartridge data. ROMs and saves stay with you.</p>
+          <p>Share the <a href="#technical">patches</a> and tools. Keep your cartridge dumps and the finished .gba private.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="index.html">Pokémon Horizon</a>
+      <p>An unofficial, noncommercial fan project shared as patches only.</p>
+    </div>
+    <div class="footer-links">
+      <a href="wiki.html">Wiki</a>
+      <a href="guide.html">Guide</a>
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases">Releases</a>
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml">Report a bug</a>
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/CREDITS.md">Credits</a>
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/LICENSE">License</a>
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion">GitHub</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -43,6 +43,7 @@
       <a href="#play">Get started</a>
       <a href="#showcase">Gallery</a>
       <a href="guide.html">Guide</a>
+      <a href="wiki.html">Wiki</a>
       <a class="patch-link" href="patcher.html">Web Patcher</a>
     </div>
     <div class="language" role="group" aria-label="Language">
@@ -71,8 +72,7 @@
           <a href="guide.html">Guide</a>
           <a href="#trailer">Trailer</a>
         </div>
-        <p class="requirements">Use your own 4 US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum. Files stay on your device. Build English or German ROMs with 100% shared saves.</p>
-        <a href="patcher.html#saves">Bring your Horizon save</a>
+        <p class="requirements">Requires your own 4 US Rev 0 ROMs · Runs 100% locally in your browser.</p>
       </div>
     </div>
   </section>
@@ -95,78 +95,35 @@
         <source src="media/pokemon-horizon-world-champion-beta-3.4.0-trailer-en.mp4" type="video/mp4">
         <a href="media/pokemon-horizon-world-champion-beta-3.4.0-trailer-en.mp4" download>Download the trailer (MP4)</a>
       </video>
-      <figcaption id="trailer-caption">Official 60-second beta-3.4.0 trailer — four regions, three Qualification Seals, and the road to the World Championship (includes brief Legendary and Tournament arena teasers).</figcaption>
+      <figcaption id="trailer-caption">Four regions in 60 seconds, with a glimpse of the tournament.</figcaption>
     </figure>
   </section>
 
   <section id="play" class="section paper" aria-labelledby="play-title">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="play-title">Play in 3 steps</h2>
-        <p>Use legally obtained dumps of your own cartridges. All patching runs locally.</p>
-      </div>
+      <h2 id="play-title">Play in 3 steps</h2>
       <ol class="steps">
         <li>
-          <h3>1. Prepare four US Rev 0 dumps</h3>
-          <p>Unzip your own cartridge dumps — the exact same four <strong>US Rev 0</strong> files build both English and German ROMs:</p>
-          <ul class="step-facts">
-            <li><strong>2 GBA (.gba):</strong> Emerald (<code>BPEE</code>) and FireRed (<code>BPRE</code>)</li>
-            <li><strong>2 untrimmed DS (.nds):</strong> HeartGold (<code>IPKE</code>) and Platinum (<code>CPUE</code>)</li>
-          </ul>
+          <h3>1. Four original ROMs</h3>
+          <p>Unzip your US Rev 0 dumps of Emerald and FireRed (.gba), HeartGold and Platinum (.nds).</p>
         </li>
         <li>
-          <h3>2. Choose ROM language &amp; build</h3>
-          <p>Open the <a href="patcher.html">Web Patcher</a> and pick <strong>English</strong> or <strong>German</strong> ROM — independent of the website language.</p>
-          <ul class="step-facts">
-            <li>Select all four dumps, click <strong>Build my GBA game</strong>, then download the verified 32 MiB <code>.gba</code>.</li>
-            <li>Prefer offline? See the standalone patcher + German <code>.hzmp</code> link directly below.</li>
-          </ul>
+          <h3>2. Choose a language and build</h3>
+          <p>Open the <a href="patcher.html">Web Patcher</a>, pick English or German, select all 4 files and download your .gba.</p>
         </li>
         <li>
-          <h3>3. Play with matching ROM &amp; save</h3>
-          <p>Open the verified <code>.gba</code> in <strong>mGBA</strong> (tested), <strong>Delta</strong> on iOS or <strong>RetroArch</strong> (mGBA core). Choose <strong>New Game / <span lang="de">NEUES SPIEL</span></strong>.</p>
-          <ul class="step-facts">
-            <li>Keep matching file pairs: <code>…-en.gba</code> / <code>-en.sav</code> or <code>…-de.gba</code> / <code>-de.sav</code>.</li>
-            <li>Saves are <strong>100% shared</strong> between English and German. <a href="guide.html#emulator">Emulator setup</a></li>
-          </ul>
+          <h3>3. Play in your emulator</h3>
+          <p>Open the game in <strong>mGBA</strong>, <strong>Delta</strong> (iOS) or <strong>RetroArch</strong>. Your save works in both languages.</p>
         </li>
       </ol>
-      <p>Prefer to patch offline? The <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.4.0/horizon-patcher.html">beta-3.4.0 offline download</a> includes the English ROM patch. For the German ROM, also download the <a href="patches/pokemon-horizon-world-champion-beta-3.4.0-de.hzmp" download>official DE patch (<code>pokemon-horizon-world-champion-beta-3.4.0-de.hzmp</code>)</a>. Open <code>horizon-patcher.html</code> on a computer, select all four US Rev 0 dumps, open “Use a separate patch”, click “Choose patch” to select the DE file (leave “Custom HZMP” unchecked), then choose <strong>Build my GBA game</strong>.</p>
-      <p>Returning player? Back up your .sav or .srm. You can <a href="patcher.html#saves">inspect and copy your save in the Web Patcher</a> before choosing <strong>Continue / <span lang="de">WEITER</span></strong>.</p>
-      <div class="limitations" aria-labelledby="limitations-title">
-        <h3 id="limitations-title">Known limitations</h3>
-        <ul>
-          <li><strong>Four exact US Rev 0 dumps required.</strong> European or German retail dumps are not supported for either language.</li>
-          <li><strong>Offline standalone embeds English.</strong> Building the German ROM offline requires also selecting the separate DE <code>.hzmp</code> file.</li>
-          <li><strong>Mobile browser memory.</strong> Mobile browsers read files one at a time to save RAM; a desktop browser is recommended for fastest patching.</li>
-          <li><strong>Backups, scope &amp; open checks.</strong> Back up your <code>.sav</code> before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed (<a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/regional-systems.md">regional system inventory</a>). A full continuous human four-region playthrough and a subjective 168-track listening pass remain open external checks (<a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/gba-beta-3-4-0-release-evidence.md">beta-3.4.0 verification report, contains gameplay spoilers</a>).</li>
-        </ul>
-      </div>
-      <details class="encounter">
-        <summary>Save upgrades, CLI, source builds and checksums</summary>
-        <p>Back up your v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0, beta-3.1.1, beta-3.2.0 or beta-3.3.0 save, <a href="patcher.html#saves">check and copy your .sav/.srm</a>, then choose Continue. The same save swaps freely between English and German ROMs.</p>
-        <p><a href="patches/pokemon-horizon-world-champion-beta-3.4.0-en.hzmp" download>beta-3.4.0 EN HZMP1</a> · 9,846,078 bytes · <a href="patches/pokemon-horizon-world-champion-beta-3.4.0-de.hzmp" download>beta-3.4.0 DE HZMP1</a> · 10,318,214 bytes</p>
-        <div class="checksum"><strong>EN HZMP1 · SHA-256</strong><code>74c6d53bc3dbd120a0ff5834b97cf44b6a11f93b36eccc07a75fdeb3f8515894</code></div>
-        <div class="checksum"><strong>DE HZMP1 · SHA-256</strong><code>7c94c239a48157553e13db1033d52c6575905a3c60c1089e2a1211250c8ba169</code></div>
-        <h3>Multi-ROM CLI</h3>
-        <p>The Python CLI checks dumps of Emerald, FireRed, HeartGold and Platinum. It can create, inspect and apply HZMP1 bundles. The patch uses <code>SourceCopy</code> to read data directly from your dumps. The audit found no match of 16 bytes or longer between any single patch literal and the four cartridge dumps.</p>
-        <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/multirom-patcher.md">Command-line guide</a></p>
-        <h3>Build from source</h3>
-        <p>Set up the pinned dependencies and run <code>make release-repro</code> from the beta-3.4.0 tag. It builds twice and compares the ROM and ELF byte for byte. The build also runs in Docker.</p>
-        <p><a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/build-and-release.md">Build and Docker guide</a></p>
-        <div class="checksum"><strong>beta-3.4.0 EN · ROM SHA-256</strong><code>7576deb257bd2bd44354bda727f843b4c360730fee6b6eb79da487e58cecb0bb</code></div>
-        <div class="checksum"><strong>beta-3.4.0 DE · ROM SHA-256</strong><code>aa84fc2a6f5d779dff2a58b890a834869fbb3c638268d818aefc5d656cde58bf</code></div>
-      </details>
+      <p>Need the offline patcher, save migration, known limitations or checksums? See the <a href="wiki.html">Technical Wiki</a>.</p>
     </div>
   </section>
 
   <section id="showcase" class="wrap section" aria-labelledby="showcase-title">
     <div class="section-head">
-      <div>
-        <h2 id="showcase-title">Your team on the road</h2>
-        <p>New in beta-3.4.0 · Fly over the mountains to the World Stadium. Press A, B, START or SELECT to skip to the title screen.</p>
-      </div>
-      <p>Collect 493/493 Gen I–IV species and 211/211 Hoenn entries in one save with any starters. All nine Mythicals have solo quests. <a href="guide.html#pokedex">Plan your Pokédex</a></p>
+      <h2 id="showcase-title">Your team on the road</h2>
+      <p>Catch all 493 Pokémon on one save. <a href="guide.html#pokedex">Plan your Pokédex</a></p>
     </div>
     <div class="gallery">
       <figure class="gallery-lead">
@@ -191,7 +148,7 @@
         <a class="gallery-photo" data-gallery href="images/screenshots/33-career-options-difficulty.png" aria-label="Enlarge image · Career Options">
           <img class="pixel" src="images/screenshots/33-career-options-difficulty.png" width="720" height="480" loading="lazy" decoding="async" alt="Normal difficulty is selected, with Exp. Share locked and the follower on.">
         </a>
-        <figcaption><strong>Title-Screen Career Options</strong> · Open <strong>OPTION → SELECT</strong> before New Game or Continue. Choose Story, Normal, Hard or Expert and toggle your follower. Exp. Share All unlocks when you get the item.</figcaption>
+        <figcaption><strong>Career Options</strong> · Set your difficulty with OPTION → SELECT on the title screen.</figcaption>
       </figure>
       <figure class="gallery-lead">
         <a class="gallery-photo" data-gallery href="images/screenshots/43-sunset-main-menu.png" aria-label="Enlarge image · Horizon Sunset (EN)">
@@ -251,25 +208,25 @@
         <a class="gallery-photo" data-gallery href="images/screenshots/39-de-title.png" aria-label="Enlarge image · German title screen">
           <img class="pixel" src="images/screenshots/39-de-title.png" width="720" height="480" loading="lazy" decoding="async" alt="Horizon title screen above a sunset coastline with DRÜCKE START prompt at the bottom">
         </a>
-        <figcaption><strong>German Title Screen</strong> · Complete German in-game translation with 33,797 strings and 85 localized GBA graphics.</figcaption>
+        <figcaption><strong>German Title Screen</strong> · Start your adventure in German.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/40-de-world-map.png" aria-label="Enlarge image · German World Map">
           <img class="pixel" src="images/screenshots/40-de-world-map.png" width="720" height="480" loading="lazy" decoding="async" alt="German WELTKARTE overview highlighting STADION with WELTSTADION GESPERRT status and START: HILFE">
         </a>
-        <figcaption><strong>German World Map</strong> · Localized WELTKARTE banner, STADION label and German status readout.</figcaption>
+        <figcaption><strong>German World Map</strong> · Follow the route to the Stadium.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/41-de-battle.png" aria-label="Enlarge image · German battle interface">
           <img class="pixel" src="images/screenshots/41-de-battle.png" width="720" height="480" loading="lazy" decoding="async" alt="Endivie battles Fiffyen on grass with KP and EP bars and Kampf, Beutel, Pokémon, Flucht commands">
         </a>
-        <figcaption><strong>German Battle HUD</strong> · Localized KP and EP gauges, German species names and translated command prompts.</figcaption>
+        <figcaption><strong>German battle screen</strong> · Chikorita faces Poochyena in the tall grass.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/42-de-pokedex-az.png" aria-label="Enlarge image · German Pokédex A–Z">
           <img class="pixel" src="images/screenshots/42-de-pokedex-az.png" width="720" height="480" loading="lazy" decoding="async" alt="German National Pokédex in A–Z mode showing Aalabyss, Abra, Absol and Aerodactyl">
         </a>
-        <figcaption><strong>German Pokédex A–Z</strong> · All 493 National and 211 Hoenn entries sorted alphabetically by German species name.</figcaption>
+        <figcaption><strong>German Pokédex A–Z</strong> · Look up a Pokémon by its German name.</figcaption>
       </figure>
     </div>
   </section>
@@ -284,7 +241,7 @@
         <a class="gallery-photo" data-gallery href="images/screenshots/04-johto-goldenrod.png" aria-label="Enlarge image · Goldenrod City, Johto">
           <img class="pixel" src="images/screenshots/04-johto-goldenrod.png" width="720" height="480" loading="lazy" decoding="async" alt="Goldenrod rooftops and the Goldenrod City location banner">
         </a>
-        <figcaption><strong>Goldenrod City, Johto</strong> · Goldenrod’s Heart &amp; Soul city blocks and marble location banner.</figcaption>
+        <figcaption><strong>Goldenrod City, Johto</strong> · Discover the busy streets of Goldenrod.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/05-johto-ecruteak.png" aria-label="Enlarge image · Ecruteak City, Johto">
@@ -302,25 +259,25 @@
         <a class="gallery-photo" data-gallery href="images/screenshots/06-kanto-saffron.png" aria-label="Enlarge image · Saffron City, Kanto">
           <img class="pixel" src="images/screenshots/06-kanto-saffron.png" width="720" height="480" loading="lazy" decoding="async" alt="Saffron City’s paved streets and its location banner">
         </a>
-        <figcaption><strong>Saffron City, Kanto</strong> · FireRed streets and the marble Saffron City banner.</figcaption>
+        <figcaption><strong>Saffron City, Kanto</strong> · Find your way through the city grid.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/08-hoenn-slateport.png" aria-label="Enlarge image · Slateport City, Hoenn">
           <img class="pixel" src="images/screenshots/08-hoenn-slateport.png" width="720" height="480" loading="lazy" decoding="async" alt="Trainers on the walkway between a Poké Mart and a canal in Slateport">
         </a>
-        <figcaption><strong>Slateport City, Hoenn</strong> · The bustling streets of Emerald’s harbor city and its marble banner.</figcaption>
+        <figcaption><strong>Slateport City, Hoenn</strong> · Head down to the busy harbor.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/09-sinnoh-jubilife.png" aria-label="Enlarge image · Jubilife City, Sinnoh">
           <img class="pixel" src="images/screenshots/09-sinnoh-jubilife.png" width="720" height="480" loading="lazy" decoding="async" alt="Jubilife City’s paved plaza, fountain and location banner">
         </a>
-        <figcaption><strong>Jubilife City, Sinnoh</strong> · The native GBA city in the Morti and Jaizu style, with its marble banner.</figcaption>
+        <figcaption><strong>Jubilife City, Sinnoh</strong> · Take a stroll through the heart of Sinnoh.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/10-sinnoh-windworks.png" aria-label="Enlarge image · Valley Windworks, Sinnoh">
           <img class="pixel" src="images/screenshots/10-sinnoh-windworks.png" width="720" height="480" loading="lazy" decoding="async" alt="A white wind turbine on a grass bank beside the river and the power plant">
         </a>
-        <figcaption><strong>Valley Windworks, Sinnoh</strong> · A still frame of the spinning turbine beside the river.</figcaption>
+        <figcaption><strong>Valley Windworks, Sinnoh</strong> · Turbines turn by the river.</figcaption>
       </figure>
       <figure>
         <a class="gallery-photo" data-gallery href="images/screenshots/32-floaroma-berry-plot.png" aria-label="Enlarge image · Floaroma Town">
@@ -445,7 +402,7 @@
           <a class="gallery-photo" data-gallery href="images/screenshots/45-de-trainer-card-32-badges.png" aria-label="Enlarge image · Trainer Card (DE)">
             <img class="pixel" src="images/screenshots/45-de-trainer-card-32-badges.png" width="720" height="480" loading="lazy" decoding="async" alt="German card showing 32 badges, three seals and target level 78 on Normal.">
           </a>
-          <figcaption><strong>Trainer Card (DE)</strong> · The grey cup marks zero world titles on this verification save.</figcaption>
+          <figcaption><strong>Trainer Card (DE)</strong> · Three seals earned, one trophy to go.</figcaption>
         </figure>
         <figure class="gallery-lead">
           <a class="gallery-photo" data-gallery href="images/screenshots/48-seals-guide.png" aria-label="Enlarge image · Seals &amp; Guide (EN)">
@@ -481,7 +438,7 @@
           <a class="gallery-photo" data-gallery href="images/screenshots/28-grand-final-red-aside.png" aria-label="Enlarge image · Grand Final">
             <img class="pixel" src="images/screenshots/28-grand-final-red-aside.png" width="720" height="480" loading="lazy" decoding="async" alt="Red stands to the right of the stairs in a turquoise chamber.">
           </a>
-          <figcaption><strong>Grand Final</strong> · Red steps aside. The path to the Hall is yours.</figcaption>
+          <figcaption><strong>Grand Final</strong> · Red steps aside to let you enter the Hall.</figcaption>
         </figure>
         <figure>
           <a class="gallery-photo" data-gallery href="images/screenshots/27-world-coronation-professors.png" aria-label="Enlarge image · Hall of Champions">
@@ -497,19 +454,15 @@
     <div class="wrap split">
       <div class="section-copy">
         <h2 id="journey-title">Your trainer journey</h2>
-        <p>Your first badge counts all the way to the finish. Keep your walking companion, PC boxes, Bag and save as you cross regions.</p>
-        <p>Your first partner starts at Lv. 5. Starters in other regions can join at up to Lv. 30 as you earn badges and seals. Watch for new moves and held items in League battles.</p>
-        <p>The Public Beta covers all 634 maps in Johto and Sinnoh with 168 authentic tracks (63 for Johto and 105 for Sinnoh) and smooths first-clear Gym levels at 20–24 badges.</p>
-        <p>Face 767 trainers in Kanto, Johto and Sinnoh, including 21 double-battle pairs. Find 878 items across those three regions. You can pick up the Itemfinder in any of the four regions.</p>
-        <p>You cannot sell or toss any of the seven fossils or the Odd Keystone. Lost a Root or Claw Fossil on an older save? Visit the Fossil Maniac behind his Route 114 house.</p>
-        <p><a href="guide.html#itemfinder">Where to get the Itemfinder</a></p>
-        <p><a href="guide.html#travel">Travel routes in the guide</a></p>
+        <p>Your first partner can walk beside you all the way from your hometown to the World Stadium.</p>
+        <p>Cross the sea whenever you’re ready. Your team, badges and PC boxes travel with you.</p>
+        <a href="guide.html#travel">Explore the routes in the Guide</a>
       </div>
       <ol class="route">
-        <li><strong>Start in Johto or Kanto</strong><p>Inspect the Poké Balls on Elm’s or Oak’s table. See and hear each partner before you confirm your choice.</p></li>
-        <li><strong>Four badges, four harbors</strong><p>Get a Travel Pass from your home professor. Ferries connect Olivine, Vermilion, Slateport and Canalave.</p></li>
-        <li><strong>One shared level curve</strong><p>Opponent levels rise more gradually across all four regions. On Normal, train for the Stadium with Gym rematches up to Lv. 76 and regional Champions up to Lv. 85.</p></li>
-        <li><strong>Three wins to qualify</strong><p>Flip the Trainer Card with <strong>A</strong> and press <strong>SELECT</strong> for <strong>Seals &amp; Guide</strong>. The guide pairs each redesigned icon with its name and goal. Earn the Red Seal, Emerald Seal and Platinum Seal in any order.</p></li>
+        <li><strong>Choose your partner</strong><p>Meet Professor Oak in Kanto or Professor Elm in Johto.</p></li>
+        <li><strong>Earn four badges</strong><p>Ask your home professor for a Travel Pass.</p></li>
+        <li><strong>Set sail</strong><p>Take a ferry to a new region and challenge its Gyms.</p></li>
+        <li><strong>Qualify for the Stadium</strong><p>Check your Trainer Card for the three seals.</p></li>
       </ol>
     </div>
   </section>
@@ -518,7 +471,7 @@
     <div class="wrap split">
       <h2 id="championship-title">The World Championship</h2>
       <div class="section-copy">
-        <p>On Normal, your target reaches 78 after your third qualification. Prepare your team in the Stadium lobby and register for the bracket.</p>
+        <p>With all three seals, register your team in the Stadium lobby and battle for the world title.</p>
         <p><a href="guide.html#championship">Qualifications and Stadium travel (spoilers)</a></p>
       </div>
     </div>
@@ -547,16 +500,16 @@
   <div class="wrap footer-grid">
     <div>
       <a class="brand" href="index.html">Pokémon Horizon</a>
-      <p>An unofficial, non-commercial fan project. We distribute a patch without complete ROMs. It copies data from your verified dumps and includes compiled Horizon changes, adapted maps and tilesets. Short sequences can still match cartridge data. ROMs and saves stay with you.</p>
+      <p>An unofficial, noncommercial fan project shared as patches only.</p>
     </div>
     <div class="footer-links">
-      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/docs/gba-beta-3-4-0-release-evidence.md">Verification (spoilers)</a>
-      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.4.0">Public Beta</a>
+      <a href="wiki.html">Wiki</a>
+      <a href="guide.html">Guide</a>
+      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases">Releases</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/issues/new?template=bug_report.yml">Report a bug</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/CREDITS.md">Credits</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion/blob/main/LICENSE">License</a>
       <a href="https://github.com/Auda29/pokemon-horizon-world-champion">GitHub</a>
-      <a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases">Releases</a>
     </div>
   </div>
 </footer>
