@@ -12,6 +12,31 @@ The [English build](../../../config/release-beta-3.4.0.json) from `6d8fc87` rend
 | [50](50-intro-stadium-panorama.png) | 830 | 720 × 480 | `be1c34558a468f3abd77e775d73c23f44966043f41f9e5737adc8373d990769a` |
 | [51](51-intro-four-regions-flight.png) | 234 | 720 × 480 | `ca4590f129972c6ca0197f9c5105bace07183d733d01353d42a54b3758ef788b` |
 
+The [verified German build](../../../config/release-beta-3.4.0.json) (ROM SHA-256
+`aa84fc2a6f5d779dff2a58b890a834869fbb3c638268d818aefc5d656cde58bf`)
+rendered frames 52–67. Emulator fixtures staged locations, the clock, story progress and parties.
+Each PNG preserves the complete RGB framebuffer at 3× nearest-neighbor scale.
+Frames 62–67 contain story and championship spoilers.
+
+| Frame | German scene | Dimensions | SHA-256 |
+| --- | --- | --- | --- |
+| [52](52-de-career-options-difficulty.png) | Career options on Normal | 720 × 480 | `11f64d04d250ae40769be27774dbc8a8406ce84d3172a12cc4ea1033d37b4531` |
+| [53](53-de-battle-route217-snow.png) | Panferno and Shnebedeck on Route 217 | 720 × 480 | `2db87639c815a02ce77fb32b62837256beeccdb2f0c2c7eeefb4781dd5ba012f` |
+| [54](54-de-oak-pikachu.png) | Professor Eich introduces Pikachu | 720 × 480 | `9ac5faffa9e0b1119c08d25d9112f516539a787c8ee2d704373309c02959d7ee` |
+| [55](55-de-johto-elm.png) | Professor Lind’s errand | 720 × 480 | `6e8063f0a078279ebe0a406d0503ecc98b6477ae01537eac358ebbfb87799ed5` |
+| [56](56-de-sinnoh-lake-verity.png) | Starter choice at See der Wahrheit | 720 × 480 | `8d5d7f3206e5e9b202888bcbca85c8fe943050181974717c781d7b0cdc4f721d` |
+| [57](57-de-johto-goldenrod.png) | Dukatia City | 720 × 480 | `c61c3786ae3c5b35b1a09d71e85dc1d4ba015eb8706b8274f3c71182ab668191` |
+| [58](58-de-kanto-saffron.png) | Saffronia City | 720 × 480 | `0974b80f6a10fae2f1bfc593406d0eb1617bc230df9c260e998326c6d4540d34` |
+| [59](59-de-hoenn-slateport.png) | Graphitport City | 720 × 480 | `86ded3c1b1f065705240e4dc8e7ad64fde7c5812afec4cc07f3a555e733762a5` |
+| [60](60-de-sinnoh-jubilife.png) | Jubelstadt | 720 × 480 | `d225ae604d4eee41f7415e490f1e1b4938b79909cb25a17addfd09f06a441129` |
+| [61](61-de-night-snowpoint.png) | Blizzach at 22:00 | 720 × 480 | `3316e29e46a6f247ae7f8d5c9fdf8774556747ee9106378c478ccbb0ea5ed9ab` |
+| [62](62-de-kanto-silver.png) | Silber in Professor Eich’s lab | 720 × 480 | `afdce2ba8e86fe3c68fb24cd7e1e330a5cb108b4fc83a3277ff6ea8b9a4a2d07` |
+| [63](63-de-battle-distortion-world.png) | Lucario and Giratina in the Zerrwelt | 720 × 480 | `81e01942e9fddca9c6080f1ce9f780a972673c89f9f280a4e1269bf3cc07ec6e` |
+| [64](64-de-world-stadium-plaza.png) | Weltstadion plaza | 720 × 480 | `0ef44b1237d54ba58c7d5b64e18211d91a9c3e49c0b8235e3fed7d61860f4c00` |
+| [65](65-de-world-stadium-battle.png) | Champ Rot’s challenge | 720 × 480 | `5537a411d059fd36b7c9c432927203e6e7c18def1f51d0fcd5bbfaf68905b7a2` |
+| [66](66-de-grand-final-sunset-battle.png) | Tornupto and Relaxo in the final | 720 × 480 | `826247deda0aa9c999f452b6efa1de09c563515c107f7cbc60224e45934f2a82` |
+| [67](67-de-grand-final-red-aside.png) | Rot steps aside | 720 × 480 | `3129036e8725ae3068fb2a342647e58ca5033b6f9eae13ed002a497addee15df` |
+
 ## beta-3.3.0 showcase
 
 On 23 December 2026 the [verified English and German builds](../../../config/release-beta-3.3.0.json) from `51b080c` rendered these eight frames. Controlled verification saves and staged progress in memory supplied the menu and card data. Press A to flip the Trainer Card, then SELECT to open the illustrated guide. Frames 13, 45, 48 and 49 show earned qualifications and may spoil late-game goals.
