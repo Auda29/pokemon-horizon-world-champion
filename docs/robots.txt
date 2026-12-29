@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://auda29.github.io/pokemon-horizon-world-champion/sitemap.xml

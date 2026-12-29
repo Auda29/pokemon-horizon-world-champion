@@ -176,6 +176,15 @@ OFFLINE_PATCHER_URL = (
 )
 
 
+def canonical_url(name):
+    return SITE + ("" if name == "index.html" else name)
+
+
+def alternate_urls(name):
+    en, de = next(pair for pair in PAGE_PAIRS if name in pair)
+    return [("en", canonical_url(en)), ("de", canonical_url(de)), ("x-default", canonical_url(en))]
+
+
 def localized_frame(number, lang):
     return GERMAN_FRAMES.get(number, number) if lang == "de" else number
 
@@ -318,10 +327,37 @@ class SiteTests(unittest.TestCase):
 
     def test_required_site_files(self):
         self.assertCountEqual([path.name for path in DOCS.glob("*.html")], PUBLIC_PAGES)
-        for name in (".nojekyll", *PUBLIC_PAGES, "patcher-app.js", "site.css", "site.js", "language.js"):
+        for name in (".nojekyll", "sitemap.xml", "robots.txt", *PUBLIC_PAGES,
+                     "patcher-app.js", "site.css", "site.js", "language.js"):
             with self.subTest(name=name):
                 self.assertTrue((DOCS / name).is_file())
         self.assertEqual((DOCS / ".nojekyll").read_bytes(), b"")
+
+    def test_sitemap_covers_public_pages_and_language_alternates(self):
+        sm = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        xhtml = "{http://www.w3.org/1999/xhtml}"
+        root = ElementTree.parse(DOCS / "sitemap.xml").getroot()
+        self.assertEqual(root.tag, sm + "urlset")
+        pages = {canonical_url(name): name for name in PUBLIC_PAGES}
+        self.assertCountEqual([entry.findtext(sm + "loc") for entry in root], pages.keys())
+        for entry in root:
+            loc = entry.findtext(sm + "loc")
+            with self.subTest(url=loc):
+                self.assertEqual(entry.tag, sm + "url")
+                self.assertEqual(len(entry.findall(sm + "loc")), 1)
+                self.assertTrue((DOCS / pages[loc]).is_file())
+                self.assertEqual([date.text for date in entry.findall(sm + "lastmod")], ["2026-12-29"])
+                links = entry.findall(xhtml + "link")
+                for link in links:
+                    self.assertEqual(link.get("rel"), "alternate")
+                self.assertCountEqual([(link.get("hreflang"), link.get("href")) for link in links],
+                                      alternate_urls(pages[loc]))
+
+    def test_robots_allows_crawling_and_advertises_sitemap(self):
+        lines = (DOCS / "robots.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([line for line in lines if line], [
+            "User-agent: *", "Allow: /", f"Sitemap: {SITE}sitemap.xml",
+        ])
 
     def test_local_references_and_offline_resources(self):
         pages = {path: Page(path) for path in DOCS.glob("*.html")}
@@ -908,12 +944,10 @@ class SiteTests(unittest.TestCase):
                     self.assertIn(TAG, meta[field])
                 self.assertEqual(meta["og:type"], "website")
                 self.assertEqual([url for _, rel, _, url in page.refs if rel == "canonical"], [meta["og:url"]])
-                self.assertEqual(meta["og:url"], SITE + ("" if name == "index.html" else name))
-                en, de = next(pair for pair in PAGE_PAIRS if name in pair)
-                default = SITE + ("" if en == "index.html" else en)
+                self.assertEqual(meta["og:url"], canonical_url(name))
                 alternates = [(a["hreflang"], a["href"]) for t, a in page.tags
                               if t == "link" and a.get("rel") == "alternate"]
-                self.assertCountEqual(alternates, [("en", default), ("de", SITE + de), ("x-default", default)])
+                self.assertCountEqual(alternates, alternate_urls(name))
                 self.assertEqual((meta["og:locale"], meta["og:locale:alternate"]),
                                  ("de_DE", "en_US") if page.lang == "de" else ("en_US", "de_DE"))
                 self.assertEqual(meta["twitter:card"], "summary_large_image")
