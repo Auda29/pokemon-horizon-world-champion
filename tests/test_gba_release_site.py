@@ -33,7 +33,8 @@ DOCS = ROOT / "docs"
 NODE = shutil.which("node")
 PATCHER_APP = DOCS / "patcher-app.js"
 PATCHER_PAGES = ("patcher.html", "patcher-de.html")
-PAGE_PAIRS = (("index.html", "de.html"), ("guide.html", "guide-de.html"), PATCHER_PAGES)
+WIKI_PAGES = ("wiki.html", "wiki-de.html")
+PAGE_PAIRS = (("index.html", "de.html"), ("guide.html", "guide-de.html"), PATCHER_PAGES, WIKI_PAGES)
 PUBLIC_PAGES = tuple(name for pair in PAGE_PAIRS for name in pair)
 SITE = "https://auda29.github.io/pokemon-horizon-world-champion/"
 EMULATOR_URLS = {"https://mgba.io/", "https://faq.deltaemulator.com/", "https://www.retroarch.com/"}
@@ -184,8 +185,8 @@ class Page(HTMLParser):
         if tag == "summary":
             self._summary = True
         if not any(item["gated"] for item in self._details):
-            for key in ("src", "href", "alt", "aria-label", "title", "content", "data-de"):
-                if key in attrs:
+            for key in ("src", "href", "alt", "aria-label", "title", "content", "data-de", "data-caption", "poster"):
+                if attrs.get(key):
                     self.ungated.append(attrs[key])
         if "id" in attrs:
             self.ids.append(attrs["id"])
@@ -487,7 +488,7 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn(hero["src"], page.spoiler_gallery)
 
     def test_beta_music_and_gym_levels_in_both_languages(self):
-        for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
+        for name in PAGE_PAIRS[1]:
             with self.subTest(page=name):
                 page = Page(DOCS / name)
                 public = " ".join(page.ungated)
@@ -498,8 +499,7 @@ class SiteTests(unittest.TestCase):
                 self.assertIn("auf allen 634 Karten in Johto und Sinnoh" if page.lang == "de"
                               else "all 634 maps in Johto and Sinnoh", music)
                 self.assertIn("20–24", public)
-                if name in PAGE_PAIRS[1]:
-                    self.assertRegex(public, r"20–24 [^.]*Lv\. 63, 65, 66, 67 (?:and|und) 68")
+                self.assertRegex(public, r"20–24 [^.]*Lv\. 63, 65, 66, 67 (?:and|und) 68")
         for path in (ROOT / "README.md", DOCS / "player-guide.md"):
             with self.subTest(page=path.name):
                 public = " ".join(Page(path).ungated)
@@ -507,7 +507,7 @@ class SiteTests(unittest.TestCase):
                     self.assertIn(term, public)
 
     def test_seal_names_and_title_options_are_spoiler_free(self):
-        for name in (*PAGE_PAIRS[0], *PAGE_PAIRS[1]):
+        for name in PAGE_PAIRS[1]:
             page = Page(DOCS / name)
             public = " ".join(page.ungated)
             terms = (("Rot-Siegel", "Smaragd-Siegel", "Platin-Siegel", "Siegel & Hilfe", "OPTIONEN → SELECT")
@@ -613,7 +613,7 @@ class SiteTests(unittest.TestCase):
         for term in ("<details>", "CLI", "Docker", "make release-repro"):
             self.assertIn(term, dev)
         self.assertIn(f"`make release-repro` from the {TAG} tag", dev)
-        for name, qualifier in zip(PAGE_PAIRS[0], (f"from the {TAG} tag", f"vom Tag {TAG}")):
+        for name, qualifier in zip(WIKI_PAGES, (f"from the {TAG} tag", f"vom Tag {TAG}")):
             html = (DOCS / name).read_text(encoding="utf-8")
             self.assertIn(f"<code>make release-repro</code> {qualifier}", html)
 
@@ -638,21 +638,18 @@ class SiteTests(unittest.TestCase):
                     self.assertNotIn("Tojo-Fälle", html)
 
     def test_german_menu_labels_and_game_terms(self):
-        for _, name in PAGE_PAIRS:
-            with self.subTest(page=name):
-                html = (DOCS / name).read_text(encoding="utf-8")
-                copy = html_text(html)
-                for term in ("NEUES SPIEL (New Game)", "WEITER (Continue)", "KARRIERE (Career Options",
-                             "STORY, NORMAL, SCHWER (Hard) oder EXPERTE (Expert)", "Fossilmaniac"):
-                    self.assertIn(term, copy)
-                for label in ("New Game", "Continue", "Career Options", "Hard", "Expert"):
-                    self.assertEqual(html.count(f'<span lang="en">{label}</span>'), html.count(label))
-                if name != "patcher-de.html":
-                    self.assertIn("Ziellevel 78 auf NORMAL", html)
-                    self.assertIn("im Abendlicht des Weltstadions", copy)
-                    self.assertIn("Halle der Champs", copy)
+        html = (DOCS / "guide-de.html").read_text(encoding="utf-8")
+        guide = html_text(html)
+        for term in ("NEUES SPIEL (New Game)", "WEITER (Continue)", "KARRIERE (Career Options",
+                     "STORY, NORMAL, SCHWER (Hard) oder EXPERTE (Expert)", "Fossilmaniac"):
+            self.assertIn(term, guide)
+        for label in ("New Game", "Continue", "Career Options", "Hard", "Expert"):
+            self.assertEqual(html.count(f'<span lang="en">{label}</span>'), html.count(label))
+        for name in ("guide-de.html", "de.html"):
+            copy = (DOCS / name).read_text(encoding="utf-8")
+            for term in ("Ziellevel 78 auf NORMAL", "im Abendlicht des Weltstadions", "Halle der Champs"):
+                self.assertIn(term, copy)
 
-        guide = html_text((DOCS / "guide-de.html").read_text(encoding="utf-8"))
         for term in ("START → SICHERN (EN: START → SAVE)", "START → WELTKARTE (EN: START → WORLD MAP)",
                      "den örtlichen Fährhafen noch nicht registriert hast, bringt dich der Gastgeber "
                      "im Gästehaus in deine Heimatregion zurück", "Fahrkarte (Train Pass)",
@@ -775,7 +772,6 @@ class SiteTests(unittest.TestCase):
                 self.assertIn("Aerodactyl", quick)
                 self.assertIn("45 geprüften Preisen wurden 36 angepasst" if page.lang == "de"
                               else "36 adjusted prices (45 audited total)", html)
-                self.assertRegex(html.split('id="faq"', 1)[1], r"HeartGold (?:and|und) Platinum.*SHA-1.*NTR.*DSi")
                 self.assertIn("Basiswert T" if page.lang == "de" else "base career target T", html)
 
     def test_public_evidence_and_community_resources(self):
@@ -876,14 +872,13 @@ class SiteTests(unittest.TestCase):
                 page = Page(DOCS / name)
                 links = [attrs["href"] for tag, attrs in page.tags
                          if tag == "a" and attrs.get("href", "").endswith("/horizon-patcher.html")]
-                self.assertEqual(links, [OFFLINE_PATCHER_URL])
+                self.assertEqual(links, [OFFLINE_PATCHER_URL] if name in PATCHER_PAGES + WIKI_PAGES else [])
                 visible = " ".join(page.ungated)
                 language = int(page.lang == "de")
                 self.assertIn(BUILD_LABELS[language], visible)
                 self.assertNotRegex(visible, r"Assemble ROM|nur die Diagnosemeldungen|diagnostics only|development branch|Entwicklungszweig")
-                if name in PAGE_PAIRS[1]:
+                if name in WIKI_PAGES + PATCHER_PAGES:
                     self.assertIn(DOWNLOAD_LABELS[language], visible)
-                if name not in PAGE_PAIRS[1]:
                     self.assertIn(f'href="{Path(HOSTED_PATCH).relative_to("docs").as_posix()}" download',
                                   (DOCS / name).read_text(encoding="utf-8"))
         for path in (ROOT / "README.md", DOCS / "player-guide.md", DOCS / "save-compatibility.md",
@@ -920,22 +915,6 @@ class SiteTests(unittest.TestCase):
                      "SCHWER (Hard)", "EXPERTE (Expert)", "EP-TEILER (EN: EXP. SHARE)",
                      "BEGLEITER AN/AUS (EN: FOLLOWER ON/OFF)"):
             self.assertIn(term, training_text)
-        # A5 + A6: sharpened 3 Getting-Started cards and consistent Known limitations / Bekannte Grenzen
-        for name, heading, terms in (
-            ("index.html", "Known limitations",
-             ("BPEE", "BPRE", "IPKE", "CPUE", "-en.gba", "-en.sav", "-de.gba", "-de.sav",
-              "Pokéathlon", "Sinnoh Underground", "168-track", "regional-systems.md",
-              "gba-beta-3-4-0-release-evidence.md")),
-            ("de.html", "Bekannte Grenzen",
-             ("BPEE", "BPRE", "IPKE", "CPUE", "-de.gba", "-de.sav", "-en.gba", "-en.sav",
-              "Pokéathlon", "Sinnoh-Untergrund", "168 Stücke", "regional-systems.md",
-              "gba-beta-3-4-0-release-evidence.md")),
-        ):
-            with self.subTest(onboarding=name):
-                play = (DOCS / name).read_text(encoding="utf-8").split('<section id="play"', 1)[1].split("</section>", 1)[0]
-                self.assertIn(f'<h3 id="limitations-title">{heading}</h3>', play)
-                for term in terms:
-                    self.assertIn(term, play)
         for path in (ROOT / "README.md", DOCS / "player-guide.md"):
             with self.subTest(limitations_md=path.name):
                 text = path.read_text(encoding="utf-8")
@@ -964,7 +943,7 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(switches, {code: (path, "page" if code == lang else None)
                                             for code, path in zip(("en", "de"), PATCHER_PAGES)})
                 self.assertEqual([a["href"] for tag, a in page.tags if tag == "a"
-                                  and a.get("class") == "patch-link"], ["#main"])
+                                  and a.get("class") == "patch-link"], [name])
                 self.assertIn("hzmp-panel", page.ids)
                 self.assertIn("hosted-patch-card", page.ids)
                 html = (DOCS / name).read_text()
@@ -984,7 +963,9 @@ class SiteTests(unittest.TestCase):
                 [csp] = [attrs["content"] for tag, attrs in page.tags if tag == "meta" and
                          attrs.get("http-equiv") == "Content-Security-Policy"]
                 rules = dict(directive.strip().split(maxsplit=1) for directive in csp.split(";"))
-                for directive in ("default-src", "form-action"):
+                self.assertEqual(set(rules), {"default-src", "base-uri", "form-action", "script-src",
+                                              "style-src", "connect-src", "img-src"})
+                for directive in ("default-src", "form-action", "base-uri"):
                     self.assertEqual(rules[directive], "'none'")
                 for directive in ("script-src", "style-src", "connect-src", "img-src"):
                     self.assertEqual(rules[directive], "'self'")
@@ -1001,7 +982,7 @@ class SiteTests(unittest.TestCase):
         for i, lang in enumerate(("en", "de")):
             with self.subTest(language=lang):
                 build, download = BUILD_LABELS[i], DOWNLOAD_LABELS[i]
-                for pair in PAGE_PAIRS:
+                for pair in (PAGE_PAIRS[1], PATCHER_PAGES, WIKI_PAGES):
                     html = (DOCS / pair[i]).read_text(encoding="utf-8")
                     self.assertIn(f"<strong>{build}</strong>", html)
                 home = (DOCS / PAGE_PAIRS[0][i]).read_text(encoding="utf-8")
@@ -1066,7 +1047,7 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn("href", link)
 
     def test_emulator_import_help_in_both_languages_and_offline(self):
-        for path in [ROOT / release_ci.PATCHER, *(DOCS / name for name in PAGE_PAIRS[1] + PATCHER_PAGES)]:
+        for path in [ROOT / release_ci.PATCHER, *(DOCS / name for name in WIKI_PAGES)]:
             with self.subTest(page=path.name):
                 refs = [attrs for tag, attrs in Page(path).tags
                         if tag == "a" and attrs.get("href") in EMULATOR_URLS]
@@ -1126,6 +1107,8 @@ class SiteTests(unittest.TestCase):
             page_ids = set(Page(DOCS / page_name).ids)
             for hook_id in (
                 "rom-language-picker", "rom-language-options", "rom-language-note",
+                "output-new-game", "output-continue", "save-language-picker", "save-filename-example",
+                "patch-file-template", "rom-slots", "patch-result", "patch-progress", "rom-count",
                 "hosted-patch-link", "hosted-patch-size", "hosted-patch-sha256",
                 "hosted-rom-sha256", "custom-hzmp-file", "custom-hzmp-clear", "output-rom-filename",
             ):
@@ -1135,30 +1118,114 @@ class SiteTests(unittest.TestCase):
             self.assertIn(hosted["sha256"], page)
             self.assertIn(pins["target_rom_sha256"], page)
 
-    def test_playtest_features_and_all_prior_saves_in_both_languages(self):
-        for name in PUBLIC_PAGES:
+    def test_navigation_and_player_pages_stay_concise(self):
+        for i, (home, guide, patcher, wiki) in enumerate(zip(*PAGE_PAIRS)):
+            labels = (("Get started", "Gallery", "Guide", "Wiki", "Web Patcher"),
+                      ("Start", "Galerie", "Guide", "Wiki", "Web-Patcher"))[i]
+            for name in (home, guide, patcher, wiki):
+                with self.subTest(page=name):
+                    html = (DOCS / name).read_text(encoding="utf-8")
+                    self.assertNotRegex(html, INTERNAL_TERMS)
+                    self.assertIn(TAG, html)
+                    self.assertIn("Public Beta", html)
+                    nav = html.split('<div class="nav-links">')[1].split("</div>")[0]
+                    base = "" if name == home else home
+                    routes = (base + "#play", base + "#showcase", guide, wiki, patcher)
+                    self.assertEqual(re.findall(r'href="([^"]+)"[^>]*>([^<]+)</a>', nav), list(zip(routes, labels)))
+                    footer = html.split("<footer")[1]
+                    self.assertEqual(footer.count('href="'), 8)  # Brand and seven links
+                    self.assertNotRegex(footer, r"SourceCopy|TargetInsert|release-evidence")
+                    if name != wiki:
+                        self.assertNotRegex(html, r"SourceCopy|TargetInsert|FLASH1M|128 KiB|v1\.0\.0|alpha-2|"
+                                                  r"make release-repro|Python|Docker|Manage Save File|16.byte RTC|"
+                                                  r"Use a separate patch|Separate Patchdatei verwenden")
+            with self.subTest(home=home):
+                html = (DOCS / home).read_text()
+                self.assertNotRegex(html, r"BPEE|BPRE|IPKE|CPUE|\.hzmp|\.sav|\.srm|32 MiB|SHA-256|"
+                                          r"33[,.]797|verification save|Testspielstand|634 (maps|Karten)|"
+                                          r'class="(limitations|encounter|step-facts)"')
+                play = html.split('<section id="play"')[1].split("</section>")[0]
+                self.assertEqual(play.count("<li>"), 3)
+                self.assertNotRegex(play, r"<ul|<details")
+                self.assertEqual(play.split("</ol>")[1].count("<p>"), 1)
+                self.assertIn(f'href="{wiki}"', play.split("</ol>")[1])
+                for term in ("Emerald", "FireRed", "HeartGold", "Platinum", ".gba", ".nds", "mGBA",
+                             "Delta", "RetroArch", f'href="{patcher}"'):
+                    self.assertIn(term, play)
+                self.assertEqual(html.split('<ol class="route">')[1].split("</ol>")[0].count("<li>"), 4)
+            with self.subTest(patcher=patcher):
+                html = (DOCS / patcher).read_text()
+                top = html.split('<div class="patcher-instructions">')[1].split("</div>")[0]
+                self.assertEqual(top.count("<p"), 1)
+                self.assertLess(len(html_text(top)), 125)
+                self.assertNotRegex(html, r"patcher-tip|import-steps|Fossil|\bRAM\b|class=\"encounter\"")
+                title = ("Game language", "Spielsprache")[i]
+                self.assertIn(f'<h2 id="patch-title">{title}</h2>', html)
+                saves = html.split('<section class="patcher-saves"')[1].split("</section>")[0]
+                self.assertNotIn("<details", saves)
+                self.assertEqual(saves.split("<fieldset")[0].count("<p>"), 1)
+                details = [d for d in Page(DOCS / patcher).disclosures if d["attrs"].get("class") == "patch-details"]
+                self.assertEqual(len(details), 2)
+                self.assertTrue(all("open" not in d["attrs"] for d in details))
+                self.assertIn(OFFLINE_PATCHER_URL, html.split('<details class="patch-details">')[1].split("</details>")[0])
+                for term in ("mGBA", "Delta", "RetroArch", "#saves", "New Game"):
+                    self.assertIn(term, html)
+            with self.subTest(guide=guide):
+                html = (DOCS / guide).read_text()
+                setup = html.split('<section id="emulator"')[1].split("</section>")[0]
+                self.assertEqual(setup.count("<li"), 3)
+                self.assertIn('id="save-upgrade"', setup)
+                patcher_html = (DOCS / patcher).read_text()
+                for target in ("offline", "emulator", "saves"):
+                    self.assertIn(f'href="{wiki}#{target}"', setup)
+                    self.assertIn(f'href="{wiki}#{target}"', patcher_html)
+                for term in ("493/493", "Career Options", "Story", "Normal", "Hard", "Expert", "767",
+                             "itemfinder", "211/211", ("Exp. Share All", "EP-TEILER")[i], "Ho-Oh", "Lugia",
+                             "Lv. 45", "Lv. 70", "Lv. 76", "Lv. 85", "581", "492", "386", "498",
+                             "Route 11,", "Route 207", "Route 110"):
+                    self.assertIn(term.lower(), html.lower())
+
+    def test_technical_wiki_covers_both_languages_and_release_pins(self):
+        manifest = json.loads((ROOT / f"config/release-{TAG}.json").read_text())
+        sections = ["roms", "offline", "emulator", "saves", "limitations", "technical", "legal"]
+        for i, name in enumerate(WIKI_PAGES):
             with self.subTest(page=name):
-                page = (DOCS / name).read_text(encoding="utf-8")
-                self.assertNotRegex(page, INTERNAL_TERMS)
-                for term in (TAG, "Public Beta", "493/493", "Career Options", "Story", "Normal", "Hard", "Expert",
-                             "SourceCopy", "16 Byte"):
-                    self.assertIn(term.lower(), page.lower())
-                if name in PATCHER_PAGES:
-                    lang = "de" if name == "patcher-de.html" else "en"
-                    for term in ("Desktop", "RAM", "Python", "offline", "mGBA", "Delta", "RetroArch",
-                                 "New Game", f"pokemon-horizon-world-champion-{TAG}-{lang}.gba"):
-                        self.assertIn(term.lower(), page.lower())
-                self.assertRegex(page, r"v1\.0\.0, v1\.1\.0, alpha-1\.1\.0, alpha-1\.2\.0, "
-                                       r"alpha-1\.3\.0, alpha-1\.4\.0, alpha-1\.5\.0, alpha-2\.0\.0, alpha-2\.1\.0, alpha-2\.2\.0, beta-3\.0\.0, beta-3\.1\.0, beta-3\.1\.1, beta-3\.2\.0 (?:or|oder) beta-3\.3\.0")
-                self.assertNotRegex(page, r"alpha-2\.[012]\.0\.(?:gba|sav|hzmp)|/download/alpha-2\.[012]\.0/")
-                if name not in PATCHER_PAGES:
-                    share = "EP-TEILER" if name in ("guide-de.html", "de.html") else "Exp. Share All"
-                    for term in ("767", "itemfinder", "211/211", share,
-                                 "Ho-Oh", "Lugia", "Lv. 45", "Lv. 70", "Lv. 76", "Lv. 85"):
-                        self.assertIn(term, page)
-                if name.startswith("guide"):
-                    for term in ("581", "492", "386", "498", "Route 11,", "Route 207", "Route 110"):
-                        self.assertIn(term, page)
+                html = (DOCS / name).read_text()
+                self.assertEqual(re.findall(r'<section id="([^"]+)"', html), sections)
+                toc = html.split('<nav class="guide-nav"')[1].split("</nav>")[0]
+                self.assertEqual(re.findall(r'href="#([^"]+)"', toc), sections)
+                parts = {key: html.split(f'<section id="{key}"')[1].split("</section>")[0] for key in sections}
+                for source in PINS["sources"]:
+                    self.assertIn(f'{source["title"].split()[1]}</th><td>{source["game_code"]}</td>', parts["roms"])
+                self.assertRegex(parts["roms"], r"HeartGold (?:and|und) Platinum.*SHA-1.*NTR.*DSi")
+                for term in (OFFLINE_PATCHER_URL, Path(HOSTED_PATCH_DE).name, BUILD_LABELS[i], DOWNLOAD_LABELS[i],
+                             ("Use a separate patch → Choose patch", "Separate Patchdatei verwenden → Patch wählen")[i],
+                             ("Custom HZMP", "Eigener HZMP-Patch")[i], "RAM", "desktop"):
+                    self.assertIn(term.lower(), parts["offline"].lower())
+                for term in ("VBA-M", "FLASH1M", "RTC", "-en.gba", "-en.sav", "-de.gba", "-de.sav"):
+                    self.assertIn(term, parts["emulator"])
+                self.assertRegex(parts["saves"], r"v1\.0\.0, v1\.1\.0, alpha-1\.1\.0, alpha-1\.2\.0, "
+                                 r"alpha-1\.3\.0, alpha-1\.4\.0, alpha-1\.5\.0, alpha-2\.0\.0, alpha-2\.1\.0, "
+                                 r"alpha-2\.2\.0, beta-3\.0\.0, beta-3\.1\.0, beta-3\.1\.1, beta-3\.2\.0 (?:or|oder) beta-3\.3\.0")
+                for term in ("128 KiB", "FLASH1M", ("16-byte RTC", "16 Byte RTC")[i], "P2", "Route 114",
+                             "save-compatibility.md", PATCHER_PAGES[i] + "#saves"):
+                    self.assertIn(term, parts["saves"])
+                for term in ("Pokéathlon", ("Sinnoh Underground", "Sinnoh-Untergrund")[i], "168", "regional-systems.md"):
+                    self.assertIn(term, parts["limitations"])
+                self.assertRegex(parts["limitations"], rf'{re.escape(release_ci.EVIDENCE)}">[^<]*[Ss]poiler')
+                for term in ("SourceCopy", "TargetInsert", "16 ", "Python", "Docker", "multirom-patcher.md",
+                             "build-and-release.md", "634", "168", ("33,797", "33.797")[i], "85"):
+                    self.assertIn(term, parts["technical"])
+                for term in ("SourceCopy", ("without complete ROMs", "ohne vollständige ROMs")[i]):
+                    self.assertIn(term, parts["legal"])
+                for spec in manifest["languages"].values():
+                    patch = spec["multirom_patch"]
+                    self.assertIn(f'href="patches/{patch["filename"]}" download', parts["technical"])
+                    size = f'{patch["size_bytes"]:,}'.replace(",", (",", ".")[i])
+                    self.assertIn(size, parts["technical"])
+                    for pin in (patch, spec["target_rom"]):
+                        self.assertIn(f'<code>{pin["sha256"]}</code>', parts["technical"])
+                self.assertNotRegex(html, r"alpha-2\.[012]\.0\.(?:gba|sav|hzmp)|/download/alpha-2\.[012]\.0/")
 
     def test_start_guides_cover_starter_confirmation_and_both_shoe_handoffs(self):
         for name, terms in (
@@ -1173,10 +1240,10 @@ class SiteTests(unittest.TestCase):
                     self.assertIn(term, start)
 
     def test_playtest_navigation_and_inspector_controls(self):
-        for suffix, home in (("", "index.html"), ("-de", "de.html")):
+        for suffix in ("", "-de"):
             guide = Page(DOCS / f"guide{suffix}.html")
             self.assertTrue({"walkthrough", "legendaries", "actions", "itemfinder", "faq"} <= set(guide.ids))
-            for page in (Page(DOCS / home), guide):
+            for page in (Page(DOCS / f"wiki{suffix}.html"), guide):
                 self.assertIn(f"patcher{suffix}.html#saves", [ref[3] for ref in page.refs])
         for path in (DOCS / "patcher.html", DOCS / "patcher-de.html", ROOT / release_ci.PATCHER):
             page = Page(path)
@@ -1743,6 +1810,7 @@ class ReleaseKitTests(unittest.TestCase):
             with zipfile.ZipFile(first / f"{ARCHIVE_STEM}.zip") as archive:
                 names = archive.namelist()
                 self.assertLessEqual(REQUIRED_ARCHIVE_FILES, set(names))
+                self.assertTrue(set(names).isdisjoint(f"docs/{name}" for name in PUBLIC_PAGES))
                 self.assertEqual(names, sorted(set(names)))
                 for member in archive.infolist():
                     if member.filename not in HOSTED_PATCHES:
