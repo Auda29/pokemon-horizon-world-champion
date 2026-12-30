@@ -1306,9 +1306,11 @@ function saveDetails(save, de) {
 }
 
 function countEvent(eventName, title) {
-  if (typeof window !== "undefined" && typeof window.horizonCountEvent === "function") {
-    window.horizonCountEvent(eventName, title);
-  }
+  try {
+    if (typeof window !== "undefined" && typeof window.horizonCountEvent === "function") {
+      window.horizonCountEvent(eventName, title);
+    }
+  } catch { /* Analytics must never affect ROM building or save inspection. */ }
 }
 
 function bindInspector(root, filename, isGerman, options = {}) {

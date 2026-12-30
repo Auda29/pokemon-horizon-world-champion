@@ -1432,13 +1432,14 @@ const page = {p: new URL(site).pathname, t: title};
 const external = "https://www.reddit.com/r/example/?a=1&b=2";
 check(load(site, external).hits[0], {...page, r: external});
 check(load(site, site + "#saves").hits[0], page);
+check(load(site, "not a url").hits[0], page);
 const {hits, count} = load(site + "?private=ignored#saves");
 check(hits.shift(), page);
 for (const [name, label] of [["rom-built-en", "ROM built (EN)"], ["rom-built-de", "ROM built (DE)"],
                              ["rom-built-custom", "ROM built (Custom)"], ["save-checked", "Horizon save checked"],
                              ["save-checked"]]) {
     count(name, label);
-    check(hits.shift(), {p: "event/" + name, t: label || name, e: "true"});
+    check(hits.shift(), {p: "event/" + name, t: label || "Horizon save checked", e: "true"});
 }
 for (const invalid of ["", "Save", "save checked", "a/b", "career.sav", "a".repeat(64), null]) count(invalid);
 count("save-checked", "career.sav");

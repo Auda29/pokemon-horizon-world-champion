@@ -24,13 +24,15 @@
   window.horizonCountEvent = (eventName, title) => {
     if (!events.has(eventName) || !/^[a-z0-9-]+$/.test(eventName)) return;
     if (title && title !== events.get(eventName)) return;
-    send({p: 'event/' + eventName, t: title || eventName, e: 'true'});
+    send({p: 'event/' + eventName, t: title || events.get(eventName), e: 'true'});
   };
 
   function pageview() {
     const params = {p: window.location.pathname, t: document.title};
-    const referrer = document.referrer;
-    if (referrer && new URL(referrer).origin !== window.location.origin) params.r = referrer;
+    try {
+      const referrer = document.referrer;
+      if (referrer && new URL(referrer).origin !== window.location.origin) params.r = referrer;
+    } catch { /* Ignore malformed referrer strings. */ }
     send(params);
   }
 
