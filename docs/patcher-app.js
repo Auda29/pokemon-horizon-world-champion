@@ -1305,6 +1305,12 @@ function saveDetails(save, de) {
       "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
 }
 
+function countEvent(eventName, title) {
+  if (typeof window !== "undefined" && typeof window.horizonCountEvent === "function") {
+    window.horizonCountEvent(eventName, title);
+  }
+}
+
 function bindInspector(root, filename, isGerman, options = {}) {
   const input = root.querySelector("#save-file");
   const report = root.querySelector("#save-report");
@@ -1426,6 +1432,7 @@ function bindInspector(root, filename, isGerman, options = {}) {
         link.href = URL.createObjectURL(new Blob([bytes], {type: "application/octet-stream"}));
         link.download = saveCopyName();
         link.hidden = pendingTarget;
+        countEvent("save-checked", "Horizon save checked");
       }
     } catch (error) {
       if (index !== selection) return;
@@ -1954,6 +1961,9 @@ export function startPatcher(root, options = {}) {
         ? ui.doneFor(romLanguageName(targetSpec, de))
         : ui.done, "ok");
       download.focus();
+      if (customPatchFile) countEvent("rom-built-custom", "ROM built (Custom)");
+      else if (selectedLang === "de") countEvent("rom-built-de", "ROM built (DE)");
+      else if (selectedLang === "en") countEvent("rom-built-en", "ROM built (EN)");
     } catch (error) {
       setResult(errorMessage(error, "patchError"), "error");
       result.focus();

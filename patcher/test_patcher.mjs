@@ -646,6 +646,9 @@ async function testWebPatcherDualLanguageFlow() {
       assert.equal(link.download, original.rom_filename.replace(".gba", ".sav"));
     }
 
+    const events = [];
+    globalThis.window = { horizonCountEvent: (...args) => events.push(args) };
+
     // 1. EN page (patcher.html): defaults to EN, lazy fetches ONLY selected language,
     //    preserves verified retail inputs across EN<->DE switches, clears stale blob on switch.
     {
@@ -689,6 +692,7 @@ async function testWebPatcherDualLanguageFlow() {
       assert.deepEqual(fetchCalls, [dualHostedPatches.en.url]);
       assert.equal(byId["patch-download"].hidden, false);
       assert.equal(byId["patch-download"].download, enRomName);
+      assert.deepEqual(events.splice(0), [["rom-built-en", "ROM built (EN)"]]);
       assert.match(byId["patch-result"].textContent, /SHA-256 verified \(English\)/);
       const enUrl = byId["patch-download"].href;
       assert.deepEqual(Buffer.from(await createdBlobs.get(enUrl).arrayBuffer()), Buffer.from(enRomBytes));
@@ -720,6 +724,7 @@ async function testWebPatcherDualLanguageFlow() {
       assert.deepEqual(fetchCalls, [dualHostedPatches.en.url, dualHostedPatches.de.url]);
       assert.equal(byId["patch-download"].hidden, false);
       assert.equal(byId["patch-download"].download, deRomName);
+      assert.deepEqual(events.splice(0), [["rom-built-de", "ROM built (DE)"]]);
       assert.match(byId["patch-result"].textContent, /SHA-256 verified \(German\)/);
       const deUrl = byId["patch-download"].href;
       assert.deepEqual(Buffer.from(await createdBlobs.get(deUrl).arrayBuffer()), Buffer.from(deRomBytes));
@@ -743,6 +748,7 @@ async function testWebPatcherDualLanguageFlow() {
       await byId["assemble"].handlers.click();
       assert.equal(byId["patch-download"].hidden, false);
       assert.equal(byId["patch-download"].download, deRomName, "Custom DE patch sets official -de.gba filename");
+      assert.deepEqual(events.splice(0), [["rom-built-custom", "ROM built (Custom)"]]);
       assert.match(byId["patch-result"].textContent, /SHA-256 verified \(German\)/);
       assert.equal(byId["hosted-patch-sha256"].textContent, dualHostedPatches.de.sha256, "Official reference hash must match DE");
       assert.equal(byId["hosted-rom-sha256"].textContent, dualHostedPatches.de.target_rom_sha256, "ROM hash must match DE");
@@ -758,6 +764,14 @@ async function testWebPatcherDualLanguageFlow() {
         Buffer.from(await createdBlobs.get(byId["patch-download"].href).arrayBuffer()),
         Buffer.from(deRomBytes),
       );
+
+      byId["custom-hzmp-file"].files = [new File([tamperedTargetPatchBytes], "wrong-target.hzmp")];
+      await byId["custom-hzmp-file"].handlers.change();
+      assert.equal(byId["assemble"].disabled, false);
+      await byId["assemble"].handlers.click();
+      assert.equal(byId["patch-result"].dataset.state, "error");
+      assert.equal(byId["patch-download"].hidden, true);
+      assert.deepEqual(events, []);
 
       // Clear custom patch -> restores coherent EN metadata & DE alternate row.
       byId["custom-hzmp-clear"].handlers.click();
@@ -836,6 +850,8 @@ async function testWebPatcherDualLanguageFlow() {
       assert.equal(byId["output-continue"].textContent, "WEITER");
       assert.equal(byId["save-filename-example"].textContent, deRomName.replace(/\.gba$/, ".sav"));
     }
+
+    assert.deepEqual(events.splice(0), [["rom-built-de", "ROM built (DE)"], ["rom-built-custom", "ROM built (Custom)"]]);
 
     // 2b. U2: Pending custom patch read race condition (delayed success, delayed failure,
     //     ROM radio switch during pending read, cancel during pending read, 0 fetches while pending,
@@ -963,10 +979,16 @@ async function testWebPatcherDualLanguageFlow() {
       assert.match(hosted.saveReport(hosted.inspectSave(stadiumSaveRtc), true), /Aktuelle Region Weltstadion/);
       assert.match(hosted.saveReport(hosted.inspectSave(stadiumSaveRtc), false), /Current region World Stadium/);
 
+      byId["save-file"].files = [new File([new Uint8Array(131072)], "broken.sav")];
+      await byId["save-file"].handlers.change();
+      assert.equal(byId["save-download"].hidden, true);
+      assert.deepEqual(events, []);
+
       // Save-first before any ROM assembly on DE page -> defaults to -de.sav!
       byId["save-file"].files = [new File([stadiumSaveRtc], "old-career.sav")];
       await byId["save-file"].handlers.change();
       assert.equal(byId["save-download"].hidden, false);
+      assert.deepEqual(events.splice(0), [["save-checked", "Horizon save checked"]]);
       assert.equal(byId["save-download"].download, deRomName.replace(/\.gba$/, ".sav"));
       assert.match(byId["save-report"].textContent, /Aktuelle Region Weltstadion/);
       const originalHref = byId["save-download"].href;
@@ -994,6 +1016,8 @@ async function testWebPatcherDualLanguageFlow() {
       assert.equal(byId["save-download"].href, originalHref);
     }
 
+    assert.deepEqual(events, [], "Renaming a save must not count another check");
+
     // 3. Single-language config on DE page: falls back cleanly to EN and hides language picker.
     {
       const { root, doc, byId } = createWebPatcherDom("de");
@@ -1007,6 +1031,7 @@ async function testWebPatcherDualLanguageFlow() {
       assert.equal(byId["rom-language-picker"].hidden, true);
     }
   } finally {
+    delete globalThis.window;
     URL.createObjectURL = origCreate;
     URL.revokeObjectURL = origRevoke;
   }

@@ -328,7 +328,7 @@ class SiteTests(unittest.TestCase):
     def test_required_site_files(self):
         self.assertCountEqual([path.name for path in DOCS.glob("*.html")], PUBLIC_PAGES)
         for name in (".nojekyll", "sitemap.xml", "robots.txt", *PUBLIC_PAGES,
-                     "patcher-app.js", "site.css", "site.js", "language.js"):
+                     "patcher-app.js", "site.css", "site.js", "language.js", "analytics.js"):
             with self.subTest(name=name):
                 self.assertTrue((DOCS / name).is_file())
         self.assertEqual((DOCS / ".nojekyll").read_bytes(), b"")
@@ -358,6 +358,33 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([line for line in lines if line], [
             "User-agent: *", "Allow: /", f"Sitemap: {SITE}sitemap.xml",
         ])
+
+    def test_first_party_scripts_and_hosted_content_security_policy(self):
+        counter = "https://pokemon-horizon.goatcounter.com"
+        source = (DOCS / "analytics.js").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"""https?://[^\s'"]+""", source), [counter + "/count"])
+        self.assertNotIn("gc.zgo.at", source)
+        for name in PUBLIC_PAGES:
+            with self.subTest(page=name):
+                page = Page(DOCS / name)
+                scripts = [attrs for tag, attrs in page.tags if tag == "script"]
+                self.assertEqual(scripts, [
+                    {"defer": None, "src": "language.js"},
+                    {"defer": None, "src": "analytics.js"},
+                    {"type": "module", "src": "patcher-app.js"} if name in PATCHER_PAGES
+                    else {"defer": None, "src": "site.js"},
+                ])
+                [csp] = [attrs["content"] for tag, attrs in page.tags if tag == "meta"
+                         and attrs.get("http-equiv") == "Content-Security-Policy"]
+                expected = {
+                    "default-src": "'none'", "base-uri": "'none'", "form-action": "'none'",
+                    "script-src": "'self'", "style-src": "'self'", "img-src": f"'self' {counter}",
+                }
+                if name in PATCHER_PAGES:
+                    expected["connect-src"] = "'self'"
+                if name in PAGE_PAIRS[0]:
+                    expected["media-src"] = "'self'"
+                self.assertCountEqual(csp.split("; "), [f"{key} {value}" for key, value in expected.items()])
 
     def test_local_references_and_offline_resources(self):
         pages = {path: Page(path) for path in DOCS.glob("*.html")}
@@ -463,16 +490,6 @@ class SiteTests(unittest.TestCase):
                     if "data-gallery" in attrs or "data-gallery-open" in attrs:
                         self.assertTrue(attrs["aria-label"].strip())
                         self.assertIn(attrs["href"], page.gallery)
-                if path.name not in PATCHER_PAGES:
-                    [csp] = [attrs["content"] for tag, attrs in page.tags if tag == "meta"
-                             and attrs.get("http-equiv") == "Content-Security-Policy"]
-                    expected = {
-                        "default-src": "'none'", "base-uri": "'none'", "form-action": "'none'",
-                        "script-src": "'self'", "style-src": "'self'", "img-src": "'self'",
-                    }
-                    if path.name in PAGE_PAIRS[0]:
-                        expected["media-src"] = "'self'"
-                    self.assertEqual(dict(rule.strip().split(maxsplit=1) for rule in csp.split(";")), expected)
                 if page.gallery:
                     [dialog] = [attrs for tag, attrs in page.tags if tag == "dialog"]
                     self.assertTrue(dialog["aria-label"])
@@ -1034,8 +1051,6 @@ class SiteTests(unittest.TestCase):
                              if tag == "a" and "patch-link" in attrs.get("class", "").split()]
                     self.assertEqual(links, [name])
 
-                self.assertEqual([attrs.get("src") for tag, attrs in page.tags if tag == "script"],
-                                 ["language.js", "patcher-app.js"])
                 self.assertIn(("link", "stylesheet", "href", "site.css"), page.refs)
                 switches = {attrs["hreflang"]: (attrs["href"], attrs.get("aria-current"))
                             for tag, attrs in page.tags if tag == "a" and "data-language-link" in attrs}
@@ -1059,15 +1074,6 @@ class SiteTests(unittest.TestCase):
                     self.assertIn(f'id="{prefix}-rom-sha256">{spec["target_rom"]["sha256"]}</code>', html)
                 self.assertIn(f'id="output-rom-filename">{manifest["languages"][lang]["rom_filename"]}</code>', html)
                 self.assertNotIn("bps-panel", page.ids)
-                [csp] = [attrs["content"] for tag, attrs in page.tags if tag == "meta" and
-                         attrs.get("http-equiv") == "Content-Security-Policy"]
-                rules = dict(directive.strip().split(maxsplit=1) for directive in csp.split(";"))
-                self.assertEqual(set(rules), {"default-src", "base-uri", "form-action", "script-src",
-                                              "style-src", "connect-src", "img-src"})
-                for directive in ("default-src", "form-action", "base-uri"):
-                    self.assertEqual(rules[directive], "'none'")
-                for directive in ("script-src", "style-src", "connect-src", "img-src"):
-                    self.assertEqual(rules[directive], "'self'")
                 self.assertFalse(any(tag == "form" for tag, _ in page.tags))
 
         app = PATCHER_APP.read_text(encoding="utf-8")
@@ -1100,6 +1106,7 @@ class SiteTests(unittest.TestCase):
         path = ROOT / release_ci.PATCHER
         page = Page(path)
         source = path.read_text(encoding="utf-8")
+        self.assertNotRegex(source, r"(?i)analytics\.js|goatcounter|horizonCountEvent|gc\.zgo\.at")
         self.assertEqual({value for _, _, _, value in page.refs}, {"#saves", "#main", *EMULATOR_URLS})
         for tag, _, attr, _ in page.refs:
             self.assertEqual((tag, attr), ("a", "href"))
@@ -1315,7 +1322,9 @@ class SiteTests(unittest.TestCase):
                 for term in ("SourceCopy", "TargetInsert", "16 ", "Python", "Docker", "multirom-patcher.md",
                              "build-and-release.md", "634", "168", ("33,797", "33.797")[i], "85"):
                     self.assertIn(term, parts["technical"])
-                for term in ("SourceCopy", ("without complete ROMs", "ohne vollständige ROMs")[i]):
+                for term in ("GoatCounter", "pokemon-horizon.goatcounter.com", ("no cookies", "weder Cookies")[i],
+                             ("makes no network requests", "stellt keine Netzwerkanfragen")[i],
+                             "SourceCopy", ("without complete ROMs", "ohne vollständige ROMs")[i]):
                     self.assertIn(term, parts["legal"])
                 for spec in manifest["languages"].values():
                     patch = spec["multirom_patch"]
@@ -1385,6 +1394,64 @@ class WebPatcherNodeTests(unittest.TestCase):
             input=json.dumps(fixture), cwd=ROOT, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_analytics_pageviews_and_fixed_patcher_events(self):
+        self.run_node(r"""
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+
+const code = readFileSync("docs/analytics.js", "utf8");
+runInNewContext(code, {});  // No browser globals in Node.
+const site = "https://auda29.github.io/pokemon-horizon-world-champion/patcher.html";
+const title = "Pokémon & Horizon";
+function load(url = site, referrer = "", webdriver = false, visibilityState = "visible") {
+    const window = {location: new URL(url)};
+    const document = {title, referrer, visibilityState,
+        addEventListener(name, fn) { this[name] = fn; },
+        removeEventListener(name, fn) { if (this[name] === fn) delete this[name]; },
+    };
+    const hits = [];
+    class Image { set src(value) { hits.push(new URL(value)); } }
+    runInNewContext(code, {window, navigator: {webdriver}, document, Image, URL, URLSearchParams});
+    return {hits, count: window.horizonCountEvent, document};
+}
+function check(hit, expected) {
+    assert.equal(hit.origin + hit.pathname, "https://pokemon-horizon.goatcounter.com/count");
+    const {rnd, ...params} = Object.fromEntries(hit.searchParams);
+    assert.ok(rnd);
+    assert.deepEqual(params, expected);
+}
+for (const url of ["http://localhost:3000/", "http://127.0.0.1/", "file:///tmp/index.html",
+                   "https://auda29.github.io.example.org/", "https://other.github.io/", site]) {
+    const {hits, count} = load(url, "", url === site);
+    count("save-checked", "Horizon save checked");
+    assert.equal(hits.length, 0);
+}
+const page = {p: new URL(site).pathname, t: title};
+const external = "https://www.reddit.com/r/example/?a=1&b=2";
+check(load(site, external).hits[0], {...page, r: external});
+check(load(site, site + "#saves").hits[0], page);
+const {hits, count} = load(site + "?private=ignored#saves");
+check(hits.shift(), page);
+for (const [name, label] of [["rom-built-en", "ROM built (EN)"], ["rom-built-de", "ROM built (DE)"],
+                             ["rom-built-custom", "ROM built (Custom)"], ["save-checked", "Horizon save checked"],
+                             ["save-checked"]]) {
+    count(name, label);
+    check(hits.shift(), {p: "event/" + name, t: label || name, e: "true"});
+}
+for (const invalid of ["", "Save", "save checked", "a/b", "career.sav", "a".repeat(64), null]) count(invalid);
+count("save-checked", "career.sav");
+assert.equal(hits.length, 0);
+
+const deferred = load(site, "", false, "prerender");
+for (const state of ["hidden", "visible", "visible"]) {
+    deferred.document.visibilityState = state;
+    deferred.document.visibilitychange?.();
+    assert.equal(deferred.hits.length, state === "visible" ? 1 : 0);
+}
+check(deferred.hits[0], page);
+""")
 
     def test_language_switch_confirms_before_losing_files_or_diagnostics(self):
         self.run_node(r"""
@@ -1666,7 +1733,13 @@ const html = readFileSync("patcher/horizon-patcher.html", "utf8");
 const script = html.match(/<script id="horizon-codecs">([\s\S]*?)<\/script>/)[1];
 const offline = runInThisContext(script + "\nHorizonCodecs");
 for (const name of ["dumpSpec", "diagnoseRom", "inspectSave", "saveReport", "bindInspector"]) {
-    assert.equal(String(offline[name]).replace(/^  /gm, ""), String(hosted[name]));
+    // Only the hosted inspector reports a successful save check.
+    let expected = String(offline[name]).replace(/^  /gm, "");
+    if (name === "bindInspector") {
+        expected = expected.replace("link.hidden = pendingTarget;",
+            '$&\n        countEvent("save-checked", "Horizon save checked");');
+    }
+    assert.equal(String(hosted[name]), expected);
 }
 globalThis.fetch = () => assert.fail("unexpected network request");
 for (const api of [hosted, offline]) {
