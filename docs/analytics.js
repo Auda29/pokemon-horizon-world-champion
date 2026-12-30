@@ -3,6 +3,9 @@
 (() => {
   if (typeof window === 'undefined') return;
   const ENDPOINT = 'https://pokemon-horizon.goatcounter.com/count';
+  const COUNTER_BASE = 'https://pokemon-horizon.goatcounter.com/counter/';
+  const BUILD_EVENTS = ['event/rom-built-en', 'event/rom-built-de', 'event/rom-built-custom'];
+  const MIN_VISIBLE_BUILDS = 50;
   const events = new Map([
     ['rom-built-en', 'ROM built (EN)'],
     ['rom-built-de', 'ROM built (DE)'],
@@ -27,6 +30,25 @@
     send({p: 'event/' + eventName, t: title || events.get(eventName), e: 'true'});
   };
 
+  async function loadBuildCount(el) {
+    const counts = await Promise.all(BUILD_EVENTS.map(async path => {
+      try {
+        const response = await fetch(COUNTER_BASE + encodeURIComponent(path) + '.json', {credentials: 'omit'});
+        if (!response.ok) return 0;
+        const data = await response.json();
+        return Number(String(data?.count ?? '').replace(/\D/g, '')) || 0;
+      } catch {
+        return 0;
+      }
+    }));
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    if (total < MIN_VISIBLE_BUILDS) return;
+    const german = document.documentElement.lang === 'de';
+    const formatted = new Intl.NumberFormat(german ? 'de-DE' : 'en-US').format(total);
+    el.textContent = german ? `${formatted} Spiele gebaut` : `${formatted} games built`;
+    el.hidden = false;
+  }
+
   function pageview() {
     const params = {p: window.location.pathname, t: document.title};
     try {
@@ -34,6 +56,10 @@
       if (referrer && new URL(referrer).origin !== window.location.origin) params.r = referrer;
     } catch { /* Ignore malformed referrer strings. */ }
     send(params);
+    if (typeof fetch === 'function') {
+      const el = document.getElementById('build-count');
+      if (el) loadBuildCount(el);
+    }
   }
 
   if (!canCount()) return;

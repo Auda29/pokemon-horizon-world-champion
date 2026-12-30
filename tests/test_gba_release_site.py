@@ -362,7 +362,8 @@ class SiteTests(unittest.TestCase):
     def test_first_party_scripts_and_hosted_content_security_policy(self):
         counter = "https://pokemon-horizon.goatcounter.com"
         source = (DOCS / "analytics.js").read_text(encoding="utf-8")
-        self.assertEqual(re.findall(r"""https?://[^\s'"]+""", source), [counter + "/count"])
+        self.assertCountEqual(re.findall(r"""https?://[^\s'"]+""", source),
+                              [counter + "/count", counter + "/counter/"])
         self.assertNotIn("gc.zgo.at", source)
         for name in PUBLIC_PAGES:
             with self.subTest(page=name):
@@ -383,8 +384,16 @@ class SiteTests(unittest.TestCase):
                 if name in PATCHER_PAGES:
                     expected["connect-src"] = "'self'"
                 if name in PAGE_PAIRS[0]:
+                    expected["connect-src"] = counter
                     expected["media-src"] = "'self'"
                 self.assertCountEqual(csp.split("; "), [f"{key} {value}" for key, value in expected.items()])
+
+    def test_build_count_starts_hidden_only_on_homepages(self):
+        for name in PUBLIC_PAGES:
+            with self.subTest(page=name):
+                slots = [(tag, attrs) for tag, attrs in Page(DOCS / name).tags if attrs.get("id") == "build-count"]
+                expected = [("li", {"id": "build-count", "hidden": None})] if name in PAGE_PAIRS[0] else []
+                self.assertEqual(slots, expected)
 
     def test_local_references_and_offline_resources(self):
         pages = {path: Page(path) for path in DOCS.glob("*.html")}
@@ -1452,6 +1461,65 @@ for (const state of ["hidden", "visible", "visible"]) {
     assert.equal(deferred.hits.length, state === "visible" ? 1 : 0);
 }
 check(deferred.hits[0], page);
+""")
+
+    def test_analytics_build_count(self):
+        self.run_node(r"""
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { setImmediate } from "node:timers/promises";
+import { runInNewContext } from "node:vm";
+
+const code = readFileSync("docs/analytics.js", "utf8");
+const site = "https://auda29.github.io/pokemon-horizon-world-champion/";
+const requests = ["en", "de", "custom"].map(kind => [
+    "https://pokemon-horizon.goatcounter.com/counter/event%2From-built-" + kind + ".json",
+    {credentials: "omit"},
+]);
+const errors = [];
+process.on("unhandledRejection", error => errors.push(error));
+
+async function check({url = site, webdriver = false, slot = true, lang = "en", responses, text = ""}) {
+    const el = {hidden: true, textContent: ""};
+    const document = {
+        documentElement: {lang},
+        getElementById: id => slot && id === "build-count" ? el : null,
+    };
+    const calls = [];
+    async function fetch(url, options) {
+        const response = responses?.[calls.length];
+        calls.push([url, {...options}]);
+        if (response instanceof Error) throw response;
+        if (typeof response === "number") {
+            return {ok: false, status: response, json: async () => ({count: "999"})};
+        }
+        return {ok: true, json: async () => ({count: response})};
+    }
+    runInNewContext(code, {
+        window: {location: new URL(url)}, navigator: {webdriver}, document, fetch,
+        Image: class {}, URLSearchParams, console: {error: (...args) => errors.push(args)},
+    });
+    // All three requests must start before any response resolves.
+    assert.deepEqual(calls, responses ? requests : []);
+    await setImmediate();
+    assert.deepEqual(errors, []);
+    assert.deepEqual(el, {hidden: !text, textContent: text});
+}
+
+for (const url of ["http://localhost/", "http://127.0.0.1/", "file:///tmp/index.html"]) {
+    await check({url});
+}
+await check({webdriver: true});
+await check({slot: false});
+await check({responses: ["20", "29", "0"]});
+await check({responses: ["20", "29", "1"], text: "50 games built"});
+const responses = ["1,200", "45", 404];
+await check({responses, text: "1,245 games built"});
+await check({responses, lang: "de", text: "1.245 Spiele gebaut"});
+await check({responses: ["1.000", "2\u202f000", undefined], text: "3,000 games built"});
+await check({responses: [403, 403, 403]});
+await check({responses: [new Error("blocked"), new Error("offline"), 404]});
+await check({responses: [new Error("blocked"), "50", 403], text: "50 games built"});
 """)
 
     def test_language_switch_confirms_before_losing_files_or_diagnostics(self):
