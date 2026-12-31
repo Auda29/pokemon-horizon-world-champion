@@ -146,7 +146,7 @@
           </details>
           <details class="encounter">
             <summary>Why was an older save selected?</summary>
-            <p>The game alternates between two slots. Before comparing save counters, the game and inspector reject bad checksums, invalid maps or parties and invalid player data (P2). The player name must be nonempty, terminated and free of control codes. The gender value must be valid.</p>
+            <p>The game alternates between two save slots. The game and save checker skip slots with a bad checksum or an invalid map, party size, trainer name or gender. They compare the save counters only after these checks. If your trainer name is missing or damaged, for example, the older save may load instead.</p>
             <p>If the newer slot fails, compare the older progress with your backup before saving. Renaming preserves both slots and the RTC footer byte for byte. It cannot select a slot. If neither passes, restore a backup.</p>
           </details>
           <details class="encounter">
@@ -196,7 +196,7 @@
           <h2 id="legal-title">Fan project and distribution</h2>
           <p>This unofficial, noncommercial fan project distributes patches without complete ROMs. Each patch uses <code>SourceCopy</code> to read data from your verified dumps and includes compiled Horizon changes, adapted maps and tilesets. Short sequences can still match cartridge data. ROMs and saves stay with you.</p>
           <p>Share the <a href="#technical">patches</a> and tools. Keep your cartridge dumps and the finished .gba private.</p>
-          <p>On GitHub Pages, our script sends image requests to GoatCounter (<code>pokemon-horizon.goatcounter.com</code>) to count page views and record external referrer URLs. It also counts successful ROM builds and save checks anonymously. We use no cookies or third-party scripts and never upload ROMs, filenames or saves. The standalone offline patcher makes no network requests.</p>
+          <p>On GitHub Pages, our script sends image requests to GoatCounter (<code>pokemon-horizon.goatcounter.com</code>) to count page views. For external referrals we send only the origin (protocol, domain and port), never the path, query string or fragment. It also counts successful ROM builds and save checks anonymously. We use no cookies or third-party scripts and never upload ROMs, filenames or saves. The standalone offline patcher makes no network requests.</p>
         </section>
       </div>
     </div>

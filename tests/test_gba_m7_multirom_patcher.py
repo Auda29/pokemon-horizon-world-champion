@@ -983,7 +983,7 @@ for (const length of [131072, 131088]) {
         if (valid && (offset === 406 || (offset >= 479 && offset < 483))) {
             assert.equal(result.extended, true);
             assert.match(api.saveReport(result), /Compatible with beta-3\.4\.0 via Continue\nContains beta data/);
-            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.4\.0 über Continue\nEnthält Beta-Daten/);
+            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.4\.0 über WEITER \(Continue\)\nEnthält Beta-Daten/);
         }
         record[offset] = 0;
     }
@@ -1259,7 +1259,7 @@ for (const [raw, region, badges, qualifications] of fixtures) {
     assert.equal(save.qualifications, qualifications);
     assert.deepEqual(api.inspectSave(Buffer.concat([bytes, Buffer.alloc(16, 0x77)])), save);
     assert.match(api.saveReport(save), /Compatible with beta-3.4.0 via Continue/);
-    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.4.0 über Continue/);
+    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.4.0 über WEITER \(Continue\)/);
 }
 """, [[path.read_bytes().hex(), *expected] for path, *expected in cases])
 
@@ -1586,7 +1586,7 @@ function checkSelectionError(en, de) {
         await choose(patchInput, {...file, size: limit});
         language.handlers.change();
         assert.equal(patchStatus.textContent, file.name);
-        assert.equal(patchStatus.dataset.state, "");
+        assert.equal(patchStatus.dataset.state, radio.value === "hzmp" ? "ok" : "");
         assert.equal(assemble.disabled, false);
     }
     // Keep distinct errors in the two modes, then replace each independently.
@@ -1603,7 +1603,7 @@ function checkSelectionError(en, de) {
         const replacement = new File([sample(radio.value)], "replacement." + radio.value);
         await choose(patchInput, replacement);
         assert.equal(patchStatus.textContent, replacement.name);
-        assert.equal(patchStatus.dataset.state, "");
+        assert.equal(patchStatus.dataset.state, radio.value === "hzmp" ? "ok" : "");
         assert.equal(assemble.disabled, false);
     }
     let rejectRead;

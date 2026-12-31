@@ -214,9 +214,9 @@
           <summary data-de="So importierst du eine .sav oder .srm">How to import a .sav or .srm</summary>
           <p data-de="Sichere zuerst das Original. Schließe das Spiel vor dem Import. Bei unklarem Dateinamen oder Speicherort speichere im Spiel mit einer anders benannten ROM, beende den Emulator und orientiere dich an der erzeugten Datei.">Back up the original first. Close the game before importing. If you are unsure of the name or folder, make an in-game save with a separately named ROM, quit the emulator and match the file it created.</p>
           <ul class="import-steps">
-            <li><a href="https://mgba.io/" target="_blank" rel="noopener noreferrer">mGBA</a> · <span data-de="Öffne die .gba über File → Load ROM. Für Horizon.gba legst du die Kopie als Horizon.sav in den eingestellten Speicherordner, meist neben die ROM.">Open the .gba with File → Load ROM. For Horizon.gba, put the copy named Horizon.sav in the configured save folder, usually beside the ROM.</span></li>
-            <li><a href="https://faq.deltaemulator.com/" target="_blank" rel="noopener noreferrer">Delta</a> · <span data-de="Importiere die .gba unter iOS mit +. Halte das Spiel in der Bibliothek gedrückt. Wähle Manage Save File → Import Save File und dann die .sav-Kopie.">On iOS, import the .gba with +. Press and hold the game in your library, then choose Manage Save File → Import Save File and select the .sav copy.</span></li>
-            <li><a href="https://www.retroarch.com/" target="_blank" rel="noopener noreferrer">RetroArch</a> · <span data-de="Nutze den mGBA-Kern. Den Speicherordner findest du unter Settings → Directory → Save Files. Wenn Horizon.gba dort Horizon.srm anlegt, benenne nur die .sav-Kopie in Horizon.srm um und lege sie dort ab.">Use the mGBA core. Check Settings → Directory → Save Files for the save folder. If Horizon.gba creates Horizon.srm, rename only the .sav copy to Horizon.srm and put it there.</span></li>
+            <li><strong>mGBA</strong> · <span data-de="Öffne die .gba über File → Load ROM. Für Horizon.gba legst du die Kopie als Horizon.sav in den eingestellten Speicherordner, meist neben die ROM.">Open the .gba with File → Load ROM. For Horizon.gba, put the copy named Horizon.sav in the configured save folder, usually beside the ROM.</span></li>
+            <li><strong>Delta</strong> · <span data-de="Importiere die .gba unter iOS mit +. Halte das Spiel in der Bibliothek gedrückt. Wähle Manage Save File → Import Save File und dann die .sav-Kopie.">On iOS, import the .gba with +. Press and hold the game in your library, then choose Manage Save File → Import Save File and select the .sav copy.</span></li>
+            <li><strong>RetroArch</strong> · <span data-de="Nutze den mGBA-Kern. Den Speicherordner findest du unter Settings → Directory → Save Files. Wenn Horizon.gba dort Horizon.srm anlegt, benenne nur die .sav-Kopie in Horizon.srm um und lege sie dort ab.">Use the mGBA core. Check Settings → Directory → Save Files for the save folder. If Horizon.gba creates Horizon.srm, rename only the .sav copy to Horizon.srm and put it there.</span></li>
           </ul>
         </details>
       </section>
@@ -1520,7 +1520,7 @@ const HorizonCodecs = (() => {
         `Continue replaces saved music ID ${save.musicRepair} with the map theme in memory. The copy stays unchanged.`] : []),
       de ? "Spielername und Geschlecht geprüft. Die Einschätzung gilt nur für die geprüften Felder." :
         "Checked player name and gender. Compatibility applies only to the fields checked.",
-      de ? "Kompatibel mit beta-3.4.0 über Continue" : "Compatible with beta-3.4.0 via Continue",
+      de ? "Kompatibel mit beta-3.4.0 über WEITER (Continue)" : "Compatible with beta-3.4.0 via Continue",
       ...(save.extended ? [de ? "Enthält Beta-Daten. Bewahre die Sicherung für ältere Versionen auf." :
         "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
   }
@@ -1633,6 +1633,7 @@ const HorizonCodecs = (() => {
       link.removeAttribute("href");
       delete report.dataset.state;
       report.textContent = "";
+      options.onSelectionChange?.(Boolean(file));
       if (!file) return;
       source = {name: (file.name || "FLASH1M").split(/[\\/]/).pop(), size: file.size};
       try {
@@ -1681,7 +1682,13 @@ document.querySelector("#patcher-unsupported").hidden = canBuild;
 document.querySelector("#patch-modes").hidden = !canBuild;
 document.querySelector("#patcher").hidden = !canBuild;
 const inspector = document.querySelector("#saves");
-const refreshInspector = HorizonCodecs.bindInspector(inspector, filename, () => language.value === "de");
+let saveSelected = false;
+const refreshInspector = HorizonCodecs.bindInspector(inspector, filename, () => language.value === "de", {
+  onSelectionChange(selected) {
+    saveSelected = selected;
+    syncSelection();
+  },
+});
 const translate = (en, de) => language.value === "de" ? de : en;
 
 function updateLanguage() {
@@ -1809,7 +1816,14 @@ function bindPicker(zone, input, select) {
   });
 }
 
+function syncSelection() {
+  document.querySelector("#patcher").dataset.hasSelection = String(saveSelected ||
+    pendingPatches.size > 0 || patchErrors.size > 0 || Array.from(patches.values()).some(file => file !== includedPatch) ||
+    Array.from(roms.values()).some(entry => entry.file));
+}
+
 function updateReady() {
+  syncSelection();
   const required = visiblePins();
   const verified = required.filter(pin => roms.get(pin.id).verified).length;
   count.textContent = verified + translate(" of ", " von ") + required.length + translate(" verified", " geprüft");
@@ -1923,7 +1937,8 @@ function updateMode(keepDownload = false) {
   else if (patchErrors.has(mode)) status(patchStatus, diagnostic({code: patchErrors.get(mode)}), "error");
   else if (!file && mode === "hzmp" && embeddedError) status(patchStatus, diagnostic(embeddedError), "error");
   else if (file && file === includedPatch) status(patchStatus, translate("Included · English ROM", "Enthalten · Englische ROM"), "ok");
-  else status(patchStatus, file ? file.name : translate("Drop a patch here or choose a file.", "Lege hier einen Patch ab oder wähle eine Datei."));
+  else if (file) status(patchStatus, file.name, mode === "hzmp" ? "ok" : "");
+  else status(patchStatus, translate("Drop a patch here or choose a file.", "Lege hier einen Patch ab oder wähle eine Datei."));
   if (keepDownload && buildError) {
     updateReady();
     status(result, diagnostic(buildError), "error");

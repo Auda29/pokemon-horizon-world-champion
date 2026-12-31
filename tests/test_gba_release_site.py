@@ -1116,7 +1116,8 @@ class SiteTests(unittest.TestCase):
         page = Page(path)
         source = path.read_text(encoding="utf-8")
         self.assertNotRegex(source, r"(?i)analytics\.js|goatcounter|horizonCountEvent|gc\.zgo\.at")
-        self.assertEqual({value for _, _, _, value in page.refs}, {"#saves", "#main", *EMULATOR_URLS})
+        self.assertEqual({value for _, _, _, value in page.refs}, {"#saves", "#main"})
+        self.assertNotRegex(source, r"(?i)https?://|\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(")
         for tag, _, attr, _ in page.refs:
             self.assertEqual((tag, attr), ("a", "href"))
         first = next(attrs for tag, attrs in page.tags if tag == "a")
@@ -1166,7 +1167,8 @@ class SiteTests(unittest.TestCase):
             with self.subTest(page=path.name):
                 refs = [attrs for tag, attrs in Page(path).tags
                         if tag == "a" and attrs.get("href") in EMULATOR_URLS]
-                self.assertCountEqual([anchor["href"] for anchor in refs], EMULATOR_URLS)
+                self.assertCountEqual([anchor["href"] for anchor in refs],
+                                      [] if path == ROOT / release_ci.PATCHER else EMULATOR_URLS)
                 for anchor in refs:
                     self.assertEqual((anchor["target"], anchor["rel"]), ("_blank", "noopener noreferrer"))
                 for phrase in ("Horizon.sav", "Horizon.srm", "Manage Save File → Import Save File",
@@ -1273,6 +1275,12 @@ class SiteTests(unittest.TestCase):
                 top = html.split('<div class="patcher-instructions">')[1].split("</div>")[0]
                 self.assertEqual(top.count("<p"), 1)
                 self.assertLess(len(html_text(top)), 125)
+                note = html.split('<p class="patcher-privacy">')[1].split("</p>")[0]
+                self.assertLess(html.index(note), html.index('id="rom-slots"'))
+                for term in (f'href="{wiki}#legal"', f'href="{wiki}#offline"',
+                             ("ROMs and saves", "ROMs und Spielstände")[i],
+                             ("anonymous, cookie-free", "anonym und ohne Cookies")[i]):
+                    self.assertIn(term, note)
                 self.assertNotRegex(html, r"patcher-tip|import-steps|Fossil|\bRAM\b|class=\"encounter\"")
                 title = ("Game language", "Spielsprache")[i]
                 self.assertIn(f'<h2 id="patch-title">{title}</h2>', html)
@@ -1322,7 +1330,7 @@ class SiteTests(unittest.TestCase):
                 self.assertRegex(parts["saves"], r"v1\.0\.0, v1\.1\.0, alpha-1\.1\.0, alpha-1\.2\.0, "
                                  r"alpha-1\.3\.0, alpha-1\.4\.0, alpha-1\.5\.0, alpha-2\.0\.0, alpha-2\.1\.0, "
                                  r"alpha-2\.2\.0, beta-3\.0\.0, beta-3\.1\.0, beta-3\.1\.1, beta-3\.2\.0 (?:or|oder) beta-3\.3\.0")
-                for term in ("128 KiB", "FLASH1M", ("16-byte RTC", "16 Byte RTC")[i], "P2", "Route 114",
+                for term in ("128 KiB", "FLASH1M", ("16-byte RTC", "16 Byte RTC")[i], "Route 114",
                              "save-compatibility.md", PATCHER_PAGES[i] + "#saves"):
                     self.assertIn(term, parts["saves"])
                 for term in ("Pokéathlon", ("Sinnoh Underground", "Sinnoh-Untergrund")[i], "168", "regional-systems.md"):
@@ -1331,6 +1339,8 @@ class SiteTests(unittest.TestCase):
                 for term in ("SourceCopy", "TargetInsert", "16 ", "Python", "Docker", "multirom-patcher.md",
                              "build-and-release.md", "634", "168", ("33,797", "33.797")[i], "85"):
                     self.assertIn(term, parts["technical"])
+                self.assertNotIn("(P2)", parts["saves"])
+                self.assertIn(("path, query string or fragment", "Pfad, Suchparameter oder Fragment")[i], parts["legal"])
                 for term in ("GoatCounter", "pokemon-horizon.goatcounter.com", ("no cookies", "weder Cookies")[i],
                              ("makes no network requests", "stellt keine Netzwerkanfragen")[i],
                              "SourceCopy", ("without complete ROMs", "ohne vollständige ROMs")[i]):
@@ -1438,8 +1448,11 @@ for (const url of ["http://localhost:3000/", "http://127.0.0.1/", "file:///tmp/i
     assert.equal(hits.length, 0);
 }
 const page = {p: new URL(site).pathname, t: title};
-const external = "https://www.reddit.com/r/example/?a=1&b=2";
-check(load(site, external).hits[0], {...page, r: external});
+const external = "https://www.reddit.com/r/example/?a=1&b=2#secret";
+check(load(site, external).hits[0], {...page, r: "https://www.reddit.com"});
+check(load(site, "https://user:pass@external.test:8443/path?q=1#private").hits[0],
+      {...page, r: "https://external.test:8443"});
+check(load(site, "data:text/plain,private").hits[0], page);
 check(load(site, site + "#saves").hits[0], page);
 check(load(site, "not a url").hits[0], page);
 const {hits, count} = load(site + "?private=ignored#saves");
@@ -1533,7 +1546,7 @@ const element = () => ({
 });
 for (const lang of ["en", "de"]) {
     for (const selection of ["save", "rom", "drop"]) {
-        const slots = element(), current = element(), other = element();
+        const slots = element(), current = element(), other = element(), patcher = {dataset: {}};
         current.hasAttribute = name => name === "aria-current";
         other.hasAttribute = () => false;
         current.href = "https://example.test/patcher.html";
@@ -1541,7 +1554,7 @@ for (const lang of ["en", "de"]) {
         const document = {
             ...element(), documentElement: {lang},
             querySelectorAll: () => [current, other],
-            querySelector: id => id === "#patcher" ? {} : id === "#rom-slots" ? slots : null,
+            querySelector: id => id === "#patcher" ? patcher : id === "#rom-slots" ? slots : null,
         };
         let confirmation = false;
         const messages = [];
@@ -1575,6 +1588,13 @@ for (const lang of ["en", "de"]) {
         confirmation = true;
         assert.equal(click(other), false);
         assert.equal(messages.length, 2);
+        confirmation = false;
+        patcher.dataset.hasSelection = "false";
+        assert.equal(click(other), false);
+        assert.equal(messages.length, 2);
+        patcher.dataset.hasSelection = "true";
+        assert.equal(click(other), true);
+        assert.equal(messages.length, 3);
     }
 }
 """)

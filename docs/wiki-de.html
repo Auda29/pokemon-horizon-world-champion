@@ -146,7 +146,7 @@
           </details>
           <details class="encounter">
             <summary>Warum wurde ein älterer Spielstand gewählt?</summary>
-            <p>Das Spiel wechselt zwischen zwei Speicherplätzen. Vor dem Vergleich der Speicherzähler verwerfen Spiel und Prüfer Plätze mit fehlerhaften Prüfsummen, ungültigen Karten, Teams oder Spielerdaten (P2). Der Name darf weder leer sein noch Steuerzeichen enthalten und braucht ein Endzeichen. Der Geschlechtswert muss gültig sein.</p>
+            <p>Das Spiel speichert abwechselnd auf zwei Plätzen. Spiel und Prüfer überspringen Plätze mit falscher Prüfsumme oder ungültigen Angaben zu Karte, Teamgröße, Name oder Geschlecht der Spielfigur. Erst danach vergleichen sie die Speicherzähler. Fehlt zum Beispiel der Name deiner Spielfigur, kann das Spiel den älteren Stand laden.</p>
             <p>Fällt der neuere Platz aus, vergleiche den älteren Stand vor dem Speichern mit deiner Sicherung. Umbenennen erhält beide Plätze und die RTC-Daten bytegenau und wählt keinen Platz aus. Sind beide ungültig, nutze deine Sicherung.</p>
           </details>
           <details class="encounter">
@@ -196,7 +196,7 @@
           <h2 id="legal-title">Fanprojekt und Weitergabe</h2>
           <p>Inoffizielles, nicht kommerzielles Fanprojekt. Wir stellen einen Patch ohne vollständige ROMs bereit. Er kopiert Daten mit <code>SourceCopy</code> aus deinen geprüften Modulabbildern und enthält kompilierte Horizon-Änderungen, angepasste Karten und Grafiksets. Kurze Bytefolgen können weiterhin mit den Moduldaten übereinstimmen. ROMs und Spielstände bleiben bei dir.</p>
           <p>Gib die <a href="#technical">Patches</a> und Werkzeuge weiter. Behalte deine Modulabbilder und die fertige .gba für dich.</p>
-          <p>Auf GitHub Pages meldet unser Skript Seitenaufrufe und die URLs verweisender externer Seiten per Bildanfrage an GoatCounter (<code>pokemon-horizon.goatcounter.com</code>). Es zählt auch anonym, wie oft der Web-Patcher erfolgreich ROMs erstellt und Spielstände prüft. Wir verwenden weder Cookies noch Skripte von Drittanbietern und laden keine ROMs, Dateinamen oder Spielstände hoch. Der eigenständige Offline-Patcher stellt keine Netzwerkanfragen.</p>
+          <p>Auf GitHub Pages meldet unser Skript Seitenaufrufe per Bildanfrage an GoatCounter (<code>pokemon-horizon.goatcounter.com</code>). Bei externen Verweisen senden wir nur Protokoll, Domain und gegebenenfalls Port, nie Pfad, Suchparameter oder Fragment. Es zählt auch anonym, wie oft der Web-Patcher erfolgreich ROMs erstellt und Spielstände prüft. Wir verwenden weder Cookies noch Skripte von Drittanbietern und laden keine ROMs, Dateinamen oder Spielstände hoch. Der eigenständige Offline-Patcher stellt keine Netzwerkanfragen.</p>
         </section>
       </div>
     </div>

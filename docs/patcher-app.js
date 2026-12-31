@@ -1300,7 +1300,7 @@ function saveDetails(save, de) {
       `Continue replaces saved music ID ${save.musicRepair} with the map theme in memory. The copy stays unchanged.`] : []),
     de ? "Spielername und Geschlecht geprüft. Die Einschätzung gilt nur für die geprüften Felder." :
       "Checked player name and gender. Compatibility applies only to the fields checked.",
-    de ? "Kompatibel mit beta-3.4.0 über Continue" : "Compatible with beta-3.4.0 via Continue",
+    de ? "Kompatibel mit beta-3.4.0 über WEITER (Continue)" : "Compatible with beta-3.4.0 via Continue",
     ...(save.extended ? [de ? "Enthält Beta-Daten. Bewahre die Sicherung für ältere Versionen auf." :
       "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
 }
@@ -1421,6 +1421,7 @@ function bindInspector(root, filename, isGerman, options = {}) {
     link.removeAttribute("href");
     delete report.dataset.state;
     report.textContent = "";
+    options.onSelectionChange?.(Boolean(file));
     if (!file) return;
     source = {name: (file.name || "FLASH1M").split(/[\\/]/).pop(), size: file.size};
     try {
@@ -1485,6 +1486,7 @@ const messages = {
     checkPatch: "Prüfe den ausgewählten Patch.",
     ready: "Alle 4 Original-ROMs bestätigt — bereit zum Erstellen.",
     patchBadgeIncluded: "Patch enthalten · wird beim Erstellen geladen",
+    patchBadgeInvalid: "Eigener Patch ungültig · Korrigiere ihn oder verwende den offiziellen Patch",
     patchBadgeChecking: "Eigener HZMP1-Patch wird geprüft …",
     patchBadgeCustom: "Eigener HZMP1-Patch aktiv · ROM-Prüfsumme wird geprüft",
     patchBadgeCustomVerified: lang => `Eigener HZMP1-Patch aktiv · Ziel-ROM (${lang}) bestätigt`,
@@ -1524,6 +1526,7 @@ const messages = {
     checkPatch: "Check the selected custom patch.",
     ready: "All 4 original ROMs verified — ready to build.",
     patchBadgeIncluded: "Patch included · downloads when you build",
+    patchBadgeInvalid: "Invalid custom patch · Fix it or use the official patch",
     patchBadgeChecking: "Checking custom HZMP1 patch…",
     patchBadgeCustom: "Custom HZMP1 patch selected · ROM SHA-256 will be verified",
     patchBadgeCustomVerified: lang => `Custom HZMP1 patch active · ${lang} ROM verified`,
@@ -1721,6 +1724,9 @@ export function startPatcher(root, options = {}) {
       if (pendingCustomRead) {
         patchBadge.textContent = ui.patchBadgeChecking;
         patchBadge.dataset.state = "";
+      } else if (customPatchError) {
+        patchBadge.textContent = ui.patchBadgeInvalid;
+        patchBadge.dataset.state = "error";
       } else if (customPatchFile && lastCustomMatchedSpec) {
         patchBadge.textContent = ui.patchBadgeCustomVerified(romLanguageName(lastCustomMatchedSpec, de));
         patchBadge.dataset.state = "ok";
@@ -1888,7 +1894,14 @@ export function startPatcher(root, options = {}) {
     result.dataset.state = state;
   }
 
+  let saveSelected = false;
+  function syncSelection() {
+    root.dataset.hasSelection = String(Boolean(saveSelected || pendingCustomRead || customPatchFile ||
+      customPatchError || Array.from(roms.values()).some(({entry}) => entry.file)));
+  }
+
   function updateAction() {
+    syncSelection();
     clearDownload();
     const canAssemble = ready();
     assemble.disabled = working || !canAssemble;
@@ -1982,6 +1995,10 @@ export function startPatcher(root, options = {}) {
   return {
     roms,
     langRadios,
+    setSaveSelected(selected) {
+      saveSelected = selected;
+      syncSelection();
+    },
     getSelectedLang: () => selectedLang,
     getCachedLangs: () => Array.from(cachedHostedHzmp.keys()),
   };
@@ -1992,12 +2009,19 @@ if (typeof document !== "undefined") {
   const defaultLang = isGermanPage() && Object.hasOwn(HOSTED_HZMP_PATCHES, "de") ? "de" : "en";
   const defaultRomFilename = HOSTED_HZMP_PATCHES[defaultLang]?.rom_filename ?? OUTPUT_FILENAME;
   const inspector = document.querySelector("#saves");
-  const inspectorApi = inspector
-    ? bindInspector(inspector, defaultRomFilename, isGermanPage, {initialLang: defaultLang})
-    : null;
   const root = document.querySelector("#patcher");
+  let patcher;
+  const inspectorApi = inspector
+    ? bindInspector(inspector, defaultRomFilename, isGermanPage, {
+        initialLang: defaultLang,
+        onSelectionChange(selected) {
+          if (patcher) patcher.setSaveSelected(selected);
+          else if (root) root.dataset.hasSelection = String(selected);
+        },
+      })
+    : null;
   if (root && globalThis.crypto?.subtle) {
-    startPatcher(root, {
+    patcher = startPatcher(root, {
       onTargetChange: inspectorApi?.setTargetFilename,
     });
   } else if (root) {
