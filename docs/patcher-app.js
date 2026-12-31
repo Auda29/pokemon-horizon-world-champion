@@ -593,9 +593,9 @@ function patchDiagnostic(error, de) {
   return messages[code]?.[de ? 1 : 0];
 }
 
-async function fileBytes(file, end) {
+async function fileBytes(file, end, start = 0) {
   try {
-    return new Uint8Array(await (end === undefined ? file : file.slice(0, end)).arrayBuffer());
+    return new Uint8Array(await (end === undefined && !start ? file : file.slice(start, end)).arrayBuffer());
   } catch (error) {
     if (resourceFailure(error)) throw error;
     require(false, "Could not read the file.", "readError");
@@ -670,8 +670,25 @@ export {applyBps, applyHzmp, applyOfficial, applyCustom, patchDiagnostic, fileBy
 const patchMagic = {hzmp: "HZMP1\0", bps: "BPS1"};
 
 export async function checkPatchFile(file, mode) {
-  checkPatchSize(file.size);
+  const fileSize = file.size;
+  checkPatchSize(fileSize);
   require(Object.hasOwn(patchMagic, mode), "Unknown patch format");
+  if (mode === "hzmp") {
+    require(fileSize >= 53, "Truncated HZMP1 container.", "patchFormat");
+    const header = await fileBytes(file, 12);
+    require(header.length === 12 && hasMagic(header, "HZMP1\0") && header[6] === 1 && header[7] <= 1,
+      "Invalid HZMP1 header.", "patchFormat");
+    const manifestSize = view(header).getUint32(8, true);
+    const manifestEnd = 12 + manifestSize;
+    const payloadStart = manifestEnd + 4;
+    const end = fileSize - 36;
+    require(manifestSize >= 1 && manifestSize <= 2 ** 20 && payloadStart <= end,
+      "Invalid HZMP1 manifest length.", "patchFormat");
+    const payloadLengthBytes = await fileBytes(file, payloadStart, manifestEnd);
+    require(payloadLengthBytes.length === 4 && payloadStart + view(payloadLengthBytes).getUint32(0, true) === end,
+      "HZMP1 payload length mismatch (truncated or trailing data).", "patchFormat");
+    return;
+  }
   const magic = patchMagic[mode];
   const header = await fileBytes(file, magic.length);
   require(hasMagic(header, magic), "Invalid patch signature.", "patchFormat");

@@ -738,8 +738,15 @@ assert.match(await api.diagnoseFile(unreadable, hosted.PINS.sources[0], true), /
 if (api === hosted) {
     const spec = {url:"./patches/test.hzmp", size_bytes:patch.length,
         sha256:createHash("sha256").update(patch).digest("hex")};
-    const renamed = Object.assign(new Blob([patch]), {name:"renamed.hzmp"});
+    const validShaped = new Uint8Array(53);
+    validShaped.set(Buffer.from("HZMP1\0"), 0);
+    validShaped[6] = 1;
+    validShaped[8] = 1;
+    validShaped[12] = 0x7b;
+    const renamed = Object.assign(new Blob([validShaped]), {name:"renamed.hzmp"});
     await assert.rejects(api.applyPatchFiles("hzmp", Array(4), renamed), {code:"patchHash"});
+    await assert.rejects(api.applyPatchFiles("hzmp", Array(4), Object.assign(new Blob([patch]), {name:"trunc.hzmp"})),
+        {code:"patchFormat"});
     const load = response => api.loadHostedHzmpPatch(async () => response, spec);
     for (const declared of [undefined, "1", "99999"]) {
         let cancelled = false, reads = 0;

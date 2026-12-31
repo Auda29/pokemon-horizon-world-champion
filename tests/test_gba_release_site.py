@@ -1897,16 +1897,28 @@ const noRead = () => assert.fail("Unexpected file or ROM read");
 const tooBig = {size: limit + 1, arrayBuffer: noRead, slice: noRead};
 const sizeError = {code: "patchSize"};
 for (const [mode, magic] of [["hzmp", "HZMP1\0"], ["bps", "BPS1"]]) {
-    const file = {size: limit, slice: () => new Blob([magic]), arrayBuffer: noRead};
+    const hzmpSlice = (start = 0) => {
+        if (start === 0) {
+            const header = Buffer.alloc(12);
+            header.write("HZMP1\0", 0);
+            header[6] = 1;
+            header.writeUInt32LE(1, 8);
+            return new Blob([header]);
+        }
+        const payloadLen = Buffer.alloc(4);
+        payloadLen.writeUInt32LE(limit - 53, 0);
+        return new Blob([payloadLen]);
+    };
+    const file = {size: limit, slice: mode === "hzmp" ? hzmpSlice : () => new Blob([magic]), arrayBuffer: noRead};
     await checkPatchFile(file, mode);
     await assert.rejects(checkPatchFile(tooBig, mode), sizeError);
     await assert.rejects(applyPatchFiles(mode, tooBig, tooBig), sizeError);
     const pins = mode === "hzmp" ? PINS.sources : PINS.sources.slice(0, 1);
     const roms = pins.map(pin => ({size: pin.size_bytes, arrayBuffer: noRead, slice: noRead}));
     // Size may change between patch header preflight and the full read.
-    file.slice = () => {
+    file.slice = (start = 0) => {
         file.size = limit + 1;
-        return new Blob([magic]);
+        return mode === "hzmp" ? hzmpSlice(start) : new Blob([magic]);
     };
     await assert.rejects(applyPatchFiles(mode, roms, file), sizeError);
 }

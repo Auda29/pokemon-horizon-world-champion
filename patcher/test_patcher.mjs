@@ -1757,8 +1757,67 @@ globalThis.__state = {
   }
 }
 
+async function testTruncatedHzmpPrecheck() {
+  const realPatch = readFileSync(new URL("../docs/patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp", import.meta.url));
+  const validHeader = realPatch.subarray(0, 12);
+  const manifestSize = new DataView(validHeader.buffer, validHeader.byteOffset, 12).getUint32(8, true);
+
+  // Full valid official patch passes checkPatchFile.
+  await hosted.checkPatchFile(new File([realPatch], "official-de.hzmp"), "hzmp");
+
+  // Truncated / malformed HZMP1 variants must all fail immediately with patchFormat.
+  const badVersion = new Uint8Array(realPatch.subarray(0, 64));
+  badVersion[6] = 2;
+  const badCompression = new Uint8Array(realPatch.subarray(0, 64));
+  badCompression[7] = 2;
+  const trailingByte = new Uint8Array(realPatch.length + 1);
+  trailingByte.set(realPatch);
+
+  const rejectedSamples = [
+    ["magic-only-6b.hzmp", realPatch.subarray(0, 6)],
+    ["header-only-12b.hzmp", realPatch.subarray(0, 12)],
+    ["truncated-52b.hzmp", realPatch.subarray(0, 52)],
+    ["truncated-53b.hzmp", realPatch.subarray(0, 53)],
+    ["truncated-mid-manifest.hzmp", realPatch.subarray(0, 12 + Math.floor(manifestSize / 2))],
+    ["truncated-mid-payload.hzmp", realPatch.subarray(0, realPatch.length - 10)],
+    ["trailing-byte.hzmp", trailingByte],
+    ["bad-version.hzmp", badVersion],
+    ["bad-compression.hzmp", badCompression],
+  ];
+
+  for (const [name, bytes] of rejectedSamples) {
+    await assert.rejects(
+      () => hosted.checkPatchFile(new File([bytes], name), "hzmp"),
+      error => error?.code === "patchFormat",
+      `Expected ${name} to fail precheck with patchFormat`,
+    );
+  }
+
+  // Verify Web Patcher UI immediately marks both status and main badge as error in EN & DE.
+  for (const lang of ["en", "de"]) {
+    const { root, doc, byId } = createWebPatcherDom(lang);
+    hosted.startPatcher(root, { doc });
+
+    for (const [name, bytes] of rejectedSamples.slice(0, 6)) {
+      byId["custom-hzmp-file"].files = [new File([bytes], name)];
+      await byId["custom-hzmp-file"].handlers.change();
+      assert.equal(byId["custom-hzmp-status"].dataset.state, "error", `${lang} ${name} must set detail error`);
+      assert.equal(byId["hosted-patch-badge"].dataset.state, "error", `${lang} ${name} must set badge error`);
+      assert.equal(byId["assemble"].disabled, true, `${lang} ${name} must keep build disabled`);
+      assert.equal(root.dataset.hasSelection, "true", `${lang} ${name} must preserve selection warning`);
+    }
+
+    // Resetting back to official patch restores clean state and clears selection flag.
+    byId["custom-hzmp-clear"].handlers.click();
+    assert.equal(byId["custom-hzmp-status"].dataset.state, "");
+    assert.equal(byId["hosted-patch-badge"].dataset.state, "ok");
+    assert.equal(root.dataset.hasSelection, "false");
+  }
+}
+
 for (const lang of ["en", "de"]) await testSelectionReset(lang);
 await testWebPatcherDualLanguageFlow();
 await testOfflinePatcherDualLanguageAutoDetect();
 await testOfflinePatcherTemplateGuidanceStates();
+await testTruncatedHzmpPrecheck();
 console.log("patcher/test_patcher.mjs: all dual-language web & offline DOM tests passed.");
