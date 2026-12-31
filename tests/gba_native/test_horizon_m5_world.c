@@ -302,7 +302,8 @@ TEST("Horizon journal separates Indigo eligibility from Mt. Silver and World qua
     JournalStep(league, COMPOUND_STRING("Next: Finish the Johto Gyms."));
     JournalBadges(HORIZON_REGION_JOHTO, 8);
     JournalStep(league, COMPOUND_STRING("Next: Take Route 28 to Mt. Silver."));
-    JournalStep(stadium, COMPOUND_STRING("Next: Red / Hoenn / Sinnoh."));
+    EXPECT_EQ(StringCompare(ResolveJournalHint(stadium).status, COMPOUND_STRING("0 seals · Trainer Card: SELECT")), 0);
+    JournalStep(stadium, COMPOUND_STRING("Red on Mt. Silver, Hoenn & Sinnoh Leagues"));
     HorizonSave_GrantQualification(HORIZON_QUALIFICATION_RED);
     JournalStep(stadium, COMPOUND_STRING("Next: Hoenn / Sinnoh."));
     HorizonSave_GrantQualification(HORIZON_QUALIFICATION_SINNOH);
@@ -346,7 +347,7 @@ TEST("Horizon journal omits every completed seal and prioritizes active title de
         COMPOUND_STRING("Next: Win the Sinnoh League."),
         COMPOUND_STRING("Next: Red / Sinnoh."),
         COMPOUND_STRING("Next: Hoenn / Sinnoh."),
-        COMPOUND_STRING("Next: Red / Hoenn / Sinnoh."),
+        COMPOUND_STRING("Red on Mt. Silver, Hoenn & Sinnoh Leagues"),
     };
     static const u8 *const states[] =
     {

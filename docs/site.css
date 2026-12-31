@@ -528,7 +528,8 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 .patcher-intro h1 + p { max-width: 62ch; text-wrap: pretty; }
 .patcher-main { padding-block: clamp(1.35rem, 2.6vw, 2.6rem) var(--section); }
 .patcher-main [hidden] { display: none; }
-.patcher-instructions { margin-bottom: 1.25rem; }
+.patcher-instructions { margin-bottom: .4rem; }
+.patcher-privacy { margin-bottom: 1.25rem; font-size: .875rem; }
 .patcher-workspace {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);

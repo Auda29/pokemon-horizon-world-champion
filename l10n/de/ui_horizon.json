@@ -2218,9 +2218,9 @@
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
       "container": "journal_next",
-      "en": "Next: Red / Hoenn / Sinnoh.",
+      "en": "Red on Mt. Silver, Hoenn & Sinnoh Leagues",
       "symbol": "sJournalNextRedHoennSinnoh",
-      "tr": "Weiter: Rot / Hoenn / Sinnoh."
+      "tr": "Rot am Silberberg, Hoenn- und Sinnoh-Liga"
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalNextRedSinnoh": {
       "file": "src/horizon/horizon_gba_m5.c",
@@ -3186,9 +3186,9 @@
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
       "container": "journal_status",
-      "en": "Status: No seals",
+      "en": "0 seals · Trainer Card: SELECT",
       "symbol": "sJournalStatusNoSeals",
-      "tr": "Stand: Keine Siegel"
+      "tr": "0 Siegel · Trainerpass: SELECT"
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusNormanBeaten": {
       "file": "src/horizon/horizon_gba_m5.c",

@@ -53,7 +53,10 @@
     const params = {p: window.location.pathname, t: document.title};
     try {
       const referrer = document.referrer;
-      if (referrer && new URL(referrer).origin !== window.location.origin) params.r = referrer;
+      if (referrer) {
+        const refOrigin = new URL(referrer).origin;
+        if (refOrigin !== 'null' && refOrigin !== window.location.origin) params.r = refOrigin;
+      }
     } catch { /* Ignore malformed referrer strings. */ }
     send(params);
     if (typeof fetch === 'function') {

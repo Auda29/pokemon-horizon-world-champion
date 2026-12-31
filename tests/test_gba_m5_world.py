@@ -36,6 +36,29 @@ ALTERNATE = (2928, 2930, 2931, 2932)
 
 
 class M5WorldMapTests(unittest.TestCase):
+    def test_zero_seal_stadium_hint_fits_both_journal_rows(self):
+        from tools import l10n_lint
+
+        rows = json.loads((ROOT / "l10n/de/ui_horizon.json").read_text())["entries"].values()
+        status = next(row for row in rows if row["symbol"] == "sJournalStatusNoSeals")
+        targets = next(row for row in rows if row["symbol"] == "sJournalNextRedHoennSinnoh")
+        back = next(row for row in rows if row["en"] == "START: BACK")
+        source = (GBA / "horizon_gba_m5.c").read_text()
+        for row in (status, targets):
+            self.assertIn(f'static const u8 {row["symbol"]}[] = _("{row["en"]}");', source)
+        env = l10n_lint.default_font_env()
+        for lang, card, mountain in (("en", "Trainer Card", "Mt. Silver"), ("tr", "Trainerpass", "Silberberg")):
+            with self.subTest(lang=lang):
+                self.assertIn(card, status[lang])
+                self.assertIn("SELECT", status[lang])
+                for name in (mountain, "Hoenn", "Sinnoh"):
+                    self.assertIn(name, targets[lang])
+                # Window is 28 tiles wide with 3 px inset at either end.
+                top, bottom, key = (l10n_lint.measure_line_px(row[lang], "FONT_SMALL", env)
+                                    for row in (status, targets, back))
+                self.assertLessEqual(top + key + 4, 218)
+                self.assertLessEqual(bottom, 218)
+
     def test_only_the_selected_label_gets_a_gold_overlay(self):
         chart = stadium.world_map_pixels()
         for name in stadium.WORLD_MAP_LANDMARKS:

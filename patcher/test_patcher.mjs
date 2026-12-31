@@ -110,7 +110,7 @@ function buildHzmp(sources, sourcePins, targetBytes, releaseVersion, targetFilen
 }
 
 // Shared synthetic 4-cartridge & EN/DE ROM fixtures.
-const RELEASE_VERSION = "beta-3.4.0";
+const RELEASE_VERSION = "beta-3.4.1";
 const release = JSON.parse(readFileSync(`config/release-${RELEASE_VERSION}.json`, "utf8"));
 assert.equal(hosted.PINS.release_version, RELEASE_VERSION);
 for (const [lang, spec] of Object.entries(release.languages)) {
@@ -297,7 +297,7 @@ class MockElement {
 
 function makeHorizonSave({
   group = 75, number = 0, layout = 786, x = 5, y = 5, counter = 1, rtcFooter = false,
-  name, gender = 0, rotation = 0, trainerId = 0,
+  name, gender = 0, rotation = 0, trainerId = 0, advanced = false,
 } = {}) {
   if (name) assert.equal(name.length, 8);
   const flash = new Uint8Array(131072 + (rtcFooter ? 16 : 0));
@@ -320,6 +320,34 @@ function makeHorizonSave({
   for (let bank = 0; bank < 4; bank++) {
     const start = 16 + bank * 96;
     for (let pos = 36; pos < 68; pos += 4) rdv.setUint32(start + pos, 0xffffffff, true);
+  }
+  if (advanced) {
+    // Match the native probe's six species, four discovered piers and title defense.
+    const party = [157, 3, 257, 395, 149, 448].slice(0, counter === 1 ? 4 : 6);
+    block1[0x234] = party.length;
+    for (const [slot, species] of party.entries()) {
+      // PID and OT ID zero give an unshuffled growth block and zero XOR key.
+      const mon = 0x238 + slot * 100;
+      block1[mon + 19] = 2; // hasSpecies
+      dv.setUint16(mon + 32, species, true);
+      dv.setUint16(mon + 28, species, true); // checksum of the otherwise empty secure data
+      block1[mon + 84] = 80 + slot;
+      dv.setUint16(mon + 86, 200, true);
+      dv.setUint16(mon + 88, 200, true);
+    }
+    dv.setUint16(0x1368 + 2 * 0xfa, counter + 1, true); // VAR_HORIZON_WORLD_STATE
+    dv.setUint16(0x1368 + 2 * 0xfb, 1, true); // alternate bracket
+    rec[12] = 1; // Kanto
+    rec[13] = 7;
+    for (const [bank, pier] of [0x01000168, 0x02012304, 0x00010909, 0x04015256].entries()) {
+      const start = 16 + bank * 96;
+      rec[start] = 0xff;
+      rec[start + 4 + 224 / 8] = 0b1011; // travel, visited, starter
+      rdv.setUint32(start + 36, pier, true);
+    }
+    rec[20 + 96 + 248 / 8] = 1; // Travel Pass
+    rec[20 + 192 + 200 / 8] = 3; // champion and first reward
+    rec[20 + 192 + 208 / 8] = counter === 1 ? 3 : 5;
   }
   const covered = new Uint8Array(1020);
   covered.set(rec.subarray(0, 8), 0);
@@ -359,6 +387,38 @@ function makeHorizonSave({
     for (let i = 0; i < 16; i++) flash[131072 + i] = 0xa0 + i;
   }
   return flash;
+}
+
+function testAdvancedCareer(api) {
+  const stadium = { advanced: true, group: 83, layout: 1301 };
+  const slotSize = 14 * 4096;
+  const older = makeHorizonSave({ ...stadium, counter: 1, rotation: 4 });
+  const flash = makeHorizonSave({ ...stadium, counter: 2, rotation: 7, rtcFooter: true });
+  flash.set(older.subarray(slotSize, 2 * slotSize), slotSize);
+  for (const counter of [2, 1]) {
+    if (counter === 1) flash[(7 + 1) * 4096 + 0x238] ^= 1; // Rotated Gen-2 party sector.
+    const before = flash.slice();
+    const save = api.inspectSave(flash);
+    assert.equal(save.status, "horizon");
+    assert.equal(save.counter, counter);
+    assert.equal(save.recovered?.counter, counter === 1 ? 2 : undefined);
+    assert.equal(save.home, "Kanto");
+    assert.equal(save.current, "World Stadium");
+    assert.deepEqual({ ...save.badges }, { Johto: 8, Kanto: 8, Hoenn: 8, Sinnoh: 8 });
+    assert.equal(save.total, 32);
+    assert.equal(save.qualifications, 7);
+    assert.equal(save.champion, true);
+    assert.equal(save.titles, counter === 1 ? 3 : 5);
+    for (const de of [false, true]) {
+      const report = api.saveReport(save, de);
+      assert.match(report, de ? /Orden insgesamt 32\/32/ : /Career badges 32\/32/);
+      assert.match(report, de ? /Qualifikationen 3\/3/ : /Qualifications 3\/3/);
+      assert.ok(report.includes((de ? "Weltmeister · Titel " : "World Champion · Titles ") + save.titles));
+      assert.match(report, de ? /über WEITER \(Continue\)/ : /via Continue/);
+      assert.equal(report.startsWith(de ? "Warnung:" : "Warning:"), counter === 1);
+    }
+    assert.deepEqual(flash, before);
+  }
 }
 
 async function testPlayerGuard(api, saves, switchLanguage) {
@@ -560,6 +620,86 @@ function createWebPatcherDom(lang) {
   saveReport.ownerDocument = doc;
   saveReport.before = (notice, match) => saves.append(notice, match);
   return { root, saves, doc, byId };
+}
+
+async function testSelectionReset(lang) {
+  const { root, doc, saves, byId } = createWebPatcherDom(lang);
+  const link = new MockElement("a");
+  link.href = "https://example.test/other.html";
+  link.hasAttribute = () => false;
+  const page = new MockElement();
+  page.documentElement = doc.documentElement;
+  page.querySelector = selector => selector === "#patcher" ? root : root.querySelector(selector);
+  page.querySelectorAll = () => [link];
+  const window = { location: {hash: ""}, addEventListener() {}, confirm: () => false };
+  runInNewContext(readFileSync("docs/language.js", "utf8"), { document: page, window, URL });
+  const ctrl = hosted.startPatcher(root, { doc, pins: fixturePins, patches: dualHostedPatches });
+  hosted.bindInspector(saves, enRomName, () => lang === "de", { onSelectionChange: ctrl.setSaveSelected });
+  const check = expected => {
+    assert.equal(root.dataset.hasSelection, String(expected));
+    let blocked = false;
+    link.handlers.click({ button: 0, preventDefault() { blocked = true; } });
+    assert.equal(blocked, expected);
+  };
+  const choose = (input, file) => {
+    input.files = file ? [file] : [];
+    page.handlers.change({ target: input });
+    return input.handlers.change();
+  };
+  const patch = byId["custom-hzmp-file"];
+  patch.type = "file";
+  const badge = byId["hosted-patch-badge"];
+  const reset = byId["custom-hzmp-clear"].handlers.click;
+  const initial = badge.textContent;
+  check(false);
+  for (const replace of [false, true]) {
+    await choose(patch, new File(["bad"], "broken.hzmp"));
+    check(true);
+    assert.equal(badge.dataset.state, "error");
+    assert.match(badge.textContent, lang === "de" ? /Eigener Patch ungültig/ : /Invalid custom patch/);
+    if (replace) {
+      const delayed = delayedPatch(dePatchBytes);
+      const pending = choose(patch, delayed.file);
+      await delayed.reading;
+      check(true);
+      delayed.release();
+      await pending;
+      check(true);
+      assert.equal(badge.dataset.state, "ok");
+      assert.equal(byId["custom-hzmp-status"].dataset.state, "ok");
+    }
+    reset();
+    check(false);
+    assert.equal(badge.dataset.state, "ok");
+    assert.equal(badge.textContent, initial);
+    assert.equal(byId["custom-hzmp-status"].textContent, "");
+  }
+  const cancelled = delayedPatch(enPatchBytes);
+  const reading = choose(patch, cancelled.file);
+  await cancelled.reading;
+  check(true);
+  reset();
+  check(false);
+  cancelled.release();
+  await reading;
+  check(false);
+  const save = byId["save-file"];
+  const delayed = delayedPatch(makeHorizonSave());
+  const pending = choose(save, delayed.file);
+  await delayed.reading;
+  check(true);
+  delayed.release();
+  await pending;
+  reset();
+  check(true);
+  await choose(save, new File(["broken"], "bad.sav"));
+  check(true);
+  await choose(save, null);
+  check(false);
+  const { slot } = ctrl.roms.get(fixturePins.sources[0].id);
+  await choose(slot.input, new File([retailSources[0]], "emerald.gba"));
+  reset();
+  check(true);
 }
 
 async function testWebPatcherDualLanguageFlow() {
@@ -1150,7 +1290,7 @@ globalThis.__offlineTest = {
   // U1: Verify standalone HTML visibly names DE patch & steps, and DE UI with embedded patch explicitly identifies EN!
   assert.match(html, /Interface language/);
   assert.match(html, /Sprache der Oberfläche/);
-  assert.match(html, /pokemon-horizon-world-champion-beta-3\.4\.0-de\.hzmp/);
+  assert.match(html, /pokemon-horizon-world-champion-beta-3\.4\.1-de\.hzmp/);
   assert.equal(ctx.patchStatus.textContent, "Included · English ROM");
   ctx.switchLanguage("de");
   assert.equal(ctx.patchStatus.textContent, "Enthalten · Englische ROM", "DE UI with embedded patch must explicitly state English ROM");
@@ -1158,8 +1298,20 @@ globalThis.__offlineTest = {
   assert.equal(ctx.outputContinueEl.textContent, "Continue");
   ctx.switchLanguage("en");
 
+  const offlineRoot = doc.querySelector("#patcher");
+  assert.equal(offlineRoot.dataset.hasSelection, "false");
+  await ctx.choosePatch(new File(["bad"], "broken.hzmp"));
+  assert.equal(ctx.patchStatus.dataset.state, "error");
+  assert.equal(offlineRoot.dataset.hasSelection, "true");
+  await ctx.choosePatch(new File([dePatchBytes], dePatchName));
+  assert.equal(ctx.patchStatus.dataset.state, "ok");
+  ctx.useIncluded.handlers.click();
+  assert.equal(ctx.patchStatus.dataset.state, "ok");
+  assert.equal(offlineRoot.dataset.hasSelection, "false");
   await testPlayerGuard(ctx.HorizonCodecs, ctx.saves, ctx.switchLanguage);
+  assert.equal(offlineRoot.dataset.hasSelection, "true");
   for (const api of [hosted, ctx.HorizonCodecs]) {
+    testAdvancedCareer(api);
     // Official patch identity must be available before selecting any cartridges.
     for (const pin of Object.values(hosted.HOSTED_HZMP_PATCHES)) {
       const file = new File([readFileSync(`docs/patches/${pin.filename}`)], "renamed.hzmp");
@@ -1306,15 +1458,15 @@ globalThis.__offlineTest = {
   assert.equal(ctx.outputNewGameEl.textContent, "New Game");
   assert.equal(ctx.outputContinueEl.textContent, "Continue");
   assert.equal(ctx.result.dataset.state, "ok");
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.0 \(English\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(English\) SHA-256 matches/);
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(enRomBytes));
 
   ctx.switchLanguage("de");
-  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.0 \(Englisch\) stimmt überein/);
+  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.1 \(Englisch\) stimmt überein/);
   assert.equal(ctx.outputNewGameEl.textContent, "New Game", "EN ROM keeps English game menu labels even in DE UI");
   assert.equal(ctx.outputContinueEl.textContent, "Continue");
   ctx.switchLanguage("en");
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.0 \(English\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(English\) SHA-256 matches/);
 
   // 2. Dropping official DE .hzmp (without even checking Custom HZMP) matches DE official pin,
   //    updates game menu labels to NEUES SPIEL / WEITER even in EN UI, and updates save inspector basename to -de.sav!
@@ -1326,7 +1478,7 @@ globalThis.__offlineTest = {
   assert.equal(ctx.outputNewGameEl.textContent, "NEUES SPIEL");
   assert.equal(ctx.outputContinueEl.textContent, "WEITER");
   assert.equal(ctx.refreshInspector.getTargetFilename(), deRomName.replace(/\.gba$/, ".sav"));
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.0 \(German\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(German\) SHA-256 matches/);
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(deRomBytes));
 
   // U3 + U5 (offline): Inspect World Stadium save with 16-byte RTC footer after DE build -> -de.sav & Weltstadion in DE!
@@ -1340,7 +1492,7 @@ globalThis.__offlineTest = {
   assert.deepEqual(Buffer.from(await blobs.get(saveBlobHref).arrayBuffer()), Buffer.from(stadiumSaveRtc));
 
   ctx.switchLanguage("de");
-  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.0 \(Deutsch\) stimmt überein/);
+  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.1 \(Deutsch\) stimmt überein/);
   assert.match(saveReportEl.textContent, /Aktuelle Region Weltstadion/);
 
   // Clicking "Use included patch" refreshes already-inspected save copy back to -en.sav without altering bytes!
@@ -1360,10 +1512,10 @@ globalThis.__offlineTest = {
   assert.equal(ctx.download.hidden, false);
   assert.equal(ctx.download.download, deRomName);
   assert.equal(saveDownload.download, deRomName.replace(/\.gba$/, ".sav"));
-  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.0 \(Deutsch\) stimmt überein/);
+  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.1 \(Deutsch\) stimmt überein/);
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(deRomBytes));
   ctx.switchLanguage("en");
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.0 \(German\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(German\) SHA-256 matches/);
 
   // 4. Custom HZMP mode auto-detects EN target SHA-256 and sets -en.gba!
   await ctx.choosePatch(new File([enPatchBytes], "repacked-en.hzmp"));
@@ -1371,7 +1523,7 @@ globalThis.__offlineTest = {
   assert.equal(ctx.download.hidden, false);
   assert.equal(ctx.download.download, enRomName);
   assert.equal(saveDownload.download, enRomName.replace(/\.gba$/, ".sav"));
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.0 \(English\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(English\) SHA-256 matches/);
 
   // 5. Tampered / mismatched target SHA-256 is rejected and re-translates cleanly on EN <-> DE toggle!
   await ctx.choosePatch(new File([tamperedTargetPatchBytes], "tampered.hzmp"));
@@ -1537,8 +1689,8 @@ globalThis.__state = {
     assert.equal(st.separateGuide.hidden, false, "Empty template must show separate-patch guidance");
     assert.equal(st.useIncluded.hidden, true);
     assert.match(st.separateGuide.textContent, /docs\/patches\//);
-    assert.match(st.separateGuide.textContent, /beta-3\.4\.0-en\.hzmp/);
-    assert.match(st.separateGuide.textContent, /beta-3\.4\.0-de\.hzmp/);
+    assert.match(st.separateGuide.textContent, /beta-3\.4\.1-en\.hzmp/);
+    assert.match(st.separateGuide.textContent, /beta-3\.4\.1-de\.hzmp/);
     assert.match(st.separateGuide.textContent, /Use a separate patch.*Choose patch/);
     assert.match(st.separateGuide.textContent, /Custom HZMP/);
     assert.doesNotMatch(st.patchStatus.textContent, /Included/);
@@ -1569,14 +1721,14 @@ globalThis.__state = {
     assert.equal(st.includedGuide.hidden, false, "Filled standalone must show included-patch guidance");
     assert.equal(st.separateGuide.hidden, true, "Filled standalone must hide empty-template guidance");
     assert.match(st.includedGuide.textContent, /The included patch builds the English ROM/);
-    assert.match(st.includedGuide.textContent, /beta-3\.4\.0-de\.hzmp/);
+    assert.match(st.includedGuide.textContent, /beta-3\.4\.1-de\.hzmp/);
     assert.equal(st.patchStatus.textContent, "Included · English ROM");
 
     st.switchLanguage("de");
     assert.equal(st.includedGuide.hidden, false);
     assert.equal(st.separateGuide.hidden, true);
     assert.match(st.includedGuide.textContent, /Der mitgelieferte Patch erstellt die englische ROM/);
-    assert.match(st.includedGuide.textContent, /beta-3\.4\.0-de\.hzmp/);
+    assert.match(st.includedGuide.textContent, /beta-3\.4\.1-de\.hzmp/);
     assert.equal(st.patchStatus.textContent, "Enthalten · Englische ROM");
 
     // BPS mode suppresses HZMP guidance cleanly even when an embedded patch exists.
@@ -1605,6 +1757,7 @@ globalThis.__state = {
   }
 }
 
+for (const lang of ["en", "de"]) await testSelectionReset(lang);
 await testWebPatcherDualLanguageFlow();
 await testOfflinePatcherDualLanguageAutoDetect();
 await testOfflinePatcherTemplateGuidanceStates();
