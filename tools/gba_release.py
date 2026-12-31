@@ -19,7 +19,7 @@ from time import perf_counter
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "config/gba-engine.lock.json"
-RELEASE_VERSION = "beta-3.4.0"
+RELEASE_VERSION = "beta-3.4.1"
 MANIFEST_PATH = ROOT / f"config/release-{RELEASE_VERSION}.json"
 DEFAULT_OUT = ROOT / "dist" / RELEASE_VERSION
 RELEASE_STEM = f"pokemon-horizon-world-champion-{RELEASE_VERSION}"
@@ -165,7 +165,7 @@ def verify_languages(manifest: dict, lock: dict | None = None) -> None:
         require(isinstance(entry, dict), f"Language entry {key!r} must be an object")
         missing = required_keys - set(entry.keys())
         require(not missing, f"Language entry {key!r} missing required keys: {', '.join(sorted(missing))}")
-        extra = set(entry.keys()) - (required_keys | {"measured"})
+        extra = set(entry.keys()) - (required_keys | {"measured", "elf_size_bytes"})
         require(not extra, f"Language entry {key!r} has unexpected keys: {', '.join(sorted(extra))}")
         require(entry["lang"] == key, f"Language entry {key!r} has mismatched lang field {entry['lang']!r}")
         for label_key in ("label_en", "label_de"):
@@ -198,6 +198,9 @@ def verify_languages(manifest: dict, lock: dict | None = None) -> None:
         require(target_rom["game_code"] == base["game_code"]
                 and type(target_rom["revision"]) is int and target_rom["revision"] == base["revision"],
                 f"Language {key!r} target_rom header differs from retail base ROM")
+        if "elf_size_bytes" in entry:
+            require(type(entry["elf_size_bytes"]) is int and entry["elf_size_bytes"] > 0,
+                    f"Language {key!r} has invalid ELF size")
         require(valid_hex(entry["elf_sha256"], 64), f"Language {key!r} has invalid elf_sha256")
 
         patch = entry["multirom_patch"]
@@ -258,6 +261,8 @@ def verify_manifest(manifest: dict, lock: dict, *, expected_version: str | None 
             "Unsupported release manifest schema, version or profile")
     if target_version == RELEASE_VERSION:
         require(valid_hex(manifest.get("source_commit", ""), 40), "Invalid release source commit")
+    if "source_sha" in manifest:
+        require(manifest["source_sha"] == manifest["source_commit"], "Release source pins disagree")
     release_date = date.fromisoformat(manifest["release_date"])
     require(release_date.isoformat() == manifest["release_date"], "Expected an ISO release date")
     require(manifest["upstream_commit"] == lock["base_engine"]["commit"], "Engine commit differs from lock")
@@ -428,6 +433,8 @@ def verify_build(work: Path, manifest: dict, lang: str = "en") -> tuple[Path, di
     expected_hashes = {"rom": spec["target_rom"]["sha256"], "elf": spec["elf_sha256"]}
     hashes = {}
     for kind, filename in BUILD_FILENAMES.items():
+        if kind == "elf" and "elf_size_bytes" in spec:
+            require((bundle / filename).stat().st_size == spec["elf_size_bytes"], "ELF size mismatch")
         actual = file_sha256(bundle / filename)
         expected = expected_hashes[kind]
         require(receipt["sha256"][filename] == actual == expected,

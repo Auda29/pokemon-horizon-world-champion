@@ -1,5 +1,12 @@
 # Changelog
 
+## beta-3.4.1 (2026-12-31) · Public Beta
+
+- **Stadium goals** · With zero seals, the Adventure Journal now lists all three goals and shows how to open the Trainer Card guide with **SELECT**.
+- **Patcher feedback** · The web and offline patchers keep file status and build controls in sync. Clear your selections to switch page language without a warning. German save reports now say **WEITER (Continue)**.
+- **Privacy** · The site counts only the origin of external referrals, leaving out paths and search terms. The Web Patcher explains what it counts and keeps your files on your device.
+- **Save checks** · We tested advanced careers across all four regions in both languages, including recovery from a damaged newer save. Back up your battery save before upgrading. [Technical verification (late-game spoilers)](docs/gba-beta-3-4-1-release-evidence.md)
+
 ## beta-3.4.0 (2026-12-28) · Public Beta
 
 - **Flight over four regions** · Fly across the mountains at sunset and watch the World Stadium light up on the coast. Press **A**, **B**, **START** or **SELECT** to skip straight to the title screen. Leave the title screen idle to replay the intro.

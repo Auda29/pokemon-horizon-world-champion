@@ -3,6 +3,10 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## beta-3.4.1 showcase
+
+This release retains the English and German galleries from beta-3.4.0. The sections below identify the build that produced each frame. The [new Stadium journal checks (spoilers)](../../gba-beta-3-4-1-release-evidence.md#stadium-journal-and-intro) cover the updated wording in both languages.
+
 ## beta-3.4.0 showcase
 
 The [English build](../../../config/release-beta-3.4.0.json) from `6d8fc87` rendered these two opening scenes on 28 December 2026. Each RGB image matches the 240 × 160 framebuffer at 3× nearest-neighbor scale.

@@ -27,7 +27,7 @@ else:
 
 ROOT = gba_release.ROOT
 # Update only when the hand-written release notes below have been reviewed.
-RELEASE_NOTES_TAG = "beta-3.4.0"
+RELEASE_NOTES_TAG = "beta-3.4.1"
 PATCHER = "patcher/horizon-patcher.html"
 HOSTED_PATCH = gba_release.HOSTED_PATCH
 RELEASE_MANIFEST = gba_release.MANIFEST_PATH.relative_to(ROOT).as_posix()
@@ -62,6 +62,7 @@ ARCHIVE_FILES = (
     "config/release-beta-3.1.1.json",
     "config/release-beta-3.2.0.json",
     "config/release-beta-3.3.0.json",
+    "config/release-beta-3.4.0.json",
     RELEASE_MANIFEST,
     "content/rules/hoenn_trainers.json",
     "content/rules/trainers.json",
@@ -115,6 +116,7 @@ ARCHIVE_FILES = (
     "docs/gba-beta-3-1-1-release-evidence.md",
     "docs/gba-beta-3-2-0-release-evidence.md",
     "docs/gba-beta-3-3-0-release-evidence.md",
+    "docs/gba-beta-3-4-0-release-evidence.md",
     EVIDENCE,
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
@@ -477,11 +479,15 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 
 ## What’s new in {tag}
 
-- **Flight over four regions** · Fly across the mountains at sunset and watch the World Stadium light up on the coast. Press **A**, **B**, **START** or **SELECT** to skip straight to the title screen. Leave the title screen idle to replay the intro.
-- **World Stadium Plaza** · Walk under either side of the arch when you arrive by ship. Stand in front of the central plaque and press **A** to read it.
+- **Stadium goals** · With zero seals, the Adventure Journal now lists all three goals and shows how to open the Trainer Card guide with **SELECT**.
+- **Patcher feedback** · The web and offline patchers keep file status and build controls in sync. Clear your selections to switch page language without a warning. German save reports now say **WEITER (Continue)**.
+- **Privacy** · The site counts only the origin of external referrals, leaving out paths and search terms. The Web Patcher explains what it counts and keeps your files on your device.
+- **Save checks** · We tested advanced careers across all four regions in both languages, including recovery from a damaged newer save. Back up your battery save before upgrading.
 
 ## Returning features
 
+- **Flight over four regions** · Fly across the mountains at sunset and watch the World Stadium light up on the coast. Press **A**, **B**, **START** or **SELECT** to skip straight to the title screen. Leave the title screen idle to replay the intro.
+- **World Stadium Plaza** · Walk under either side of the arch when you arrive by ship. Stand in front of the central plaque and press **A** to read it.
 - **Adventure Journal** · Press **START** on the World Map to see where you left off and what to do next in each region. Press **START** again to return.
 - **Trainer Card** · Flip the card with **A** and press **SELECT** for **Seals & Guide**. The guide shows the redesigned Red Seal, Emerald Seal and Platinum Seal alongside their qualification goals.
 - **Title-Screen Career Options** · Open **OPTION** and press **SELECT** before New Game or Continue to set your difficulty and follower. Save in-game to keep your choices.
@@ -668,6 +674,7 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
     gba_release.require(all(native[key] == value for key, value in outputs.items()),
                         "Native verification does not match release outputs")
     counts = ("native_arm_tests", "reconstructions", "tamper_rejections", "cold_continues",
+              "advanced_continues", "advanced_fallback", "save_inspections",
               "stack_probes", "stack_top_offset_bytes", "maximum_stack_depth_bytes",
               "stack_guard_bytes", "minimum_stack_margin_bytes",
               "battery_images", "map_layout_probes", "saved_music_ids", "music_tracks",
@@ -677,6 +684,7 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
                         and native["native_arm_tests"] >= 252 and native["stack_probes"] >= 23
                         and native["reconstructions"] >= 8 and native["tamper_rejections"] >= 32
                         and native["cold_continues"] >= 5 and native["music_tracks"] == 168
+                        and native["advanced_fallback"] <= native["advanced_continues"]
                         and native["resolved_sample_peak"] <= 6 and native["music_loops"] >= 2
                         and native["minimum_stack_margin_bytes"] >= native["stack_guard_bytes"] >= 1024
                         and native["stack_top_offset_bytes"] == gba_release.SP_INITIAL

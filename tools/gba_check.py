@@ -67,6 +67,10 @@ def check_markdown_files(root: Path, md_files: list[Path]) -> tuple[int, int]:
     checked_links = 0
     errors: list[str] = []
 
+    historical = {
+        "gba-beta-3-3-0-release-evidence.md": "beta-3.3.0",
+        "gba-beta-3-4-0-release-evidence.md": "beta-3.4.0",
+    }
     for md in md_files:
         text = md.read_text(encoding="utf-8")
         # This immutable report links to its own tag's bundle. Only the current
@@ -77,12 +81,13 @@ def check_markdown_files(root: Path, md_files: list[Path]) -> tuple[int, int]:
             if citation not in text:
                 errors.append(f"{md.relative_to(root)}: incorrect historical patch citation")
             text = text.replace(citation, "", 1)
-        if md == root / "docs/gba-beta-3-3-0-release-evidence.md":
-            archive = json.loads((root / "config/release-beta-3.3.0.json").read_text())
+        if md.parent == root / "docs" and md.name in historical:
+            tag = historical[md.name]
+            archive = json.loads((root / f"config/release-{tag}.json").read_text())
             for language in archive["languages"].values():
                 patch = language["multirom_patch"]
                 name = patch["filename"]
-                url = f"https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.3.0/docs/patches/{name}"
+                url = f"https://github.com/Auda29/pokemon-horizon-world-champion/blob/{tag}/docs/patches/{name}"
                 citation = f"[{name}]({url}) | {patch['size_bytes']:,} | `{patch['sha256']}`"
                 if citation not in text:
                     errors.append(f"{md.relative_to(root)}: incorrect historical patch citation for {name}")

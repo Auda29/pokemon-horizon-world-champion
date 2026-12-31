@@ -5864,7 +5864,7 @@ def main():
                         help="recursively include archived *-legacy.sav batteries")
     parser.add_argument("--legacy", type=Path, action="append", default=[], help="one historical FLASH1M battery")
     parser.add_argument("--archives-only", action="store_true")
-    parser.add_argument("--out", "--captures", dest="captures", type=Path, default=Path("/tmp/m5-captures"))
+    parser.add_argument("--out", "--captures", dest="captures", type=Path, default=Path(tempfile.gettempdir()) / "m5-captures")
     args = parser.parse_args()
     if Image is None:
         parser.error("M5 runtime verification requires Pillow")

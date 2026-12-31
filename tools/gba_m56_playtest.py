@@ -1684,8 +1684,8 @@ def _render_4region_showcase(rom, rom_bytes, ids, showcase_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path, required=True, help="Clean M5 build bundle directory")
-    parser.add_argument("--out", "--captures", dest="captures", type=Path, default=Path("/tmp/m56-playtest-captures"))
-    parser.add_argument("--showcase", type=Path, default=Path("/tmp/m56_4region_prerelease_showcase.png"))
+    parser.add_argument("--out", "--captures", dest="captures", type=Path, default=Path(tempfile.gettempdir()) / "m56-playtest-captures")
+    parser.add_argument("--showcase", type=Path, default=Path(tempfile.gettempdir()) / "m56_4region_prerelease_showcase.png")
     args = parser.parse_args()
 
     from gba_m4_hoenn_verify import require
