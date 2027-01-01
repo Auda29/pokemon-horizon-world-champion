@@ -202,7 +202,7 @@ def audit_bgm(maps, ids, music, checks):
                 require("night_song" not in row and "night_song_id" not in row, f"{name}: unexpected night override")
             require(row["map"] not in pinned, f'{name}: duplicate map symbol')
             pinned[row["map"]] = (name, row)
-        expected = (33, 0, 0) if region == "Johto" else (48, 25, 239)
+        expected = (34, 0, 0) if region == "Johto" else (48, 25, 239)
         require(frequencies == music[region]["tracks"] and
                 (len(frequencies.keys() - {"MUS_NONE"}), len(nights), sum(nights.values())) == expected, f"{region} BGM diversity")
         add(checks, f"{region} has {expected[0]} day and {len(nights)} night tracks across {count} maps",

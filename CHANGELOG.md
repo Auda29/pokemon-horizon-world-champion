@@ -1,5 +1,13 @@
 # Changelog
 
+## beta-3.5.0 (2027-01-01) · Public Beta
+
+- **Five HGSS stories in Johto** · Return after the League for a 2v2 battle alongside an old rival. Win together to unlock repeatable rematches against his full team.
+- **Two visits to the forest shrine** · Travel into the past to interrupt a familiar plot, then return to meet a new companion with a distinctive ear.
+- **A temple in the snow** · Explore two new maps and choose one of three Lv. 1 Pokémon to raise. If your party and PC are full, make room and come back.
+- **Keep your team** · English and German battery saves remain 100% compatible. Back up your in-game save from any release from v1.0.0 through beta-3.4.2 before opening it in beta-3.5.0.
+- **German edition** · The German edition now has 33,849 translated strings. Both versions add 0 B of static RAM. [Technical verification (late-game spoilers)](docs/gba-beta-3-5-0-release-evidence.md)
+
 ## beta-3.4.2 (2027-01-01) · Public Beta
 
 - **Stadium journal** · At zero seals, the journal shows **A → SELECT**. Flip your Trainer Card with **A**, then press **SELECT** to open **Seals & Guide**.

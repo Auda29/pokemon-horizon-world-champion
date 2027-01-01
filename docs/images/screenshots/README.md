@@ -3,6 +3,10 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## beta-3.5.0 showcase
+
+Both galleries retain their original captures. The [story checks (spoilers)](../../gba-beta-3-5-0-release-evidence.md#johto-postgame-stories) cover the five new events in both languages.
+
 ## beta-3.4.2 showcase
 
 The galleries are unchanged. The [Stadium journal verification (spoilers)](../../gba-beta-3-4-2-release-evidence.md#stadium-journal-and-intro) records the new A → SELECT prompt in both languages.

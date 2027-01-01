@@ -24,7 +24,7 @@ NODE24 = {
     "download-artifact": ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8.0.2"),
 }
 RELEASE = (WORKFLOWS / "release.yml").read_text()
-TAG = "beta-3.4.2"
+TAG = "beta-3.5.0"
 
 
 class WorkflowTests(unittest.TestCase):

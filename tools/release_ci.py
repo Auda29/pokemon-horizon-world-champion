@@ -27,7 +27,7 @@ else:
 
 ROOT = gba_release.ROOT
 # Update only when the hand-written release notes below have been reviewed.
-RELEASE_NOTES_TAG = "beta-3.4.2"
+RELEASE_NOTES_TAG = "beta-3.5.0"
 PATCHER = "patcher/horizon-patcher.html"
 HOSTED_PATCH = gba_release.HOSTED_PATCH
 RELEASE_MANIFEST = gba_release.MANIFEST_PATH.relative_to(ROOT).as_posix()
@@ -64,6 +64,7 @@ ARCHIVE_FILES = (
     "config/release-beta-3.3.0.json",
     "config/release-beta-3.4.0.json",
     "config/release-beta-3.4.1.json",
+    "config/release-beta-3.4.2.json",
     RELEASE_MANIFEST,
     "content/rules/hoenn_trainers.json",
     "content/rules/trainers.json",
@@ -119,6 +120,7 @@ ARCHIVE_FILES = (
     "docs/gba-beta-3-3-0-release-evidence.md",
     "docs/gba-beta-3-4-0-release-evidence.md",
     "docs/gba-beta-3-4-1-release-evidence.md",
+    "docs/gba-beta-3-4-2-release-evidence.md",
     EVIDENCE,
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
@@ -481,12 +483,11 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 
 ## What’s new in {tag}
 
-- **Stadium journal** · At zero seals, the journal shows **A → SELECT**. Flip your Trainer Card with **A**, then press **SELECT** to open **Seals & Guide**.
-- **Patch checks** · Both web and offline patchers now flag truncated HZMP files as soon as you select them.
-- **Language switching** · Use **Clear selected ROMs** and **Clear save** in the Web Patcher. Clear any custom patch too, then switch languages without a warning.
-- **Nicknames** · The guide explains when evolution replaces a nickname that exactly matches the species name in the other language.
-- **Trailer** · The site identifies the footage as beta-3.4.0 and offers a text summary of the scenes.
-- **Save recovery** · All 48 ferry departures worked in testing, including 24 after recovery from a damaged save slot. Back up your save before upgrading.
+- **Five HGSS stories in Johto** · Return after the League for a 2v2 battle alongside an old rival. Win together to unlock repeatable rematches against his full team.
+- **Two visits to the forest shrine** · Travel into the past to interrupt a familiar plot, then return to meet a new companion with a distinctive ear.
+- **A temple in the snow** · Explore two new maps and choose one of three Lv. 1 Pokémon to raise. If your party and PC are full, make room and come back.
+- **Keep your team** · English and German battery saves remain 100% compatible. Back up your in-game save from any release from v1.0.0 through beta-3.4.2 before opening it in {tag}.
+- **German edition** · The German edition now has 33,849 translated strings. Both versions add 0 B of static RAM.
 
 ## Returning features
 
@@ -499,13 +500,13 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 - **Optional Short Intro** · Hold **R** when Oak introduces Pikachu. At your home lab you can also choose the short introduction before picking a partner.
 - **Save recovery** · Continue and both save inspectors check the player name and gender in each slot. If the newest slot fails, they can recover an older valid save. Check the selected progress against your backup before saving again.
 
-Both versions use the same four US Rev 0 cartridges. The German translation covers 33,797 strings and 85 graphics. Save files work in either language.
+Both versions use the same four US Rev 0 cartridges. The German translation covers 33,849 strings and 85 graphics. Save files work in either language.
 
 ## Public Beta features
 
-- **Regional music** · Hear 168 authentic tracks across all 634 maps in Johto and Sinnoh. Johto has 63 tracks and Sinnoh has 105.
+- **Regional music** · Hear 168 authentic tracks across all 636 maps in Johto and Sinnoh. Johto has 63 tracks and Sinnoh has 105.
 - **The final stretch** · First-clear Gym levels rise more gradually at 20–24 badges. Wild Mythicals and the three Johto Beasts scale with base progress on every difficulty.
-- **Complete the Pokédex solo** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps, including all nine Mythicals. Track hints in the [quest tracker]({site}/guide.html#mythicals).
+- **Complete the Pokédex solo** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,360 maps, including all nine Mythicals. Track hints in the [quest tracker]({site}/guide.html#mythicals).
 - **Career Options** · Press SELECT in **START → OPTION / OPTIONEN** to choose Story, Normal, **Hard / SCHWER** or **Expert / EXPERTE**, toggle Exp. Share All and show or hide your follower.
 - **Shopping and storage** · There are 36 adjusted prices (45 audited total). The PC checks 27 families before release, and Aerodactyl is a family of one.
 - **First steps & save recovery** · Preview starters on the lab table, pick up Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City, and inspect saves locally without uploading them.
@@ -567,11 +568,11 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 
 ## Public Beta features
 
-- **Regional music** · Hear 168 authentic tracks across all 634 maps in Johto and Sinnoh. Johto has 63 tracks and Sinnoh has 105. Listen for the Sinnoh Gym Leader theme and Platinum’s daytime music in Sandgem and Pastoria. Occupied towns change music as the story progresses.
+- **Regional music** · Hear 168 authentic tracks across all 636 maps in Johto and Sinnoh. Johto has 63 tracks and Sinnoh has 105. Listen for the Sinnoh Gym Leader theme and Platinum’s daytime music in Sandgem and Pastoria. Occupied towns change music as the story progresses.
 - **The final stretch** · First-clear Gym levels rise more gradually at 20–24 badges. The island sailor previews the exact encounter level. Wild Mythicals and the three Johto Beasts scale with base progress on every difficulty.
 - **Continue** · The game and both save inspectors check the map and layout together, your position, four warp destinations and party size. An invalid music override reverts to the map theme in memory.
 - **Bilingual offline patcher** · Switch between English and German for controls, diagnostics and the save inspector. Both patchers read cartridge files one at a time.
-- **Complete the Pokédex solo** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,358 maps. Find all nine Mythicals at your own pace. The [quest tracker]({site}/guide.html#mythicals) lets you check off each species and reveal just its hint.
+- **Complete the Pokédex solo** · All 493/493 Gen I–IV species and 211/211 Hoenn entries are available on one save across 1,360 maps. Find all nine Mythicals at your own pace. The [quest tracker]({site}/guide.html#mythicals) lets you check off each species and reveal just its hint.
 - **Career Options** · Press SELECT in START → OPTION to choose Story, Normal, Hard or Expert, toggle Exp. Share All after obtaining it and show or hide your follower. Saves through alpha-2.2.0 start on Normal with the follower on. Saves from beta-3.0.0 and beta-3.1.0 retain your choices.
 - **Shopping and storage** · There are 36 adjusted prices (45 audited total). The nine Incenses still cost ₽9,600 each. The PC checks 27 families before release. Aerodactyl is a family of one, so you can release your only one after reviving it.
 - **Championship** · A full Bag no longer holds up your victory.
@@ -680,6 +681,7 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
     counts = ("native_arm_tests", "reconstructions", "tamper_rejections", "cold_continues",
               "advanced_continues", "advanced_fallback", "save_inspections",
               "ferry_departures", "post_recovery_departures",
+              "sinjoh_continues", "sinjoh_inspections", "m23_checks_en", "m23_checks_de",
               "stack_probes", "stack_top_offset_bytes", "maximum_stack_depth_bytes",
               "stack_guard_bytes", "minimum_stack_margin_bytes",
               "battery_images", "map_layout_probes", "saved_music_ids", "music_tracks",
@@ -692,6 +694,9 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
                         and native["advanced_fallback"] <= native["advanced_continues"]
                         and native["ferry_departures"] == 4 * native["advanced_continues"]
                         and native["post_recovery_departures"] == 4 * native["advanced_fallback"]
+                        and native["sinjoh_continues"] == 4
+                        and native["sinjoh_inspections"] == 2 * native["sinjoh_continues"]
+                        and native["m23_checks_en"] == native["m23_checks_de"] == 17
                         and native["resolved_sample_peak"] <= 6 and native["music_loops"] >= 2
                         and native["minimum_stack_margin_bytes"] >= native["stack_guard_bytes"] >= 1024
                         and native["stack_top_offset_bytes"] == gba_release.SP_INITIAL
