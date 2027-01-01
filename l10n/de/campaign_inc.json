@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "campaign_inc",
   "group": "bucket3",
-  "count": 551,
+  "count": 596,
   "entries": {
     "inc:data/scripts/horizon_johto_alpha.inc:HorizonM2b_Text_Frontier": {
       "file": "data/scripts/horizon_johto_alpha.inc",
@@ -4217,9 +4217,9 @@
       "file": "data/scripts/horizon_world_championship.inc",
       "kind": "inc_string",
       "container": "dialogue",
-      "en": "KURT: I found a leaf inside the GS Ball.\\nIt's still green after all these years!\\pSet the ball on the Ilex Forest shrine.$",
+      "en": "KURT: I found a leaf inside the GS Ball.\\nIt's still green after all these years!\\pSet the ball on the Ilex Forest shrine.\\nTake a Pichu there, too.\\pI saw some tiny tracks!$",
       "symbol": "HorizonM186_KurtText",
-      "tr": "KURT: Ich fand ein Blatt im GS-Ball.\\nNach all den Jahren ist es noch grün!\\pLeg den Ball auf den Schrein im\\nSteineichenwald.$"
+      "tr": "KURT: Ich fand ein Blatt im GS-Ball.\\nNach all den Jahren ist es noch grün!\\pLeg den Ball auf den Schrein im\\nSteineichenwald.\\pBring auch ein Pichu mit! Ich habe\\ndort winzige Spuren entdeckt.$"
     },
     "inc:data/scripts/horizon_world_championship.inc:HorizonM186_CometText": {
       "file": "data/scripts/horizon_world_championship.inc",
@@ -4412,6 +4412,366 @@
       "en": "Short introduction?$",
       "symbol": "HorizonM8_Text_ShortIntro",
       "tr": "Kurzfassung?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_TrainingText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: Again, Weavile! This time, watch\\nmy hand... Huh? You saw that?$",
+      "symbol": "HorizonM23_TrainingText",
+      "tr": "SILBER: Noch mal, Snibunna!\\nAchte diesmal auf meine Hand...\\pHä? Du hast zugesehen?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_Training2Text": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: We came here to train. He keeps\\nlooking back at me. Am I giving the\\pwrong order?$",
+      "symbol": "HorizonM23_Training2Text",
+      "tr": "SILBER: Wir trainieren hier.\\nAber es dreht sich ständig nach mir um.\\pGebe ich das falsche Kommando?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_LanceText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "LANCE: Perhaps he's waiting for you to\\nlook back. Shall we find out?$",
+      "symbol": "HorizonM23_LanceText",
+      "tr": "SIEGFRIED: Vielleicht wartet es\\ndarauf, dass du es auch ansiehst.\\pFinden wir es heraus?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_ClairText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CLAIR: Lance! You promised me a battle.\\nFine, I'll take both of them with you!$",
+      "symbol": "HorizonM23_ClairText",
+      "tr": "SANDRA: Siegfried! Du hast mir\\neinen Kampf versprochen!\\pNa gut, dann nehmen wir uns\\ndie beiden vor!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_TagText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: You and me against those two?\\nHeh. Pick three Pokémon and leave the\\prest to us. Ready?$",
+      "symbol": "HorizonM23_TagText",
+      "tr": "SILBER: Wir zwei gegen die da?\\nHehe. Such dir drei Pokémon aus.\\pDen Rest überlässt du uns. Bereit?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_TrustText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "LANCE: Did you see it? Even with a\\ndragon bearing down on him, Weavile\\plooked back at you.$",
+      "symbol": "HorizonM23_TrustText",
+      "tr": "SIEGFRIED: Hast du es gesehen? Selbst\\nals ein Drache auf Snibunna zuraste,\\phat es sich nach dir umgedreht.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_Trust2Text": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: I did. He knew I'd be there. All\\nthis time I kept asking him to trust\\pme... I had to trust him, too.$",
+      "symbol": "HorizonM23_Trust2Text",
+      "tr": "SILBER: Ja. Es wusste, dass ich da bin.\\nIch wollte immer, dass es mir vertraut...\\pDabei musste ich ihm auch vertrauen.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_Trust3Text": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: Thanks, partner. Both of you.\\nCome find us at the Indigo Plateau.\\pNext time, all six of us will be waiting!$",
+      "symbol": "HorizonM23_Trust3Text",
+      "tr": "SILBER: Danke, Partner. Euch beiden!\\nKomm zum Indigo-Plateau.\\pDort warten wir mit allen sechs\\nPokémon auf dich!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_ThreeText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: Bring three Pokémon fit to\\nbattle. I'll wait.$",
+      "symbol": "HorizonM23_ThreeText",
+      "tr": "SILBER: Bring drei kampffähige\\nPokémon mit. Ich warte hier.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_TryText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: Easy, Weavile. Take a breath.\\nWe'll try again when you're ready.$",
+      "symbol": "HorizonM23_TryText",
+      "tr": "SILBER: Ruhig, Snibunna. Hol Luft.\\pWenn du so weit bist, versuchen\\nwir es noch mal.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_LanceLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "LANCE: What a team!$",
+      "symbol": "HorizonM23_LanceLossText",
+      "tr": "SIEGFRIED: Was für ein Team!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_ClairLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CLAIR: Even my Kingdra couldn't split\\nyou two up!$",
+      "symbol": "HorizonM23_ClairLossText",
+      "tr": "SANDRA: Nicht mal mein Seedraking\\nkonnte euch auseinanderbringen!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_RematchText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: Crobat heard you coming before\\nI did. Look at him! He's just itching to\\pfly. How about a battle?$",
+      "symbol": "HorizonM23_RematchText",
+      "tr": "SILBER: Iksbat hat dich vor mir\\ngehört. Sieh nur, es will losfliegen!\\pLust auf einen Kampf?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_AfterText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: We lost. Funny... I used to hate\\nsaying that. Now I can tell them how\\pproud I am. Come back anytime!$",
+      "symbol": "HorizonM23_AfterText",
+      "tr": "SILBER: Wir haben verloren.\\nWie ich diesen Satz früher hasste!\\pJetzt kann ich ihnen sagen, wie stolz\\nich bin. Komm bald wieder!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_RematchLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: Everyone gave it all they had.\\nEven me.$",
+      "symbol": "HorizonM23_RematchLossText",
+      "tr": "SILBER: Alle haben ihr\\nBestes gegeben. Sogar ich.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_HintText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Tiny footprints circle the shrine. Bring\\na Pichu to meet their owner, or let\\pCelebi lead you through time.$",
+      "symbol": "HorizonM23_HintText",
+      "tr": "Winzige Spuren führen um den\\nSchrein. Bring ein Pichu mit und\\pfinde heraus, von wem sie sind!\\nOder reise mit Celebi durch die Zeit.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_TimeHintText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Bring Celebi to the shrine. It can take\\nyou back in time!$",
+      "symbol": "HorizonM23_TimeHintText",
+      "tr": "Bring Celebi zum Schrein. Es kann\\ndich in die Vergangenheit führen!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_RustleText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "A tiny ear pokes out of the leaves.\\nThree little spikes! A Pichu from\\panother time jumps into your arms.$",
+      "symbol": "HorizonM23_RustleText",
+      "tr": "Ein Ohr lugt aus dem Laub.\\nDrei kleine Zacken!\\pEin Pichu aus einer anderen Zeit\\nspringt dir in die Arme.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_MouseText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "She holds out a Zap Plate. It looks like\\nshe wants to come with you!$",
+      "symbol": "HorizonM23_MouseText",
+      "tr": "Es hält dir eine Blitztafel hin.\\nAnscheinend möchte es mit dir kommen!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_ReceivedText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "You received Spiky-eared Pichu!$",
+      "symbol": "HorizonM23_ReceivedText",
+      "tr": "Du hast Strubbelohr-Pichu erhalten!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_TimeText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Celebi tugs at your sleeve. The shadow\\nof the shrine runs\\pbackward. Follow Celebi?$",
+      "symbol": "HorizonM23_TimeText",
+      "tr": "Celebi zupft an deinem Ärmel.\\pDer Schatten des Schreins wandert\\nrückwärts. Willst du Celebi folgen?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_PastText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Three years ago... A boy's voice cuts\\nthrough the roar of the falls.$",
+      "symbol": "HorizonM23_PastText",
+      "tr": "Vor drei Jahren...\\pDie Stimme eines Jungen übertönt\\ndas Rauschen der Wasserfälle.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_YoungText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: Dad! You told me nobody could\\nbeat Team Rocket. One kid beats you and\\pyou run away?$",
+      "symbol": "HorizonM23_YoungText",
+      "tr": "SILBER: Papa! Du hast gesagt,\\nniemand kann Team Rocket besiegen!\\pUnd dann verlierst du gegen\\nein Kind und läufst weg?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_PastFatherText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "GIOVANNI: Red defeated me. I disbanded\\nTeam Rocket. I must go alone until I\\phave the strength to lead again.$",
+      "symbol": "HorizonM23_PastFatherText",
+      "tr": "GIOVANNI: Rot hat mich besiegt.\\nIch habe Team Rocket aufgelöst.\\pBis ich wieder stark genug bin, es\\nzu führen, muss ich allein sein.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_AngerText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "SILVER: You promised we'd be together!\\nIf trusting someone makes you this\\pweak... I'll get strong all by myself!$",
+      "symbol": "HorizonM23_AngerText",
+      "tr": "SILBER: Du hast versprochen,\\ndass wir zusammenbleiben!\\pWenn Vertrauen so schwach macht...\\nDann werde ich eben ganz allein stark!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_BroadcastText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Time rushes forward. A radio crackles in\\nthe cave. Goldenrod's Radio Tower is\\punder siege!$",
+      "symbol": "HorizonM23_BroadcastText",
+      "tr": "Die Zeit rast vorwärts. In der Höhle\\nknistert ein Radio. Der Radioturm\\pvon Dukatia City wird belagert!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_PastRadioText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "ARCHER: Giovanni! Can you hear us? Your\\nteam has taken the tower. We're waiting\\pfor your orders!$",
+      "symbol": "HorizonM23_PastRadioText",
+      "tr": "ATLAS: Giovanni! Hörst du uns?\\nWir haben den Turm eingenommen!\\pWir warten auf deine Befehle!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_PastChallengeText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "GIOVANNI: They still need me. Step\\naside... Those eyes! Red looked at me\\pjust like that. I won't be stopped\\ntwice!$",
+      "symbol": "HorizonM23_PastChallengeText",
+      "tr": "GIOVANNI: Sie brauchen mich noch.\\nGeh zur Seite... Dieser Blick!\\pGenau so hat Rot mich angesehen.\\nDiesmal hält mich niemand auf!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_PastFarewellText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "GIOVANNI: Twice now, a child has shown\\nme what I lack. Archer, forgive me. Team\\pRocket will have to live without me. For\\ngood.$",
+      "symbol": "HorizonM23_PastFarewellText",
+      "tr": "GIOVANNI: Schon zum zweiten Mal\\nzeigt mir ein Kind, was mir fehlt.\\pVerzeih mir, Atlas. Team Rocket muss\\nohne mich auskommen. Für immer.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_SilenceText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "The radio goes quiet. Somewhere far\\naway, a boy is still training alone.$",
+      "symbol": "HorizonM23_SilenceText",
+      "tr": "Das Radio verstummt.\\nIrgendwo in der Ferne trainiert\\pein Junge noch immer ganz allein.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_PastDefeatText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "GIOVANNI: That same resolve... How could\\nI have missed it?$",
+      "symbol": "HorizonM23_PastDefeatText",
+      "tr": "GIOVANNI: Dieselbe Entschlossenheit...\\nWie konnte ich das übersehen?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_PastVictoryText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "GIOVANNI: Out of my way! They're calling\\nme!$",
+      "symbol": "HorizonM23_PastVictoryText",
+      "tr": "GIOVANNI: Aus dem Weg! Sie rufen mich!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_TripText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "The Unown are moving! Your Arceus has\\nopened the passage north. Shall we\\pvisit the Sinjoh Ruins?$",
+      "symbol": "HorizonM23_TripText",
+      "tr": "Die Icognito bewegen sich! Dein Arceus\\nhat den Weg nach Norden geöffnet.\\pWollen wir die Sinjoh-Ruinen besuchen?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_GuideText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "The Mystri Stage is in the temple up the\\nslope. Shall I take you back to the\\pRuins of Alph?$",
+      "symbol": "HorizonM23_GuideText",
+      "tr": "Der Trysteriumaltar ist im Tempel\\noben am Hang.\\pSoll ich dich zu den Alph-Ruinen\\nzurückbringen?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_BondText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CYNTHIA: People from the Ruins of Alph\\nmet travelers from Sinnoh's Spear Pillar\\phere. They built this stage together.$",
+      "symbol": "HorizonM23_BondText",
+      "tr": "CYNTHIA: Hier trafen Menschen aus\\nden Alph-Ruinen auf Reisende von\\pder Speersäule in Sinnoh. Gemeinsam\\nerrichteten sie diesen Altar.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_ThreeSealsText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CYNTHIA: Time, space and the world on\\nthe other side. Arceus can give life to\\pjust one. Which life will you guide?$",
+      "symbol": "HorizonM23_ThreeSealsText",
+      "tr": "CYNTHIA: Zeit, Raum und die Welt\\nauf der anderen Seite.\\pArceus kann nur ein Leben schenken.\\nWen willst du begleiten?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_ConfirmText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CYNTHIA: Will you welcome\\n{STR_VAR_1} into this world?$",
+      "symbol": "HorizonM23_ConfirmText",
+      "tr": "CYNTHIA: Möchtest du\\n{STR_VAR_1} in dieser\\pWelt willkommen heißen?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_BornText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "A tiny heartbeat... You received\\n{STR_VAR_1} at Lv. 1 with its very\\pown Orb!$",
+      "symbol": "HorizonM23_BornText",
+      "tr": "Ein leiser Herzschlag...\\pDu erhältst {STR_VAR_1}\\nauf Level 1 mit seinem eigenen Orb!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_FarewellText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CYNTHIA: I came here to study the\\nbeginning of the universe. I never\\pthought I'd see the beginning of a\\nfriendship.$",
+      "symbol": "HorizonM23_FarewellText",
+      "tr": "CYNTHIA: Ich wollte hier den\\nUrsprung des Universums erforschen.\\pUnd nun durfte ich erleben,\\nwie eine Freundschaft beginnt!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_NeedText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CYNTHIA: Bring Arceus here. I think it\\nremembers this place.$",
+      "symbol": "HorizonM23_NeedText",
+      "tr": "CYNTHIA: Bring Arceus hierher. Ich\\nglaube, es erinnert sich an diesen Ort.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_FullText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Your party and PC Boxes are full. Make\\nroom and come back.$",
+      "symbol": "HorizonM23_FullText",
+      "tr": "Dein Team und deine PC-Boxen sind voll.\\nSchaffe Platz und komm wieder.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_BoxText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Your party was full. Your new Pokémon\\nwas sent to your PC.$",
+      "symbol": "HorizonM23_BoxText",
+      "tr": "Dein Team war voll. Dein neues Pokémon\\nwurde auf deinen PC übertragen.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_DialgaText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Dialga$",
+      "symbol": "HorizonM23_DialgaText",
+      "tr": "Dialga$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_PalkiaText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Palkia$",
+      "symbol": "HorizonM23_PalkiaText",
+      "tr": "Palkia$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM23_GiratinaText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Giratina$",
+      "symbol": "HorizonM23_GiratinaText",
+      "tr": "Giratina$"
     }
   }
 }

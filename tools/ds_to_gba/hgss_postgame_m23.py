@@ -165,6 +165,8 @@ def geography(tree, rooms):
     layouts, _ = append_hns(tree, rooms, {EXTERIOR: "SinjohRuins_hns", STAGE: "SinjohRuins_ArceusRoom_hns"},
                             rooms[LAB], 0x4E5A, "M166", "M23")
     outside, inside = rooms[EXTERIOR], rooms[STAGE]
+    outside["region_map_section"] = "MAPSEC_JOHTO_SINJOH_RUINS"
+    inside["region_map_section"] = "MAPSEC_JOHTO_MYSTRI_STAGE"
     outside.update(weather="WEATHER_SNOW", map_type="MAP_TYPE_ROUTE", show_map_name=False, allow_cycling=False)
     inside.update(weather="WEATHER_NONE", map_type="MAP_TYPE_INDOOR", show_map_name=False)
     for room in (outside, inside):

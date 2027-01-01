@@ -52,10 +52,17 @@ class Postgame(unittest.TestCase):
                     self.assertEqual(actual, "HorizonM23_Travel")
                 elif (past or pichu) and not claimed:
                     self.assertIn("SPECIES_PICHU_SPIKY_EARED", actual)
+                elif caught and claimed and not past:
+                    self.assertIn("say TimeHint Bring Celebi", actual)
                 elif caught and not claimed:
                     self.assertIn("say Hint", actual)
                 else:
                     self.assertEqual(actual, "HorizonM186_CelebiCall")
+
+    def test_flashback_reveals_father_even_after_a_background_event(self):
+        scene = SCRIPT.split("HorizonM23_Past::")[1].split("HorizonM23_Return:")[0]
+        self.assertIn("addobject @Father", scene)
+        self.assertIn("setvar VAR_LAST_TALKED, @Father\n\ttrainerbattle_earlyrival TRAINER_GIOVANNI_TOHJO,", scene)
 
     def test_flashback_is_the_only_new_giovanni_context(self):
         dialogue = re.findall(r"^(?:say|ask|text) (\w+) (.+)$", SCRIPT, re.M)

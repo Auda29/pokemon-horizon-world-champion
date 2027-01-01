@@ -92,13 +92,12 @@ HorizonM23_Shrine::
 	setvar VAR_0x8004, SPECIES_CELEBI
 	specialvar VAR_RESULT, HorizonM5_HasEventMon
 	goto_if_eq VAR_RESULT, TRUE, HorizonM23_Travel
-	setvar VAR_0x8004, SPECIES_PICHU
-	specialvar VAR_RESULT, HorizonM5_HasEventMon
-	goto_if_eq VAR_RESULT, TRUE, HorizonM23_Pichu
-HorizonM23_Original:
 	setvar VAR_0x8004, HORIZON_MYTHICAL_SPIKY_EARED_PICHU
 	specialvar VAR_RESULT, HorizonM5_GetMythicalFlag
-	goto_if_eq VAR_RESULT, TRUE, HorizonM186_CelebiCall
+	goto_if_eq VAR_RESULT, TRUE, HorizonM23_TimeHint
+	setvar VAR_0x8004, SPECIES_PICHU
+	specialvar VAR_RESULT, HorizonM5_HasEventMon
+	goto_if_eq VAR_RESULT, TRUE, HorizonM23_Claim
 	setvar VAR_0x8004, HORIZON_MYTHICAL_CELEBI
 	specialvar VAR_RESULT, HorizonM5_GetMythicalFlag
 	goto_if_eq VAR_RESULT, FALSE, HorizonM186_CelebiCall
@@ -106,10 +105,19 @@ HorizonM23_Original:
 say Hint Tiny footprints circle the shrine. Bring a Pichu to meet their owner, or let Celebi lead you through time.
 	goto HorizonM23_End
 
+HorizonM23_TimeHint:
+	setvar VAR_0x8004, HORIZON_MYTHICAL_CELEBI
+	specialvar VAR_RESULT, HorizonM5_GetMythicalFlag
+	goto_if_eq VAR_RESULT, FALSE, HorizonM186_CelebiCall
+	lockall
+say TimeHint Bring Celebi to the shrine. It can take you back in time!
+	goto HorizonM23_End
+
 HorizonM23_Pichu:
 	setvar VAR_0x8004, HORIZON_MYTHICAL_SPIKY_EARED_PICHU
 	specialvar VAR_RESULT, HorizonM5_GetMythicalFlag
 	goto_if_eq VAR_RESULT, TRUE, HorizonM186_CelebiCall
+HorizonM23_Claim:
 	lockall
 	playmoncry SPECIES_PICHU_SPIKY_EARED, CRY_MODE_NORMAL
 say Rustle A tiny ear pokes out of the leaves. Three little spikes! A Pichu from another time jumps into your arms.
@@ -170,6 +178,7 @@ say Anger SILVER: You promised we'd be together! If trusting someone makes you t
 say Broadcast Time rushes forward. A radio crackles in the cave. Goldenrod's Radio Tower is under siege!
 say PastRadio ARCHER: Giovanni! Can you hear us? Your team has taken the tower. We're waiting for your orders!
 say PastChallenge GIOVANNI: They still need me. Step aside... Those eyes! Red looked at me just like that. I won't be stopped twice!
+	setvar VAR_LAST_TALKED, @Father
 	trainerbattle_earlyrival TRAINER_GIOVANNI_TOHJO, RIVAL_BATTLE_HEAL_AFTER, HorizonM23_PastDefeatText, HorizonM23_PastVictoryText
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, HorizonM23_Return

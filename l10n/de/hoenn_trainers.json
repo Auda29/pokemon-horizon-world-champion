@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "hoenn_trainers",
   "group": "bucket1",
-  "count": 1834,
+  "count": 1839,
   "entries": {
     "trainer:TRAINER_SAWYER_1:name": {
       "file": "src/data/trainers.party",
@@ -14676,6 +14676,46 @@
       "en": "CHERYL",
       "symbol": "PARTNER_HORIZON_CHERYL",
       "tr": "Raissa"
+    },
+    "trainer:TRAINER_LANCE_DRAGONS_DEN:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Lance",
+      "symbol": "TRAINER_LANCE_DRAGONS_DEN",
+      "tr": "Siegfried"
+    },
+    "trainer:TRAINER_CLAIR_DRAGONS_DEN:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Clair",
+      "symbol": "TRAINER_CLAIR_DRAGONS_DEN",
+      "tr": "Sandra"
+    },
+    "trainer:TRAINER_SILVER_INDIGO_REMATCH:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Silver",
+      "symbol": "TRAINER_SILVER_INDIGO_REMATCH",
+      "tr": "Silber"
+    },
+    "trainer:TRAINER_GIOVANNI_TOHJO:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Giovanni",
+      "symbol": "TRAINER_GIOVANNI_TOHJO",
+      "tr": "Giovanni"
+    },
+    "partner:PARTNER_SILVER:name": {
+      "file": "src/data/battle_partners.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Silver",
+      "symbol": "PARTNER_SILVER",
+      "tr": "Silber"
     }
   }
 }
