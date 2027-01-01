@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "hoenn_trainers",
   "group": "bucket1",
-  "count": 1839,
+  "count": 1851,
   "entries": {
     "trainer:TRAINER_SAWYER_1:name": {
       "file": "src/data/trainers.party",
@@ -14716,6 +14716,102 @@
       "en": "Silver",
       "symbol": "PARTNER_SILVER",
       "tr": "Silber"
+    },
+    "trainer:TRAINER_FLINT_FIGHT_AREA:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Flint",
+      "symbol": "TRAINER_FLINT_FIGHT_AREA",
+      "tr": "Ignaz"
+    },
+    "trainer:TRAINER_VOLKNER_FIGHT_AREA:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Volkner",
+      "symbol": "TRAINER_VOLKNER_FIGHT_AREA",
+      "tr": "Volkner"
+    },
+    "trainer:TRAINER_BARRY_SURVIVAL_REMATCH:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Barry",
+      "symbol": "TRAINER_BARRY_SURVIVAL_REMATCH",
+      "tr": "Barry"
+    },
+    "trainer:TRAINER_MARS_STARK:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Mars",
+      "symbol": "TRAINER_MARS_STARK",
+      "tr": "Mars"
+    },
+    "trainer:TRAINER_JUPITER_STARK:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Jupiter",
+      "symbol": "TRAINER_JUPITER_STARK",
+      "tr": "Jupiter"
+    },
+    "trainer:TRAINER_CHERYL_BATTLEGROUND:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Cheryl",
+      "symbol": "TRAINER_CHERYL_BATTLEGROUND",
+      "tr": "Raissa"
+    },
+    "trainer:TRAINER_RILEY_BATTLEGROUND:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Riley",
+      "symbol": "TRAINER_RILEY_BATTLEGROUND",
+      "tr": "Urs"
+    },
+    "trainer:TRAINER_MIRA_BATTLEGROUND:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Mira",
+      "symbol": "TRAINER_MIRA_BATTLEGROUND",
+      "tr": "Orisa"
+    },
+    "trainer:TRAINER_MARLEY_BATTLEGROUND:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Marley",
+      "symbol": "TRAINER_MARLEY_BATTLEGROUND",
+      "tr": "Charlie"
+    },
+    "trainer:TRAINER_BUCK_BATTLEGROUND:name": {
+      "file": "src/data/trainers.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Buck",
+      "symbol": "TRAINER_BUCK_BATTLEGROUND",
+      "tr": "Avenaro"
+    },
+    "partner:PARTNER_BARRY_POSTGAME:name": {
+      "file": "src/data/battle_partners.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Barry",
+      "symbol": "PARTNER_BARRY_POSTGAME",
+      "tr": "Barry"
+    },
+    "partner:PARTNER_BUCK_STARK:name": {
+      "file": "src/data/battle_partners.party",
+      "kind": "party_trainer_name",
+      "container": "trainer_name",
+      "en": "Buck",
+      "symbol": "PARTNER_BUCK_STARK",
+      "tr": "Avenaro"
     }
   }
 }
