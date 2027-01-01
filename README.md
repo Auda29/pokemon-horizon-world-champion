@@ -1,7 +1,7 @@
 # Pokémon Horizon: World Champion
 
 **Four regions. One team. 32 badges.** Start in Kanto or Johto and sail to Hoenn and Sinnoh with your first partner.<br>
-Chase the world title and catch all **493 Pokémon** in one save in this English & German [GBA Public Beta](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.4.1).
+Chase the world title and catch all **493 Pokémon** in one save in this English & German [GBA Public Beta](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.4.2).
 
 ## Play in 3 Steps
 
@@ -11,8 +11,8 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 2. **Patch on your device.** Select all four files in a desktop browser and download the verified 32 MiB `.gba`.
    - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html)
      ([Deutsch](https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html)), pick **English ROM** or **German ROM**, then choose **Build my GBA game** and **Download verified .gba**.
-   - Offline, open [horizon-patcher.html for beta-3.4.1](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.4.1/horizon-patcher.html)
-     with the English patch included. For the German ROM, also download [pokemon-horizon-world-champion-beta-3.4.1-de.hzmp](docs/patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp),
+   - Offline, open [horizon-patcher.html for beta-3.4.2](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.4.2/horizon-patcher.html)
+     with the English patch included. For the German ROM, also download [pokemon-horizon-world-champion-beta-3.4.2-de.hzmp](docs/patches/pokemon-horizon-world-champion-beta-3.4.2-de.hzmp),
      open **Use a separate patch → Choose patch**, leave **Custom HZMP** unchecked, then choose **Build my GBA game** and **Download verified .gba**.
 3. **Play in your emulator.** Open the `.gba` in **mGBA** (tested), **Delta** on iOS or
    **RetroArch** with the mGBA core. Choose **New Game** (or **NEUES SPIEL** in German) and save in-game.
@@ -23,9 +23,9 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 ### Known limitations
 
 - **Four exact US Rev 0 dumps required.** European or German retail dumps are not supported for either language.
-- **Offline standalone embeds English.** Building the German ROM offline requires also selecting the separate [DE `.hzmp` patch](docs/patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp).
+- **Offline standalone embeds English.** Building the German ROM offline requires also selecting the separate [DE `.hzmp` patch](docs/patches/pokemon-horizon-world-champion-beta-3.4.2-de.hzmp).
 - **Mobile browser memory.** Mobile browsers read files one at a time to save RAM; a desktop browser is recommended for fastest patching.
-- **Backups, scope & open checks.** Back up your `.sav` before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed ([regional system inventory](docs/regional-systems.md)). A full continuous human four-region playthrough and a subjective 168-track listening pass remain open external checks ([beta-3.4.1 verification report (gameplay spoilers)](docs/gba-beta-3-4-1-release-evidence.md)).
+- **Backups, scope & open checks.** Back up your `.sav` before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed ([regional system inventory](docs/regional-systems.md)). A full continuous human four-region playthrough and a subjective 168-track listening pass remain open external checks ([beta-3.4.2 verification report (gameplay spoilers)](docs/gba-beta-3-4-2-release-evidence.md)).
 
 ## Highlights
 
@@ -49,12 +49,14 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
   before release. Aerodactyl is a family of one, so you can release your only one as soon as you revive it.
   [Check the rules and prices](https://auda29.github.io/pokemon-horizon-world-champion/guide.html#pokedex)
 
-### What’s new in beta-3.4.1
+### What’s new in beta-3.4.2
 
-- **Stadium goals** · With zero seals, the Adventure Journal now lists all three goals and shows how to open the Trainer Card guide with **SELECT**.
-- **Patcher feedback** · The web and offline patchers keep file status and build controls in sync. Clear your selections to switch page language without a warning. German save reports now say **WEITER (Continue)**.
-- **Privacy** · The site counts only the origin of external referrals, leaving out paths and search terms. The Web Patcher explains what it counts and keeps your files on your device.
-- **Save checks** · We tested advanced careers across all four regions in both languages, including recovery from a damaged newer save. Back up your battery save before upgrading.
+- **Stadium journal** · At zero seals, the journal shows **A → SELECT**. Flip your Trainer Card with **A**, then press **SELECT** to open **Seals & Guide**.
+- **Patch checks** · Both web and offline patchers now flag truncated HZMP files as soon as you select them.
+- **Language switching** · Use **Clear selected ROMs** and **Clear save** in the Web Patcher. Clear any custom patch too, then switch languages without a warning.
+- **Nicknames** · The guide explains when evolution replaces a nickname that exactly matches the species name in the other language.
+- **Trailer** · The site identifies the footage as beta-3.4.0 and offers a text summary of the scenes.
+- **Save recovery** · All 48 ferry departures worked in testing, including 24 after recovery from a damaged save slot. Back up your save before upgrading.
 
 ### Returning features
 
@@ -85,7 +87,7 @@ as you earn each badge. [Level caps by difficulty](docs/progression-rules.md#dif
 ## In-game screenshots
 
 Browse the [English gallery](https://auda29.github.io/pokemon-horizon-world-champion/#showcase) or the [German gallery](https://auda29.github.io/pokemon-horizon-world-champion/de.html#showcase) at 3× native resolution.
-The beta-3.4.1 showcase keeps the beta-3.4.0 gallery, including two opening scenes, the main menu, Adventure Journal and Trainer Card in both languages.
+The beta-3.4.2 showcase keeps the beta-3.4.0 gallery, including two opening scenes, the main menu, Adventure Journal and Trainer Card in both languages.
 Story scenes, Legendary locations and the finale stay hidden until you expand the gallery.
 
 | World Stadium at dusk | Flight over four regions |
@@ -155,7 +157,7 @@ If your Bag is full, collect both gifts from the Lobby registrar later.
 
 ## Save compatibility
 
-Upgrading from **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0, beta-3.1.1, beta-3.2.0, beta-3.3.0 or beta-3.4.0**?
+Upgrading from **v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0, beta-3.1.1, beta-3.2.0, beta-3.3.0, beta-3.4.0 or beta-3.4.1**?
 Use **START → SAVE**, close the emulator and keep a separate backup of your `.sav` or `.srm`.
 Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. It checks a 128 KiB FLASH1M battery save with or
@@ -163,7 +165,7 @@ without a 16-byte RTC footer locally on your device. If a newer save is damaged,
 compare the selected older save with your backup before saving in-game.
 The same `.sav` works seamlessly in both English and German ROMs.
 
-Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.4.1-en.sav` (or match your German ROM’s filename).
+Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.4.2-en.sav` (or match your German ROM’s filename).
 Match the save name your emulator creates for the ROM. For example, use
 `Horizon.sav` in mGBA or `Horizon.srm` with RetroArch’s mGBA core for `Horizon.gba`.
 Rename only the copy. In Delta, long-press the game and select
@@ -185,20 +187,20 @@ For vulnerabilities, follow the [security policy](SECURITY.md).
 
 - The Python [Multi-ROM Patcher CLI](docs/multirom-patcher.md#command-line-patcher)
   verifies inputs, creates bundles from verified builds, inspects them and applies them.
-  The checkout and tools archives use separate [EN](docs/patches/pokemon-horizon-world-champion-beta-3.4.1-en.hzmp) and [DE](docs/patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp) HZMP1 bundles.
+  The checkout and tools archives use separate [EN](docs/patches/pokemon-horizon-world-champion-beta-3.4.2-en.hzmp) and [DE](docs/patches/pokemon-horizon-world-champion-beta-3.4.2-de.hzmp) HZMP1 bundles.
 - Follow the [build and Docker guide](docs/build-and-release.md) to stage dependencies
-  and run `make release-repro` from the beta-3.4.1 tag for two byte-identical source builds.
+  and run `make release-repro` from the beta-3.4.2 tag for two byte-identical source builds.
 - Run `make check` for documentation, data and host-code checks.
   [Contributing](CONTRIBUTING.md) · [![Public Checks](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml/badge.svg)](https://github.com/Auda29/pokemon-horizon-world-champion/actions/workflows/check.yml)
 
-The [beta-3.4.1 release manifest](config/release-beta-3.4.1.json) records **23,227,748 bytes**
-of linked space for EN (**23,321,900 bytes** for DE, 27,240 bytes of static IWRAM and 224,534 bytes of EWRAM in both languages).
-The 9,847,316-byte EN patch has SHA-256 `799f4312805127a18ed5790778049e55edc619a6bde40281c457c42ca0a391e6`
-(EN ROM SHA-256 `e0e19f4c7a89582dbbb601fa3caf050ee215737f44e9fa32ad904757d8397861`), and the
-10,319,070-byte DE patch has SHA-256 `94231b80f1bc6a1ac599af4faca3d79178291bcb53001b44a9c47f85e74daf43`
-(DE ROM SHA-256 `9cbafb9bd15201e27da8f655d67384dcde23930381a52fe30d46558caea380f5`).
+The [beta-3.4.2 release manifest](config/release-beta-3.4.2.json) records **23,227,752 bytes**
+of linked space for EN (**23,321,896 bytes** for DE, 27,240 bytes of static IWRAM and 224,534 bytes of EWRAM in both languages).
+The 9,841,865-byte EN patch has SHA-256 `cc6960b3c77751a7f20d6ea400c22fffc959bd66896d2b5fcc90315ef4190988`
+(EN ROM SHA-256 `ddb14cb45bb7b79818fa027c7ff5b6a2393ce2dae2dfa07ea6bb0a52de157f7b`), and the
+10,316,316-byte DE patch has SHA-256 `c59ef49ef84b3e6724f35222c836f073be00634388d55472b6b3f3138eb6589d`
+(DE ROM SHA-256 `255d49234d92411f60d324a23dd75e182a4e4d726b8d7c823b8d7c400330974a`).
 
-The [four-ROM audit (gameplay spoilers)](docs/gba-beta-3-4-1-release-evidence.md#four-rom-hzmp1)
+The [four-ROM audit (gameplay spoilers)](docs/gba-beta-3-4-2-release-evidence.md#four-rom-hzmp1)
 found zero retail matches of 16 bytes or more within individual inserts on both patches.
 A full four-region human playthrough and a listening review of the soundtrack are still pending.
 
@@ -210,6 +212,7 @@ A full four-region human playthrough and a listening review of the soundtrack ar
 Public history starts with the curated **alpha-2.2.0** snapshot. Earlier
 milestones are documented in the changelog and verification notes.
 
+- [beta-3.4.2 release verification (gameplay spoilers)](docs/gba-beta-3-4-2-release-evidence.md)
 - [beta-3.4.1 release verification (gameplay spoilers)](docs/gba-beta-3-4-1-release-evidence.md)
 - [beta-3.4.0 release verification (gameplay spoilers)](docs/gba-beta-3-4-0-release-evidence.md)
 - [beta-3.3.0 release verification (gameplay spoilers)](docs/gba-beta-3-3-0-release-evidence.md)
@@ -228,7 +231,7 @@ milestones are documented in the changelog and verification notes.
 Pokémon Horizon: World Champion is an unofficial, non-commercial fan project.
 Pokémon and related names belong to their respective owners. Use legally
 obtained dumps of your own cartridges. Keep ROMs, local patches, saves and
-extracted game assets out of Git and public CI. The tracked beta-3.4.1 HZMP1 bundles
+extracted game assets out of Git and public CI. The tracked beta-3.4.2 HZMP1 bundles
 use zlib to compress literal bytes (`TargetInsert`), donor references
 (`SourceCopy`) and output references (`TargetCopy`). There is no XOR step.
 The literals include compiled Horizon changes and adapted GBA maps and tilesets.

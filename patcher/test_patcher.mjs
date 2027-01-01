@@ -110,7 +110,7 @@ function buildHzmp(sources, sourcePins, targetBytes, releaseVersion, targetFilen
 }
 
 // Shared synthetic 4-cartridge & EN/DE ROM fixtures.
-const RELEASE_VERSION = "beta-3.4.1";
+const RELEASE_VERSION = "beta-3.4.2";
 const release = JSON.parse(readFileSync(`config/release-${RELEASE_VERSION}.json`, "utf8"));
 assert.equal(hosted.PINS.release_version, RELEASE_VERSION);
 for (const [lang, spec] of Object.entries(release.languages)) {
@@ -1349,7 +1349,7 @@ globalThis.__offlineTest = {
   // U1: Verify standalone HTML visibly names DE patch & steps, and DE UI with embedded patch explicitly identifies EN!
   assert.match(html, /Interface language/);
   assert.match(html, /Sprache der Oberfläche/);
-  assert.match(html, /pokemon-horizon-world-champion-beta-3\.4\.1-de\.hzmp/);
+  assert.match(html, /pokemon-horizon-world-champion-beta-3\.4\.2-de\.hzmp/);
   assert.equal(ctx.patchStatus.textContent, "Included · English ROM");
   ctx.switchLanguage("de");
   assert.equal(ctx.patchStatus.textContent, "Enthalten · Englische ROM", "DE UI with embedded patch must explicitly state English ROM");
@@ -1519,15 +1519,15 @@ globalThis.__offlineTest = {
   assert.equal(ctx.outputNewGameEl.textContent, "New Game");
   assert.equal(ctx.outputContinueEl.textContent, "Continue");
   assert.equal(ctx.result.dataset.state, "ok");
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(English\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.2 \(English\) SHA-256 matches/);
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(enRomBytes));
 
   ctx.switchLanguage("de");
-  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.1 \(Englisch\) stimmt überein/);
+  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.2 \(Englisch\) stimmt überein/);
   assert.equal(ctx.outputNewGameEl.textContent, "New Game", "EN ROM keeps English game menu labels even in DE UI");
   assert.equal(ctx.outputContinueEl.textContent, "Continue");
   ctx.switchLanguage("en");
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(English\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.2 \(English\) SHA-256 matches/);
 
   // 2. Dropping official DE .hzmp (without even checking Custom HZMP) matches DE official pin,
   //    updates game menu labels to NEUES SPIEL / WEITER even in EN UI, and updates save inspector basename to -de.sav!
@@ -1539,7 +1539,7 @@ globalThis.__offlineTest = {
   assert.equal(ctx.outputNewGameEl.textContent, "NEUES SPIEL");
   assert.equal(ctx.outputContinueEl.textContent, "WEITER");
   assert.equal(ctx.refreshInspector.getTargetFilename(), deRomName.replace(/\.gba$/, ".sav"));
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(German\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.2 \(German\) SHA-256 matches/);
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(deRomBytes));
 
   // U3 + U5 (offline): Inspect World Stadium save with 16-byte RTC footer after DE build -> -de.sav & Weltstadion in DE!
@@ -1553,7 +1553,7 @@ globalThis.__offlineTest = {
   assert.deepEqual(Buffer.from(await blobs.get(saveBlobHref).arrayBuffer()), Buffer.from(stadiumSaveRtc));
 
   ctx.switchLanguage("de");
-  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.1 \(Deutsch\) stimmt überein/);
+  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.2 \(Deutsch\) stimmt überein/);
   assert.match(saveReportEl.textContent, /Aktuelle Region Weltstadion/);
 
   // Clicking "Use included patch" refreshes already-inspected save copy back to -en.sav without altering bytes!
@@ -1573,10 +1573,10 @@ globalThis.__offlineTest = {
   assert.equal(ctx.download.hidden, false);
   assert.equal(ctx.download.download, deRomName);
   assert.equal(saveDownload.download, deRomName.replace(/\.gba$/, ".sav"));
-  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.1 \(Deutsch\) stimmt überein/);
+  assert.match(ctx.result.textContent, /Geprüft · SHA-256 für beta-3\.4\.2 \(Deutsch\) stimmt überein/);
   assert.deepEqual(Buffer.from(await blobs.get(ctx.download.href).arrayBuffer()), Buffer.from(deRomBytes));
   ctx.switchLanguage("en");
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(German\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.2 \(German\) SHA-256 matches/);
 
   // 4. Custom HZMP mode auto-detects EN target SHA-256 and sets -en.gba!
   await ctx.choosePatch(new File([enPatchBytes], "repacked-en.hzmp"));
@@ -1584,7 +1584,7 @@ globalThis.__offlineTest = {
   assert.equal(ctx.download.hidden, false);
   assert.equal(ctx.download.download, enRomName);
   assert.equal(saveDownload.download, enRomName.replace(/\.gba$/, ".sav"));
-  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.1 \(English\) SHA-256 matches/);
+  assert.match(ctx.result.textContent, /Verified · beta-3\.4\.2 \(English\) SHA-256 matches/);
 
   // 5. Tampered / mismatched target SHA-256 is rejected and re-translates cleanly on EN <-> DE toggle!
   await ctx.choosePatch(new File([tamperedTargetPatchBytes], "tampered.hzmp"));
@@ -1750,8 +1750,8 @@ globalThis.__state = {
     assert.equal(st.separateGuide.hidden, false, "Empty template must show separate-patch guidance");
     assert.equal(st.useIncluded.hidden, true);
     assert.match(st.separateGuide.textContent, /docs\/patches\//);
-    assert.match(st.separateGuide.textContent, /beta-3\.4\.1-en\.hzmp/);
-    assert.match(st.separateGuide.textContent, /beta-3\.4\.1-de\.hzmp/);
+    assert.match(st.separateGuide.textContent, /beta-3\.4\.2-en\.hzmp/);
+    assert.match(st.separateGuide.textContent, /beta-3\.4\.2-de\.hzmp/);
     assert.match(st.separateGuide.textContent, /Use a separate patch.*Choose patch/);
     assert.match(st.separateGuide.textContent, /Custom HZMP/);
     assert.doesNotMatch(st.patchStatus.textContent, /Included/);
@@ -1782,14 +1782,14 @@ globalThis.__state = {
     assert.equal(st.includedGuide.hidden, false, "Filled standalone must show included-patch guidance");
     assert.equal(st.separateGuide.hidden, true, "Filled standalone must hide empty-template guidance");
     assert.match(st.includedGuide.textContent, /The included patch builds the English ROM/);
-    assert.match(st.includedGuide.textContent, /beta-3\.4\.1-de\.hzmp/);
+    assert.match(st.includedGuide.textContent, /beta-3\.4\.2-de\.hzmp/);
     assert.equal(st.patchStatus.textContent, "Included · English ROM");
 
     st.switchLanguage("de");
     assert.equal(st.includedGuide.hidden, false);
     assert.equal(st.separateGuide.hidden, true);
     assert.match(st.includedGuide.textContent, /Der mitgelieferte Patch erstellt die englische ROM/);
-    assert.match(st.includedGuide.textContent, /beta-3\.4\.1-de\.hzmp/);
+    assert.match(st.includedGuide.textContent, /beta-3\.4\.2-de\.hzmp/);
     assert.equal(st.patchStatus.textContent, "Enthalten · Englische ROM");
 
     // BPS mode suppresses HZMP guidance cleanly even when an embedded patch exists.

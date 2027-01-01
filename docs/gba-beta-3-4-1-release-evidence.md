@@ -24,11 +24,11 @@ Both languages reproduced the same ROM and ELF bytes across two independent clea
 | `pokemon-horizon-world-champion-beta-3.4.1-en.gba` | 33,554,432 | `e0e19f4c7a89582dbbb601fa3caf050ee215737f44e9fa32ad904757d8397861` |
 | `pokemon-horizon-world-champion-beta-3.4.1-en.elf` | 35,168,152 | `77509bfc7f768bf55edee26be8433af63ef22c9cdfb12a2794dca7d695a98f93` |
 | `pokemon-horizon-world-champion-beta-3.4.1-en.map` | 7,866,976 | `08edd1b77b2906d9714f493d24788131b280978d8be10ef189c06435cd097b6a` |
-| [pokemon-horizon-world-champion-beta-3.4.1-en.hzmp](patches/pokemon-horizon-world-champion-beta-3.4.1-en.hzmp) | 9,847,316 | `799f4312805127a18ed5790778049e55edc619a6bde40281c457c42ca0a391e6` |
+| [pokemon-horizon-world-champion-beta-3.4.1-en.hzmp](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.4.1/docs/patches/pokemon-horizon-world-champion-beta-3.4.1-en.hzmp) | 9,847,316 | `799f4312805127a18ed5790778049e55edc619a6bde40281c457c42ca0a391e6` |
 | `pokemon-horizon-world-champion-beta-3.4.1-de.gba` | 33,554,432 | `9cbafb9bd15201e27da8f655d67384dcde23930381a52fe30d46558caea380f5` |
 | `pokemon-horizon-world-champion-beta-3.4.1-de.elf` | 35,262,164 | `bc0218ac0bae5f5c742be66bb575064c1135c7c76a4bca0e114c4066d2510b72` |
 | `pokemon-horizon-world-champion-beta-3.4.1-de.map` | 7,864,841 | `3f94facfecf3f9a84d43a65e016ac938f4adbb2b879a8a4cf8e4cf6eb2c0488a` |
-| [pokemon-horizon-world-champion-beta-3.4.1-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp) | 10,319,070 | `94231b80f1bc6a1ac599af4faca3d79178291bcb53001b44a9c47f85e74daf43` |
+| [pokemon-horizon-world-champion-beta-3.4.1-de.hzmp](https://github.com/Auda29/pokemon-horizon-world-champion/blob/beta-3.4.1/docs/patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp) | 10,319,070 | `94231b80f1bc6a1ac599af4faca3d79178291bcb53001b44a9c47f85e74daf43` |
 
 The linked images occupy 23,227,748 B in English (+12 B) and 23,321,900 B in German (−8 B) compared with beta-3.4.0. Both fit under 30 MiB before padding. Normalizing temporary GCC and LTO names reconciled all three maps per language. The table gives raw map hashes.
 
