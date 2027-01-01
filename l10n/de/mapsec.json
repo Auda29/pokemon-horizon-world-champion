@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "mapsec",
   "group": "bucket1",
-  "count": 438,
+  "count": 440,
   "entries": {
     "mapsec:MAPSEC_LITTLEROOT_TOWN": {
       "file": "src/data/region_map/region_map_sections.json",
@@ -3508,6 +3508,22 @@
       "en": "LOST TOWER",
       "symbol": "MAPSEC_SINNOH_LOST_TOWER",
       "tr": "Turm d. Ruhenden"
+    },
+    "mapsec:MAPSEC_JOHTO_SINJOH_RUINS": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "SINJOH RUINS",
+      "symbol": "MAPSEC_JOHTO_SINJOH_RUINS",
+      "tr": "Sinjoh-Ruinen"
+    },
+    "mapsec:MAPSEC_JOHTO_MYSTRI_STAGE": {
+      "file": "src/data/region_map/region_map_sections.json",
+      "kind": "json_mapsec",
+      "container": "mapsec",
+      "en": "MYSTRI STAGE",
+      "symbol": "MAPSEC_JOHTO_MYSTRI_STAGE",
+      "tr": "Trysteriumaltar"
     }
   }
 }

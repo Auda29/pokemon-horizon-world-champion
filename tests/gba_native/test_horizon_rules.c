@@ -185,6 +185,28 @@ TEST("Horizon rules: early rival setup applies the tutorial scaling exemption")
     EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LEVEL), earlyRival ? 5 : scaledLevel);
 }
 
+#ifdef HORIZON_M5_WORLD
+TEST("Horizon M23: Giovanni heals on loss without starting Birch's tutorial")
+{
+    HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+    HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_HARD);
+    PrepareTrainerSetupTest();
+    TRAINER_BATTLE_PARAM.opponentA = TRAINER_GIOVANNI_TOHJO;
+    TRAINER_BATTLE_PARAM.earlyRival = TRUE;
+    TRAINER_BATTLE_PARAM.rivalBattleFlags = RIVAL_BATTLE_HEAL_AFTER;
+    BattleSetup_StartTrainerBattle();
+    ResetTasks();
+    EXPECT_EQ(gBattleTypeFlags & BATTLE_TYPE_FIRST_BATTLE, 0);
+    static const u16 team[] = {SPECIES_NIDOKING, SPECIES_NIDOQUEEN, SPECIES_HONCHKROW, SPECIES_KANGASKHAN, SPECIES_RHYPERIOR};
+    for (u8 i = 0; i < ARRAY_COUNT(team); i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_OPPONENT_A][i];
+        EXPECT_EQ(GetMonData(mon, MON_DATA_SPECIES), team[i]);
+        EXPECT_EQ(GetMonData(mon, MON_DATA_LEVEL), HorizonRules_ScaleTrainerLevel(TRAINER_GIOVANNI_TOHJO, i, 5));
+    }
+}
+#endif
+
 TEST("Horizon rules: Wally's catch tutorial independently skips trainer scaling")
 {
     struct Pokemon party[PARTY_SIZE] = {0};

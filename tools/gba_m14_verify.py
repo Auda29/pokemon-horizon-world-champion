@@ -17,8 +17,8 @@ from ds_to_gba.kanto_parity_m5 import COUNTERS, IGNORED_CALLBACKS, GRAPHICS, MAN
 from gba_m3_verify import A, JOHTO, KANTO, SINNOH, PROFESSORS
 from gba_m4_kanto_verify import fresh_process, symbols
 from gba_m4_sinnoh_battery import native_save
-from gba_m5_verify import (FOLLOWER, OBJECT_TEMPLATES_OFFSET, ROM_NAME, live_object, open_game, train,
-                           trainer_table_count, verify_battle_pyramid_continue, verify_summit_continue,
+from gba_m5_verify import (FOLLOWER, OBJECT_TEMPLATES_OFFSET, ROM_NAME, linked_trainer_count, live_object,
+                           open_game, train, trainer_table_count, verify_battle_pyramid_continue, verify_summit_continue,
                            verify_spear_companion_battles)
 from gba_m56_playtest import _elf_symbols, _set_hzsv_badges, parse_all_elf_map_symbols
 from gba_m83_verify import (DIRECTIONS, MOVEMENT, RETIRED_PLATFORM, before_items, continue_overlap_save, defeated,
@@ -35,7 +35,7 @@ from gba_save_restart_test import Game, elf_symbols
 
 def party_audit(maps, ids, actors, source):
     size, = (size for name, _, size, _ in _elf_symbols(maps.elf) if name == "gTrainers")
-    require(size == 3 * 3152 * 52, "Unexpected trainer table size")
+    require(size == 3 * linked_trainer_count(ids) * 52, "Unexpected trainer table size")
     bank = ids["gTrainers"] + size // 3
     trainers = dict(re.findall(r"\[(TRAINER_\w+)\] = \{(.*?)\n    \},",
                                (source / "src/data/trainers.h").read_text(), re.S))
@@ -64,7 +64,7 @@ def party_audit(maps, ids, actors, source):
 
 def johto_parties(maps, ids, actors, parties):
     size, = (size for name, _, size, _ in _elf_symbols(maps.elf) if name == "gTrainers")
-    require(size == 3 * 3152 * 52, "Unexpected trainer table size")
+    require(size == 3 * linked_trainer_count(ids) * 52, "Unexpected trainer table size")
     bank = ids["gTrainers"] + size // 3
     total = 0
     for tid, actor in {a["id"]: a for a in actors if "id" in a}.items():
@@ -86,7 +86,7 @@ def audit_johto(receipt, ids, maps, commands, widths):
     from gba_m123_verify import terrain, TravelGraph
     world = receipt["conversion"]["m5_world"]
     parity = world["johto_parity"]
-    require(trainer_table_count(world) == 3152 and world["partner_ids"]["PARTNER_HORIZON_BARRY"] == 3,
+    require(trainer_table_count(world) == linked_trainer_count(ids) and world["partner_ids"]["PARTNER_HORIZON_BARRY"] == 3,
             "Barry partner offset")
     manifest = json.loads(johto.MANIFEST.read_text())
     actors = parity["actors"]
@@ -169,7 +169,7 @@ def audit_johto(receipt, ids, maps, commands, widths):
     require(parity["palette_peak"] <= 14 and parity["viewport_peak"] <= 16
             and max(measured) == parity["max_line_px"] <= 208, "Johto budgets")
     print("PASS 179 HnS trainers, 176 opponents, 377 party members, 543 trainer texts, 128 residents,",
-          max(measured), "px, Barry partner 3155, five ice stoppers")
+          max(measured), f"px, Barry partner {linked_trainer_count(ids)+3}, five ice stoppers")
 
 
 def audit_casts(maps, ids, world):
@@ -242,7 +242,7 @@ def audit_sinnoh(receipt, ids, maps, commands, widths):
     counts, policies = Counter(), Counter()
     seen, lines = {}, []
     refs = regular = total = ordinary = 0
-    bank = ids["gTrainers"] + 3152 * 52
+    bank = ids["gTrainers"] + linked_trainer_count(ids) * 52
     with archive("sinnoh_gba", sinnoh.PATHS) as (source, commit):
         require(commit == parity["commit"] == receipt["donor_commits"]["sinnoh_gba"], "Wrong Morti archive")
         donors, labels, parties = sinnoh.sources(source)
@@ -824,7 +824,7 @@ def main():
     route42(rom, ids, args.out, johto_actors)
     ice(rom, ids, args.out, johto_actors)
     verify_spear_companion_battles(rom, ids, receipt["conversion"], args.out)
-    print("PASS Spear Pillar partner 3155 and cold Continue")
+    print(f"PASS Spear Pillar partner {linked_trainer_count(ids)+3} and cold Continue")
     conversations(rom, ids, args.out, actors)
     verify_summit_continue(rom, ids, args.out)
     callbacks = elf_symbols(maps.elf, {"SaveConfirmInputCallback", "SaveOverwriteInputCallback", "SaveSuccessCallback"})

@@ -1723,6 +1723,166 @@ TEST("Horizon M18.9: retiring the sixth Direct Sound voice detaches a cry and pr
     m4aSoundInit();
 }
 
+
+TEST("Horizon M23: legacy receipts, postgame gates and HZSV v3 persistence")
+{
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+    const u8 *record = gSaveBlock1Ptr->horizonSave;
+    EXPECT_EQ(sizeof(gSaveBlock1Ptr->horizonSave), 1024);
+    EXPECT_EQ(HORIZON_SAVE_MYTHICAL_FLAGS, 479);
+    EXPECT_EQ(HORIZON_MYTHICAL_DRAGONS_DEN_TAG, 15);
+    EXPECT_EQ(HORIZON_MYTHICAL_GIOVANNI_TIME_TRAVEL, 16);
+    EXPECT_EQ(HORIZON_MYTHICAL_SINJOH_CREATION, 17);
+    EXPECT_EQ(HORIZON_MYTHICAL_SPIKY_EARED_PICHU, 18);
+    for (u8 i = 15; i <= 18; i++)
+        EXPECT(!HorizonSave_GetMythicalFlag(i));
+    EXPECT(!HorizonM5_DenReady());
+    HorizonSave_GrantBadge(HORIZON_REGION_JOHTO, 7);
+    EXPECT(!HorizonM5_DenReady());
+    HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_M4_FLAG_INDIGO_WIN, TRUE);
+    EXPECT(!HorizonM5_DenReady());
+    HorizonM4_SetOpponentDefeated(HORIZON_REGION_JOHTO, TRAINER_HORIZON_JOHTO_SILVER_VICTORY_ROAD, TRUE);
+    EXPECT(HorizonM5_DenReady());
+    for (u16 i = 15; i <= 18; i++)
+    {
+        gSpecialVar_0x8004 = i;
+        EXPECT(HorizonM5_SetMythicalFlag());
+        HorizonSave_PrepareForCommit();
+        EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+        EXPECT(HorizonM5_GetMythicalFlag());
+        EXPECT(!HorizonM5_DenReady());
+    }
+    EXPECT_EQ(record[480], 0x80);
+    EXPECT_EQ(record[481], 7);
+    EXPECT_EQ(record[482], 0);
+    for (u16 i = 483; i < 512; i++)
+        EXPECT_EQ(record[i], 0);
+    gSpecialVar_0x8004 = 19;
+    EXPECT(!HorizonM5_SetMythicalFlag());
+    for (u16 id = TRAINER_LANCE_DRAGONS_DEN; id <= TRAINER_GIOVANNI_TOHJO; id++)
+        EXPECT(!HorizonM4_SetOpponentDefeated(HORIZON_REGION_JOHTO, id, TRUE));
+}
+
+TEST("Horizon M23: Silver shares his stolen starter and scales alongside both dragons")
+{
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+    EXPECT(HorizonEntry_InitFresh());
+    HorizonSave_SetFlag(HORIZON_REGION_JOHTO, HORIZON_ENTRY_CHOICE_LOW, TRUE);
+    const u16 id = TRAINER_PARTNER(PARTNER_SILVER);
+    const struct Trainer *silver = GetTrainerStructFromId(id);
+    EXPECT_EQ((u8)silver->partySize, 3);
+    EXPECT_EQ(silver->trainerPic, TRAINER_PIC_HORIZON_SILVER);
+    EXPECT(gTrainerPicInfo[silver->trainerPic].backPic != NULL);
+    EXPECT_EQ(GetTrainerPicFromId(TRAINER_GIOVANNI_TOHJO), TRAINER_PIC_LEADER_GIOVANNI_FRLG);
+    EXPECT_EQ(GetTrainerClassFromId(TRAINER_GIOVANNI_TOHJO), TRAINER_CLASS_EXECUTIVE);
+    EXPECT_EQ(GetTrainerPartySizeFromId(TRAINER_GIOVANNI_TOHJO), 5);
+    EXPECT_EQ(GetTrainerPartySizeFromId(TRAINER_SILVER_INDIGO_REMATCH), 6);
+    for (u8 i = 0; i < 3; i++)
+    {
+        struct TrainerMon ally = silver->party[i];
+        HorizonRules_PreparePartner(&ally, id, i, 3);
+        EXPECT_EQ(ally.lvl, 52+i);
+        EXPECT_EQ(ally.species, i == 0 ? SPECIES_WEAVILE : i == 1 ? SPECIES_GENGAR : SPECIES_TYPHLOSION);
+        for (u16 foe = TRAINER_LANCE_DRAGONS_DEN; foe <= TRAINER_CLAIR_DRAGONS_DEN; foe++)
+        {
+            EXPECT_EQ(GetTrainerPartySizeFromId(foe), 3);
+            EXPECT_EQ(HorizonRules_ScaleTrainerLevel(foe, i, 3), ally.lvl);
+        }
+    }
+    for (u8 i = 0; i < 3; i++)
+        HorizonSave_GrantQualification(i);
+    struct TrainerMon ace = GetTrainerStructFromId(TRAINER_SILVER_INDIGO_REMATCH)->party[5];
+    HorizonRules_PrepareTrainerMon(&ace, TRAINER_SILVER_INDIGO_REMATCH, 5, 6);
+    EXPECT_EQ(ace.lvl, 80);
+    EXPECT_EQ(ace.species, SPECIES_TYPHLOSION);
+    EXPECT_EQ(ace.moves[0], MOVE_FLAMETHROWER);
+    EXPECT(HorizonRules_KeepBossMoves(&ace, TRAINER_SILVER_INDIGO_REMATCH));
+    EXPECT(HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_HARD));
+    EXPECT_EQ(HorizonRules_ScaleTrainerLevel(TRAINER_GIOVANNI_TOHJO, 4, 5), 84);
+}
+
+TEST("Horizon M23: Sinjoh Continue checks both linked layouts, bounds and return warps")
+{
+    NewGameInitData();
+    struct SaveBlock1 *save = gSaveBlock1Ptr;
+    save->continueGameWarp = save->dynamicWarp = save->lastHealLocation = save->escapeWarp = (struct WarpData){0};
+    for (u8 i = 0; i < 2; i++)
+    {
+        const struct MapHeader *header = Overworld_GetMapHeaderByGroupAndId(78, 90+i);
+        EXPECT(HorizonM5_MapExists(78, 90+i));
+        EXPECT_EQ(header->mapLayoutId, 1436+i);
+        EXPECT_EQ(header->mapLayout->width, i ? 37 : 50);
+        EXPECT_EQ(header->mapLayout->height, i ? 35 : 32);
+        EXPECT_EQ(header->events->warpCount, 1);
+        EXPECT_EQ(header->events->warps[0].mapGroup, 78);
+        EXPECT_EQ(header->events->warps[0].mapNum, 91-i);
+        EXPECT_EQ(header->events->warps[0].warpId, 0);
+        save->location = (struct WarpData){78, 90+i, WARP_ID_NONE, 0, 0};
+        save->pos = (struct Coords16){i ? 18 : 14, i ? 25 : 22};
+        save->mapLayoutId = 1436+i;
+        EXPECT(HorizonM5_ValidContinue((const u8 *)save));
+        save->mapLayoutId = 1437-i;
+        EXPECT(!HorizonM5_ValidContinue((const u8 *)save));
+        save->mapLayoutId = 1436+i;
+        save->pos.x = header->mapLayout->width;
+        EXPECT(!HorizonM5_ValidContinue((const u8 *)save));
+    }
+}
+
+TEST("Horizon M23: Spiky-eared Pichu is female, cannot evolve and has follower graphics")
+{
+    static const u16 moves[] = {MOVE_VOLT_TACKLE, MOVE_HELPING_HAND, MOVE_SWAGGER, MOVE_PAIN_SPLIT};
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+    ZeroPlayerPartyMons();
+    gSpecialVar_0x8004 = SPECIES_PICHU_SPIKY_EARED;
+    EXPECT_EQ(HorizonM5_GiveEventMon(), MON_GIVEN_TO_PARTY);
+    EXPECT_EQ(HorizonM5_GiveEventMon(), MON_CANT_GIVE);
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][0];
+    EXPECT_EQ(GetMonData(mon, MON_DATA_SPECIES), 1023);
+    EXPECT_EQ(GetMonData(mon, MON_DATA_LEVEL), 30);
+    EXPECT_EQ(GetMonGender(mon), MON_FEMALE);
+    EXPECT_EQ(GetMonData(mon, MON_DATA_HELD_ITEM), ITEM_ZAP_PLATE);
+    EXPECT(HorizonRules_IsAllowedSpecies(SPECIES_PICHU_SPIKY_EARED));
+    const struct SpeciesInfo *info = &gSpeciesInfo[SPECIES_PICHU_SPIKY_EARED];
+    EXPECT_EQ((u16)info->natDexNum, NATIONAL_DEX_PICHU);
+    EXPECT(info->evolutions == NULL);
+    EXPECT(info->overworldData.images != NULL);
+    EXPECT(info->overworldData.anims != NULL);
+    for (u8 i = 0; i < 4; i++)
+        EXPECT_EQ(GetMonData(mon, MON_DATA_MOVE1+i), moves[i]);
+    EXPECT(HorizonSave_GetMythicalFlag(HORIZON_MYTHICAL_SPIKY_EARED_PICHU));
+}
+
+TEST("Horizon M23: full storage preserves both gifts and every creation choice carries its Orb")
+{
+    static const u16 species[] = {SPECIES_DIALGA, SPECIES_PALKIA, SPECIES_GIRATINA, SPECIES_PICHU_SPIKY_EARED};
+    static const u16 items[] = {ITEM_ADAMANT_ORB, ITEM_LUSTROUS_ORB, ITEM_GRISEOUS_ORB, ITEM_ZAP_PLATE};
+    NewGameInitData();
+    for (u8 i = 0; i < PARTY_SIZE; i++)
+        CreateRandomMon(&gParties[B_TRAINER_PLAYER][i], SPECIES_ARCEUS, 80);
+    for (u8 box = 0; box < TOTAL_BOXES_COUNT; box++)
+        for (u8 i = 0; i < IN_BOX_COUNT; i++)
+            SetBoxMonAt(box, i, &gParties[B_TRAINER_PLAYER][0].box);
+    gSpecialVar_0x8004 = SPECIES_ARCEUS;
+    EXPECT(HorizonM5_HasEventMon());
+    for (u8 i = 0; i < ARRAY_COUNT(species); i++)
+    {
+        HorizonSave_InitNewGame(HORIZON_REGION_JOHTO);
+        gSpecialVar_0x8004 = species[i];
+        EXPECT_EQ(HorizonM5_GiveEventMon(), MON_CANT_GIVE);
+        EXPECT(!HorizonSave_GetMythicalFlag(HORIZON_MYTHICAL_SINJOH_CREATION));
+        EXPECT(!HorizonSave_GetMythicalFlag(HORIZON_MYTHICAL_SPIKY_EARED_PICHU));
+        ZeroBoxMonData(GetBoxedMonPtr(0, 0));
+        EXPECT_EQ(HorizonM5_GiveEventMon(), MON_GIVEN_TO_PC);
+        EXPECT_EQ(GetBoxMonDataAt(0, 0, MON_DATA_SPECIES), species[i]);
+        EXPECT_EQ(GetBoxMonDataAt(0, 0, MON_DATA_HELD_ITEM), items[i]);
+        EXPECT(HorizonSave_GetMythicalFlag(i == 3 ? HORIZON_MYTHICAL_SPIKY_EARED_PICHU : HORIZON_MYTHICAL_SINJOH_CREATION));
+    }
+}
+
 TEST("Horizon M18.2: Continue only accepts matching layouts, safe warps and bounded parties")
 {
     NewGameInitData();
@@ -2320,7 +2480,7 @@ TEST("Horizon M14: all 700 Sinnoh party members scale independently of the 56 re
     StartWorldFixture();
     gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_SINNOH_ROUTE_202),
                                                  .mapNum = MAP_NUM(MAP_SINNOH_ROUTE_202)};
-    EXPECT_EQ(MAX_TRAINERS_COUNT, 3152);
+    EXPECT_EQ(MAX_TRAINERS_COUNT, 3156);
     for (u16 id = 1972; id <= 2027; id++)
     {
         EXPECT(GetTrainerPartySizeFromId(id) > 0);
@@ -2366,10 +2526,10 @@ TEST("Horizon M14: Johto scales 377 party members and keeps legacy victories and
     StartWorldFixture();
     gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_JOHTO_ROUTE30),
                                                  .mapNum = MAP_NUM(MAP_JOHTO_ROUTE30)};
-    EXPECT_EQ(MAX_TRAINERS_COUNT, 3152);
-    EXPECT_EQ(TRAINER_PARTNER(PARTNER_HORIZON_BARRY), 3155);
-    EXPECT(IsPartnerTrainerId(3155));
-    EXPECT_EQ(GetPartnerIdFromTrainerId(3155), PARTNER_HORIZON_BARRY);
+    EXPECT_EQ(MAX_TRAINERS_COUNT, 3156);
+    EXPECT_EQ(TRAINER_PARTNER(PARTNER_HORIZON_BARRY), 3159);
+    EXPECT(IsPartnerTrainerId(3159));
+    EXPECT_EQ(GetPartnerIdFromTrainerId(3159), PARTNER_HORIZON_BARRY);
     for (u16 id = 2933; id <= 2969; id++)
     {
         SetTrainerFlag(id);
@@ -2545,7 +2705,7 @@ TEST("Horizon M16.6: Berry storage and cabin crossings preserve M5 limits")
     EXPECT_EQ(__builtin_offsetof(struct SaveBlock1, berryTrees), 0x1668);
     EXPECT_EQ(sizeof(struct BerryTree), 8);
     EXPECT_EQ(ARRAY_COUNT(gSaveBlock1Ptr->berryTrees), 128);
-    EXPECT_EQ(HORIZON_M5_JOHTO2_COUNT, 90);
+    EXPECT_EQ(HORIZON_M5_JOHTO2_COUNT, 92);
     EXPECT_EQ(MAP_JOHTO_SSAQUA_PLAYERS_ROOM, 0x4E4D);
     EXPECT_EQ(MAP_JOHTO_SSAQUA_ROOM_SE, 0x4E52);
     EXPECT_EQ(MAP_SINNOH_OLD_CHATEAU_SIDE_ROOM_2, 0x5438);
@@ -2571,9 +2731,9 @@ TEST("Horizon M9.3: appended dungeon map IDs round trip through the Johto regist
         EXPECT_EQ(map, number);
         EXPECT_EQ(region, HORIZON_REGION_JOHTO);
     }
-    EXPECT_EQ(HorizonWorld_GetRegionForMap(0x4E, 90), HORIZON_REGION_INVALID);
-    EXPECT_EQ(HorizonWorld_GetStableIdForMap(0x4E, 90), HORIZON_STABLE_ID_INVALID);
-    EXPECT(!HorizonWorld_ResolveStableId(0x01024E5Au, NULL, NULL, NULL));
+    EXPECT_EQ(HorizonWorld_GetRegionForMap(0x4E, 92), HORIZON_REGION_INVALID);
+    EXPECT_EQ(HorizonWorld_GetStableIdForMap(0x4E, 92), HORIZON_STABLE_ID_INVALID);
+    EXPECT(!HorizonWorld_ResolveStableId(0x01024E5Cu, NULL, NULL, NULL));
 }
 
 TEST("Horizon M9.3: every appended dungeon selects Johto with chart coordinates and bounded popup")
@@ -2799,7 +2959,7 @@ TEST("Horizon M5: Fly refuses a visited remote town and treats regional browsing
     EXPECT(!CanFlyToRegionMapDestination(&map));
 }
 
-TEST("Horizon M5: an M4 save restores the live Envoy on all five departure maps")
+TEST("Horizon M5: an M4 save restores the released residents on all five departure maps")
 {
     static const u16 maps[] = {
         MAP_JOHTO_OLIVINE_HARBOR, MAP_KANTO_VERMILION_CITY_HARBOR_GATE, MAP_SLATEPORT_CITY_HARBOR,
@@ -2815,8 +2975,12 @@ TEST("Horizon M5: an M4 save restores the live Envoy on all five departure maps"
         gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, number);
         gSaveBlock1Ptr->mapLayoutId = gMapHeader.mapLayoutId;
         LoadObjEventTemplatesFromHeader();
+        // Keep exercising the same unflagged residents as M16.3. Silver
+        // follows the League attendant and is hidden until the tag victory.
         u8 index = gMapHeader.events->objectEventCount - 1;
-        const struct ObjectEventTemplate *envoy = &gMapHeader.events->objectEvents[index];
+        if (maps[i] == MAP_JOHTO_INDIGO_PLATEAU_POKEMON_CENTER_1F)
+            index--;
+        const struct ObjectEventTemplate *resident = &gMapHeader.events->objectEvents[index];
         struct ObjectEventTemplate *saved = &gSaveBlock1Ptr->objectEventTemplates[index];
         InitMap();
 
@@ -2827,33 +2991,33 @@ TEST("Horizon M5: an M4 save restores the live Envoy on all five departure maps"
             ResetSpriteData();
             ResetObjectEvents();
             // Some regional Continue hooks load the new templates first.
-            *saved = templateRestored ? *envoy : (struct ObjectEventTemplate){0};
-            gSaveBlock1Ptr->pos.x = envoy->x - (blocker != 1);
-            gSaveBlock1Ptr->pos.y = envoy->y;
+            *saved = templateRestored ? *resident : (struct ObjectEventTemplate){0};
+            gSaveBlock1Ptr->pos.x = resident->x - (blocker != 1);
+            gSaveBlock1Ptr->pos.y = resident->y;
             gObjectEvents[0].active = TRUE;
             gObjectEvents[0].isPlayer = blocker != 2;
-            gObjectEvents[0].localId = blocker == 2 ? envoy->localId + 1 : OBJ_EVENT_ID_PLAYER;
-            gObjectEvents[0].currentCoords.x = envoy->x + MAP_OFFSET - (blocker == 0);
-            gObjectEvents[0].currentCoords.y = envoy->y + MAP_OFFSET;
+            gObjectEvents[0].localId = blocker == 2 ? resident->localId + 1 : OBJ_EVENT_ID_PLAYER;
+            gObjectEvents[0].currentCoords.x = resident->x + MAP_OFFSET - (blocker == 0);
+            gObjectEvents[0].currentCoords.y = resident->y + MAP_OFFSET;
 
             HorizonM5_RestoreContinueObjects();
-            EXPECT_EQ(saved->localId, envoy->localId);
-            EXPECT_EQ(saved->script, envoy->script);
-            u8 live = GetObjectEventIdByLocalIdAndMap(envoy->localId, number, group);
+            EXPECT_EQ(saved->localId, resident->localId);
+            EXPECT_EQ(saved->script, resident->script);
+            u8 live = GetObjectEventIdByLocalIdAndMap(resident->localId, number, group);
             if (blocker != 0)
             {
                 EXPECT_EQ(live, OBJECT_EVENTS_COUNT);
                 continue;
             }
             EXPECT_LT(live, OBJECT_EVENTS_COUNT);
-            EXPECT_EQ(gObjectEvents[live].currentCoords.x, envoy->x + MAP_OFFSET);
-            EXPECT_EQ(gObjectEvents[live].currentCoords.y, envoy->y + MAP_OFFSET);
+            EXPECT_EQ(gObjectEvents[live].currentCoords.x, resident->x + MAP_OFFSET);
+            EXPECT_EQ(gObjectEvents[live].currentCoords.y, resident->y + MAP_OFFSET);
             EXPECT(gSprites[gObjectEvents[live].spriteId].inUse);
 
             *saved = (struct ObjectEventTemplate){0};
             HorizonM5_RestoreContinueObjects();
-            EXPECT_EQ(GetObjectEventIdByLocalIdAndMap(envoy->localId, number, group), live);
-            EXPECT_EQ(saved->localId, envoy->localId);
+            EXPECT_EQ(GetObjectEventIdByLocalIdAndMap(resident->localId, number, group), live);
+            EXPECT_EQ(saved->localId, resident->localId);
         }
     }
 }

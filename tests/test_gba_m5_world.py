@@ -384,6 +384,22 @@ class M5RegionalGraphicsTests(unittest.TestCase):
                 stadium.install_regional_portraits(path)
             self.assertEqual(path.read_text(), party_file(previous))
 
+    def test_postgame_trainer_banks_follow_the_last_released_johto_opponent(self):
+        from tools.ds_to_gba.hgss_postgame_m23 import TEAMS
+        sys.path.insert(0, str(ROOT / "tools"))
+        try:
+            from gba_m5_verify import linked_trainer_count, trainer_table_count
+        finally:
+            sys.path.pop(0)
+        header = (GBA / "include/horizon_gba_trainer_ids.h").read_text()
+        ids = dict(re.findall(r"^#define (TRAINER_\w+) (\d+)$", header, re.M))
+        world = {"johto_parity": {"actors": [{"id": int(ids["TRAINER_HORIZON_M14_JOHTO_LAST"])}]}}
+        self.assertEqual(trainer_table_count(world), linked_trainer_count({}))
+        trainers = [{"id": int(ids[symbol])} for symbol in TEAMS]
+        self.assertEqual([row["id"] for row in trainers], list(range(3152, 3156)))
+        world["m23"] = {"trainers": trainers}
+        self.assertEqual(trainer_table_count(world), linked_trainer_count({"HorizonM23_Silver": 1}))
+
     def test_partner_pic_and_optional_native_control_fixtures(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "partner.party"

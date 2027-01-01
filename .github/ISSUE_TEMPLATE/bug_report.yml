@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: Horizon release or version
-      placeholder: beta-3.4.2
+      placeholder: beta-3.5.0
     validations:
       required: true
   - type: input

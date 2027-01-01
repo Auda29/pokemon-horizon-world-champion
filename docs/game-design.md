@@ -150,6 +150,7 @@ HG/SS Kanto is open post-game content. For a natural flow, it needs a few barrie
 - Johto and Kanto share the **Indigo League**. Eight badges from either Johto or Kanto unlock the first league entry. The remaining eight badges are the follow-up challenge.
 - Once the player has beaten the Indigo League and holds all **16 badges** from Johto and Kanto, **Red** becomes available at **Mt. Silver** as the final champion-level opponent.
 - Defeating Red completes the **Johto/Kanto qualification**.
+- Five optional Johto stories give players reasons to revisit the region after the League. They add two maps, bringing the world to 1,360 maps. None changes the qualification requirements.
 
 ### Hoenn and Sinnoh
 
@@ -233,7 +234,7 @@ T is the single reference value for all level-related systems:
 
 **Historical design.** The table and examples below used fixed offsets from T and
 a flat Gym cap of 60. See the [M5 difficulty and level caps](progression-rules.md#difficulty)
-for the beta-3.4.2 rules and gradual increases at 20–24 badges.
+for the beta-3.5.0 rules and gradual increases at 20–24 badges.
 
 | Opponent | Level |
 | --- | --- |

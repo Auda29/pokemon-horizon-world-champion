@@ -7,7 +7,7 @@ import re
 from .pilot import write_json
 from .regional_music_m189 import SONGS
 
-REGIONAL_TOTALS = {"Johto": 217, "Sinnoh": 417}
+REGIONAL_TOTALS = {"Johto": 219, "Sinnoh": 417}
 DEFAULTS = {"MUS_LITTLEROOT", "MUS_ROUTE101"}
 ROUTE28 = ("Kanto_Route28_Link", "MUS_HORIZON_ROUTE26")
 KANTO_INTERIORS = {
@@ -40,7 +40,8 @@ JOHTO = {
     "union_cave": ("UnionCave IlexForest SlowpokeWell MtMortar TohjoFalls WhirlIslands "
                    "RuinsOfAlph_Outside RuinsOfAlph_Lab"),
     "dragons_den": "DragonsDen",
-    "ruins_of_alph": "RuinsOfAlph",
+    "ruins_of_alph": "RuinsOfAlph SinjohRuins_Exterior",
+    "hall_of_origin": "SinjohRuins_MystriStage",
     "sprout_tower": "SproutTower",
     "burned_tower": "BurnedTower",
     "bell_tower": "TinTower BellchimeTrail",

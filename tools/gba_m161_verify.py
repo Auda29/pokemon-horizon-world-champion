@@ -195,6 +195,9 @@ def released_prefixes(maps, old, ids):
         interiors[0x4F05] = MANSION
         interiors.update({0x543B+i: "Sinnoh_"+n for i, n in enumerate(mythical_rooms)})
         replacements = M186_OBJECTS
+    if "HorizonM23_Silver" in ids:
+        from ds_to_gba.hgss_postgame_m23 import EXTERIOR, STAGE
+        interiors.update({0x4E5A: header(EXTERIOR), 0x4E5B: header(STAGE)})
     require(headers == released | stores | interiors, "Released map headers")
     extra = {"MAP_JOHTO_GOLDENROD_CITY_MART": 2, "MAP_JOHTO_GOLDENROD_CITY_UNDERGROUND_STORAGE": 1} if stores else {}
     if interiors:
@@ -231,6 +234,8 @@ def released_prefixes(maps, old, ids):
         require(prefix == 6427, "Released alpha-1.5.0 object slots")
     if replacements:
         suffix += 3
+    if "HorizonM23_Silver" in ids:
+        suffix += 6
     require(additions == (14 if stores else 8) + suffix, "Unexpected gift or clerk appends")
     print("PASS alpha-1.5.0 map IDs, sections, warps,", prefix, "object slots and", additions, "appends")
 

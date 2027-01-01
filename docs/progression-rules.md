@@ -1,6 +1,6 @@
 # Progression and Battle Rules, Version 1
 
-The beta-3.4.2 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
+The beta-3.5.0 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
 The [trainer data](../content/rules/trainers.json) records the current values under
 `m5`. The top-level interpolation anchors and two-level step belong to the frozen
 M2a–M4 profiles.
@@ -123,6 +123,17 @@ Leaders can train a team for the Stadium through repeat battles.
 | 24 | 1 | 60 | 63 | 67 | 71 | 75 |
 | 32 | 2 | 74 | 76 | 81 | 85 | 80 |
 | 32 | 3 | 78 | 76 | 85 | 85 | 80 |
+
+### Optional Johto stories
+
+<details class="spoilers">
+<summary>Postgame battles and gift conditions (spoilers)</summary>
+
+The Dragon’s Den tag battle requires the Rising Badge, a Victory Road win against Silver and an Indigo League victory. Choose three healthy Pokémon. A win unlocks unlimited Silver rematches at Indigo Plateau.
+
+At the Ilex Forest Shrine, Celebi in the party takes priority until Giovanni falls. Bring Pichu without Celebi or return after that victory to receive Spiky-eared Pichu. Take Arceus to the Ruins of Alph and then to Cynthia for a single Lv. 1 choice on the Mystri Stage. Both gifts can go to the PC. If storage is full, the choice remains open.
+
+</details>
 
 ### Johto Wings
 

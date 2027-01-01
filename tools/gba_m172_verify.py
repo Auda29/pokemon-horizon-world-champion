@@ -15,7 +15,7 @@ from gba_m2b_verify import unpack_mon
 from gba_m3_verify import A, HOENN, JOHTO, KANTO, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
-from gba_m5_verify import SEED, STATE, dialogue_bytes, dialogue_lines, encoded, target_level
+from gba_m5_verify import SEED, STATE, dialogue_bytes, dialogue_lines, encoded, linked_trainer_count, target_level
 from gba_m9_verify import CAUGHT, CAVE_B, RAN, WON, encounter as static_encounter, event_flag, load_bundle, read, require
 from gba_m86_verify import cartridge, script_text, text_width
 from gba_m95_verify import setvar
@@ -69,7 +69,7 @@ def audit(receipt, ids, maps):
         require(read(maps.rom, "<BBI", pc) ==
                 (ids["SCR_OP_LOAD_WORD"], 0, ids["HorizonM5_Hill"+who+"Text"]), who)
     for tid in (2970, 2971, 2972):
-        flags, = read(maps.rom, "<Q", ids["gTrainers"] + (3152 + tid)*52)
+        flags, = read(maps.rom, "<Q", ids["gTrainers"] + (linked_trainer_count(ids) + tid)*52)
         require(flags & 7 == 7, (tid, flags))
     passed("Both Hill bystanders and Silver AI bits 0–2 on all three late battles")
 

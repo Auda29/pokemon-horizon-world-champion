@@ -6,7 +6,7 @@
 
 #ifdef HORIZON_M5_WORLD
 
-#define HORIZON_M5_JOHTO2_COUNT 90
+#define HORIZON_M5_JOHTO2_COUNT 92
 #define HORIZON_M5_SINNOH_GROUP 0x54
 #define HORIZON_M5_SINNOH_COUNT 62
 #define HORIZON_M5_IS_SINNOH_EXPANSION(map) \
@@ -147,6 +147,9 @@ u16 HorizonM5_MartTarget(void);
 u16 HorizonM5_GraduateChoice(void);
 u16 HorizonM5_AdoptionLevel(void);
 u16 HorizonM5_GiveKenya(void);
+u16 HorizonM5_DenReady(void);
+u16 HorizonM5_HasEventMon(void);
+u16 HorizonM5_GiveEventMon(void);
 u16 HorizonM5_NationalComplete(void);
 u16 HorizonM5_MythicalEligible(void);
 u16 HorizonM5_GetMythicalFlag(void);

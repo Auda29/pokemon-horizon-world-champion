@@ -261,6 +261,18 @@ def add_sections(tree, sections):
     anchor = "    case MAPSEC_SINNOH_SNOWPOINT_TEMPLE:"
     replace_once(tree / "include/regions.h", anchor,
                  "".join(f"    case MAPSEC_SINNOH_{key}:\n" for key, *_ in new) + anchor)
+    # Append after Lost Tower to preserve all released met locations. The
+    # off-chart Sinjoh rooms share the cursor cell of their Alph access point.
+    sinjoh = ("MAPSEC_JOHTO_SINJOH_RUINS", "MAPSEC_JOHTO_MYSTRI_STAGE")
+    for key in sinjoh:
+        sections.append(dict(id=key, region="REGION_JOHTO", name=key.removeprefix("MAPSEC_JOHTO_").replace("_", " ")))
+    anchor = "    case MAPSEC_JOHTO_RUINS_OF_ALPH: return REGION_JOHTO;"
+    replace_once(tree / "include/regions.h", anchor, "".join(f"    case {key}:\n" for key in sinjoh) + anchor)
+    source = tree / "src/region_map.c"
+    anchor = "    if (mapSecId == MAPSEC_JOHTO_RUINS_OF_ALPH) return REGION_MAP_JOHTO;"
+    replace_once(source, anchor, anchor + "".join(f"\n    if (mapSecId == {key}) return REGION_MAP_JOHTO;" for key in sinjoh))
+    anchor = "static const mapsec_u16_t sM5ParentSections[][2] =\n{"
+    replace_once(source, anchor, anchor + "".join(f"\n    {{{key}, MAPSEC_JOHTO_RUINS_OF_ALPH}}," for key in sinjoh))
     for route in (4, 10):
         for floor in (1, 2):
             path = tree / "data/maps" / f"Route{route}_PokemonCenter_{floor}F_Frlg/map.json"

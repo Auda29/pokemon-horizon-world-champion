@@ -1,5 +1,7 @@
 # Development milestones
 
+> **[beta-3.5.0 Public Beta](gba-beta-3-5-0-release-evidence.md) · 2027-01-01.** M23 adds five Johto postgame stories and two maps. Game source `552927b` passed 278 native ARM tests and 17 story checks per language. HZSV v3 retains its size, and static RAM use is unchanged.
+
 > **[beta-3.4.2 Public Beta](gba-beta-3-4-2-release-evidence.md) · 2027-01-01.** M22 adds the A → SELECT journal prompt and checks for truncated patches in both patchers. Game source `0b799ca` passed 16 legacy and 12 advanced cold Continues, then 48 ferry departures across the advanced saves, including 24 after recovery.
 
 > **[beta-3.4.1 Public Beta](gba-beta-3-4-1-release-evidence.md) · 2026-12-31.** M22 clarifies Stadium goals at zero seals and synchronizes file status in both patchers. Game source `0b6c488` passed 14 legacy and 12 advanced cold Continues, including six recoveries from a damaged newer slot.

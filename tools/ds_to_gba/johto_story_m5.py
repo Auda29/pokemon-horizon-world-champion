@@ -45,8 +45,10 @@ def audit_text(label, value):
         raise ValueError(f"{label}: obsolete Johto dialogue: {match[0]}")
     if re.search(r"\bGiovanni\b", value, re.I) and label not in (
         STORY + "Text_Archer", PREFIX + "Text_ArcherSilphFirst",
+        "HorizonM23_PastFatherText", "HorizonM23_PastRadioText", "HorizonM23_PastChallengeText",
+        "HorizonM23_PastDefeatText", "HorizonM23_PastVictoryText", "HorizonM23_PastFarewellText",
     ):
-        raise ValueError(f"{label}: Giovanni can only appear in Archer's broadcast appeal")
+        raise ValueError(f"{label}: Giovanni can only appear in Archer's broadcast appeal or Celebi's flashback")
 
 
 def guarded(old, new):

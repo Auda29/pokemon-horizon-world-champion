@@ -185,7 +185,7 @@ def install(tree, budget):
     bit("Celebi_Unlocked")
     emit("goto_if_eq VAR_RESULT, TRUE, HorizonM84b_Kurt", "lockall", "faceplayer")
     set_bit("Celebi_Unlocked")
-    emit(message("Kurt", "KURT: I found a leaf inside the GS Ball. It's still green after all these years! Set the ball on the Ilex Forest shrine."),
+    emit(message("Kurt", "KURT: I found a leaf inside the GS Ball. It's still green after all these years! Set the ball on the Ilex Forest shrine. Take a Pichu there, too. I saw some tiny tracks!"),
          "goto HorizonM186_End")
     bind("MossdeepCity_SpaceCenter_1F", "Comet", local=2)
     start("Comet")

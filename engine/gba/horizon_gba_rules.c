@@ -479,7 +479,8 @@ bool8 HorizonRules_KeepBossMoves(struct TrainerMon *mon, u16 trainerId)
             ApplyLeagueSet(mon, trainerId, sDefenseSets, ARRAY_COUNT(sDefenseSets));
         return TRUE;
     }
-    if (trainerId == TRAINER_STEVEN)
+    if (trainerId == TRAINER_STEVEN
+     || (trainerId >= TRAINER_LANCE_DRAGONS_DEN && trainerId <= TRAINER_GIOVANNI_TOHJO))
         return TRUE;
 
     // The first complete regional circuit has eight badges. Apply these
@@ -491,6 +492,7 @@ bool8 HorizonRules_KeepBossMoves(struct TrainerMon *mon, u16 trainerId)
 bool8 HorizonRules_IsSilver(u16 trainerId)
 {
     return trainerId == TRAINER_SILVER
+        || trainerId == TRAINER_SILVER_INDIGO_REMATCH
         || trainerId == TRAINER_HORIZON_KANTO_SILVER_CAPE
         || trainerId == TRAINER_HORIZON_KANTO_SILVER_ROAD
         || (trainerId >= TRAINER_HORIZON_JOHTO_SILVER_AZALEA
@@ -521,6 +523,15 @@ u8 HorizonRules_ScaleTrainerLevel(u16 trainerId, u8 partyIdx, u8 partySize)
     if (partyIdx >= partySize || partySize > PARTY_SIZE)
         return 0;
     distance = min(3, partySize - partyIdx - 1);
+#ifdef HORIZON_M5_WORLD
+    if (trainerId >= TRAINER_LANCE_DRAGONS_DEN && trainerId <= TRAINER_GIOVANNI_TOHJO)
+    {
+        u32 target = HorizonRules_BaseTarget(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount());
+        u32 floor = trainerId == TRAINER_SILVER_INDIGO_REMATCH ? 62 : 54;
+        u32 ace = HorizonRules_BoundedLevel(target, floor, 5, 80);
+        return AdjustLevel(ace - distance, FALSE);
+    }
+#endif
 
     if (roster != NULL)
     {
@@ -610,6 +621,34 @@ u16 HorizonRules_ResolveRegularEvolution(u16 species, u8 targetLevel)
     return species;
 }
 
+#ifdef HORIZON_M5_WORLD
+// Keep the same stolen starter on both sides of the field. A guest without
+// a recorded theft gets Silver's signature Feraligatr.
+static void PrepareSilverAce(struct TrainerMon *mon)
+{
+    static const struct {
+        u16 starter, species;
+        enum Move moves[MAX_MON_MOVES];
+    } aces[] = {
+        {SPECIES_TOTODILE, SPECIES_FERALIGATR, {MOVE_WATERFALL, MOVE_ICE_FANG, MOVE_CRUNCH, MOVE_DRAGON_DANCE}},
+        {SPECIES_CYNDAQUIL, SPECIES_TYPHLOSION, {MOVE_FLAMETHROWER, MOVE_FOCUS_BLAST, MOVE_SWIFT, MOVE_PROTECT}},
+        {SPECIES_CHIKORITA, SPECIES_MEGANIUM, {MOVE_ENERGY_BALL, MOVE_LIGHT_SCREEN, MOVE_BODY_SLAM, MOVE_SYNTHESIS}},
+        {SPECIES_CHARMANDER, SPECIES_CHARIZARD, {MOVE_FLAMETHROWER, MOVE_AIR_SLASH, MOVE_DRAGON_PULSE, MOVE_PROTECT}},
+        {SPECIES_SQUIRTLE, SPECIES_BLASTOISE, {MOVE_WATER_PULSE, MOVE_ICE_BEAM, MOVE_FLASH_CANNON, MOVE_PROTECT}},
+        {SPECIES_BULBASAUR, SPECIES_VENUSAUR, {MOVE_ENERGY_BALL, MOVE_SLUDGE_BOMB, MOVE_SLEEP_POWDER, MOVE_SYNTHESIS}},
+    };
+    u16 starter = HorizonSave_GetStartRegion() == HORIZON_REGION_JOHTO
+        ? HorizonM2b_Counterstarter() : HorizonKanto_SilverCounterstarter();
+    // Branching regional evolutions must not change the stolen starter.
+    u8 index = 0;
+    for (u8 i = 1; i < ARRAY_COUNT(aces); i++)
+        if (starter == aces[i].starter)
+            index = i;
+    mon->species = aces[index].species;
+    memcpy(mon->moves, aces[index].moves, sizeof(mon->moves));
+}
+#endif
+
 void HorizonRules_PrepareTrainerMon(struct TrainerMon *mon, u16 trainerId, u8 partyIdx, u8 partySize)
 {
     u8 level = HorizonRules_ScaleTrainerLevel(trainerId, partyIdx, partySize);
@@ -617,6 +656,12 @@ void HorizonRules_PrepareTrainerMon(struct TrainerMon *mon, u16 trainerId, u8 pa
         mon->lvl = level;
 
 #ifdef HORIZON_M5_WORLD
+    if (trainerId >= TRAINER_LANCE_DRAGONS_DEN && trainerId <= TRAINER_GIOVANNI_TOHJO)
+    {
+        if (trainerId == TRAINER_SILVER_INDIGO_REMATCH && partyIdx + 1 == partySize)
+            PrepareSilverAce(mon);
+        return;
+    }
     if (HorizonM5_IsWorldTrainer(trainerId))
     {
         if (!HorizonRules_IsAllowedSpecies(mon->species))
@@ -891,6 +936,13 @@ void HorizonRules_FinishBossMoves(struct Pokemon *mon, u16 trainerId, bool8 ace)
 
 void HorizonRules_PreparePartner(struct TrainerMon *mon, u16 partner, u8 slot, u8 size)
 {
+    if (partner == TRAINER_PARTNER(PARTNER_SILVER))
+    {
+        mon->lvl = HorizonRules_ScaleTrainerLevel(TRAINER_LANCE_DRAGONS_DEN, slot, size);
+        if (slot + 1 == size)
+            PrepareSilverAce(mon);
+        return;
+    }
     if (partner != TRAINER_PARTNER(PARTNER_HORIZON_ASSISTANT) && partner != TRAINER_PARTNER(PARTNER_HORIZON_BARRY))
         return;
     bool32 barry = partner == TRAINER_PARTNER(PARTNER_HORIZON_BARRY);
