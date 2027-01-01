@@ -50,6 +50,19 @@ TEAMS = {
 }
 
 
+def append_party(tree, symbol, name, cls, pic, team, gender, *, half=False):
+    body = (f"=== {symbol} ===\nName: {name}\nClass: {cls}\nPic: {pic}\nGender: {gender}\n"
+            "Music: Male\nAI: Check Bad Move / Try To Faint / Check Viability\n")
+    if half:
+        body += "Multi Party: Half\n"
+    for species, *moves in team:
+        body += f"\n{species}\nLevel: 54\nIVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe\n"
+        body += "".join("- MOVE_" + move.upper().replace(" ", "_").replace("-", "_") + "\n" for move in moves)
+    partner = symbol.startswith("PARTNER_")
+    append(tree / "src/data" / ("battle_partners.party" if partner else "trainers.party"), body)
+    append(tree / "test/battle" / ("partner_control.party" if partner else "trainer_control.party"), body)
+
+
 def trainers(tree):
     replace(tree / "include/constants/opponents.h", "TRAINER_HORIZON_M14_JOHTO_LAST + 1", "TRAINER_GIOVANNI_TOHJO + 1")
     replace(tree / "include/constants/battle_partner.h", "#define PARTNER_COUNT 5",
@@ -72,16 +85,7 @@ def trainers(tree):
     ids = dict(re.findall(r"^#define (TRAINER_\w+) (\d+)$", (tree / "include/horizon_gba_trainer_ids.h").read_text(), re.M))
     for symbol, (name, cls, pic, team) in {**TEAMS, "PARTNER_SILVER": ("Silver", "Rival", "Horizon Silver", SILVER)}.items():
         gender = "Female" if name == "Clair" else "Male"
-        body = (f"=== {symbol} ===\nName: {name}\nClass: {cls}\nPic: {pic}\nGender: {gender}\n"
-                "Music: Male\nAI: Check Bad Move / Try To Faint / Check Viability\n")
-        if symbol.endswith("_DRAGONS_DEN"):
-            body += "Multi Party: Half\n"
-        for species, *moves in team:
-            body += f"\n{species}\nLevel: 54\nIVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe\n"
-            body += "".join("- MOVE_" + move.upper().replace(" ", "_").replace("-", "_") + "\n" for move in moves)
-        partner = symbol == "PARTNER_SILVER"
-        append(tree / "src/data" / ("battle_partners.party" if partner else "trainers.party"), body)
-        append(tree / "test/battle" / ("partner_control.party" if partner else "trainer_control.party"), body)
+        append_party(tree, symbol, name, cls, pic, team, gender, half=symbol.endswith("_DRAGONS_DEN"))
     # The partner controller uses the back entry of the SAME portrait ID.
     paths = ["graphics/trainers/back_pics/silver_hns." + ext for ext in ("png", "pal")]
     with archive("johto_gba", paths) as (source, _):
@@ -196,6 +200,28 @@ def geography(tree, rooms):
     return pin
 
 
+def append_scene(tree, prefix, actors, script):
+    """Render the shared postgame dialogue, local ID and HZSV script syntax."""
+    dialogue = Dialogue(tree)
+    body = []
+    flags = dict(re.findall(r"^    HORIZON_MYTHICAL_(\w+) = (\d+),", (tree / "include/horizon_gba_save.h").read_text(), re.M))
+    for line in script.splitlines():
+        if line.startswith(("say ", "ask ", "text ")):
+            kind, key, value = line.split(" ", 2)
+            label = prefix+key+"Text"
+            audit_text(label, value)
+            dialogue.text(label, value)
+            if kind == "text":
+                continue
+            line = f"\tmsgbox {label}, MSGBOX_" + ("YESNO" if kind == "ask" else "DEFAULT")
+        line = re.sub(r"@(\w+)", lambda m: str(actors[m[1]]["local_id"]), line)
+        line = re.sub(r"HORIZON_MYTHICAL_(\w+)", lambda m: flags[m[1]], line)
+        body.append(line)
+    append(tree / "data/scripts/horizon_world_championship.inc",
+           ".ifdef HorizonM5Enabled\n" + "\n".join(body + dialogue.scripts) + "\n.endif")
+    return dialogue.max_width
+
+
 def install(tree, budget):
     root = tree / "data/maps"
     rooms = {n: read(root / ("Johto_"+n) / "map.json") for n in (DEN, CENTER, LAB, FALLS, ILEX)}
@@ -236,24 +262,8 @@ def install(tree, budget):
     visible = max(viewport(r["object_events"]) for r in rooms.values())
     if max(palettes.values()) > 14 or visible > 16:
         raise ValueError((palettes, visible))
-    dialogue = Dialogue(tree)
-    body = []
-    flags = dict(re.findall(r"^    HORIZON_MYTHICAL_(\w+) = (\d+),", (tree / "include/horizon_gba_save.h").read_text(), re.M))
-    for line in Path(__file__).with_suffix(".inc").read_text().splitlines():
-        if line.startswith(("say ", "ask ", "text ")):
-            kind, key, value = line.split(" ", 2)
-            label = prefix+key+"Text"
-            audit_text(label, value)
-            dialogue.text(label, value)
-            if kind == "text":
-                continue
-            line = f"\tmsgbox {label}, MSGBOX_" + ("YESNO" if kind == "ask" else "DEFAULT")
-        line = re.sub(r"@(\w+)", lambda m: str(actors[m[1]]["local_id"]), line)
-        line = re.sub(r"HORIZON_MYTHICAL_(\w+)", lambda m: flags[m[1]], line)
-        body.append(line)
     append(tree / "data/specials.inc", ".ifdef HorizonM5Enabled\n" + "".join(
         f"\tdef_special HorizonM5_{s}\n" for s in ("DenReady", "HasEventMon", "GiveEventMon")) + ".endif")
-    append(tree / "data/scripts/horizon_world_championship.inc",
-           ".ifdef HorizonM5Enabled\n" + "\n".join(body + dialogue.scripts) + "\n.endif")
-    return dict(maps=IDS, actors=actors, trainers=teams, palettes=palettes, viewport=visible, max_px=dialogue.max_width,
+    peak = append_scene(tree, prefix, actors, Path(__file__).with_suffix(".inc").read_text())
+    return dict(maps=IDS, actors=actors, trainers=teams, palettes=palettes, viewport=visible, max_px=peak,
                 johto_gba=pin, warp_count=2)

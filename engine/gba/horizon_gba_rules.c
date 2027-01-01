@@ -480,7 +480,7 @@ bool8 HorizonRules_KeepBossMoves(struct TrainerMon *mon, u16 trainerId)
         return TRUE;
     }
     if (trainerId == TRAINER_STEVEN
-     || (trainerId >= TRAINER_LANCE_DRAGONS_DEN && trainerId <= TRAINER_GIOVANNI_TOHJO))
+     || (trainerId >= TRAINER_LANCE_DRAGONS_DEN && trainerId <= TRAINER_BUCK_BATTLEGROUND))
         return TRUE;
 
     // The first complete regional circuit has eight badges. Apply these
@@ -524,11 +524,16 @@ u8 HorizonRules_ScaleTrainerLevel(u16 trainerId, u8 partyIdx, u8 partySize)
         return 0;
     distance = min(3, partySize - partyIdx - 1);
 #ifdef HORIZON_M5_WORLD
-    if (trainerId >= TRAINER_LANCE_DRAGONS_DEN && trainerId <= TRAINER_GIOVANNI_TOHJO)
+    if (trainerId >= TRAINER_LANCE_DRAGONS_DEN && trainerId <= TRAINER_BUCK_BATTLEGROUND)
     {
         u32 target = HorizonRules_BaseTarget(HorizonSave_GetTotalBadges(), HorizonSave_GetQualificationCount());
-        u32 floor = trainerId == TRAINER_SILVER_INDIGO_REMATCH ? 62 : 54;
-        u32 ace = HorizonRules_BoundedLevel(target, floor, 5, 80);
+        bool32 club = trainerId >= TRAINER_CHERYL_BATTLEGROUND;
+        u32 floor = trainerId >= TRAINER_FLINT_FIGHT_AREA ? 56 : 54;
+        if (trainerId == TRAINER_SILVER_INDIGO_REMATCH || trainerId == TRAINER_BARRY_SURVIVAL_REMATCH)
+            floor = 62;
+        else if (club)
+            floor = 58;
+        u32 ace = HorizonRules_BoundedLevel(target, floor, club ? 4 : 5, 80);
         return AdjustLevel(ace - distance, FALSE);
     }
 #endif
@@ -656,7 +661,7 @@ void HorizonRules_PrepareTrainerMon(struct TrainerMon *mon, u16 trainerId, u8 pa
         mon->lvl = level;
 
 #ifdef HORIZON_M5_WORLD
-    if (trainerId >= TRAINER_LANCE_DRAGONS_DEN && trainerId <= TRAINER_GIOVANNI_TOHJO)
+    if (trainerId >= TRAINER_LANCE_DRAGONS_DEN && trainerId <= TRAINER_BUCK_BATTLEGROUND)
     {
         if (trainerId == TRAINER_SILVER_INDIGO_REMATCH && partyIdx + 1 == partySize)
             PrepareSilverAce(mon);
@@ -936,6 +941,12 @@ void HorizonRules_FinishBossMoves(struct Pokemon *mon, u16 trainerId, bool8 ace)
 
 void HorizonRules_PreparePartner(struct TrainerMon *mon, u16 partner, u8 slot, u8 size)
 {
+    if (partner == TRAINER_PARTNER(PARTNER_BARRY_POSTGAME) || partner == TRAINER_PARTNER(PARTNER_BUCK_STARK))
+    {
+        u16 foe = partner == TRAINER_PARTNER(PARTNER_BARRY_POSTGAME) ? TRAINER_FLINT_FIGHT_AREA : TRAINER_MARS_STARK;
+        mon->lvl = HorizonRules_ScaleTrainerLevel(foe, slot, size);
+        return;
+    }
     if (partner == TRAINER_PARTNER(PARTNER_SILVER))
     {
         mon->lvl = HorizonRules_ScaleTrainerLevel(TRAINER_LANCE_DRAGONS_DEN, slot, size);

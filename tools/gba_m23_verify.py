@@ -14,7 +14,7 @@ from gba_m2b_verify import unpack_mon
 from gba_m3_verify import A, DOWN, JOHTO, KANTO, LEFT, RIGHT, UP
 from gba_m4_kanto_verify import fresh_process, symbols
 from gba_m4_sinnoh_campaign_verify import train
-from gba_m5_verify import FOLLOWER, dialogue_bytes, dialogue_lines, encoded, linked_trainer_count
+from gba_m5_verify import FOLLOWER, dialogue_bytes, dialogue_lines, encoded, linked_trainer_count, select_tag_party
 from gba_m8_verify import picture
 from gba_m9_verify import continue_johto_checkpoint, load_bundle, read, save_fixture, travel
 from gba_m86_verify import cartridge, script_text
@@ -50,7 +50,7 @@ def audit_names(ids, maps, lang):
     lance, clair, silver = ("Siegfried", "Sandra", "Silber") if de else ("Lance", "Clair", "Silver")
     for table, count, start, names in (
         ("gTrainers", linked_trainer_count(ids), 3152, (lance, clair, silver, "Giovanni")),
-        ("gBattlePartners", 6, 5, (silver,)),
+        ("gBattlePartners", 8 if "HorizonM24_Barry" in ids else 6, 5, (silver,)),
     ):
         for slot, name in enumerate(names, start):
             # struct Trainer is 52 bytes and trainerName follows trainerPic.
@@ -129,12 +129,7 @@ def tag(g, win):
         message(g, "Clair")
         capture(g, "dragons-den")
     g.yes("Silver's invitation", advance=True)
-    g.gba.step(210)
-    for i in range(3):
-        g.gba.press(A, 30)
-        g.gba.press(A, 35)
-        if i < 2:
-            g.gba.press(DOWN, 20)
+    select_tag_party(g)
     battle(g, 3152, [130, 6, 149])
     # Packed TrainerBattleParameter.opponentB is unaligned.
     clair, = struct.unpack("<H", g.gba.read(g.symbols["gTrainerBattleParameter"]+17, 2))

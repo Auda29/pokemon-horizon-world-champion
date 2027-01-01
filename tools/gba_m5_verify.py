@@ -1383,6 +1383,16 @@ def verify_overworld(rom, ids, conversion, out):
     return checks
 
 
+def select_tag_party(game):
+    """Choose the first three members in the native multi-battle party menu."""
+    game.gba.step(210)
+    for i in range(3):
+        game.gba.press(A, 30)
+        game.gba.press(A, 35)
+        if i < 2:
+            game.gba.press(DOWN, 20)
+
+
 def verify_regional_portraits(rom, ids, world):
     """Audit every named party slot and every converted palette in the ROM."""
     data = rom.read_bytes()
@@ -1396,6 +1406,11 @@ def verify_regional_portraits(rom, ids, world):
     reports = world["portraits"] | {"cynthia": world["cynthia"]["battle"]}
     require(len(reports) == 36 and world["regional_portraits"] == stadium.REGIONAL_PORTRAITS,
             "Incomplete regional portrait conversion or party coverage")
+    epilogue = world.get("m24", {})
+    if epilogue:
+        require(set(epilogue["portraits"]) == {"cheryl", "riley", "mira", "marley", "buck"},
+                "Missing Battleground portrait")
+        reports.update(epilogue["portraits"])
     for slug, report in reports.items():
         picture = ids["TRAINER_PIC_HORIZON_" + slug.upper()]
         front, = struct.unpack("<I", read(ids["gTrainerPicInfo"] + picture * 8, 4))
@@ -1423,9 +1438,12 @@ def verify_regional_portraits(rom, ids, world):
     # Difficulty 0 is an empty sentinel; Normal/Hard occupy the next two rows.
     require(max(ids["TRAINER_PIC_HORIZON_" + slug.upper()] for slug in reports) < 256,
             "TrainerPicID no longer fits the pinned one-byte ABI")
+    trainers = epilogue.get("trainers", ())
+    portraits = world["regional_portraits"] | {t["symbol"]: t["portrait"] for t in trainers}
+    trainer_ids = world["regional_trainer_ids"] | {t["symbol"]: t["id"] for t in trainers}
     for table, count, portraits, trainer_ids in (
-        ("gTrainers", trainer_table_count(world), world["regional_portraits"], world["regional_trainer_ids"]),
-        ("gBattlePartners", 6 if "m23" in world else 5, world["partner_portraits"], world["partner_ids"]),
+        ("gTrainers", trainer_table_count(world), portraits, trainer_ids),
+        ("gBattlePartners", max(5, max(world["partner_ids"].values()) + 1), world["partner_portraits"], world["partner_ids"]),
     ):
         for symbol, pic in portraits.items():
             picture = ids["TRAINER_PIC_" + pic.upper().replace(" ", "_")]
@@ -1447,13 +1465,15 @@ def trainer_table_count(world):
     dungeons = world.get("johto_m92", world.get("johto_m92_expansion", {}))
     dungeon_trainers = dungeons.get("trainers", ())
     restored = [a for key in ("johto_parity", "sinnoh_parity") for a in world.get(key, {}).get("actors", ()) if "id" in a]
-    epilogue = world.get("m23", {}).get("trainers", ())
+    epilogue = [t for key in ("m23", "m24") for t in world.get(key, {}).get("trainers", ())]
     return max((row["id"] for row in (*route_trainers, *story_trainers, *dungeon_trainers, *restored, *epilogue)),
                default=2932) + 1
 
 
 def linked_trainer_count(ids):
     """Normal starts one bank after the sentinel. Pre-M23 ROMs lack the epilogue."""
+    if "HorizonM24_Barry" in ids:
+        return 3166
     return 3156 if "HorizonM23_Silver" in ids else 3152
 
 
@@ -5896,7 +5916,10 @@ def main():
     world = receipt["conversion"]["m5_world"]
     envoys = world["envoys"]
     elf = rom.with_suffix(".elf").read_bytes()
-    ids = symbols(rom) | elf_symbols(elf, EXTRA) | world["maps"]
+    portraits = {symbol for slug in world.get("m24", {}).get("portraits", ())
+                 for symbol in ("TRAINER_PIC_HORIZON_" + slug.upper(), "gTrainerFrontPic_Horizon" + slug.title(),
+                                "gTrainerPalette_Horizon" + slug.title())}
+    ids = symbols(rom) | elf_symbols(elf, EXTRA | portraits) | world["maps"]
     ids["story_actors"] = ids["story_actors"] | world["johto_polish"]["story_actors"]
     ids["cynthia_battle_pixels_sha256"] = world["cynthia"]["battle"]["pixels_sha256"]
     sinnoh = receipt["conversion"]["m4_sinnoh_runtime"]

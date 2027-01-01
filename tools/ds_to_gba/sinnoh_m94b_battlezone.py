@@ -276,7 +276,7 @@ QUEST_TEXT = {
     "Sail": "Ready to sail to the Fight Area?",
     "Homeward": "Sail back to Snowpoint City?",
     "Frontier": "The World Championship takes place at Horizon World Stadium. Ask a League envoy about the trip.",
-    "Buck": "BUCK: I'm Buck, Flint's little brother. Feel Stark Mountain shaking?\nI'm going after the Magma Stone! Meet me in the chamber at the far north end.",
+    "Buck": "BUCK: I'm Buck, Flint's little brother. Team Galactic's after the Magma Stone! Meet me in the chamber at the far north end!",
     "Stone": "BUCK: I lifted the Magma Stone and the whole wall moved! Meet me at Grandpa's Battleground in the Survival Area.",
     "Hint": "My grandson Buck went to Stark Mountain. Look for him in the chamber at the north end of the caves.",
     "AskBuck": "Buck came running in with the Magma Stone. I told him to put it back right away. Go ask him how it went.",
@@ -321,12 +321,7 @@ HorizonM94_Buck::
     removeobject VAR_LAST_TALKED
     goto HorizonM94_Finish
 HorizonM94_Stone::
-    lock
-    faceplayer
-    msgbox HorizonM94_StoneText, MSGBOX_DEFAULT
-    setflag FLAG_HORIZON_M94_MET_BUCK
-    removeobject VAR_LAST_TALKED
-    goto HorizonM94_Finish
+    goto HorizonM24_Stark
 HorizonM94_ClubEntry::
     setflag FLAG_HORIZON_M94_HIDE_BUCK
     goto_if_unset FLAG_HORIZON_M94_STONE, HorizonM94_ClubReady
@@ -343,10 +338,10 @@ HorizonM94_ClubBuck::
     goto HorizonM94_Finish
 HorizonM94_BuckAwake:
     msgbox HorizonM94_BuckAwakeText, MSGBOX_DEFAULT
-    goto HorizonM94_Finish
+    goto HorizonM24_ClubBuck
 HorizonM94_BuckCaught:
     msgbox HorizonM94_BuckCaughtText, MSGBOX_DEFAULT
-    goto HorizonM94_Finish
+    goto HorizonM24_ClubBuck
 HorizonM94_Grandpa::
     lock
     faceplayer
@@ -442,7 +437,7 @@ def install_archived(tree, donor, palette_budget):
     actor(FIGHT, 15, 19, "SAILOR", PREFIX+"Back", movement_type="MOVEMENT_TYPE_FACE_RIGHT")
     actor(GATE, 4, 3, "LINK_RECEPTIONIST", PREFIX+"Frontier")
     actor(FIRST, 16, 27, "HORIZON_BUCK", PREFIX+"Buck", flag=FLAGS[0x3022])
-    actor(CHAMBER, 5, 7, "HORIZON_BUCK", PREFIX+"Stone", flag=FLAGS[0x3023])
+    actor(CHAMBER, 5, 7, "HORIZON_BUCK", PREFIX+"Stone", flag="FLAG_TEMP_2")
     actor(CLUB, 9, 3, "OLD_MAN", PREFIX+"Grandpa")
     actor(CLUB, 7, 6, "HORIZON_BUCK", PREFIX+"ClubBuck", flag=FLAGS[0x301C])
     lid = actor(CHAMBER, *HEATRAN.position, HEATRAN.graphics, HEATRAN.script, flag=HEATRAN.object_flag)
@@ -500,7 +495,7 @@ def install_archived(tree, donor, palette_budget):
             if n == CLUB:
                 base.add_transition(path, header(n), [PREFIX+"ClubEntry"], milestone="M94")
             if n == CHAMBER:
-                base.add_transition(path, header(n), [HEATRAN.script+"_OnEntry"], milestone="M94")
+                base.add_transition(path, header(n), ["HorizonM24_ChamberEntry"], milestone="M94")
         write_json(folder / "map.json", room)
     if len(heals["heal_locations"]) > 255:
         raise ValueError("Heal index overflow")

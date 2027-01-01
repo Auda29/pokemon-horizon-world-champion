@@ -15,7 +15,7 @@
 #define HORIZON_SAVE_MYTHICAL_FLAGS 479
 
 // HZSV v3 bytes 479..482, least significant bit first. Legacy saves
-// start clear. Bits 19..31 remain reserved. Phione uses the Dex alone.
+// start clear. Bits 21..31 remain reserved. Phione uses the Dex alone.
 enum HorizonMythicalFlag
 {
     HORIZON_MYTHICAL_MEW = 0,
@@ -37,6 +37,8 @@ enum HorizonMythicalFlag
     HORIZON_MYTHICAL_GIOVANNI_TIME_TRAVEL = 16,
     HORIZON_MYTHICAL_SINJOH_CREATION = 17,
     HORIZON_MYTHICAL_SPIKY_EARED_PICHU = 18,
+    HORIZON_MYTHICAL_FIGHT_AREA_TAG = 19,
+    HORIZON_MYTHICAL_STARK_EPILOGUE = 20,
 };
 #endif
 

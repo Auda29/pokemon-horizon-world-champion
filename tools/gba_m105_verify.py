@@ -8,7 +8,7 @@ from pathlib import Path
 
 from gba_m3_verify import A, DOWN, JOHTO, KANTO, SINNOH, UP
 from gba_m4_kanto_verify import symbols
-from gba_m5_verify import dialogue_bytes, trainer_table_count
+from gba_m5_verify import dialogue_bytes, select_tag_party, trainer_table_count
 from gba_m8_verify import capture_pages, picture
 from gba_m85b_verify import SinnohStoryGame, registries
 from gba_m86_verify import cartridge, flatten_text, script_text
@@ -85,6 +85,8 @@ def audit_dialogue(data, ids):
         return texts[label]
 
     for label, phrases in DIALOGUE.items():
+        if label == "HorizonM94_BuckText" and "HorizonM24_Stark" in ids:
+            phrases = ("I'm Buck", "Team Galactic", "Magma Stone", "far north")
         text = record(label)
         require(all(p.casefold() in text.casefold() for p in phrases), f"{label}: missing role or clue in {text}")
     for label, expected in SILENCE.items():
@@ -240,7 +242,22 @@ def live(rom, ids, maps, conversion, actors, out):
         game.grant_campaign_badges(SINNOH, 8)
         game.campaign_flag(SINNOH, 203, True)
         visit("s09-stark", "HorizonM94_Buck", "HorizonM94_BuckText")
-        visit("s09-magma-stone", "HorizonM94_Stone", "HorizonM94_StoneText")
+        if "m24" in world:
+            # Buck now gives the original stone speech only after winning the tag battle.
+            actor = actors["HorizonM94_Stone"]
+            game.campaign_actor(actor)
+            game.prepare()
+            game.set_fixture_moves((323, 0, 0, 0))  # Water Spout hits both opponents.
+            game.write(ids["gParties"], game.party() * 3)
+            game.write(ids["gPartiesCount"], bytes([3]))
+            game.gba.press(A)
+            game.yes("Buck's invitation", advance=True)
+            select_tag_party(game)
+            battle("s09-stark-tag", 3159)
+            capture("s09-magma-stone", "HorizonM94_StoneText", speaker=actor, frames=30000)
+            game.settle("Magma Stone")
+        else:
+            visit("s09-magma-stone", "HorizonM94_Stone", "HorizonM94_StoneText")
         visit("s09-battleground", "HorizonM94_ClubBuck", "HorizonM94_ReturnStoneText")
 
     with cartridge(rom, ids, out, "hoenn", SinnohStoryGame) as (game, shot, _):

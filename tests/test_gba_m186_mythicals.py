@@ -33,6 +33,7 @@ class Mythicals(unittest.TestCase):
         names = "MEW CELEBI JIRACHI DEOXYS MANAPHY DARKRAI SHAYMIN ARCEUS".split()
         keys = names + [s+"_UNLOCKED" for s in names if s != "MANAPHY"]
         keys += ["DRAGONS_DEN_TAG", "GIOVANNI_TIME_TRAVEL", "SINJOH_CREATION", "SPIKY_EARED_PICHU"]
+        keys += ["FIGHT_AREA_TAG", "STARK_EPILOGUE"]
         header = (GBA / "include/horizon_gba_save.h").read_text()
         self.assertEqual(re.findall(r"HORIZON_MYTHICAL_(\w+) = (\d+),", header),
                          [(name, str(i)) for i, name in enumerate(keys)])

@@ -1758,7 +1758,7 @@ TEST("Horizon M23: legacy receipts, postgame gates and HZSV v3 persistence")
     EXPECT_EQ(record[482], 0);
     for (u16 i = 483; i < 512; i++)
         EXPECT_EQ(record[i], 0);
-    gSpecialVar_0x8004 = 19;
+    gSpecialVar_0x8004 = 21;
     EXPECT(!HorizonM5_SetMythicalFlag());
     for (u16 id = TRAINER_LANCE_DRAGONS_DEN; id <= TRAINER_GIOVANNI_TOHJO; id++)
         EXPECT(!HorizonM4_SetOpponentDefeated(HORIZON_REGION_JOHTO, id, TRUE));
@@ -1801,6 +1801,157 @@ TEST("Horizon M23: Silver shares his stolen starter and scales alongside both dr
     EXPECT(HorizonRules_KeepBossMoves(&ace, TRAINER_SILVER_INDIGO_REMATCH));
     EXPECT(HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_HARD));
     EXPECT_EQ(HorizonRules_ScaleTrainerLevel(TRAINER_GIOVANNI_TOHJO, 4, 5), 84);
+}
+
+TEST("Horizon M24: two Sinnoh receipts preserve all 61 reserved bytes and defeat flags")
+{
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_SINNOH);
+    const u8 *record = gSaveBlock1Ptr->horizonSave;
+    // TESTING keeps 132 extra bytes. The release ELF is checked separately.
+    EXPECT_EQ(sizeof(*gSaveBlock1Ptr), 14144 + 132);
+    EXPECT_EQ(sizeof(gSaveBlock1Ptr->horizonSave), 1024);
+    EXPECT_EQ(HORIZON_SAVE_VERSION, 3);
+    EXPECT_EQ(HORIZON_MYTHICAL_FIGHT_AREA_TAG, 19);
+    EXPECT_EQ(HORIZON_MYTHICAL_STARK_EPILOGUE, 20);
+    for (u8 bit = 19; bit <= 20; bit++)
+    {
+        gSpecialVar_0x8004 = bit;
+        EXPECT(!HorizonM5_GetMythicalFlag());
+        EXPECT(HorizonM5_SetMythicalFlag());
+        HorizonSave_PrepareForCommit();
+        EXPECT_EQ(HorizonSave_ValidateLoaded(), HORIZON_SAVE_OK);
+        EXPECT(HorizonM5_GetMythicalFlag());
+    }
+    EXPECT_EQ(record[481], 0x18);
+    EXPECT_EQ(record[482], 0);
+    for (u8 region = 0; region < 4; region++)
+        EXPECT_EQ(record[16 + 96 * region + 1], 0);
+    for (u8 i = 69; i < 96; i++)
+        EXPECT_EQ(record[16 + 96 * HORIZON_REGION_HOENN + i], 0);
+    EXPECT_EQ(record[407], 0);
+    for (u16 i = 483; i < 512; i++)
+        EXPECT_EQ(record[i], 0);
+    for (u16 id = TRAINER_FLINT_FIGHT_AREA; id <= TRAINER_BUCK_BATTLEGROUND; id++)
+    {
+        EXPECT(!HorizonM4_SetOpponentDefeated(HORIZON_REGION_SINNOH, id, TRUE));
+        SetTrainerFlag(id);
+        EXPECT(!HasTrainerBeenFought(id));
+    }
+    for (u16 i = 512; i < HORIZON_SAVE_BYTES; i++)
+        EXPECT_EQ(record[i], 0);
+}
+
+TEST("Horizon M24: Battle Zone parties, AI, music and scaling at every difficulty")
+{
+    static const s8 adjustments[] = {0, -3, 4, 8};
+    static const u16 songs[][2] = {
+        {MUS_HORIZON_VS_SINNOH_ELITE, MUS_HORIZON_VICTORY_ELITE},
+        {MUS_HORIZON_VS_SINNOH_GYM, MUS_HORIZON_SINNOH_VICTORY_GYM_LEADER},
+        {MUS_HORIZON_VS_SINNOH_RIVAL, MUS_HORIZON_SINNOH_VICTORY_TRAINER},
+        {MUS_HORIZON_VS_COMMANDER, MUS_HORIZON_VICTORY_GALACTIC},
+        {MUS_HORIZON_VS_COMMANDER, MUS_HORIZON_VICTORY_GALACTIC},
+        {MUS_HORIZON_VS_SINNOH_TRAINER, MUS_HORIZON_SINNOH_VICTORY_TRAINER},
+    };
+    NewGameInitData();
+    HorizonSave_InitNewGame(HORIZON_REGION_SINNOH);
+    EXPECT_EQ(PARTNER_COUNT, 8);
+    EXPECT_EQ(HorizonM5_EncounterMusic(TRAINER_BARRY_SURVIVAL_REMATCH, MUS_NONE), MUS_HORIZON_ENCOUNTER_BARRY);
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    for (u8 difficulty = 0; difficulty < ARRAY_COUNT(adjustments); difficulty++)
+    {
+        EXPECT(HorizonSave_SetDifficulty(difficulty));
+        for (u16 id = TRAINER_FLINT_FIGHT_AREA; id <= TRAINER_BUCK_BATTLEGROUND; id++)
+        {
+            const struct Trainer *trainer = GetTrainerStructFromId(id);
+            bool32 club = id >= TRAINER_CHERYL_BATTLEGROUND;
+            bool32 barry = id == TRAINER_BARRY_SURVIVAL_REMATCH;
+            u8 size = club ? 5 : barry ? 6 : 3;
+            u8 ace = (club ? 58 : barry ? 62 : 56) + adjustments[difficulty];
+            u8 index = club ? 5 : id - TRAINER_FLINT_FIGHT_AREA;
+            EXPECT_EQ(HorizonM5_TrainerRegion(id), HORIZON_REGION_SINNOH);
+            EXPECT_EQ((u8)trainer->partySize, size);
+            EXPECT_EQ((u8)trainer->multiTeamSize, size == 3 ? MULTI_TEAM_SIZE_HALF : MULTI_TEAM_SIZE_FULL);
+            EXPECT((trainer->aiFlags & AI_FLAG_BASIC_TRAINER) == AI_FLAG_BASIC_TRAINER);
+            TRAINER_BATTLE_PARAM.opponentA = id;
+            EXPECT_EQ(GetBattleBGM(), songs[index][0]);
+            EXPECT_EQ(HorizonM5_TrainerVictoryMusic(GetBattleBGM()), songs[index][1]);
+            for (u8 slot = 0; slot < size; slot++)
+            {
+                struct TrainerMon mon = trainer->party[slot];
+                HorizonRules_PrepareTrainerMon(&mon, id, slot, size);
+                EXPECT_EQ(mon.lvl, ace - min(3, size - slot - 1));
+                EXPECT(HorizonRules_KeepBossMoves(&mon, id));
+                for (u8 i = 0; i < MAX_MON_MOVES; i++)
+                {
+                    EXPECT(mon.moves[i] != MOVE_NONE);
+                    EXPECT_EQ(mon.moves[i], trainer->party[slot].moves[i]);
+                }
+            }
+        }
+        for (u8 partner = PARTNER_BARRY_POSTGAME; partner <= PARTNER_BUCK_STARK; partner++)
+        {
+            u16 id = TRAINER_PARTNER(partner);
+            const struct Trainer *ally = GetTrainerStructFromId(id);
+            EXPECT_EQ((u8)ally->partySize, 3);
+            EXPECT_EQ(ally->trainerPic, partner == PARTNER_BARRY_POSTGAME ? TRAINER_PIC_HORIZON_BARRY : TRAINER_PIC_HORIZON_BUCK);
+            EXPECT(gTrainerPicInfo[ally->trainerPic].backPic != NULL);
+            for (u8 slot = 0; slot < 3; slot++)
+            {
+                struct TrainerMon mon = ally->party[slot];
+                HorizonRules_PreparePartner(&mon, id, slot, 3);
+                EXPECT_EQ(mon.lvl, 54 + slot + adjustments[difficulty]);
+            }
+        }
+    }
+    EXPECT(HorizonSave_SetDifficulty(HORIZON_DIFFICULTY_NORMAL));
+    for (u8 region = 0; region < HORIZON_REGION_COUNT; region++)
+        JournalBadges(region, 8);
+    EXPECT_EQ(HorizonRules_BaseTarget(HorizonSave_GetTotalBadges(), 0), 66);
+    for (u16 id = TRAINER_FLINT_FIGHT_AREA; id <= TRAINER_BUCK_BATTLEGROUND; id++)
+        EXPECT_EQ(HorizonRules_ScaleTrainerLevel(id, 2, 3), id >= TRAINER_CHERYL_BATTLEGROUND ? 70 : 71);
+    for (u8 i = 0; i < 3; i++)
+        HorizonSave_GrantQualification(i);
+    for (u16 id = TRAINER_FLINT_FIGHT_AREA; id <= TRAINER_BUCK_BATTLEGROUND; id++)
+        EXPECT_EQ(HorizonRules_ScaleTrainerLevel(id, 2, 3), 80);
+}
+
+TEST("Horizon M24: Continue restores chamber actors without resetting a pushed boulder")
+{
+    NewGameInitData();
+    StartWorldFixture();
+    ResetSpriteData();
+    ResetObjectEvents();
+    u8 group = MAP_GROUP(MAP_SINNOH_STARK_MOUNTAIN_ROOM3), num = MAP_NUM(MAP_SINNOH_STARK_MOUNTAIN_ROOM3);
+    gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = group, .mapNum = num};
+    gMapHeader = *Overworld_GetMapHeaderByGroupAndId(group, num);
+    gSaveBlock1Ptr->mapLayoutId = gMapHeader.mapLayoutId;
+    LoadObjEventTemplatesFromHeader();
+    InitMap();
+    EXPECT_EQ(gMapHeader.events->objectEventCount, 8);
+    const struct ObjectEventTemplate *rom = gMapHeader.events->objectEvents;
+    struct ObjectEventTemplate *saved = gSaveBlock1Ptr->objectEventTemplates;
+    saved[0].flagId = FLAG_HORIZON_M94_STONE;
+    saved[2].x = 4;
+    memset(saved + 4, 0, 4 * sizeof(*saved));
+    FlagSet(FLAG_HORIZON_M94_STONE);
+    FlagSet(FLAG_HORIZON_HEATRAN_CAUGHT);
+    FlagSet(FLAG_HORIZON_M94_HIDE_HEATRAN);
+    FlagSet(FLAG_TEMP_3);
+    FlagClear(FLAG_TEMP_2);
+    gSaveBlock1Ptr->pos = (struct Coords16){5, 8};
+    HorizonM5_RestoreContinueObjects();
+    EXPECT_EQ(saved[0].flagId, FLAG_TEMP_2);
+    EXPECT_EQ(saved[2].x, 4);
+    for (u8 i = 4; i < 8; i++)
+        EXPECT_EQ(memcmp(&saved[i], &rom[i], sizeof(*saved)), 0);
+    for (u8 lid = 1; lid <= 8; lid++)
+    {
+        if (lid == 3 || lid == 4)
+            continue;
+        EXPECT_EQ(GetObjectEventIdByLocalIdAndMap(lid, num, group) == OBJECT_EVENTS_COUNT, lid == 2 || lid == 8);
+    }
+    ResetObjectEvents();
 }
 
 TEST("Horizon M23: Sinjoh Continue checks both linked layouts, bounds and return warps")
@@ -2480,7 +2631,7 @@ TEST("Horizon M14: all 700 Sinnoh party members scale independently of the 56 re
     StartWorldFixture();
     gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_SINNOH_ROUTE_202),
                                                  .mapNum = MAP_NUM(MAP_SINNOH_ROUTE_202)};
-    EXPECT_EQ(MAX_TRAINERS_COUNT, 3156);
+    EXPECT_EQ(MAX_TRAINERS_COUNT, 3166);
     for (u16 id = 1972; id <= 2027; id++)
     {
         EXPECT(GetTrainerPartySizeFromId(id) > 0);
@@ -2526,10 +2677,10 @@ TEST("Horizon M14: Johto scales 377 party members and keeps legacy victories and
     StartWorldFixture();
     gSaveBlock1Ptr->location = (struct WarpData){.mapGroup = MAP_GROUP(MAP_JOHTO_ROUTE30),
                                                  .mapNum = MAP_NUM(MAP_JOHTO_ROUTE30)};
-    EXPECT_EQ(MAX_TRAINERS_COUNT, 3156);
-    EXPECT_EQ(TRAINER_PARTNER(PARTNER_HORIZON_BARRY), 3159);
-    EXPECT(IsPartnerTrainerId(3159));
-    EXPECT_EQ(GetPartnerIdFromTrainerId(3159), PARTNER_HORIZON_BARRY);
+    EXPECT_EQ(MAX_TRAINERS_COUNT, 3166);
+    EXPECT_EQ(TRAINER_PARTNER(PARTNER_HORIZON_BARRY), 3169);
+    EXPECT(IsPartnerTrainerId(3169));
+    EXPECT_EQ(GetPartnerIdFromTrainerId(3169), PARTNER_HORIZON_BARRY);
     for (u16 id = 2933; id <= 2969; id++)
     {
         SetTrainerFlag(id);
