@@ -67,11 +67,12 @@
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "random.h"
+#include "trainer_util.h"
 #include "horizon_m165_flags.h"
 
 _Static_assert(TRAINER_HORIZON_WORLD_FIRST == TRAINER_HORIZON_SINNOH_LAST + 1,
                "World trainers must follow the Sinnoh ID range");
-_Static_assert(TRAINERS_COUNT == TRAINER_HORIZON_M14_JOHTO_LAST + 1 && TRAINERS_COUNT == MAX_TRAINERS_COUNT,
+_Static_assert(TRAINERS_COUNT == TRAINER_GIOVANNI_TOHJO + 1 && TRAINERS_COUNT == MAX_TRAINERS_COUNT,
                "M5 trainers must fit before the partner IDs");
 _Static_assert(TRAINER_FLAGS_END == 0x85F, "native trainer and system flags must keep their IDs");
 _Static_assert(MAP_HORIZON_WORLD_STADIUM_LOBBY == HORIZON_M5_STADIUM_GROUP * 256,
@@ -460,12 +461,75 @@ u16 HorizonM5_MythicalEligible(void)
 
 u16 HorizonM5_GetMythicalFlag(void)
 {
-    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_ARCEUS_UNLOCKED && HorizonSave_GetMythicalFlag(gSpecialVar_0x8004);
+    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_SPIKY_EARED_PICHU && HorizonSave_GetMythicalFlag(gSpecialVar_0x8004);
 }
 
 u16 HorizonM5_SetMythicalFlag(void)
 {
-    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_ARCEUS_UNLOCKED && HorizonSave_SetMythicalFlag(gSpecialVar_0x8004, TRUE);
+    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_SPIKY_EARED_PICHU && HorizonSave_SetMythicalFlag(gSpecialVar_0x8004, TRUE);
+}
+
+u16 HorizonM5_DenReady(void)
+{
+    return !HorizonSave_GetMythicalFlag(HORIZON_MYTHICAL_DRAGONS_DEN_TAG)
+        && HorizonSave_HasBadge(HORIZON_REGION_JOHTO, 7)
+        && HorizonM4_HasIndigoVictory()
+        && HorizonM4_GetOpponentDefeated(HORIZON_REGION_JOHTO, TRAINER_HORIZON_JOHTO_SILVER_VICTORY_ROAD);
+}
+
+u16 HorizonM5_HasEventMon(void)
+{
+    for (u8 i = 0; i < PARTY_SIZE; i++)
+    {
+        u16 species = GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES_OR_EGG);
+        if (species == gSpecialVar_0x8004
+         || (gSpecialVar_0x8004 == SPECIES_ARCEUS && SpeciesToNationalPokedexNum(species) == NATIONAL_DEX_ARCEUS))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+u16 HorizonM5_GiveEventMon(void)
+{
+    struct Pokemon mon;
+    u16 species = gSpecialVar_0x8004;
+    u8 bit = species == SPECIES_PICHU_SPIKY_EARED ? HORIZON_MYTHICAL_SPIKY_EARED_PICHU : HORIZON_MYTHICAL_SINJOH_CREATION;
+    u16 item;
+
+    if (HorizonSave_GetMythicalFlag(bit))
+        return MON_CANT_GIVE;
+    switch (species)
+    {
+    case SPECIES_DIALGA:
+        item = ITEM_ADAMANT_ORB;
+        break;
+    case SPECIES_PALKIA:
+        item = ITEM_LUSTROUS_ORB;
+        break;
+    case SPECIES_GIRATINA:
+        item = ITEM_GRISEOUS_ORB;
+        break;
+    case SPECIES_PICHU_SPIKY_EARED:
+    {
+        static const u16 moves[] = {MOVE_VOLT_TACKLE, MOVE_HELPING_HAND, MOVE_SWAGGER, MOVE_PAIN_SPLIT};
+        u32 pid = Random32();
+        pid = (pid & ~0xFFu) | GeneratePersonalityForGender(MON_FEMALE, species, pid & 0xFF);
+        CreateMonWithIVs(&mon, species, 30, pid, OTID_STRUCT_PLAYER_ID, USE_RANDOM_IVS);
+        for (u8 i = 0; i < ARRAY_COUNT(moves); i++)
+            SetMonMoveSlot(&mon, moves[i], i);
+        item = ITEM_ZAP_PLATE;
+        break;
+    }
+    default:
+        return MON_CANT_GIVE;
+    }
+    if (bit == HORIZON_MYTHICAL_SINJOH_CREATION)
+        CreateRandomMon(&mon, species, 1);
+    SetMonData(&mon, MON_DATA_HELD_ITEM, &item);
+    u16 result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+    if (result != MON_CANT_GIVE)
+        HorizonSave_SetMythicalFlag(bit, TRUE);
+    return result;
 }
 
 u16 HorizonM5_GiveKenya(void)
@@ -705,7 +769,7 @@ u8 HorizonM5_TrainerRegion(u16 id)
     if (id == TRAINER_HORIZON_BARRY || (id >= TRAINER_HORIZON_SINNOH_FIRST && id <= TRAINER_HORIZON_SINNOH_LAST))
         return HORIZON_REGION_SINNOH;
     if ((id >= TRAINER_SILVER && id <= TRAINER_LANCE)
-     || (id >= TRAINER_HORIZON_JOHTO_M5_FIRST && id <= TRAINER_HORIZON_M14_JOHTO_LAST))
+     || (id >= TRAINER_HORIZON_JOHTO_M5_FIRST && id <= TRAINER_GIOVANNI_TOHJO))
         return HORIZON_REGION_JOHTO;
     return HORIZON_REGION_INVALID;
 }

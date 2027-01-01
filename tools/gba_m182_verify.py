@@ -17,7 +17,7 @@ from gba_m3_verify import A, B, DOWN, JOHTO, KANTO, RIGHT, SINNOH, START, UP
 from gba_m4_kanto_verify import symbols
 from gba_m4_sinnoh_campaign_verify import train
 from gba_m5_verify import (ATLAS_CYCLE, FINAL, GRAND, HALL, HOENN, LOBBY, MENU_WORLD_MAP,
-                           PROFESSORS, SEED, STATE, WorldMapGame, career_card)
+                           PROFESSORS, SEED, STATE, WorldMapGame, career_card, linked_trainer_count)
 from gba_m9_verify import linked_maps, load_bundle, read, require
 from gba_m15_verify import fill, pocket
 from gba_m56_playtest import _elf_symbols, _walk_steps
@@ -185,7 +185,8 @@ def exhaustive(maps, ids, size, out):
     expected = sorted([packed << 16 | read(maps.rom, "<H", addr+18)[0] for packed, addr in headers.items()]
                       + [g << 24 | n << 16 | layout for g, n, layout in LAYOUT_VARIANTS])
     calls = sum(counts) * (size+3)
-    require(len(expected) == len(set(expected)) == 1376 and calls == 2277792, "Unexpected map/layout roster")
+    pairs, checks = (1378, 2283840) if "HorizonM23_Silver" in ids else (1376, 2277792)
+    require(len(expected) == len(set(expected)) == pairs and calls == checks, "Unexpected map/layout roster")
     actual, music = sweep_arm(maps.rom, ids, counts, size, out, calls)
     require(actual == expected, f"ARM Continue mismatch: {sorted(set(actual) ^ set(expected))[:10]}")
     songs = [i for i in (*range(350, 559), *range(610, 778))
@@ -329,7 +330,8 @@ def check_tables(maps, ids, receipt, write):
     alternate = {layout: list(read(maps.rom, "<II", layouts[layout-1]))
                  for group in tables for row in group if row for layout in row[4:]
                  if list(read(maps.rom, "<II", layouts[layout-1])) != row[2:4]}
-    require(sum(bool(pointer) for pointer in layouts) == 1232, "Linked layout roster changed")
+    live_count = 1234 if "HorizonM23_Silver" in ids else 1232
+    require(sum(bool(pointer) for pointer in layouts) == live_count, "Linked layout roster changed")
     music = {i for i in (*range(350, 559), *range(610, 778))
              if read(maps.rom, "<H", ids["gSongTable"] + i*8 + 4)[0] == 0}
     for path in (ROOT / "docs/patcher-app.js", ROOT / "patcher/horizon-patcher.html"):
@@ -356,7 +358,7 @@ def check_tables(maps, ids, receipt, write):
     require(measured["hzsv_v3_bytes"] == 1024 and measured["save_block1_bytes"] == 14144
             and measured["save_block1_headroom_after_hzsv_bytes"] == 1728
             and measured["rom_used_bytes"] < 30*1024*1024 and ids["MAPSEC_NONE"] == 440
-            and any(name == "gTrainers" and length == 3152*3*52 for name, _, length, _ in rows), measured)
+            and any(name == "gTrainers" and length == linked_trainer_count(ids)*3*52 for name, _, length, _ in rows), measured)
     print("PASS linked tables", len(counts), "groups", len(headers), "maps", len(holes), "holes",
           sum(bool(ptr) for ptr in layouts), "live layouts of", size, len(off_map), "off-map warp events")
     return holes[0], layouts.index(0)+1, size

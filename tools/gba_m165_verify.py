@@ -16,7 +16,7 @@ from ds_to_gba.sinnoh_reach_m5 import grid_tile
 from gba_m2a_verify import WAITSTATE, WARP
 from gba_m3_verify import A, DOWN, JOHTO, KANTO, LEFT, RIGHT, SINNOH, UP
 from gba_m4_kanto_verify import symbols
-from gba_m5_verify import FOLLOWER, dialogue_bytes, dialogue_lines
+from gba_m5_verify import FOLLOWER, dialogue_bytes, dialogue_lines, linked_trainer_count
 from gba_m8_verify import picture
 from gba_m4_sinnoh_campaign_verify import train
 from gba_m9_verify import audit_budgets, event_flag, linked_header_names, load_bundle, read, require
@@ -131,7 +131,7 @@ def audit(receipt, ids, maps):
     measured = receipt["measured"]
     audit_budgets(receipt, [])
     sizes = {k: size for k, _, size, _ in _elf_symbols(maps.elf) if k in ("gTrainers", "gBattleEnvironmentInfo")}
-    require(sizes == {"gTrainers": 3152*3*52, "gBattleEnvironmentInfo": 35*64}, sizes)
+    require(sizes == {"gTrainers": linked_trainer_count(ids)*3*52, "gBattleEnvironmentInfo": 35*64}, sizes)
     require(measured["save_block1_bytes"] == 14144 and measured["hzsv_v3_trainer_defeat_bits"] == 4096
             and HZSV_OFFSET == 0x3340 and ids["MAPSEC_NONE"] == 440, measured)
     require(topology(maps) == expected_topology(ids), "World topology and flag owners")

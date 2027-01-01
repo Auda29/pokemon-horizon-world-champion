@@ -10,6 +10,7 @@ from ds_to_gba.regional_music_m189 import SONGS
 from ds_to_gba.sinnoh_campaign import EVENTS
 from ds_to_gba.sinnoh_gyms import GYMS
 from ds_to_gba.sinnoh_story import GIFTS
+from gba_m5_verify import linked_trainer_count
 from gba_m2b_verify import unpack_mon
 from gba_m3_verify import A, JOHTO, KANTO, SINNOH
 from gba_m4_kanto_verify import symbols
@@ -296,7 +297,7 @@ def partners(game, maps, restore):
             game.wait(lambda: game.callback("CB2_InitBattle"), label, 2400, A)
             game.gba.step(40)
             team = party(game, maps, 12)
-            require(game.read("gPartnerTrainerId", 16) == 3152 + partner
+            require(game.read("gPartnerTrainerId", 16) == linked_trainer_count(game.symbols) + partner
                     and [m[0] for m in team] == fixed + [starter]
                     and all(sum(bool(move) for move in mon[2]) >= 3 for mon in team),
                     f"{label} partner {team}")

@@ -14,7 +14,7 @@ from ds_to_gba.sinnoh_reach_m5 import grid_tile
 from gba_m2b_verify import unpack_mon
 from gba_m3_verify import A, DOWN, JOHTO, KANTO, LEFT, RIGHT, SINNOH, UP
 from gba_m4_kanto_verify import symbols
-from gba_m5_verify import FOLLOWER, dialogue_lines, verify_gold_master_warp_collision
+from gba_m5_verify import FOLLOWER, dialogue_lines, linked_trainer_count, verify_gold_master_warp_collision
 from gba_m8_verify import picture
 from gba_m9_verify import audit_budgets, event_flag, linked_header_names, load_bundle, read, require
 from gba_m15_verify import count, fill, linked_objects
@@ -57,6 +57,9 @@ def audit_doors(maps, names):
     expected = content.IDS
     if mythicals_m186.IDS.keys() & maps.ids.keys():
         expected = expected | mythicals_m186.IDS
+    if "MAP_JOHTO_SINJOH_RUINS_EXTERIOR" in maps.ids:
+        from ds_to_gba.hgss_postgame_m23 import IDS
+        expected = expected | IDS
     require({names[p]: p for p in headers if 0x4E4D <= p < 0x4F00 or 0x4F05 <= p < 0x5000
              or 0x5438 <= p < 0x5500} == expected, "Moved or partial interior suffix")
     by_header = {header: names[p] for p, header in headers.items()}
@@ -142,7 +145,7 @@ def audit(rom, receipt, ids, maps):
     world = receipt["conversion"]["m5_world"]
     audit_budgets(receipt, [])
     sizes = {k: size for k, _, size, _ in _elf_symbols(maps.elf) if k == "gTrainers"}
-    require(sizes["gTrainers"] == 3152*3*52 and receipt["measured"]["save_block1_bytes"] == 14144
+    require(sizes["gTrainers"] == linked_trainer_count(ids)*3*52 and receipt["measured"]["save_block1_bytes"] == 14144
             and HZSV_OFFSET == 0x3340 and ids["MAPSEC_NONE"] == 440, "ABI")
     verify_gold_master_warp_collision(rom, maps.elf, ids["gMapGroups"], world)
     names_and_landings(ids, maps)

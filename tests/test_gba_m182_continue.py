@@ -59,12 +59,14 @@ class ContinueProbeTests(unittest.TestCase):
         self.assertEqual(maps, table("patcher/horizon-patcher.html"))
         self.assertEqual(len(maps), 85)
         live = {(g, n): row for g, group in enumerate(maps) for n, row in enumerate(group) if row}
-        self.assertEqual(len(live), 1358)
+        self.assertEqual(len(live), 1360)
+        self.assertEqual(live[78, 90], [1436, 1, 50, 32])
+        self.assertEqual(live[78, 91], [1437, 1, 37, 35])
         self.assertEqual(sum(group.count(None) for group in maps), 226)
         self.assertTrue(all(len(group) <= 128 for group in maps))
         for default, warps, width, height, *extra in live.values():
             self.assertTrue(0 <= warps <= 128 and width > 0 and height > 0)
-            self.assertTrue(all(0 < layout <= 1435 for layout in [default, *extra]))
+            self.assertTrue(all(0 < layout <= 1437 for layout in [default, *extra]))
             self.assertNotIn(default, extra)
         variants = tuple((g, n, layout) for (g, n), row in live.items() for layout in row[4:])
         self.assertEqual(variants, self.probe.LAYOUT_VARIANTS)
@@ -98,7 +100,7 @@ class ContinueProbeTests(unittest.TestCase):
         flash = self.rotated_flash()
         labels = {1: "horizon", 2: "invalid", 3: "unsupported", 255: "horizon"}
         cases = [(str(edit), p.candidate(flash, **edit).hex(), labels[status], counter)
-                 for edit, status, counter in p.slot_cases(34*256, 451, 1435)]
+                 for edit, status, counter in p.slot_cases(34*256, 451, 1437)]
         with contextlib.redirect_stdout(io.StringIO()):
             p.check_inspectors(cases)
 
@@ -106,7 +108,7 @@ class ContinueProbeTests(unittest.TestCase):
         p = self.probe
         flash = self.rotated_flash()
         original = bytes(flash)
-        for edit, status, counter in p.slot_cases(34*256, 451, 1435):
+        for edit, status, counter in p.slot_cases(34*256, 451, 1437):
             with self.subTest(edit=edit):
                 result = p.candidate(flash, **edit)
                 self.assertEqual(flash, original)

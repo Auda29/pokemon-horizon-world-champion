@@ -299,7 +299,7 @@ REGIONAL_CLASSES = {
     **{f"Horizon Galactic Grunt {gender}": "Galactic" for gender in ("M", "F")},
     "Horizon Cyrus": "Boss",
 }
-FRLG_OVERWORLD = ("Lance", "Blue", "Brock", "Misty", "LtSurge", "Erika", "Sabrina", "Blaine", "Koga", "Bruno")
+FRLG_OVERWORLD = ("Giovanni", "Lance", "Blue", "Brock", "Misty", "LtSurge", "Erika", "Sabrina", "Blaine", "Koga", "Bruno")
 REGIONAL_OBJECT_GRAPHICS = {
     (map_name + "_Frlg", "HorizonKanto_" + script): "OBJ_EVENT_GFX_" + gfx
     for map_name, script, gfx in (
@@ -2556,6 +2556,11 @@ def convert(tree, platinum, heartgold=None, *, lang="en"):
     report["m166"] = interiors_m166.install(tree, overworld_palette_budget)
     from . import mythicals_m186
     report["m186"] = mythicals_m186.install(tree, overworld_palette_budget)
+    from . import hgss_postgame_m23
+    report["m23"] = hgss_postgame_m23.install(tree, overworld_palette_budget)
+    report["m186"]["actors"]["CelebiCall"]["script"] = "HorizonM23_Shrine"
+    report["partner_ids"]["PARTNER_SILVER"] = 5
+    report["partner_portraits"] = {**PARTNER_PORTRAITS, "PARTNER_SILVER": "Horizon Silver"}
     # Assign music once, including all appended stores, cabins and mythical maps.
     report["regional_bgm"] = install_regional_bgm(tree)
     report["regional_maps"], report["native_charts"] = region_charts_m5.install(tree)

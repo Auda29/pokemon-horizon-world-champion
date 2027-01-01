@@ -6,6 +6,15 @@
 #ifdef HORIZON_M5_WORLD
 #include "constants/heal_locations.h"
 #include "horizon_gba_m5.h"
+#include "constants/maps.h"
+#include "constants/layouts.h"
+
+// Continue reads geometry from the linked MapHeaders. Pin the same layout
+// indices used by the two offline save inspectors.
+_Static_assert(MAP_JOHTO_SINJOH_RUINS_EXTERIOR == 0x4E5A && LAYOUT_JOHTO_SINJOH_RUINS_EXTERIOR == 1436,
+               "Sinjoh exterior save binding moved");
+_Static_assert(MAP_JOHTO_SINJOH_RUINS_MYSTRI_STAGE == 0x4E5B && LAYOUT_JOHTO_SINJOH_RUINS_MYSTRI_STAGE == 1437,
+               "Mystri Stage save binding moved");
 
 static u8 LiveHealLocation(u8 region, u8 heal)
 {

@@ -14,7 +14,7 @@ from ds_to_gba.sinnoh_reach_m5 import grid_tile
 from gba_m3_verify import A, B, DOWN, JOHTO, KANTO, LEFT, RIGHT, SINNOH, UP
 from gba_m4_kanto_verify import symbols
 from gba_m5_verify import (CANONICAL, CHALLENGER, CONTENDERS, FOLLOWER, GRAND, HALL, HOENN,
-                           LOBBY, PLAZA, QUARTER, SEED, STATE, dialogue_bytes, encoded)
+                           LOBBY, PLAZA, QUARTER, SEED, STATE, dialogue_bytes, encoded, linked_trainer_count)
 from gba_m8_verify import capture_pages, picture
 from gba_m9_verify import event_flag, linked_header_names, load_bundle, read, require
 from gba_m15_verify import count, fill, linked_objects, pocket
@@ -106,7 +106,7 @@ def audit(rom, receipt, ids, maps, alpha=None):
     require(read(maps.rom, "<H", maps.header(HALL)+16) == (HALL_THEME,), "Hall music")
     for trainer, *_ in CONTENDERS.values():
         for bank in range(3):
-            entry = ids["gTrainers"] + (bank*3152+trainer)*52
+            entry = ids["gTrainers"] + (bank*linked_trainer_count(ids)+trainer)*52
             # Unspecified alternate difficulties use the normal party.
             if bank != 1 and read(maps.rom, "<I", entry+8) == (0,):
                 continue

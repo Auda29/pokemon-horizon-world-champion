@@ -37,6 +37,7 @@ M121_TOPOLOGY = "e33f624487bf6a70a160fafa91bc05f92bd83aed756388e6b0d9289c56447a4
 M123_TOPOLOGY = "ae9d0d0ed9704bf7f669a01527a2b503360ce5dea01033e02c3e746a9a31f1c0"
 # M18.6 appends four maps and replaces five encounter visibility owners.
 M186_TOPOLOGY = "b146e00421da920f66479c34d0b06ae8398fbd7dd3feab331ee939a40d904a18"
+M23_TOPOLOGY = "9c667c0808371d6288cfa3d152f02a12a12abac2b93d057e331516e0d9df43be"
 # M15.3 adds 240 visible owners and 221 hidden events to M15.2.
 # M16.4 appends the Wayward Cave ball and a temporary rock at the Ruins of Alph.
 # M16.4 roster plus Ice Path B1F IDs 4..7, hide flags 0x11B0..0x11B3.
@@ -113,12 +114,16 @@ def hidden_events(maps):
 
 
 def world_totals(ids):
+    if "HorizonM23_Silver" in ids:
+        return 1360, 3878
     if "HorizonM186_Kurt" in ids:
         return 1358, 3876
     return (1354, 3876) if "HorizonM166_Kurt" in ids else (1338, 3827)
 
 
 def expected_topology(ids):
+    if "HorizonM23_Silver" in ids:
+        return M23_TOPOLOGY
     if "HorizonM186_Kurt" in ids:
         return M186_TOPOLOGY
     if "HorizonM166_Kurt" in ids:

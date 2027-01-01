@@ -1425,7 +1425,7 @@ def verify_regional_portraits(rom, ids, world):
             "TrainerPicID no longer fits the pinned one-byte ABI")
     for table, count, portraits, trainer_ids in (
         ("gTrainers", trainer_table_count(world), world["regional_portraits"], world["regional_trainer_ids"]),
-        ("gBattlePartners", 5, world["partner_portraits"], world["partner_ids"]),
+        ("gBattlePartners", 6 if "m23" in world else 5, world["partner_portraits"], world["partner_ids"]),
     ):
         for symbol, pic in portraits.items():
             picture = ids["TRAINER_PIC_" + pic.upper().replace(" ", "_")]
@@ -1447,7 +1447,14 @@ def trainer_table_count(world):
     dungeons = world.get("johto_m92", world.get("johto_m92_expansion", {}))
     dungeon_trainers = dungeons.get("trainers", ())
     restored = [a for key in ("johto_parity", "sinnoh_parity") for a in world.get(key, {}).get("actors", ()) if "id" in a]
-    return max((row["id"] for row in (*route_trainers, *story_trainers, *dungeon_trainers, *restored)), default=2932) + 1
+    epilogue = world.get("m23", {}).get("trainers", ())
+    return max((row["id"] for row in (*route_trainers, *story_trainers, *dungeon_trainers, *restored, *epilogue)),
+               default=2932) + 1
+
+
+def linked_trainer_count(ids):
+    """Normal starts one bank after the sentinel. Pre-M23 ROMs lack the epilogue."""
+    return 3156 if "HorizonM23_Silver" in ids else 3152
 
 
 def verify_barry_partner(game, shot, ids, world, actor, commanders, out):
@@ -5112,6 +5119,11 @@ def linked_world_totals(world):
             if "m186" in world:
                 from ds_to_gba.mythicals_m186 import IDS as mythicals
                 require(world["m186"]["maps"] == mythicals, "Incomplete M18.6 destinations")
+                if "m23" in world:
+                    from ds_to_gba.hgss_postgame_m23 import IDS as sinjoh
+                    require(world["m23"]["maps"] == sinjoh and world["m23"]["warp_count"] == 2,
+                            "Incomplete Sinjoh Ruins")
+                    return 1360, 3878
                 return 1358, 3876
             return 1354, 3876
         return 1338, 3827
@@ -5139,7 +5151,7 @@ def linked_roster_totals(ids, elf=None, world=None):
             warps += delta
     from ds_to_gba.interiors_m166 import IDS
     interiors = {k: v for k, v in ids.items() if k.startswith("MAP_") and
-                 (0x4E4D <= v < 0x4F00 or 0x5438 <= v < 0x543B)}
+                 (0x4E4D <= v < 0x4E5A or 0x5438 <= v < 0x543B)}
     if interiors:
         require(interiors == IDS, "Incomplete or moved M16.6 interiors")
     from ds_to_gba.mythicals_m186 import IDS as destinations
@@ -5160,6 +5172,12 @@ def linked_roster_totals(ids, elf=None, world=None):
         maps += 16
         warps += 49
         maps += len(mythicals)
+    from ds_to_gba.hgss_postgame_m23 import IDS as sinjoh
+    epilogue = {k: v for k, v in ids.items() if k.startswith("MAP_") and 0x4E5A <= v < 0x4F00}
+    if epilogue:
+        require(mythicals and epilogue == sinjoh, "Incomplete or moved Sinjoh Ruins")
+        maps += 2
+        warps += 2
     if world is not None:
         require((maps, warps) == linked_world_totals(world), "Receipt and linked roster disagree")
     return maps, warps

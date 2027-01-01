@@ -45,7 +45,7 @@ struct MapBinding
 
 #ifdef HORIZON_GBA_NATIVE
 #ifdef HORIZON_M5_WORLD
-_Static_assert(MAP_JOHTO_RUINS_OF_ALPH_PUZZLE_AND_REWARD_CHAMBERS + 1 == 0x4E00 + HORIZON_M5_JOHTO2_COUNT,
+_Static_assert(MAP_JOHTO_SINJOH_RUINS_MYSTRI_STAGE + 1 == 0x4E00 + HORIZON_M5_JOHTO2_COUNT,
                "Johto expansion bounds");
 _Static_assert(MAP_KANTO_CINNABAR_MANSION_1F == 0x4F05, "Kanto mansion binding moved");
 _Static_assert(MAP_SINNOH_HALL_OF_ORIGIN + 1 == 0x5400 + HORIZON_M5_SINNOH_COUNT,
