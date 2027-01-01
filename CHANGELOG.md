@@ -1,5 +1,14 @@
 # Changelog
 
+## beta-3.4.2 (2027-01-01) · Public Beta
+
+- **Stadium journal** · At zero seals, the journal shows **A → SELECT**. Flip your Trainer Card with **A**, then press **SELECT** to open **Seals & Guide**.
+- **Patch checks** · Both web and offline patchers now flag truncated HZMP files as soon as you select them.
+- **Language switching** · Use **Clear selected ROMs** and **Clear save** in the Web Patcher. Clear any custom patch too, then switch languages without a warning.
+- **Nicknames** · The guide explains when evolution replaces a nickname that exactly matches the species name in the other language.
+- **Trailer** · The site identifies the footage as beta-3.4.0 and offers a text summary of the scenes.
+- **Save recovery** · All 48 ferry departures worked in testing, including 24 after recovery from a damaged save slot. Back up your save before upgrading. [Technical verification (late-game spoilers)](docs/gba-beta-3-4-2-release-evidence.md)
+
 ## beta-3.4.1 (2026-12-31) · Public Beta
 
 - **Stadium goals** · With zero seals, the Adventure Journal now lists all three goals and shows how to open the Trainer Card guide with **SELECT**.

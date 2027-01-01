@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Erstelle beta-3.4.1 auf Englisch oder Deutsch aus deinen vier US-Modulabbildern (Rev. 0) und prüfe deinen Horizon-Spielstand lokal im Browser.">
+  <meta name="description" content="Erstelle beta-3.4.2 auf Englisch oder Deutsch aus deinen vier US-Modulabbildern (Rev. 0) und prüfe deinen Horizon-Spielstand lokal im Browser.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https://pokemon-horizon.goatcounter.com; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#112923">
-  <title>Web-Patcher · Pokémon Horizon: World Champion · Public Beta · beta-3.4.1</title>
+  <title>Web-Patcher · Pokémon Horizon: World Champion · Public Beta · beta-3.4.2</title>
   <link rel="canonical" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html">
   <link rel="alternate" hreflang="en" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher.html">
   <link rel="alternate" hreflang="de" href="https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html">
@@ -14,8 +14,8 @@
   <meta property="og:site_name" content="Pokémon Horizon: World Champion">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://auda29.github.io/pokemon-horizon-world-champion/patcher-de.html">
-  <meta property="og:title" content="Web-Patcher · Pokémon Horizon: World Champion · Public Beta · beta-3.4.1">
-  <meta property="og:description" content="Erstelle beta-3.4.1 auf Englisch oder Deutsch aus deinen vier US-Modulabbildern (Rev. 0) und prüfe deinen Horizon-Spielstand lokal im Browser.">
+  <meta property="og:title" content="Web-Patcher · Pokémon Horizon: World Champion · Public Beta · beta-3.4.2">
+  <meta property="og:description" content="Erstelle beta-3.4.2 auf Englisch oder Deutsch aus deinen vier US-Modulabbildern (Rev. 0) und prüfe deinen Horizon-Spielstand lokal im Browser.">
   <meta property="og:locale" content="de_DE">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview-de.png">
@@ -24,8 +24,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Web-Patcher · Pokémon Horizon: World Champion · Public Beta · beta-3.4.1">
-  <meta name="twitter:description" content="Erstelle beta-3.4.1 auf Englisch oder Deutsch aus deinen vier US-Modulabbildern (Rev. 0) und prüfe deinen Horizon-Spielstand lokal im Browser.">
+  <meta name="twitter:title" content="Web-Patcher · Pokémon Horizon: World Champion · Public Beta · beta-3.4.2">
+  <meta name="twitter:description" content="Erstelle beta-3.4.2 auf Englisch oder Deutsch aus deinen vier US-Modulabbildern (Rev. 0) und prüfe deinen Horizon-Spielstand lokal im Browser.">
   <meta name="twitter:image" content="https://auda29.github.io/pokemon-horizon-world-champion/images/social-preview-de.png">
   <meta name="twitter:image:alt" content="Pokémon Horizon: World Champion – 4 Regionen, 32 Orden, 1 Spielstand. Goldene Sonne über dem Meer.">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -57,7 +57,7 @@
   <header class="patcher-intro">
     <div class="wrap">
       <h1>Web-Patcher</h1>
-      <p><strong>Public Beta · beta-3.4.1</strong> · Läuft zu 100 % lokal – deine Dateien bleiben auf deinem Gerät.</p>
+      <p><strong>Public Beta · beta-3.4.2</strong> · Läuft zu 100 % lokal – deine Dateien bleiben auf deinem Gerät.</p>
       <p class="patcher-links"><a href="#saves">Spielstand-Umzug</a> <a id="offline" href="wiki-de.html#offline">Offline-Patcher &amp; Hilfe</a></p>
     </div>
   </header>
@@ -76,6 +76,7 @@
               <div class="patcher-rom-heading">
                 <h2 id="rom-title">Modulabbilder</h2>
                 <span id="rom-count" aria-live="polite"></span>
+                <button class="patch-file-clear" id="clear-roms" type="button" hidden>ROM-Auswahl leeren</button>
               </div>
               <div class="patcher-roms" id="rom-slots"></div>
             </section>
@@ -91,14 +92,14 @@
                   <p class="patch-file-badge" id="hosted-patch-badge" data-state="ok">Patch enthalten · wird beim Erstellen geladen</p>
                   <details class="patch-details">
                     <summary>Patchdatei &amp; Prüfsummen</summary>
-                    <strong id="hosted-patch-heading">Offizieller Multi-ROM-Patch für beta-3.4.1</strong>
-                    <p class="patch-file-detail"><a id="hosted-patch-link" href="patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp" download>pokemon-horizon-world-champion-beta-3.4.1-de.hzmp</a> · <span id="hosted-patch-size">10.319.070 Byte</span></p>
-                    <p class="patch-file-detail"><span id="hosted-patch-sha256-label">Offizielle Patch-SHA-256</span> <code id="hosted-patch-sha256">94231b80f1bc6a1ac599af4faca3d79178291bcb53001b44a9c47f85e74daf43</code></p>
+                    <strong id="hosted-patch-heading">Offizieller Multi-ROM-Patch für beta-3.4.2</strong>
+                    <p class="patch-file-detail"><a id="hosted-patch-link" href="patches/pokemon-horizon-world-champion-beta-3.4.2-de.hzmp" download>pokemon-horizon-world-champion-beta-3.4.2-de.hzmp</a> · <span id="hosted-patch-size">10.316.316 Byte</span></p>
+                    <p class="patch-file-detail"><span id="hosted-patch-sha256-label">Offizielle Patch-SHA-256</span> <code id="hosted-patch-sha256">c59ef49ef84b3e6724f35222c836f073be00634388d55472b6b3f3138eb6589d</code></p>
                     <p class="patch-file-detail" id="custom-patch-sha256-row" hidden>SHA-256 des eigenen Patches <code id="custom-patch-sha256"></code></p>
-                    <p class="patch-file-detail"><code id="output-rom-filename">pokemon-horizon-world-champion-beta-3.4.1-de.gba</code> · <strong id="output-new-game">NEUES SPIEL (<span lang="en">New Game</span>)</strong> / <strong id="output-continue">WEITER (<span lang="en">Continue</span>)</strong></p>
-                    <p class="patch-file-detail">SHA-256 der ROM <code id="hosted-rom-sha256">9cbafb9bd15201e27da8f655d67384dcde23930381a52fe30d46558caea380f5</code></p>
-                    <p class="patch-file-detail" id="alternate-patch-detail"><span id="alternate-patch-label">Englische ROM</span>: <a id="alternate-patch-link" href="patches/pokemon-horizon-world-champion-beta-3.4.1-en.hzmp" download>pokemon-horizon-world-champion-beta-3.4.1-en.hzmp</a> · <span id="alternate-patch-size">9.847.316 Byte</span> · SHA-256 <code id="alternate-patch-sha256">799f4312805127a18ed5790778049e55edc619a6bde40281c457c42ca0a391e6</code> · ROM SHA-256 <code id="alternate-rom-sha256">e0e19f4c7a89582dbbb601fa3caf050ee215737f44e9fa32ad904757d8397861</code></p>
-                    <p class="patch-file-detail"><a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.4.1/horizon-patcher.html">Offline-Patcher herunterladen</a></p>
+                    <p class="patch-file-detail"><code id="output-rom-filename">pokemon-horizon-world-champion-beta-3.4.2-de.gba</code> · <strong id="output-new-game">NEUES SPIEL (<span lang="en">New Game</span>)</strong> / <strong id="output-continue">WEITER (<span lang="en">Continue</span>)</strong></p>
+                    <p class="patch-file-detail">SHA-256 der ROM <code id="hosted-rom-sha256">255d49234d92411f60d324a23dd75e182a4e4d726b8d7c823b8d7c400330974a</code></p>
+                    <p class="patch-file-detail" id="alternate-patch-detail"><span id="alternate-patch-label">Englische ROM</span>: <a id="alternate-patch-link" href="patches/pokemon-horizon-world-champion-beta-3.4.2-en.hzmp" download>pokemon-horizon-world-champion-beta-3.4.2-en.hzmp</a> · <span id="alternate-patch-size">9.841.865 Byte</span> · SHA-256 <code id="alternate-patch-sha256">cc6960b3c77751a7f20d6ea400c22fffc959bd66896d2b5fcc90315ef4190988</code> · ROM SHA-256 <code id="alternate-rom-sha256">ddb14cb45bb7b79818fa027c7ff5b6a2393ce2dae2dfa07ea6bb0a52de157f7b</code></p>
+                    <p class="patch-file-detail"><a href="https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.4.2/horizon-patcher.html">Offline-Patcher herunterladen</a></p>
                   </details>
                   <details class="patch-details" id="custom-hzmp-details">
                     <summary>Eigenen Patch verwenden</summary>
@@ -159,12 +160,15 @@
               <label class="rom-language-option"><input type="radio" name="save-rom-language" value="de" checked><span>Deutsch</span></label>
             </div>
           </fieldset>
-          <label class="patch-file-picker save-picker">Spielstand wählen (.sav/.srm)
-            <input class="sr-only" id="save-file" disabled aria-describedby="save-report" type="file" accept=".sav,.srm">
-          </label>
-          <p id="save-report" role="status">Spielstandprüfung wird geladen … JavaScript ist erforderlich.</p>
+          <div class="patch-file-controls save-controls">
+            <label class="patch-file-picker save-picker">Spielstand wählen (.sav/.srm)
+              <input class="sr-only" id="save-file" disabled aria-describedby="save-report" type="file" accept=".sav,.srm">
+            </label>
+            <button class="patch-file-clear" id="save-clear" type="button" hidden>Auswahl leeren</button>
+          </div>
+          <p id="save-report" role="status" data-idle="Wähle einen Spielstand zur Prüfung.">Spielstandprüfung wird geladen … JavaScript ist erforderlich.</p>
           <a class="button" id="save-download" hidden>Umbenannte .sav herunterladen</a>
-          <p class="save-example">Kopie · <code id="save-filename-example">pokemon-horizon-world-champion-beta-3.4.1-de.sav</code></p>
+          <p class="save-example">Kopie · <code id="save-filename-example">pokemon-horizon-world-champion-beta-3.4.2-de.sav</code></p>
           <ul class="patcher-links">
             <li><a href="wiki-de.html#saves">Import &amp; Spielstände (Wiki)</a></li>
             <li><a href="guide-de.html">Spieler-Guide</a></li>

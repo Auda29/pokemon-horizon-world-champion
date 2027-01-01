@@ -571,6 +571,34 @@ for (const api of [hosted, offline]) {
                                 input=json.dumps(fixtures), cwd=ROOT, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_hzmp_container_preflight_matches_python_in_both_patchers(self):
+        bundle = create()
+        manifest_size, = struct.unpack_from("<I", bundle, 8)
+        payload_start = 16 + manifest_size
+        samples = {
+            **{f"{n} bytes": bundle[:n] for n in (6, 12, 52, 53)},
+            "mid-manifest": bundle[:12 + manifest_size // 2],
+            "mid-payload": bundle[:(payload_start + len(bundle) - 36) // 2],
+            "one byte short": bundle[:-1],
+            "trailing byte": bundle + b"x",
+            "bad magic": changed(bundle, 0),
+            "bad version": changed(bundle, 6),
+            "bad compression": bundle[:7] + b"\x02" + bundle[8:],
+            "empty manifest": bundle[:8] + bytes(4) + bundle[12:],
+            "oversized manifest": bundle[:8] + struct.pack("<I", 2**20 + 1) + bundle[12:],
+        }
+        self.assertEqual(hzmp.apply_hzmp(SOURCES, bundle), TARGET)
+        for label, sample in samples.items():
+            with self.subTest(label=label), self.assertRaises(hzmp.HzmpError):
+                hzmp.inspect_hzmp(sample)
+        self.run_inspection(r"""
+const check = hex => api.checkPatchFile(new Blob([Buffer.from(hex, "hex")]), "hzmp");
+await check(fixtures.valid);
+for (const [label, hex] of Object.entries(fixtures.invalid)) {
+    await assert.rejects(check(hex), {code: api === hosted ? "patchFormat" : "invalidHzmp"}, label);
+}
+""", {"valid": bundle.hex(), "invalid": {key: data.hex() for key, data in samples.items()}})
+
     def test_zip_wrong_slot_and_trimmed_nds_hints(self):
         self.run_inspection(r"""
 for (const magic of ["504b0304", "504b0506", "504b0708"]) {
@@ -989,8 +1017,8 @@ for (const length of [131072, 131088]) {
         assert.equal(result.counter, valid ? 8 : 7, length + "/" + offset + "/" + mask);
         if (valid && (offset === 406 || (offset >= 479 && offset < 483))) {
             assert.equal(result.extended, true);
-            assert.match(api.saveReport(result), /Compatible with beta-3\.4\.1 via Continue\nContains beta data/);
-            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.4\.1 über WEITER \(Continue\)\nEnthält Beta-Daten/);
+            assert.match(api.saveReport(result), /Compatible with beta-3\.4\.2 via Continue\nContains beta data/);
+            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.4\.2 über WEITER \(Continue\)\nEnthält Beta-Daten/);
         }
         record[offset] = 0;
     }
@@ -1092,7 +1120,7 @@ for (const bytes of [original, Buffer.concat([original, Buffer.alloc(16, 0xa5)])
         }
     }
     assert.equal(link.hidden, false);
-    assert.equal(link.download, "pokemon-horizon-world-champion-beta-3.4.1-en.sav");
+    assert.equal(link.download, "pokemon-horizon-world-champion-beta-3.4.2-en.sav");
     assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
     input.files = [{size: 923456, name: "emulator.state", arrayBuffer: () => assert.fail("read state")}];
     await change();
@@ -1241,8 +1269,8 @@ URL.revokeObjectURL(current);
         regions = ("Johto", "Kanto", "Hoenn", "Sinnoh")
         cases = []
         if folder := os.environ.get("HORIZON_RELEASE_SAVES"):
-            # Johto batteries from the seven release upgrade paths.
-            for version in ("alpha-2.2.0", "beta-3.0.0", "beta-3.1.0", "beta-3.1.1", "beta-3.2.0", "beta-3.3.0", "beta-3.4.0"):
+            # Johto batteries from the eight release upgrade paths.
+            for version in ("alpha-2.2.0", "beta-3.0.0", "beta-3.1.0", "beta-3.1.1", "beta-3.2.0", "beta-3.3.0", "beta-3.4.0", "beta-3.4.1"):
                 cases.append((Path(folder) / f"{version}-johto.sav", "Johto", 0, 0))
         for directory in (os.environ.get("HORIZON_LEGACY_SAVES", "m11_alpha/release/smoke/saves"), "m9_5/saves"):
             base = ROOT / ".local/artifacts" / directory
@@ -1265,8 +1293,8 @@ for (const [raw, region, badges, qualifications] of fixtures) {
     assert.equal(save.total, badges);
     assert.equal(save.qualifications, qualifications);
     assert.deepEqual(api.inspectSave(Buffer.concat([bytes, Buffer.alloc(16, 0x77)])), save);
-    assert.match(api.saveReport(save), /Compatible with beta-3.4.1 via Continue/);
-    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.4.1 über WEITER \(Continue\)/);
+    assert.match(api.saveReport(save), /Compatible with beta-3.4.2 via Continue/);
+    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.4.2 über WEITER \(Continue\)/);
 }
 """, [[path.read_bytes().hex(), *expected] for path, *expected in cases])
 
@@ -1464,9 +1492,9 @@ assert.equal(customPatch.checked, false);
 assert.equal(patches.get("hzmp"), original);
 assert.equal(assemble.disabled, false);
 let finish;
-const pending = choose(patchInput, {size:valid.size, slice: () => ({
+const pending = choose(patchInput, {size: valid.size, slice: (start, end) => start ? valid.slice(start, end) : {
     arrayBuffer: () => new Promise(resolve => {finish = resolve;})
-})});
+}});
 assert.equal(assemble.disabled, true);
 useIncluded.handlers.click();
 finish(await valid.slice(0, 12).arrayBuffer());
@@ -1506,17 +1534,17 @@ assert.equal(assemble.disabled, false);
         }
     }
     await checkFailure(radios[0], Buffer.from(fixtures.badStream, "hex"),
-        "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.4.1.",
-        "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.4.1.");
+        "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.4.2.",
+        "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.4.2.");
     const broken = Buffer.from(fixtures.bps, "hex");
     broken[broken.length - 1] ^= 1;
     await checkFailure(radios[1], broken,
-        "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.4.1.",
-        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.4.1.");
+        "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.4.2.",
+        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.4.2.");
     pins.target_rom_sha256 = "0".repeat(64);
     await checkFailure(radios[1], Buffer.from(fixtures.bps, "hex"),
-        "The patch target does not match beta-3.4.1. Select the patch for this release.",
-        "Das Patch-Ziel stimmt nicht mit beta-3.4.1 überein. Wähle den Patch für diese Version.");
+        "The patch target does not match beta-3.4.2. Select the patch for this release.",
+        "Das Patch-Ziel stimmt nicht mit beta-3.4.2 überein. Wähle den Patch für diese Version.");
 """, {
             "size": len(TARGET),
             "sha256": hashlib.sha256(TARGET).hexdigest(),
@@ -1576,8 +1604,14 @@ function checkSelectionError(en, de) {
     customPatch.checked = false;
     for (const radio of radios) {
         radio.handlers.change();
+        const header = sample(radio.value);
+        if (radio.value === "hzmp") {
+            // Model a full 64 MiB container without allocating or reading its payload.
+            const manifestEnd = 12 + header.readUInt32LE(8);
+            header.writeUInt32LE(limit - manifestEnd - 4 - 36, manifestEnd);
+        }
         const file = {name: "patch." + radio.value, size: limit, arrayBuffer: noRead,
-            slice: (start, end) => new Blob([sample(radio.value).subarray(start,end)])};
+            slice: (start, end) => new Blob([header.subarray(start, end)])};
         for (const entry of roms.values()) entry.verified = true;
         await choose(patchInput, file);
         assert.equal(assemble.disabled, false);
@@ -1714,7 +1748,7 @@ const { applyHzmp, applyBps, applyCustom } = HorizonCodecs;
     await assert.rejects(applyCustom("hzmp", inputs, bytes(fixtures.retail_branch), testPins, "fixture.gba"),
         /target differs/);
     await assert.rejects(applyCustom("bps", [inputs[0]], bytes(fixtures.bps), testPins, "fixture.gba"),
-        /does not match the beta-3.4.1 SHA-256/);
+        /does not match the beta-3.4.2 SHA-256/);
 })().catch(error => {
     console.error(error);
     process.exitCode = 1;

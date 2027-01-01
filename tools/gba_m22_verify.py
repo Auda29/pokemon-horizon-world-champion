@@ -4,28 +4,32 @@
 Run with --previous OLD_EN.gba OLD_DE.gba --current NEW_EN.gba NEW_DE.gba.
 Requires libmGBA 0.10.2, Pillow and Node.js. Each writer starts a new game
 and uses native Save twice. Each reader boots a fresh process with a private
-copy of the battery.
+copy of the battery and boards all four regional ferries after Continue.
 """
 import argparse
+from itertools import pairwise
 from pathlib import Path
 import struct
 import tempfile
 
 from gba_m2a_verify import CALLNATIVE, FLAG_SYS_POKEMON_GET, SETFLAG, SETVAR
-from gba_m3_verify import A, HOENN, JOHTO, KANTO, region_offset
+from gba_m3_verify import A, HOENN, JOHTO, KANTO, REGIONS, SINNOH, region_offset
 from gba_m4_kanto_verify import fresh_process
 from gba_m4_sinnoh_battery import decode_flash, native_save, sector_sizes
-from gba_m5_verify import LOBBY, SEED, STATE
+from gba_m5_verify import LOBBY, SEED, STATE, WorldGame
 from gba_m86_verify import cartridge
 from gba_m182_verify import check_inspectors, continue_recovery, menu_status
 from gba_save_restart_test import (FLASH_BYTES, HZSV_OFFSET, SECTOR_BYTES, SECTORS_PER_SLOT, SYMBOLS,
                                    elf_symbols, flash_hzsv, require, validate_hzsv)
 
-REQUIRED = SYMBOLS | {LOBBY, "MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_2F"} | set("""
+REQUIRED = SYMBOLS | {pier[0] for pier in WorldGame.piers} | {LOBBY} | set("""
+    MAP_KANTO_PALLET_TOWN_HORIZON_HOUSE_2F gMapGroups Task_HandleMultichoiceInput
     sGlobalScriptContext sGlobalScriptContextStatus gParties gPartiesCount gBagPockets
     sStartMenuCursorPos ScrCmd_createmon sSaveSlotLayout Task_HorizonChooseStartRegion
     gHorizonM3Text_OakWelcome sCurrentStartMenuActions sNumStartMenuActions
 """.split())
+HORIZON_ENTRY_PROLOGUE = 228
+FERRY_ROUTE = (JOHTO, KANTO, HOENN, SINNOH, JOHTO)
 PARTY = (157, 3, 257, 395, 149, 448)
 
 
@@ -45,6 +49,7 @@ def seed_career(game):
         start = region_offset(region)
         record[start] = 0xff
         record[start + 4 + 224//8] |= 0b1011  # Travel enabled, visited, starter received.
+        record[start + 4 + HORIZON_ENTRY_PROLOGUE // 8] |= 1 << (HORIZON_ENTRY_PROLOGUE % 8)
         struct.pack_into("<I", record, start + 36, pier)
     record[region_offset(KANTO) + 4 + 248//8] |= 1  # Home Travel Pass.
     record[region_offset(JOHTO) + 4 + 212//8] |= 1 << (212 % 8)  # Indigo.
@@ -62,7 +67,8 @@ def progress(game, generation):
     require(game.map_is(LOBBY) and state["save_counter"] == generation, "Wrong stadium or generation")
     require(record[12:14] == bytes((KANTO, 7)) and game.badges() == [255]*4, "Lost badges or seals")
     require(game.flag(KANTO, 248) and all(state["piers"]) and all(state["starter_flags"])
-            and all(game.flag(r, 224) and game.flag(r, 225) for r in range(4)), "Lost travel progress")
+            and all(game.flag(r, 224) and game.flag(r, 225) and game.flag(r, HORIZON_ENTRY_PROLOGUE)
+                    for r in range(4)), "Lost travel progress")
     require(game.flag(HOENN, 200) and game.flag(HOENN, 201)
             and game.titles() == (3 if generation == 1 else 5), "Lost titles")
     require((game.save_variable(STATE), game.save_variable(SEED)) == (generation + 1, 1),
@@ -116,7 +122,12 @@ def cold_load(rom, ids, out, battery, expected):
         actual = progress(game, generation)
         for key in expected:
             require(actual[key] == expected[key], f"Cold Continue changed {key}")
-        require(private.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == battery, "Continue rewrote Flash")
+        # Position at each captain, then use the real menu and verify the destination pier.
+        for origin, target in pairwise(FERRY_ROUTE):
+            game.at(game.piers[origin])
+            game.sail(origin, target, first=False)
+        require(private.with_suffix(".sav").read_bytes()[:FLASH_BYTES] == battery,
+                "Continue or ferry travel rewrote Flash")
 
 
 def verify(previous, current):
@@ -134,7 +145,8 @@ def verify(previous, current):
                         continue
                     for generation, data in cases:
                         fresh_process(cold_load, reader, ids[reader], out, data, snapshots[generation])
-                        print("PASS", writer.name, "->", reader.name, "generation", generation, flush=True)
+                        print("PASS", writer.name, "->", reader.name, "generation", generation,
+                              " -> ".join(REGIONS[r] for r in FERRY_ROUTE), flush=True)
 
 
 if __name__ == "__main__":

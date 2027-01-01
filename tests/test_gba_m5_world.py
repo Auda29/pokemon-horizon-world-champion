@@ -47,10 +47,9 @@ class M5WorldMapTests(unittest.TestCase):
         for row in (status, targets):
             self.assertIn(f'static const u8 {row["symbol"]}[] = _("{row["en"]}");', source)
         env = l10n_lint.default_font_env()
-        for lang, card, mountain in (("en", "Trainer Card", "Mt. Silver"), ("tr", "Trainerpass", "Silberberg")):
+        for lang, card, mountain in (("en", "Card", "Mt. Silver"), ("tr", "Pass", "Silberberg")):
             with self.subTest(lang=lang):
-                self.assertIn(card, status[lang])
-                self.assertIn("SELECT", status[lang])
+                self.assertIn(card + ": A {RIGHT_ARROW} SELECT", status[lang])
                 for name in (mountain, "Hoenn", "Sinnoh"):
                     self.assertIn(name, targets[lang])
                 # Window is 28 tiles wide with 3 px inset at either end.

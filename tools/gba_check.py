@@ -70,6 +70,7 @@ def check_markdown_files(root: Path, md_files: list[Path]) -> tuple[int, int]:
     historical = {
         "gba-beta-3-3-0-release-evidence.md": "beta-3.3.0",
         "gba-beta-3-4-0-release-evidence.md": "beta-3.4.0",
+        "gba-beta-3-4-1-release-evidence.md": "beta-3.4.1",
     }
     for md in md_files:
         text = md.read_text(encoding="utf-8")

@@ -3,6 +3,10 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## beta-3.4.2 showcase
+
+The galleries are unchanged. The [Stadium journal verification (spoilers)](../../gba-beta-3-4-2-release-evidence.md#stadium-journal-and-intro) records the new A → SELECT prompt in both languages.
+
 ## beta-3.4.1 showcase
 
 This release retains the English and German galleries from beta-3.4.0. The sections below identify the build that produced each frame. The [new Stadium journal checks (spoilers)](../../gba-beta-3-4-1-release-evidence.md#stadium-journal-and-intro) cover the updated wording in both languages.

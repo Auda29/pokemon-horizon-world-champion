@@ -27,7 +27,7 @@ else:
 
 ROOT = gba_release.ROOT
 # Update only when the hand-written release notes below have been reviewed.
-RELEASE_NOTES_TAG = "beta-3.4.1"
+RELEASE_NOTES_TAG = "beta-3.4.2"
 PATCHER = "patcher/horizon-patcher.html"
 HOSTED_PATCH = gba_release.HOSTED_PATCH
 RELEASE_MANIFEST = gba_release.MANIFEST_PATH.relative_to(ROOT).as_posix()
@@ -63,6 +63,7 @@ ARCHIVE_FILES = (
     "config/release-beta-3.2.0.json",
     "config/release-beta-3.3.0.json",
     "config/release-beta-3.4.0.json",
+    "config/release-beta-3.4.1.json",
     RELEASE_MANIFEST,
     "content/rules/hoenn_trainers.json",
     "content/rules/trainers.json",
@@ -117,6 +118,7 @@ ARCHIVE_FILES = (
     "docs/gba-beta-3-2-0-release-evidence.md",
     "docs/gba-beta-3-3-0-release-evidence.md",
     "docs/gba-beta-3-4-0-release-evidence.md",
+    "docs/gba-beta-3-4-1-release-evidence.md",
     EVIDENCE,
     "docs/gba-m10-playtest-evidence.md",
     "docs/gba-m11-release-evidence.md",
@@ -479,10 +481,12 @@ Start in Kanto or Johto, take your first partner across Hoenn and Sinnoh and com
 
 ## What’s new in {tag}
 
-- **Stadium goals** · With zero seals, the Adventure Journal now lists all three goals and shows how to open the Trainer Card guide with **SELECT**.
-- **Patcher feedback** · The web and offline patchers keep file status and build controls in sync. Clear your selections to switch page language without a warning. German save reports now say **WEITER (Continue)**.
-- **Privacy** · The site counts only the origin of external referrals, leaving out paths and search terms. The Web Patcher explains what it counts and keeps your files on your device.
-- **Save checks** · We tested advanced careers across all four regions in both languages, including recovery from a damaged newer save. Back up your battery save before upgrading.
+- **Stadium journal** · At zero seals, the journal shows **A → SELECT**. Flip your Trainer Card with **A**, then press **SELECT** to open **Seals & Guide**.
+- **Patch checks** · Both web and offline patchers now flag truncated HZMP files as soon as you select them.
+- **Language switching** · Use **Clear selected ROMs** and **Clear save** in the Web Patcher. Clear any custom patch too, then switch languages without a warning.
+- **Nicknames** · The guide explains when evolution replaces a nickname that exactly matches the species name in the other language.
+- **Trailer** · The site identifies the footage as beta-3.4.0 and offers a text summary of the scenes.
+- **Save recovery** · All 48 ferry departures worked in testing, including 24 after recovery from a damaged save slot. Back up your save before upgrading.
 
 ## Returning features
 
@@ -675,6 +679,7 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
                         "Native verification does not match release outputs")
     counts = ("native_arm_tests", "reconstructions", "tamper_rejections", "cold_continues",
               "advanced_continues", "advanced_fallback", "save_inspections",
+              "ferry_departures", "post_recovery_departures",
               "stack_probes", "stack_top_offset_bytes", "maximum_stack_depth_bytes",
               "stack_guard_bytes", "minimum_stack_margin_bytes",
               "battery_images", "map_layout_probes", "saved_music_ids", "music_tracks",
@@ -685,6 +690,8 @@ def verification_summary(members: dict[str, bytes], test_log: Path | None) -> by
                         and native["reconstructions"] >= 8 and native["tamper_rejections"] >= 32
                         and native["cold_continues"] >= 5 and native["music_tracks"] == 168
                         and native["advanced_fallback"] <= native["advanced_continues"]
+                        and native["ferry_departures"] == 4 * native["advanced_continues"]
+                        and native["post_recovery_departures"] == 4 * native["advanced_fallback"]
                         and native["resolved_sample_peak"] <= 6 and native["music_loops"] >= 2
                         and native["minimum_stack_margin_bytes"] >= native["stack_guard_bytes"] >= 1024
                         and native["stack_top_offset_bytes"] == gba_release.SP_INITIAL

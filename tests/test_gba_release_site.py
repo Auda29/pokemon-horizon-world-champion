@@ -41,8 +41,8 @@ EMULATOR_URLS = {"https://mgba.io/", "https://faq.deltaemulator.com/", "https://
 INTERNAL_TERMS = re.compile(r"\bM1[4-8](?:\.\d+)?\b|Model B")
 BUILD_LABELS = ("Build my GBA game", "GBA-Spiel erstellen")
 DOWNLOAD_LABELS = ("Download verified .gba", "Geprüfte .gba herunterladen")
-HOSTED_PATCH = "docs/patches/pokemon-horizon-world-champion-beta-3.4.1-en.hzmp"
-HOSTED_PATCH_DE = "docs/patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp"
+HOSTED_PATCH = "docs/patches/pokemon-horizon-world-champion-beta-3.4.2-en.hzmp"
+HOSTED_PATCH_DE = "docs/patches/pokemon-horizon-world-champion-beta-3.4.2-de.hzmp"
 HOSTED_PATCHES = (HOSTED_PATCH, HOSTED_PATCH_DE)
 SCREENSHOT_FILES = (
     "00-horizon-title.png",
@@ -148,12 +148,14 @@ REQUIRED_ARCHIVE_FILES = {
     "docs/gba-alpha-1-4-0-release-evidence.md", "docs/gba-beta-3-1-1-release-evidence.md",
     "docs/gba-beta-3-2-0-release-evidence.md", "docs/gba-beta-3-3-0-release-evidence.md",
     "docs/gba-beta-3-4-0-release-evidence.md", "docs/gba-beta-3-4-1-release-evidence.md",
+    "docs/gba-beta-3-4-2-release-evidence.md",
     "docs/gba-m13-playtest-polish-evidence.md", "docs/gba-m14-donor-parity-evidence.md",
     "docs/gba-m15-donor-items-evidence.md", "docker/Dockerfile.release", "docs/build-and-release.md",
     "config/release-alpha-1.1.0.json", "config/release-alpha-1.2.0.json",
     "config/release-alpha-1.3.0.json", "config/release-alpha-1.4.0.json", "config/release-beta-3.1.1.json",
     "config/release-beta-3.2.0.json", "config/release-beta-3.3.0.json",
     "config/release-beta-3.4.0.json", "config/release-beta-3.4.1.json",
+    "config/release-beta-3.4.2.json",
     "config/release-alpha-1.5.0.json", "docs/gba-alpha-1-5-0-release-evidence.md",
     "config/release-alpha-2.0.0.json", "docs/gba-alpha-2-0-0-release-evidence.md",
     "config/release-alpha-2.1.0.json", "docs/gba-alpha-2-1-0-release-evidence.md",
@@ -169,7 +171,7 @@ REQUIRED_ARCHIVE_FILES = {
     "tools/multirom_patcher.py",
 }
 FORBIDDEN_SUFFIXES = {".gba", ".elf", ".nds", ".bps", ".hzmp", ".sav", ".srm", ".xdelta"}
-TAG = "beta-3.4.1"
+TAG = "beta-3.4.2"
 TRAILER_TAG = "beta-3.4.0"
 ARCHIVE_STEM = f"pokemon-horizon-world-champion-{TAG}-tools"
 OFFLINE_PATCHER_URL = (
@@ -288,7 +290,7 @@ def check_project_links(test, text):
         elif url.startswith(release_ci.REPOSITORY + "/blob/"):
             root = ROOT
             ref, _, relative = url.removeprefix(release_ci.REPOSITORY + "/blob/").partition("/")
-            if ref != TAG and ref in {"beta-3.0.0", "beta-3.1.0", "beta-3.1.1", "beta-3.2.0", "beta-3.3.0", "beta-3.4.0"}:
+            if ref != TAG and ref in {"beta-3.0.0", "beta-3.1.0", "beta-3.1.1", "beta-3.2.0", "beta-3.3.0", "beta-3.4.0", "beta-3.4.1"}:
                 archive = json.loads((ROOT / f"config/release-{ref}.json").read_text())
                 if relative in gba_release.hosted_patches_for_manifest(archive).values():
                     # Shallow CI checkouts and the tools archive contain only the current bundle.
@@ -312,7 +314,7 @@ class SiteTests(unittest.TestCase):
     def test_internal_version_preserves_prerelease_channels(self):
         self.assertEqual(internal_version("v2.0.0"), "2.0.0")
         self.assertEqual(internal_version("alpha-2.2.0"), "alpha-2.2.0")
-        self.assertEqual(internal_version("beta-3.4.1"), "beta-3.4.1")
+        self.assertEqual(internal_version("beta-3.4.2"), "beta-3.4.2")
 
     def test_public_links_survive_history_cleanup(self):
         for path in (ROOT / "README.md", *DOCS.glob("*.md"), *DOCS.glob("*.html")):
@@ -321,7 +323,7 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn("/actions/runs/", text)
                 self.assertNotIn("/releases/latest", text)
                 for method, tag in re.findall(r"/releases/(tag|download)/([\w.-]+)", text):
-                    if method == "tag" and tag in {"beta-3.0.0", "beta-3.1.0", "beta-3.1.1", "beta-3.2.0", "beta-3.3.0", "beta-3.4.0"}:
+                    if method == "tag" and tag in {"beta-3.0.0", "beta-3.1.0", "beta-3.1.1", "beta-3.2.0", "beta-3.3.0", "beta-3.4.0", "beta-3.4.1"}:
                         if path == DOCS / f"gba-{tag.replace('.', '-')}-release-evidence.md":
                             continue
                     self.assertEqual(tag, TAG)
@@ -347,7 +349,7 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(entry.tag, sm + "url")
                 self.assertEqual(len(entry.findall(sm + "loc")), 1)
                 self.assertTrue((DOCS / pages[loc]).is_file())
-                self.assertEqual([date.text for date in entry.findall(sm + "lastmod")], ["2026-12-31"])
+                self.assertEqual([date.text for date in entry.findall(sm + "lastmod")], ["2027-01-01"])
                 links = entry.findall(xhtml + "link")
                 for link in links:
                     self.assertEqual(link.get("rel"), "alternate")
@@ -520,6 +522,10 @@ class SiteTests(unittest.TestCase):
                 page = Page(DOCS / name)
                 self.assertTrue(any(t == "section" and a.get("id") == "trailer" for t, a in page.tags))
                 self.assertTrue(any(t == "a" and a.get("href") == "#trailer" for t, a in page.tags))
+                trailer = (DOCS / name).read_text().split('id="trailer"')[1].split("</section>")[0]
+                note = "Captured on" if lang == "en" else "Aufgenommen mit"
+                self.assertIn(f"{note} {TRAILER_TAG}", trailer)
+                self.assertRegex(trailer, r"<details>\s*<summary>[^<]+</summary>\s*<p>[^<]+</p>")
                 [video] = [a for t, a in page.tags if t == "video"]
                 self.assertIn("controls", video)
                 self.assertIn("playsinline", video)
@@ -634,7 +640,7 @@ class SiteTests(unittest.TestCase):
         for path in (ROOT / "README.md", DOCS / "player-guide.md"):
             with self.subTest(page=path.name):
                 public = " ".join(Page(path).ungated)
-                for term in ("beta-3.4.1", "168 authentic", "634 maps", "63 tracks", "105", "20–24 badges"):
+                for term in ("beta-3.4.2", "168 authentic", "634 maps", "63 tracks", "105", "20–24 badges"):
                     self.assertIn(term, public)
 
     def test_seal_names_and_title_options_are_spoiler_free(self):
@@ -907,7 +913,7 @@ class SiteTests(unittest.TestCase):
         self.assertNotRegex(readme, INTERNAL_TERMS)
         self.assertIn("36 adjusted prices (45 audited total)", readme)
         self.assertIn("Aerodactyl is a family of one", readme)
-        links = re.findall(r"\[([^\]]+)\]\(docs/gba-beta-3-4-1-release-evidence.md[^)]*\)", readme)
+        links = re.findall(r"\[([^\]]+)\]\(docs/gba-beta-3-4-2-release-evidence.md[^)]*\)", readme)
         self.assertTrue(links)
         self.assertTrue(all("spoiler" in link.lower() for link in links))
         evidence = (ROOT / release_ci.EVIDENCE).read_text()
@@ -1046,7 +1052,7 @@ class SiteTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertIn("### Known limitations", text)
                 for term in ("US Rev 0", "Pokéathlon", "Sinnoh Underground", "168-track",
-                             "regional-systems.md", "gba-beta-3-4-1-release-evidence.md"):
+                             "regional-systems.md", "gba-beta-3-4-2-release-evidence.md"):
                     self.assertIn(term, text)
 
     def test_patcher_routes_and_local_only_processing(self):
@@ -1184,7 +1190,7 @@ class SiteTests(unittest.TestCase):
         hosted = json.loads(re.sub(r",(\s*\})", r"\1", hosted_raw))
         hosted_patches_raw = re.search(r"^export const HOSTED_HZMP_PATCHES = (\{.*?^\});$", app, re.M | re.S)[1]
         hosted_patches = json.loads(re.sub(r",(\s*[}\]])", r"\1", hosted_patches_raw))
-        manifest = json.loads((ROOT / "config/release-beta-3.4.1.json").read_text(encoding="utf-8"))
+        manifest = json.loads((ROOT / "config/release-beta-3.4.2.json").read_text(encoding="utf-8"))
         self.assertEqual(pins, PINS)
         self.assertEqual(pins["release_version"], internal_version(manifest["version"]))
         self.assertEqual(pins["target_rom_sha256"], manifest["rom"]["sha256"])
@@ -1286,6 +1292,10 @@ class SiteTests(unittest.TestCase):
                 title = ("Game language", "Spielsprache")[i]
                 self.assertIn(f'<h2 id="patch-title">{title}</h2>', html)
                 saves = html.split('<section class="patcher-saves"')[1].split("</section>")[0]
+                for control, label in (("clear-roms", ("Clear selected ROMs", "ROM-Auswahl leeren")[i]),
+                                       ("save-clear", ("Clear save", "Auswahl leeren")[i])):
+                    self.assertRegex(saves if control == "save-clear" else html,
+                                     f'<button [^>]*id="{control}" type="button" hidden>{label}</button>')
                 self.assertNotIn("<details", saves)
                 self.assertEqual(saves.split("<fieldset")[0].count("<p>"), 1)
                 details = [d for d in Page(DOCS / patcher).disclosures if d["attrs"].get("class") == "patch-details"]
@@ -1330,7 +1340,7 @@ class SiteTests(unittest.TestCase):
                     self.assertIn(term, parts["emulator"])
                 self.assertRegex(parts["saves"], r"v1\.0\.0, v1\.1\.0, alpha-1\.1\.0, alpha-1\.2\.0, "
                                  r"alpha-1\.3\.0, alpha-1\.4\.0, alpha-1\.5\.0, alpha-2\.0\.0, alpha-2\.1\.0, "
-                                 r"alpha-2\.2\.0, beta-3\.0\.0, beta-3\.1\.0, beta-3\.1\.1, beta-3\.2\.0, beta-3\.3\.0 (?:or|oder) beta-3\.4\.0")
+                                 r"alpha-2\.2\.0, beta-3\.0\.0, beta-3\.1\.0, beta-3\.1\.1, beta-3\.2\.0, beta-3\.3\.0, beta-3\.4\.0 (?:or|oder) beta-3\.4\.1")
                 for term in ("128 KiB", "FLASH1M", ("16-byte RTC", "16 Byte RTC")[i], "Route 114",
                              "save-compatibility.md", PATCHER_PAGES[i] + "#saves"):
                     self.assertIn(term, parts["saves"])
@@ -1573,11 +1583,11 @@ for (const lang of ["en", "de"]) {
         };
         document.change({target: {type: "file", files: []}});
         assert.equal(click(other), false);
-        if (selection === "drop") slots.drop();
+        if (selection === "drop") slots.drop({dataTransfer: {files: [{}, {}]}});
         else {
             // ROM pickers clear their native input in the bubble phase.
             assert.equal(document.capture, true);
-            const target = {type: "file", files: [{}], id: selection + "-file"};
+            const target = {type: "file", files: [{size: 12}], id: selection + "-file"};
             document.change({target});
             target.files.length = 0;
         }
@@ -1595,6 +1605,9 @@ for (const lang of ["en", "de"]) {
         assert.equal(messages.length, 2);
         patcher.dataset.hasSelection = "true";
         assert.equal(click(other), true);
+        assert.equal(messages.length, 3);
+        patcher.dataset.hasSelection = "false";
+        assert.equal(click(other), false);
         assert.equal(messages.length, 3);
     }
 }
@@ -1843,13 +1856,27 @@ for (const api of [hosted, offline]) {
     const link = {hidden: true, removeAttribute: key => delete link[key]};
     const report = {dataset: {}};
     const elements = {"#save-file": input, "#save-report": report, "#save-download": link};
-    api.bindInspector({querySelector: id => elements[id]}, hosted.OUTPUT_FILENAME, () => true);
+    const clear = {addEventListener: (event, fn) => { listeners[event] = fn; }};
+    if (api === hosted) elements["#save-clear"] = clear;
+    const selections = [];
+    input.focus = () => {};
+    api.bindInspector({querySelector: id => elements[id]}, hosted.OUTPUT_FILENAME, () => true,
+                      {onSelectionChange: selected => selections.push(selected)});
+    const idle = report.textContent;
     let resolve;
     input.files = [{size: 131072, arrayBuffer: () => new Promise(done => { resolve = done; })}];
     const pending = listeners.change();
     input.files = [{size: 12, arrayBuffer: () => assert.fail("oversized or truncated file read")}];
     await listeners.change();
     assert.match(report.textContent, /12 Byte.*131.072.*131.088/);
+    if (api === hosted) {
+        assert.equal(clear.hidden, false);
+        listeners.click();
+        assert.equal(clear.hidden, true);
+        assert.equal(report.dataset.state, undefined);
+        assert.equal(report.textContent, idle);
+        assert.deepEqual(selections, [true, true, false]);
+    }
     report.textContent = "latest";
     resolve(new ArrayBuffer(131072));
     await pending;
@@ -1945,11 +1972,11 @@ class ReleaseKitTests(unittest.TestCase):
         )
 
     def test_prepare_pins_and_tag_validation(self):
-        manifest = json.loads((ROOT / "config/release-beta-3.4.1.json").read_text(encoding="utf-8"))
+        manifest = json.loads((ROOT / "config/release-beta-3.4.2.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["rom"]["sha256"],
-                         "e0e19f4c7a89582dbbb601fa3caf050ee215737f44e9fa32ad904757d8397861")
+                         "ddb14cb45bb7b79818fa027c7ff5b6a2393ce2dae2dfa07ea6bb0a52de157f7b")
         self.assertEqual(manifest["languages"]["de"]["target_rom"]["sha256"],
-                         "9cbafb9bd15201e27da8f655d67384dcde23930381a52fe30d46558caea380f5")
+                         "255d49234d92411f60d324a23dd75e182a4e4d726b8d7c823b8d7c400330974a")
         data = json.loads(self.release("prepare", "--tag", TAG).stdout)
         self.assertEqual(data["release_tag"], TAG)
         self.assertEqual(data["rom_version"], manifest["version"].removeprefix("v"))
@@ -1957,7 +1984,7 @@ class ReleaseKitTests(unittest.TestCase):
         self.assertEqual(data["rom_sha256"], manifest["rom"]["sha256"])
         self.assertEqual(data["elf_sha256"], manifest["elf"]["sha256"])
         self.assertEqual(set(data["languages"].keys()), {"en", "de"})
-        for tag in ("v1.0.0-rc.1", "v01.0.1", "alpha-1.01.0", "alpha-1.1", "alpha-1.1.0-rc", "beta-03.0.0", "beta-3.0", "beta-3.1.0-rc", "beta-3.1.1-rc", "beta-3.4.1-rc"):
+        for tag in ("v1.0.0-rc.1", "v01.0.1", "alpha-1.01.0", "alpha-1.1", "alpha-1.1.0-rc", "beta-03.0.0", "beta-3.0", "beta-3.1.0-rc", "beta-3.1.1-rc", "beta-3.4.2-rc"):
             with self.subTest(tag=tag):
                 result = self.release("prepare", "--tag", tag, check=False)
                 self.assertNotEqual(result.returncode, 0)
@@ -1966,7 +1993,7 @@ class ReleaseKitTests(unittest.TestCase):
     def test_release_commands_refuse_stable_or_unrelated_tags_over_beta(self):
         with tempfile.TemporaryDirectory() as work:
             out = Path(work) / "kit"
-            for tag in ("v3.4.1", "beta-3.4.0", "v3.4.0", "beta-3.3.0", "v3.3.0", "beta-3.2.0", "v3.2.0", "beta-3.1.1", "v3.1.1", "beta-3.1.0", "v3.1.0", "beta-3.0.0", "v3.0.0", "beta-3.0.1", "alpha-2.2.0", "v2.0.0", "v1.0.0", "v2.4.0", "alpha-2.0.1", "alpha-2.0.0", "alpha-2.1.0", "v2.1.0"):
+            for tag in ("v3.4.2", "beta-3.4.1", "v3.4.1", "beta-3.4.0", "v3.4.0", "beta-3.3.0", "v3.3.0", "beta-3.2.0", "v3.2.0", "beta-3.1.1", "v3.1.1", "beta-3.1.0", "v3.1.0", "beta-3.0.0", "v3.0.0", "beta-3.0.1", "alpha-2.2.0", "v2.0.0", "v1.0.0", "v2.4.0", "alpha-2.0.1", "alpha-2.0.0", "alpha-2.1.0", "v2.1.0"):
                 for command in ("prepare", "package"):
                     with self.subTest(tag=tag, command=command):
                         args = ("--out-dir", str(out)) if command == "package" else ()
@@ -2060,7 +2087,7 @@ class ReleaseKitTests(unittest.TestCase):
                 self.release("package", "--tag", TAG, "--out-dir", str(out))
             expected = {
                 f"{ARCHIVE_STEM}.tar.gz", f"{ARCHIVE_STEM}.zip", "horizon-patcher.html",
-                "release-beta-3.4.1.json", "multirom-inputs.json", "SHA256SUMS.txt",
+                "release-beta-3.4.2.json", "multirom-inputs.json", "SHA256SUMS.txt",
                 "RELEASE_NOTES.md", "VERIFICATION.txt",
                 Path(HOSTED_PATCH).name, Path(HOSTED_PATCH_DE).name,
             }
@@ -2083,7 +2110,7 @@ class ReleaseKitTests(unittest.TestCase):
             self.assertEqual(base64.b64decode(embedded, validate=True), (ROOT / HOSTED_PATCH).read_bytes())
             self.assertEqual(standalone.replace(embedded, b""), (ROOT / release_ci.PATCHER).read_bytes())
             for member in ("config/multirom-inputs.json",
-                           "config/release-beta-3.4.1.json", HOSTED_PATCH, HOSTED_PATCH_DE):
+                           "config/release-beta-3.4.2.json", HOSTED_PATCH, HOSTED_PATCH_DE):
                 self.assertEqual((first / Path(member).name).read_bytes(), (ROOT / member).read_bytes())
 
             extracted = Path(work) / "extracted"

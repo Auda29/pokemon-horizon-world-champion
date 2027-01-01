@@ -196,6 +196,9 @@ code { font: .94em/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
   text-wrap: pretty;
 }
 
+.trailer-frame summary { cursor: pointer; padding: .5rem; }
+.trailer-frame details p { text-align: start; }
+
 .section-head {
   display: grid;
   gap: .85rem 2rem;
@@ -537,7 +540,7 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
 }
 .patcher-workspace h2 { font-size: clamp(1.4rem, 2.4vw, 1.85rem); }
 .patcher-rom-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem .6rem; }
-#rom-count { font-size: .875rem; font-variant-numeric: tabular-nums; }
+#rom-count { margin-inline-start: auto; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .patcher-roms {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -681,8 +684,8 @@ figcaption { padding-top: .48rem; font-size: .9375rem; line-height: 1.45; }
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-.save-picker { margin-block: 1rem; }
-#save-report:not(:empty) { padding: .8rem 1rem; background: var(--paper); border-inline-start: .25rem solid var(--emerald); }
+.save-controls { margin-block: 1rem; }
+#save-report[data-state] { padding: .8rem 1rem; background: var(--paper); border-inline-start: .25rem solid var(--emerald); }
 #save-report[data-state="error"] { border-color: #9c3930; color: #761f1f; }
 #save-report[data-state="warning"] { border-color: #a45b00; }
 #save-report[data-state="warning"] strong {

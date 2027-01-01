@@ -1,7 +1,7 @@
-// Release pins mirror config/multirom-inputs.json and config/release-beta-3.4.1.json.
+// Release pins mirror config/multirom-inputs.json and config/release-beta-3.4.2.json.
 export const PINS = {
-  "release_version": "beta-3.4.1",
-  "target_rom_sha256": "e0e19f4c7a89582dbbb601fa3caf050ee215737f44e9fa32ad904757d8397861",
+  "release_version": "beta-3.4.2",
+  "target_rom_sha256": "ddb14cb45bb7b79818fa027c7ff5b6a2393ce2dae2dfa07ea6bb0a52de157f7b",
   "target_rom_size_bytes": 33554432,
   "sources": [
     {
@@ -48,37 +48,37 @@ export const PINS = {
     }
   ]
 };
-export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.4.1-en.gba";
+export const OUTPUT_FILENAME = "pokemon-horizon-world-champion-beta-3.4.2-en.gba";
 export const HOSTED_HZMP_PATCH = {
-  "url": "./patches/pokemon-horizon-world-champion-beta-3.4.1-en.hzmp",
-  "filename": "pokemon-horizon-world-champion-beta-3.4.1-en.hzmp",
-  "size_bytes": 9847316,
-  "sha256": "799f4312805127a18ed5790778049e55edc619a6bde40281c457c42ca0a391e6",
+  "url": "./patches/pokemon-horizon-world-champion-beta-3.4.2-en.hzmp",
+  "filename": "pokemon-horizon-world-champion-beta-3.4.2-en.hzmp",
+  "size_bytes": 9841865,
+  "sha256": "cc6960b3c77751a7f20d6ea400c22fffc959bd66896d2b5fcc90315ef4190988",
 };
 export const HOSTED_HZMP_PATCHES = {
   "en": {
     "lang": "en",
     "label_en": "English ROM",
     "label_de": "Englische ROM",
-    "rom_filename": "pokemon-horizon-world-champion-beta-3.4.1-en.gba",
-    "target_rom_sha256": "e0e19f4c7a89582dbbb601fa3caf050ee215737f44e9fa32ad904757d8397861",
+    "rom_filename": "pokemon-horizon-world-champion-beta-3.4.2-en.gba",
+    "target_rom_sha256": "ddb14cb45bb7b79818fa027c7ff5b6a2393ce2dae2dfa07ea6bb0a52de157f7b",
     "target_rom_size_bytes": 33554432,
-    "url": "./patches/pokemon-horizon-world-champion-beta-3.4.1-en.hzmp",
-    "filename": "pokemon-horizon-world-champion-beta-3.4.1-en.hzmp",
-    "size_bytes": 9847316,
-    "sha256": "799f4312805127a18ed5790778049e55edc619a6bde40281c457c42ca0a391e6",
+    "url": "./patches/pokemon-horizon-world-champion-beta-3.4.2-en.hzmp",
+    "filename": "pokemon-horizon-world-champion-beta-3.4.2-en.hzmp",
+    "size_bytes": 9841865,
+    "sha256": "cc6960b3c77751a7f20d6ea400c22fffc959bd66896d2b5fcc90315ef4190988",
   },
   "de": {
     "lang": "de",
     "label_en": "German ROM",
     "label_de": "Deutsche ROM",
-    "rom_filename": "pokemon-horizon-world-champion-beta-3.4.1-de.gba",
-    "target_rom_sha256": "9cbafb9bd15201e27da8f655d67384dcde23930381a52fe30d46558caea380f5",
+    "rom_filename": "pokemon-horizon-world-champion-beta-3.4.2-de.gba",
+    "target_rom_sha256": "255d49234d92411f60d324a23dd75e182a4e4d726b8d7c823b8d7c400330974a",
     "target_rom_size_bytes": 33554432,
-    "url": "./patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp",
-    "filename": "pokemon-horizon-world-champion-beta-3.4.1-de.hzmp",
-    "size_bytes": 10319070,
-    "sha256": "94231b80f1bc6a1ac599af4faca3d79178291bcb53001b44a9c47f85e74daf43",
+    "url": "./patches/pokemon-horizon-world-champion-beta-3.4.2-de.hzmp",
+    "filename": "pokemon-horizon-world-champion-beta-3.4.2-de.hzmp",
+    "size_bytes": 10316316,
+    "sha256": "c59ef49ef84b3e6724f35222c836f073be00634388d55472b6b3f3138eb6589d",
   },
 };
 
@@ -1317,7 +1317,7 @@ function saveDetails(save, de) {
       `Continue replaces saved music ID ${save.musicRepair} with the map theme in memory. The copy stays unchanged.`] : []),
     de ? "Spielername und Geschlecht geprüft. Die Einschätzung gilt nur für die geprüften Felder." :
       "Checked player name and gender. Compatibility applies only to the fields checked.",
-    de ? "Kompatibel mit beta-3.4.1 über WEITER (Continue)" : "Compatible with beta-3.4.1 via Continue",
+    de ? "Kompatibel mit beta-3.4.2 über WEITER (Continue)" : "Compatible with beta-3.4.2 via Continue",
     ...(save.extended ? [de ? "Enthält Beta-Daten. Bewahre die Sicherung für ältere Versionen auf." :
       "Contains beta data. Keep your backup for older versions."] : [])].join("\n");
 }
@@ -1333,6 +1333,8 @@ function countEvent(eventName, title) {
 function bindInspector(root, filename, isGerman, options = {}) {
   const input = root.querySelector("#save-file");
   const report = root.querySelector("#save-report");
+  const clear = root.querySelector("#save-clear");
+  const idle = report.dataset.idle ?? "";
   const link = root.querySelector("#save-download");
   const exampleEl = root.querySelector("#save-filename-example");
   const saveRadios = Array.from(root.querySelectorAll?.('input[name="save-rom-language"]') ?? []);
@@ -1427,19 +1429,28 @@ function bindInspector(root, filename, isGerman, options = {}) {
     }
   }
 
-  input.addEventListener("change", async () => {
-    const index = ++selection;
-    const file = input.files[0];
+  function reset(file) {
+    selection++;
     input.value = "";
-    lastSave = undefined;
-    errorCode = undefined;
+    source = lastSave = errorCode = undefined;
     if (link.href) URL.revokeObjectURL(link.href);
     link.hidden = true;
     link.removeAttribute("href");
     delete report.dataset.state;
-    report.textContent = "";
+    report.textContent = file ? "" : idle;
+    if (clear) clear.hidden = !file;
     options.onSelectionChange?.(Boolean(file));
+  }
+
+  clear?.addEventListener("click", () => {
+    reset();
+    input.focus();
+  });
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    reset(file);
     if (!file) return;
+    const index = selection;
     source = {name: (file.name || "FLASH1M").split(/[\\/]/).pop(), size: file.size};
     try {
       const bytes = file.size === flashSize || file.size === flashSize + 16 ?
@@ -1464,7 +1475,7 @@ function bindInspector(root, filename, isGerman, options = {}) {
     render();
   });
   setTargetFilename(currentRomFilename, options.initialLang ?? null);
-  report.textContent = "";
+  report.textContent = idle;
   input.disabled = false;
   return Object.assign(render, {
     setTargetFilename,
@@ -1493,8 +1504,8 @@ const messages = {
     romRevision: pin => `Falsche Revision. Erwartet: Rev. ${pin.revision}.`,
     romSha1: "SHA-1 stimmt nicht mit dem Originalmodul überein.",
     readError: "Die Datei konnte nicht gelesen werden.",
-    hostedPatchError: "Der offizielle beta-3.4.1-Patch konnte nicht geladen oder verifiziert werden. Lade die Seite neu und versuche es erneut.",
-    patchError: "Die ROM konnte nicht erstellt werden. Prüfe, ob dein Patch zu beta-3.4.1 gehört und unbeschädigt ist.",
+    hostedPatchError: "Der offizielle beta-3.4.2-Patch konnte nicht geladen oder verifiziert werden. Lade die Seite neu und versuche es erneut.",
+    patchError: "Die ROM konnte nicht erstellt werden. Prüfe, ob dein Patch zu beta-3.4.2 gehört und unbeschädigt ist.",
     target: "Das Ergebnis stimmt nicht mit der Prüfsumme der veröffentlichten ROM überein.",
     decompression: "Aktualisiere deinen Browser, um komprimierte HZMP-Pakete zu öffnen.",
     count: (verified, total) => `${verified} von ${total} bestätigt`,
@@ -1507,7 +1518,7 @@ const messages = {
     patchBadgeChecking: "Eigener HZMP1-Patch wird geprüft …",
     patchBadgeCustom: "Eigener HZMP1-Patch aktiv · ROM-Prüfsumme wird geprüft",
     patchBadgeCustomVerified: lang => `Eigener HZMP1-Patch aktiv · Ziel-ROM (${lang}) bestätigt`,
-    loadHostedPatch: "Offizieller beta-3.4.1-Multi-ROM-Patch wird geladen und geprüft …",
+    loadHostedPatch: "Offizieller beta-3.4.2-Multi-ROM-Patch wird geladen und geprüft …",
     loadHostedPatchFor: label => `Offizieller Multi-ROM-Patch (${label}) wird geladen und geprüft …`,
     readFiles: "ROMs werden gelesen …",
     assemble: "ROM wird erstellt und per SHA-256 geprüft …",
@@ -1533,8 +1544,8 @@ const messages = {
     romRevision: pin => `Wrong revision. Expected Rev ${pin.revision}.`,
     romSha1: "SHA-1 does not match the original cartridge.",
     readError: "The file could not be read.",
-    hostedPatchError: "Could not load or verify the official beta-3.4.1 patch. Reload the page and try again.",
-    patchError: "The ROM could not be built. Check that the patch is for beta-3.4.1 and is intact.",
+    hostedPatchError: "Could not load or verify the official beta-3.4.2 patch. Reload the page and try again.",
+    patchError: "The ROM could not be built. Check that the patch is for beta-3.4.2 and is intact.",
     target: "The output does not match the published ROM checksum.",
     decompression: "Update your browser to open compressed HZMP bundles.",
     count: (verified, total) => `${verified} of ${total} verified`,
@@ -1547,7 +1558,7 @@ const messages = {
     patchBadgeChecking: "Checking custom HZMP1 patch…",
     patchBadgeCustom: "Custom HZMP1 patch selected · ROM SHA-256 will be verified",
     patchBadgeCustomVerified: lang => `Custom HZMP1 patch active · ${lang} ROM verified`,
-    loadHostedPatch: "Loading and verifying official beta-3.4.1 Multi-ROM patch…",
+    loadHostedPatch: "Loading and verifying official beta-3.4.2 Multi-ROM patch…",
     loadHostedPatchFor: label => `Loading and verifying official Multi-ROM patch (${label})…`,
     readFiles: "Reading ROMs…",
     assemble: "Building the ROM and verifying SHA-256…",
@@ -1595,6 +1606,7 @@ export function startPatcher(root, options = {}) {
   const find = id => root.querySelector("#" + id);
   const count = find("rom-count");
   const romSlots = find("rom-slots");
+  const clearRoms = find("clear-roms");
   const result = find("patch-result");
   const progress = find("patch-progress");
   const assemble = find("assemble");
@@ -1649,8 +1661,8 @@ export function startPatcher(root, options = {}) {
     return typeof message === "function" ? message(error.pin) : (message ?? ui[fallback]);
   }
 
-  function state() {
-    return {file: null, verified: false, selection: 0, message: ui.waiting, status: ""};
+  function state(selection = 0) {
+    return {file: null, verified: false, selection, message: ui.waiting, status: ""};
   }
 
   function drawFile(slot, entry) {
@@ -1913,13 +1925,28 @@ export function startPatcher(root, options = {}) {
 
   let saveSelected = false;
   function syncSelection() {
-    root.dataset.hasSelection = String(Boolean(saveSelected || pendingCustomRead || customPatchFile ||
-      customPatchError || Array.from(roms.values()).some(({entry}) => entry.file)));
+    const hasRoms = Boolean(downloadUrl) ||
+      Array.from(roms.values()).some(({entry}) => entry.file || entry.status === "error");
+    clearRoms.hidden = !hasRoms;
+    root.dataset.hasSelection = String(Boolean(hasRoms || saveSelected || pendingCustomRead ||
+      customPatchFile || customPatchError));
   }
 
+  clearRoms.addEventListener("click", () => {
+    if (working) return;
+    for (const {entry, slot} of roms.values()) {
+      // Invalidate any outstanding file read before the next selection.
+      Object.assign(entry, state(entry.selection + 1));
+      slot.input.value = "";
+      drawFile(slot, entry);
+    }
+    updateAction();
+    romSlots.querySelector("input").focus();
+  });
+
   function updateAction() {
-    syncSelection();
     clearDownload();
+    syncSelection();
     const canAssemble = ready();
     assemble.disabled = working || !canAssemble;
     if (pendingCustomRead) setResult(ui.checkingPatch);
@@ -1929,6 +1956,7 @@ export function startPatcher(root, options = {}) {
 
   function setWorking(value) {
     working = value;
+    clearRoms.disabled = value;
     for (const control of Array.from(roms.values(), ({slot}) => slot.input)) {
       control.disabled = value;
     }
