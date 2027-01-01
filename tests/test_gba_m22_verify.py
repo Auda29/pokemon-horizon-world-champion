@@ -4,7 +4,7 @@ import struct
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 try:
@@ -29,6 +29,37 @@ class AdvancedSaveTests(unittest.TestCase):
                 self.assertEqual(damaged, expected)
         with self.assertRaisesRegex(ValueError, "generation 2"):
             probe.damage_newest(bytes(probe.FLASH_BYTES))
+
+    def test_seed_finishes_the_prologue_in_every_region(self):
+        game = Mock(pier_ids=probe.WorldGame.pier_ids, symbols={"ScrCmd_createmon": 0})
+        game.record.return_value = bytes(1024)
+        game.blocks.return_value = (0, 0)
+        probe.seed_career(game)
+        record = game.write.call_args.args[1]
+        for region in range(4):
+            self.assertTrue(record[probe.region_offset(region) + 4 + 228 // 8] & (1 << (228 % 8)))
+
+    def test_cold_and_recovered_careers_board_at_each_captain(self):
+        for generation, status in ((2, 1), (1, 255)):
+            with self.subTest(generation=generation), patch.object(probe, "cartridge") as cartridge, \
+                    patch.object(probe, "menu_status", return_value=(status, generation)), \
+                    patch.object(probe, "continue_recovery") as recover, patch.object(probe, "progress") as progress:
+                game = Mock(piers=probe.WorldGame.piers)
+                game.record.return_value = b"save"
+                private = Mock()
+                private.with_suffix.return_value.read_bytes.return_value = b"battery"
+                cartridge.return_value.__enter__.return_value = (game, None, private)
+                progress.return_value = {"hzsv": b"save".hex(), "save_counter": generation}
+                probe.cold_load(None, {}, None, b"battery", progress.return_value)
+                if generation == 1:
+                    recover.assert_called_once_with(game, 1)
+                else:
+                    game.gba.press.assert_called_once_with(probe.A)
+                crossings = [(probe.JOHTO, probe.KANTO), (probe.KANTO, probe.HOENN),
+                             (probe.HOENN, probe.SINNOH), (probe.SINNOH, probe.JOHTO)]
+                self.assertEqual([c for c in game.mock_calls if c[0] in ("at", "sail")],
+                                 [action for a, b in crossings for action in
+                                  (call.at(game.piers[a]), call.sail(a, b, first=False))])
 
     def test_each_upgrade_and_both_current_swaps_load_good_and_recovered_saves(self):
         with tempfile.TemporaryDirectory() as work:

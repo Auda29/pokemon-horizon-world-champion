@@ -537,6 +537,7 @@ function createWebPatcherDom(lang) {
   root.id = "patcher";
   const ids = [
     ["span", "rom-count"],
+    ["button", "clear-roms"],
     ["div", "rom-slots"],
     ["p", "patch-result"],
     ["progress", "patch-progress"],
@@ -589,8 +590,12 @@ function createWebPatcherDom(lang) {
   const saveFile = new MockElement("input");
   saveFile.id = "save-file";
   saveFile.type = "file";
+  const saveClear = new MockElement("button");
+  saveClear.id = "save-clear";
+  saveClear.hidden = true;
   const saveReport = new MockElement("p");
   saveReport.id = "save-report";
+  saveReport.dataset.idle = "Choose a save";
   const saveDownload = new MockElement("a");
   saveDownload.id = "save-download";
   saveDownload.hidden = true;
@@ -604,9 +609,10 @@ function createWebPatcherDom(lang) {
   saveRadioDe.type = "radio";
   saveRadioDe.name = "save-rom-language";
   saveRadioDe.value = "de";
-  saves.append(saveFile, saveReport, saveDownload, saveExample, saveRadioEn, saveRadioDe);
+  saves.append(saveFile, saveClear, saveReport, saveDownload, saveExample, saveRadioEn, saveRadioDe);
   byId["saves"] = saves;
   byId["save-file"] = saveFile;
+  byId["save-clear"] = saveClear;
   byId["save-report"] = saveReport;
   byId["save-download"] = saveDownload;
   byId["save-filename-example"] = saveExample;
@@ -631,15 +637,18 @@ async function testSelectionReset(lang) {
   page.documentElement = doc.documentElement;
   page.querySelector = selector => selector === "#patcher" ? root : root.querySelector(selector);
   page.querySelectorAll = () => [link];
-  const window = { location: {hash: ""}, addEventListener() {}, confirm: () => false };
+  let prompts = 0;
+  const window = { location: {hash: ""}, addEventListener() {}, confirm() { prompts++; return false; } };
   runInNewContext(readFileSync("docs/language.js", "utf8"), { document: page, window, URL });
   const ctrl = hosted.startPatcher(root, { doc, pins: fixturePins, patches: dualHostedPatches });
   hosted.bindInspector(saves, enRomName, () => lang === "de", { onSelectionChange: ctrl.setSaveSelected });
   const check = expected => {
     assert.equal(root.dataset.hasSelection, String(expected));
+    prompts = 0;
     let blocked = false;
     link.handlers.click({ button: 0, preventDefault() { blocked = true; } });
     assert.equal(blocked, expected);
+    assert.equal(prompts, Number(expected));
   };
   const choose = (input, file) => {
     input.files = file ? [file] : [];
@@ -684,22 +693,54 @@ async function testSelectionReset(lang) {
   await reading;
   check(false);
   const save = byId["save-file"];
+  const clearSave = byId["save-clear"];
+  const clearRoms = byId["clear-roms"];
+  const report = byId["save-report"];
+  const idle = report.textContent;
+  assert.ok(idle && clearSave.hidden && clearRoms.hidden);
   const delayed = delayedPatch(makeHorizonSave());
   const pending = choose(save, delayed.file);
   await delayed.reading;
   check(true);
+  clearSave.handlers.click();
+  check(false);
   delayed.release();
   await pending;
-  reset();
-  check(true);
-  await choose(save, new File(["broken"], "bad.sav"));
-  check(true);
-  await choose(save, null);
-  check(false);
+  assert.equal(byId["save-download"].hidden, true);
+  assert.equal(report.textContent, idle);
+
   const { slot } = ctrl.roms.get(fixturePins.sources[0].id);
+  const waiting = slot.status.textContent;
+  slot.card.handlers.drop({ preventDefault() {}, dataTransfer: { files: [{}, {}] } });
+  assert.equal(slot.status.dataset.state, "error");
+  assert.equal(clearRoms.hidden, false);
+  check(true);
+  clearRoms.handlers.click();
+  assert.equal(slot.status.textContent, waiting);
+  check(false);
+
+  await choose(save, new File([new Uint8Array(12)], "bad.sav"));
+  assert.equal(clearSave.hidden, false);
+  assert.equal(report.dataset.state, "error");
+  check(true);
   await choose(slot.input, new File([retailSources[0]], "emerald.gba"));
+  await choose(patch, new File(["bad"], "broken.hzmp"));
+  clearRoms.handlers.click();
+  assert.equal(clearRoms.hidden, true);
+  check(true);
   reset();
   check(true);
+  clearSave.handlers.click();
+  assert.equal(clearSave.hidden, true);
+  assert.equal(report.dataset.state, undefined);
+  assert.equal(report.textContent, idle);
+  check(false);
+
+  const validating = choose(slot.input, new File([retailSources[0]], "emerald.gba"));
+  clearRoms.handlers.click();
+  await validating;
+  assert.equal(slot.status.textContent, waiting);
+  check(false);
 }
 
 async function testWebPatcherDualLanguageFlow() {
@@ -774,7 +815,7 @@ async function testWebPatcherDualLanguageFlow() {
       const manual = byId["save-radio-" + pageLang];
       manual.checked = true;
       manual.handlers.change();
-      const match = saves.querySelector("button");
+      const match = saves.children.find(el => el.tagName === "BUTTON" && el !== byId["save-clear"]);
       assert.equal(link.download, original.rom_filename.replace(".gba", ".sav"));
       assert.equal(match.hidden, false);
       assert.equal(match.textContent, pageLang === "de" ? "ROM-Namen übernehmen" : "Match ROM filename");
@@ -784,6 +825,9 @@ async function testWebPatcherDualLanguageFlow() {
       byId["custom-hzmp-clear"].handlers.click();
       assert.equal(byId["output-rom-filename"].textContent, original.rom_filename);
       assert.equal(link.download, original.rom_filename.replace(".gba", ".sav"));
+      byId["save-clear"].handlers.click();
+      assert.ok(revokedUrls.includes(href));
+      assert.ok(link.hidden && !link.href);
     }
 
     const events = [];
@@ -922,6 +966,21 @@ async function testWebPatcherDualLanguageFlow() {
       assert.equal(byId["alternate-patch-link"].textContent, dePatchName);
       assert.equal(byId["output-new-game"].textContent, "New Game");
       assert.equal(byId["output-continue"].textContent, "Continue");
+
+      await byId["assemble"].handlers.click();
+      const built = byId["patch-download"].href;
+      assert.ok(built && !byId["clear-roms"].hidden);
+      byId["clear-roms"].handlers.click();
+      assert.ok(revokedUrls.includes(built));
+      assert.ok(byId["patch-download"].hidden && !byId["patch-download"].href);
+      assert.equal(byId["rom-count"].textContent, "0 of 4 verified");
+      assert.equal(byId["assemble"].disabled, true);
+      assert.equal(byId["patch-result"].dataset.state, "");
+      assert.equal(root.dataset.hasSelection, "false");
+      for (const {entry, slot} of ctrl.roms.values()) {
+        assert.ok(!entry.file && !entry.verified && !slot.name.textContent && !slot.status.dataset.state);
+      }
+      assert.deepEqual(events.splice(0), [["rom-built-en", "ROM built (EN)"]]);
     }
 
     // 2. DE page (patcher-de.html): defaults to DE, deduplicates alternate row to EN,
@@ -1310,11 +1369,13 @@ globalThis.__offlineTest = {
   assert.equal(offlineRoot.dataset.hasSelection, "false");
   await testPlayerGuard(ctx.HorizonCodecs, ctx.saves, ctx.switchLanguage);
   assert.equal(offlineRoot.dataset.hasSelection, "true");
+  await testTruncatedHzmpPrecheck(ctx.HorizonCodecs);
   for (const api of [hosted, ctx.HorizonCodecs]) {
     testAdvancedCareer(api);
     // Official patch identity must be available before selecting any cartridges.
     for (const pin of Object.values(hosted.HOSTED_HZMP_PATCHES)) {
       const file = new File([readFileSync(`docs/patches/${pin.filename}`)], "renamed.hzmp");
+      await api.checkPatchFile(file, "hzmp");
       const detected = await api.knownPatchTarget(file, hosted.HOSTED_HZMP_PATCHES);
       assert.equal(detected.rom_filename, pin.rom_filename);
     }
@@ -1757,40 +1818,36 @@ globalThis.__state = {
   }
 }
 
-async function testTruncatedHzmpPrecheck() {
-  const realPatch = readFileSync(new URL("../docs/patches/pokemon-horizon-world-champion-beta-3.4.1-de.hzmp", import.meta.url));
-  const validHeader = realPatch.subarray(0, 12);
-  const manifestSize = new DataView(validHeader.buffer, validHeader.byteOffset, 12).getUint32(8, true);
-
-  // Full valid official patch passes checkPatchFile.
-  await hosted.checkPatchFile(new File([realPatch], "official-de.hzmp"), "hzmp");
-
-  // Truncated / malformed HZMP1 variants must all fail immediately with patchFormat.
-  const badVersion = new Uint8Array(realPatch.subarray(0, 64));
+async function testTruncatedHzmpPrecheck(offline) {
+  const bundle = Buffer.from(enPatchBytes);
+  const manifestSize = bundle.readUInt32LE(8);
+  const payloadStart = 16 + manifestSize;
+  const badVersion = Buffer.from(bundle);
   badVersion[6] = 2;
-  const badCompression = new Uint8Array(realPatch.subarray(0, 64));
+  const badCompression = Buffer.from(bundle);
   badCompression[7] = 2;
-  const trailingByte = new Uint8Array(realPatch.length + 1);
-  trailingByte.set(realPatch);
-
   const rejectedSamples = [
-    ["magic-only-6b.hzmp", realPatch.subarray(0, 6)],
-    ["header-only-12b.hzmp", realPatch.subarray(0, 12)],
-    ["truncated-52b.hzmp", realPatch.subarray(0, 52)],
-    ["truncated-53b.hzmp", realPatch.subarray(0, 53)],
-    ["truncated-mid-manifest.hzmp", realPatch.subarray(0, 12 + Math.floor(manifestSize / 2))],
-    ["truncated-mid-payload.hzmp", realPatch.subarray(0, realPatch.length - 10)],
-    ["trailing-byte.hzmp", trailingByte],
+    ...[6, 12, 52, 53].map(n => [`truncated-${n}b.hzmp`, bundle.subarray(0, n)]),
+    ["mid-manifest.hzmp", bundle.subarray(0, 12 + Math.floor(manifestSize / 2))],
+    ["mid-payload.hzmp", bundle.subarray(0, payloadStart + Math.floor((bundle.length - 36 - payloadStart) / 2))],
+    ["one-byte-short.hzmp", bundle.subarray(0, -1)],
+    ["trailing-byte.hzmp", Buffer.concat([bundle, Buffer.alloc(1)])],
     ["bad-version.hzmp", badVersion],
     ["bad-compression.hzmp", badCompression],
   ];
-
-  for (const [name, bytes] of rejectedSamples) {
-    await assert.rejects(
-      () => hosted.checkPatchFile(new File([bytes], name), "hzmp"),
-      error => error?.code === "patchFormat",
-      `Expected ${name} to fail precheck with patchFormat`,
-    );
+  for (const [api, code] of [[hosted, "patchFormat"], [offline, "invalidHzmp"]]) {
+    const reads = [];
+    await api.checkPatchFile({
+      size: bundle.length,
+      slice(start, end) {
+        reads.push([start, end]);
+        return new Blob([bundle.subarray(start, end)]);
+      },
+    }, "hzmp");
+    assert.deepEqual(reads, [[0, 12], [payloadStart - 4, payloadStart]]);
+    for (const [name, bytes] of rejectedSamples) {
+      await assert.rejects(api.checkPatchFile(new File([bytes], name), "hzmp"), {code}, name);
+    }
   }
 
   // Verify Web Patcher UI immediately marks both status and main badge as error in EN & DE.
@@ -1798,7 +1855,7 @@ async function testTruncatedHzmpPrecheck() {
     const { root, doc, byId } = createWebPatcherDom(lang);
     hosted.startPatcher(root, { doc });
 
-    for (const [name, bytes] of rejectedSamples.slice(0, 6)) {
+    for (const [name, bytes] of rejectedSamples) {
       byId["custom-hzmp-file"].files = [new File([bytes], name)];
       await byId["custom-hzmp-file"].handlers.change();
       assert.equal(byId["custom-hzmp-status"].dataset.state, "error", `${lang} ${name} must set detail error`);
@@ -1819,5 +1876,4 @@ for (const lang of ["en", "de"]) await testSelectionReset(lang);
 await testWebPatcherDualLanguageFlow();
 await testOfflinePatcherDualLanguageAutoDetect();
 await testOfflinePatcherTemplateGuidanceStates();
-await testTruncatedHzmpPrecheck();
 console.log("patcher/test_patcher.mjs: all dual-language web & offline DOM tests passed.");

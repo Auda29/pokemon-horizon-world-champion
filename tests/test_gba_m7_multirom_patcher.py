@@ -571,6 +571,34 @@ for (const api of [hosted, offline]) {
                                 input=json.dumps(fixtures), cwd=ROOT, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_hzmp_container_preflight_matches_python_in_both_patchers(self):
+        bundle = create()
+        manifest_size, = struct.unpack_from("<I", bundle, 8)
+        payload_start = 16 + manifest_size
+        samples = {
+            **{f"{n} bytes": bundle[:n] for n in (6, 12, 52, 53)},
+            "mid-manifest": bundle[:12 + manifest_size // 2],
+            "mid-payload": bundle[:(payload_start + len(bundle) - 36) // 2],
+            "one byte short": bundle[:-1],
+            "trailing byte": bundle + b"x",
+            "bad magic": changed(bundle, 0),
+            "bad version": changed(bundle, 6),
+            "bad compression": bundle[:7] + b"\x02" + bundle[8:],
+            "empty manifest": bundle[:8] + bytes(4) + bundle[12:],
+            "oversized manifest": bundle[:8] + struct.pack("<I", 2**20 + 1) + bundle[12:],
+        }
+        self.assertEqual(hzmp.apply_hzmp(SOURCES, bundle), TARGET)
+        for label, sample in samples.items():
+            with self.subTest(label=label), self.assertRaises(hzmp.HzmpError):
+                hzmp.inspect_hzmp(sample)
+        self.run_inspection(r"""
+const check = hex => api.checkPatchFile(new Blob([Buffer.from(hex, "hex")]), "hzmp");
+await check(fixtures.valid);
+for (const [label, hex] of Object.entries(fixtures.invalid)) {
+    await assert.rejects(check(hex), {code: api === hosted ? "patchFormat" : "invalidHzmp"}, label);
+}
+""", {"valid": bundle.hex(), "invalid": {key: data.hex() for key, data in samples.items()}})
+
     def test_zip_wrong_slot_and_trimmed_nds_hints(self):
         self.run_inspection(r"""
 for (const magic of ["504b0304", "504b0506", "504b0708"]) {
@@ -1464,9 +1492,9 @@ assert.equal(customPatch.checked, false);
 assert.equal(patches.get("hzmp"), original);
 assert.equal(assemble.disabled, false);
 let finish;
-const pending = choose(patchInput, {size:valid.size, slice: () => ({
+const pending = choose(patchInput, {size: valid.size, slice: (start, end) => start ? valid.slice(start, end) : {
     arrayBuffer: () => new Promise(resolve => {finish = resolve;})
-})});
+}});
 assert.equal(assemble.disabled, true);
 useIncluded.handlers.click();
 finish(await valid.slice(0, 12).arrayBuffer());
@@ -1576,8 +1604,14 @@ function checkSelectionError(en, de) {
     customPatch.checked = false;
     for (const radio of radios) {
         radio.handlers.change();
+        const header = sample(radio.value);
+        if (radio.value === "hzmp") {
+            // Model a full 64 MiB container without allocating or reading its payload.
+            const manifestEnd = 12 + header.readUInt32LE(8);
+            header.writeUInt32LE(limit - manifestEnd - 4 - 36, manifestEnd);
+        }
         const file = {name: "patch." + radio.value, size: limit, arrayBuffer: noRead,
-            slice: (start, end) => new Blob([sample(radio.value).subarray(start,end)])};
+            slice: (start, end) => new Blob([header.subarray(start, end)])};
         for (const entry of roms.values()) entry.verified = true;
         await choose(patchInput, file);
         assert.equal(assemble.disabled, false);

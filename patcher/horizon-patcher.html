@@ -835,36 +835,44 @@ const HorizonCodecs = (() => {
     return messages[code]?.[de ? 1 : 0];
   }
 
-  async function fileBytes(file, end) {
+  async function fileBytes(file, end, start = 0) {
     try {
-      return new Uint8Array(await (end === undefined ? file : file.slice(0, end)).arrayBuffer());
+      return new Uint8Array(await (end === undefined && !start ? file : file.slice(start, end)).arrayBuffer());
     } catch (error) {
       if (resourceFailure(error)) throw error;
       require(false, "Could not read the file.", "readError");
     }
   }
 
-  // Only read the fixed HZMP header or the first three BPS integers here.
+  // Only read the HZMP header and payload length or the first three BPS integers here.
   // Full integrity and target checks still run at assembly.
   async function checkPatchFile(file, mode) {
-    checkPatchSize(file.size);
+    const fileSize = file.size;
+    checkPatchSize(fileSize);
     if (mode === "hzmp") {
-      require(file.size >= 53, "Truncated HZMP1 container", "invalidHzmp");
+      require(fileSize >= 53, "Truncated HZMP1 container.", "invalidHzmp");
       const header = await fileBytes(file, 12);
       require(header.length === 12 && hasMagic(header, "HZMP1\0") && header[6] === 1 && header[7] <= 1,
-        "Invalid HZMP1 header", "invalidHzmp");
-      const size = view(header).getUint32(8, true);
-      require(size > 0 && size <= 2 ** 20 && size + 52 <= file.size, "Invalid HZMP1 manifest length", "invalidHzmp");
+        "Invalid HZMP1 header.", "invalidHzmp");
+      const manifestSize = view(header).getUint32(8, true);
+      const manifestEnd = 12 + manifestSize;
+      const payloadStart = manifestEnd + 4;
+      const end = fileSize - 36;
+      require(manifestSize >= 1 && manifestSize <= 2 ** 20 && payloadStart <= end,
+        "Invalid HZMP1 manifest length.", "invalidHzmp");
+      const payloadLengthBytes = await fileBytes(file, payloadStart, manifestEnd);
+      require(payloadLengthBytes.length === 4 && payloadStart + view(payloadLengthBytes).getUint32(0, true) === end,
+        "HZMP1 payload length mismatch (truncated or trailing data).", "invalidHzmp");
     } else {
-      require(mode === "bps" && file.size >= 19, "Truncated BPS1 patch", "invalidBps");
-      const header = await fileBytes(file, Math.min(34, file.size - 12));
+      require(mode === "bps" && fileSize >= 19, "Truncated BPS1 patch", "invalidBps");
+      const header = await fileBytes(file, Math.min(34, fileSize - 12));
       require(hasMagic(header, "BPS1"), "Invalid BPS1 header", "invalidBps");
       const cursor = {position: 4};
       try {
         bpsInteger(header, cursor, header.length);
         const target = bpsInteger(header, cursor, header.length);
         const metadata = bpsInteger(header, cursor, header.length);
-        require(target <= BigInt(maxTarget) && metadata <= BigInt(file.size - 12 - cursor.position),
+        require(target <= BigInt(maxTarget) && metadata <= BigInt(fileSize - 12 - cursor.position),
           "Invalid BPS1 header");
       } catch (error) {
         error.code = "invalidBps";
@@ -1528,6 +1536,8 @@ const HorizonCodecs = (() => {
   function bindInspector(root, filename, isGerman, options = {}) {
     const input = root.querySelector("#save-file");
     const report = root.querySelector("#save-report");
+    const clear = root.querySelector("#save-clear");
+    const idle = report.dataset.idle ?? "";
     const link = root.querySelector("#save-download");
     const exampleEl = root.querySelector("#save-filename-example");
     const saveRadios = Array.from(root.querySelectorAll?.('input[name="save-rom-language"]') ?? []);
@@ -1622,19 +1632,28 @@ const HorizonCodecs = (() => {
       }
     }
 
-    input.addEventListener("change", async () => {
-      const index = ++selection;
-      const file = input.files[0];
+    function reset(file) {
+      selection++;
       input.value = "";
-      lastSave = undefined;
-      errorCode = undefined;
+      source = lastSave = errorCode = undefined;
       if (link.href) URL.revokeObjectURL(link.href);
       link.hidden = true;
       link.removeAttribute("href");
       delete report.dataset.state;
-      report.textContent = "";
+      report.textContent = file ? "" : idle;
+      if (clear) clear.hidden = !file;
       options.onSelectionChange?.(Boolean(file));
+    }
+
+    clear?.addEventListener("click", () => {
+      reset();
+      input.focus();
+    });
+    input.addEventListener("change", async () => {
+      const file = input.files[0];
+      reset(file);
       if (!file) return;
+      const index = selection;
       source = {name: (file.name || "FLASH1M").split(/[\\/]/).pop(), size: file.size};
       try {
         const bytes = file.size === flashSize || file.size === flashSize + 16 ?
@@ -1658,7 +1677,7 @@ const HorizonCodecs = (() => {
       render();
     });
     setTargetFilename(currentRomFilename, options.initialLang ?? null);
-    report.textContent = "";
+    report.textContent = idle;
     input.disabled = false;
     return Object.assign(render, {
       setTargetFilename,

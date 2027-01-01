@@ -76,6 +76,7 @@
               <div class="patcher-rom-heading">
                 <h2 id="rom-title">Cartridge dumps</h2>
                 <span id="rom-count" aria-live="polite"></span>
+                <button class="patch-file-clear" id="clear-roms" type="button" hidden>Clear selected ROMs</button>
               </div>
               <div class="patcher-roms" id="rom-slots"></div>
             </section>
@@ -159,10 +160,13 @@
               <label class="rom-language-option"><input type="radio" name="save-rom-language" value="de"><span>German</span></label>
             </div>
           </fieldset>
-          <label class="patch-file-picker save-picker">Choose save (.sav/.srm)
-            <input class="sr-only" id="save-file" disabled aria-describedby="save-report" type="file" accept=".sav,.srm">
-          </label>
-          <p id="save-report" role="status">Loading save inspector… JavaScript is required.</p>
+          <div class="patch-file-controls save-controls">
+            <label class="patch-file-picker save-picker">Choose save (.sav/.srm)
+              <input class="sr-only" id="save-file" disabled aria-describedby="save-report" type="file" accept=".sav,.srm">
+            </label>
+            <button class="patch-file-clear" id="save-clear" type="button" hidden>Clear save</button>
+          </div>
+          <p id="save-report" role="status" data-idle="Choose a save to check it.">Loading save inspector… JavaScript is required.</p>
           <a class="button" id="save-download" hidden>Download renamed .sav</a>
           <p class="save-example">Copy · <code id="save-filename-example">pokemon-horizon-world-champion-beta-3.4.1-en.sav</code></p>
           <ul class="patcher-links">

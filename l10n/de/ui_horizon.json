@@ -3186,9 +3186,9 @@
       "file": "src/horizon/horizon_gba_m5.c",
       "kind": "c_symbol",
       "container": "journal_status",
-      "en": "0 seals · Trainer Card: SELECT",
+      "en": "0 seals · Card: A {RIGHT_ARROW} SELECT",
       "symbol": "sJournalStatusNoSeals",
-      "tr": "0 Siegel · Trainerpass: SELECT"
+      "tr": "0 Siegel · Pass: A {RIGHT_ARROW} SELECT"
     },
     "c_sym:src/horizon/horizon_gba_m5.c:sJournalStatusNormanBeaten": {
       "file": "src/horizon/horizon_gba_m5.c",

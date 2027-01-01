@@ -72,7 +72,7 @@ Chase the world title and catch all **493 Pokémon** in one save in this English
 
 **Complete German in-game translation alongside English.** Build either the English or German ROM from the exact same four US Rev 0 cartridges — `33,797` translated strings across menus, battles, moves, items, abilities, map names, Pokédex entries and dialogue, plus `85` localized GBA UI graphics (`DRÜCKE START`, `WELTKARTE` / `STADION`, `KP`/`EP`, battle & summary sheets).
 
-The German Pokédex sorts all **493 National** and **211 Hoenn** species in German A–Z order (`Aalabyss`, `Abra`, `Absol`, `Aerodactyl`…). Your `.sav` files are **100% shared between English and German**: swap languages at any time while keeping your team, badges, custom nicknames and automatic species-name updates on evolution (`EvolutionRenameMon`).
+The German Pokédex sorts all **493 National** and **211 Hoenn** species in German A–Z order (`Aalabyss`, `Abra`, `Absol`, `Aerodactyl`…). Your `.sav` files are **100% shared between English and German**. Your team and badges carry over, and Pokémon without nicknames take their new species name on evolution (`EvolutionRenameMon`). Language swaps preserve custom nicknames, but evolution replaces an exact match for the other language’s species name (like “Endivie” for an English Chikorita) with the evolved species name in the active ROM’s language.
 
 Earlier Public Beta highlights remain included: starter previews on the lab table, Running Shoes from Mom in Pallet Town or the Guide Gent in Cherrygrove City (hold **B** to run), guest starters up to Lv. 30, and save recovery warnings in both inspectors.
 

@@ -520,6 +520,10 @@ class SiteTests(unittest.TestCase):
                 page = Page(DOCS / name)
                 self.assertTrue(any(t == "section" and a.get("id") == "trailer" for t, a in page.tags))
                 self.assertTrue(any(t == "a" and a.get("href") == "#trailer" for t, a in page.tags))
+                trailer = (DOCS / name).read_text().split('id="trailer"')[1].split("</section>")[0]
+                note = "Captured on" if lang == "en" else "Aufgenommen mit"
+                self.assertIn(f"{note} {TRAILER_TAG}", trailer)
+                self.assertRegex(trailer, r"<details>\s*<summary>[^<]+</summary>\s*<p>[^<]+</p>")
                 [video] = [a for t, a in page.tags if t == "video"]
                 self.assertIn("controls", video)
                 self.assertIn("playsinline", video)
@@ -1286,6 +1290,10 @@ class SiteTests(unittest.TestCase):
                 title = ("Game language", "Spielsprache")[i]
                 self.assertIn(f'<h2 id="patch-title">{title}</h2>', html)
                 saves = html.split('<section class="patcher-saves"')[1].split("</section>")[0]
+                for control, label in (("clear-roms", ("Clear selected ROMs", "ROM-Auswahl leeren")[i]),
+                                       ("save-clear", ("Clear save", "Auswahl leeren")[i])):
+                    self.assertRegex(saves if control == "save-clear" else html,
+                                     f'<button [^>]*id="{control}" type="button" hidden>{label}</button>')
                 self.assertNotIn("<details", saves)
                 self.assertEqual(saves.split("<fieldset")[0].count("<p>"), 1)
                 details = [d for d in Page(DOCS / patcher).disclosures if d["attrs"].get("class") == "patch-details"]
@@ -1573,11 +1581,11 @@ for (const lang of ["en", "de"]) {
         };
         document.change({target: {type: "file", files: []}});
         assert.equal(click(other), false);
-        if (selection === "drop") slots.drop();
+        if (selection === "drop") slots.drop({dataTransfer: {files: [{}, {}]}});
         else {
             // ROM pickers clear their native input in the bubble phase.
             assert.equal(document.capture, true);
-            const target = {type: "file", files: [{}], id: selection + "-file"};
+            const target = {type: "file", files: [{size: 12}], id: selection + "-file"};
             document.change({target});
             target.files.length = 0;
         }
@@ -1595,6 +1603,9 @@ for (const lang of ["en", "de"]) {
         assert.equal(messages.length, 2);
         patcher.dataset.hasSelection = "true";
         assert.equal(click(other), true);
+        assert.equal(messages.length, 3);
+        patcher.dataset.hasSelection = "false";
+        assert.equal(click(other), false);
         assert.equal(messages.length, 3);
     }
 }
@@ -1843,13 +1854,27 @@ for (const api of [hosted, offline]) {
     const link = {hidden: true, removeAttribute: key => delete link[key]};
     const report = {dataset: {}};
     const elements = {"#save-file": input, "#save-report": report, "#save-download": link};
-    api.bindInspector({querySelector: id => elements[id]}, hosted.OUTPUT_FILENAME, () => true);
+    const clear = {addEventListener: (event, fn) => { listeners[event] = fn; }};
+    if (api === hosted) elements["#save-clear"] = clear;
+    const selections = [];
+    input.focus = () => {};
+    api.bindInspector({querySelector: id => elements[id]}, hosted.OUTPUT_FILENAME, () => true,
+                      {onSelectionChange: selected => selections.push(selected)});
+    const idle = report.textContent;
     let resolve;
     input.files = [{size: 131072, arrayBuffer: () => new Promise(done => { resolve = done; })}];
     const pending = listeners.change();
     input.files = [{size: 12, arrayBuffer: () => assert.fail("oversized or truncated file read")}];
     await listeners.change();
     assert.match(report.textContent, /12 Byte.*131.072.*131.088/);
+    if (api === hosted) {
+        assert.equal(clear.hidden, false);
+        listeners.click();
+        assert.equal(clear.hidden, true);
+        assert.equal(report.dataset.state, undefined);
+        assert.equal(report.textContent, idle);
+        assert.deepEqual(selections, [true, true, false]);
+    }
     report.textContent = "latest";
     resolve(new ArrayBuffer(131072));
     await pending;

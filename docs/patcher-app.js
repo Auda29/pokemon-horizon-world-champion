@@ -1333,6 +1333,8 @@ function countEvent(eventName, title) {
 function bindInspector(root, filename, isGerman, options = {}) {
   const input = root.querySelector("#save-file");
   const report = root.querySelector("#save-report");
+  const clear = root.querySelector("#save-clear");
+  const idle = report.dataset.idle ?? "";
   const link = root.querySelector("#save-download");
   const exampleEl = root.querySelector("#save-filename-example");
   const saveRadios = Array.from(root.querySelectorAll?.('input[name="save-rom-language"]') ?? []);
@@ -1427,19 +1429,28 @@ function bindInspector(root, filename, isGerman, options = {}) {
     }
   }
 
-  input.addEventListener("change", async () => {
-    const index = ++selection;
-    const file = input.files[0];
+  function reset(file) {
+    selection++;
     input.value = "";
-    lastSave = undefined;
-    errorCode = undefined;
+    source = lastSave = errorCode = undefined;
     if (link.href) URL.revokeObjectURL(link.href);
     link.hidden = true;
     link.removeAttribute("href");
     delete report.dataset.state;
-    report.textContent = "";
+    report.textContent = file ? "" : idle;
+    if (clear) clear.hidden = !file;
     options.onSelectionChange?.(Boolean(file));
+  }
+
+  clear?.addEventListener("click", () => {
+    reset();
+    input.focus();
+  });
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    reset(file);
     if (!file) return;
+    const index = selection;
     source = {name: (file.name || "FLASH1M").split(/[\\/]/).pop(), size: file.size};
     try {
       const bytes = file.size === flashSize || file.size === flashSize + 16 ?
@@ -1464,7 +1475,7 @@ function bindInspector(root, filename, isGerman, options = {}) {
     render();
   });
   setTargetFilename(currentRomFilename, options.initialLang ?? null);
-  report.textContent = "";
+  report.textContent = idle;
   input.disabled = false;
   return Object.assign(render, {
     setTargetFilename,
@@ -1595,6 +1606,7 @@ export function startPatcher(root, options = {}) {
   const find = id => root.querySelector("#" + id);
   const count = find("rom-count");
   const romSlots = find("rom-slots");
+  const clearRoms = find("clear-roms");
   const result = find("patch-result");
   const progress = find("patch-progress");
   const assemble = find("assemble");
@@ -1649,8 +1661,8 @@ export function startPatcher(root, options = {}) {
     return typeof message === "function" ? message(error.pin) : (message ?? ui[fallback]);
   }
 
-  function state() {
-    return {file: null, verified: false, selection: 0, message: ui.waiting, status: ""};
+  function state(selection = 0) {
+    return {file: null, verified: false, selection, message: ui.waiting, status: ""};
   }
 
   function drawFile(slot, entry) {
@@ -1913,13 +1925,28 @@ export function startPatcher(root, options = {}) {
 
   let saveSelected = false;
   function syncSelection() {
-    root.dataset.hasSelection = String(Boolean(saveSelected || pendingCustomRead || customPatchFile ||
-      customPatchError || Array.from(roms.values()).some(({entry}) => entry.file)));
+    const hasRoms = Boolean(downloadUrl) ||
+      Array.from(roms.values()).some(({entry}) => entry.file || entry.status === "error");
+    clearRoms.hidden = !hasRoms;
+    root.dataset.hasSelection = String(Boolean(hasRoms || saveSelected || pendingCustomRead ||
+      customPatchFile || customPatchError));
   }
 
+  clearRoms.addEventListener("click", () => {
+    if (working) return;
+    for (const {entry, slot} of roms.values()) {
+      // Invalidate any outstanding file read before the next selection.
+      Object.assign(entry, state(entry.selection + 1));
+      slot.input.value = "";
+      drawFile(slot, entry);
+    }
+    updateAction();
+    romSlots.querySelector("input").focus();
+  });
+
   function updateAction() {
-    syncSelection();
     clearDownload();
+    syncSelection();
     const canAssemble = ready();
     assemble.disabled = working || !canAssemble;
     if (pendingCustomRead) setResult(ui.checkingPatch);
@@ -1929,6 +1956,7 @@ export function startPatcher(root, options = {}) {
 
   function setWorking(value) {
     working = value;
+    clearRoms.disabled = value;
     for (const control of Array.from(roms.values(), ({slot}) => slot.input)) {
       control.disabled = value;
     }
