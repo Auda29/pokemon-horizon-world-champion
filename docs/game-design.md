@@ -156,6 +156,7 @@ HG/SS Kanto is open post-game content. For a natural flow, it needs a few barrie
 
 - In each region, the player must collect all **eight regional badges** and then defeat the regional **League, including its Champion**.
 - Defeating the Champion completes that region's qualification.
+- Four optional Sinnoh stories add partner battles and repeatable challenges after the League. They use existing maps and two bits of the HZSV v3 quest ledger.
 
 ### World Championship
 
@@ -234,7 +235,7 @@ T is the single reference value for all level-related systems:
 
 **Historical design.** The table and examples below used fixed offsets from T and
 a flat Gym cap of 60. See the [M5 difficulty and level caps](progression-rules.md#difficulty)
-for the beta-3.5.0 rules and gradual increases at 20–24 badges.
+for the beta-3.6.0 rules and gradual increases at 20–24 badges.
 
 | Opponent | Level |
 | --- | --- |

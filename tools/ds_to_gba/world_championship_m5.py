@@ -761,22 +761,10 @@ def overworld_palette_tags(constants, slugs):
 
 
 def install_regional_overworld(tree, platinum, heartgold):
-    constants = tree / "include/constants/event_objects.h"
     sources = HEARTGOLD_OVERWORLD | PLATINUM_OVERWORLD
     order = [slug for slug in sources if slug not in STORY_SPRITES] + list(STORY_SPRITES)
-    tags = overworld_palette_tags(constants.read_text(), order)
-    objects = tree / "src/data/object_events"
-    info_path = objects / "object_event_graphics_info.h"
-    template = re.search(r"const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_Man2 = \{.*?\n};",
-                         info_path.read_text(), re.S)
-    if template is None or ".anims = sAnimTable_Standard," not in template[0] or ".size = 256," not in template[0]:
-        raise ValueError("Native 16x32 overworld object template changed")
     reports = {}
-    defines, palette_tags, pixels, tables, infos, externs, pointers, palettes = ([] for _ in range(8))
-    for slug, tag in tags.items():
-        name = "Horizon" + "".join(word.title() for word in slug.split("_"))
-        gfx = "OBJ_EVENT_GFX_HORIZON_" + slug.upper()
-        palette_tag = "OBJ_EVENT_PAL_TAG_HORIZON_" + slug.upper()
+    for slug in order:
         if slug in HEARTGOLD_OVERWORLD:
             donor = "heartgold"
             path = HEARTGOLD_OVERWORLD_PATH.format(HEARTGOLD_OVERWORLD[slug])
@@ -795,9 +783,30 @@ def install_regional_overworld(tree, platinum, heartgold):
         pic = f"graphics/object_events/pics/people/horizon_{slug}.png"
         pal = f"graphics/object_events/palettes/horizon_{slug}.pal"
         report = write_sprite(tree, field, field.getpalette()[:48], pic, pal, 16)
-        report.update(donor=donor, source=path, source_sha256=sha256(raw).hexdigest(), source_frames=list(CYNTHIA_FRAMES),
-                      source_bounds=bounds, graphics_id=gfx, palette_tag=tag, symbol=name)
+        report.update(donor=donor, source=path, source_sha256=sha256(raw).hexdigest(),
+                      source_frames=list(CYNTHIA_FRAMES), source_bounds=bounds)
         reports[slug] = report
+    return register_overworld_sheets(tree, reports, regional=True)
+
+
+def register_overworld_sheets(tree, reports, *, regional=False):
+    """Append standard 16x32 sheets, keeping existing dynamic and story IDs stable."""
+    constants = tree / "include/constants/event_objects.h"
+    tags = overworld_palette_tags(constants.read_text(), reports)
+    objects = tree / "src/data/object_events"
+    info_path = objects / "object_event_graphics_info.h"
+    template = re.search(r"const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_Man2 = \{.*?\n};",
+                         info_path.read_text(), re.S)
+    if template is None or ".anims = sAnimTable_Standard," not in template[0] or ".size = 256," not in template[0]:
+        raise ValueError("Native 16x32 overworld object template changed")
+    defines, palette_tags, pixels, tables, infos, externs, pointers, palettes = ([] for _ in range(8))
+    for slug, tag in tags.items():
+        name = "Horizon" + "".join(word.title() for word in slug.split("_"))
+        gfx = "OBJ_EVENT_GFX_HORIZON_" + slug.upper()
+        palette_tag = "OBJ_EVENT_PAL_TAG_HORIZON_" + slug.upper()
+        report = reports[slug]
+        pic, pal = report["png"], report["palette"]
+        report.update(graphics_id=gfx, palette_tag=tag, symbol=name)
         if slug not in STORY_SPRITES:
             defines.append(f"    {gfx},")
         palette_tags.append(f"#define {palette_tag} {tag:#06x}")
@@ -811,12 +820,13 @@ def install_regional_overworld(tree, platinum, heartgold):
         pointers.append(f"    [{gfx}] = &gObjectEventGraphicsInfo_{name},")
         palettes.append(f"    {{gObjectEventPal_{name}, {palette_tag}}},")
 
-    # Keep the 16 dynamic IDs used by existing saves at their old values.
-    defines[0] = defines[0][:-1] + " = OBJ_EVENT_GFX_HORIZON_CYNTHIA + 18,"
+    if regional:
+        # Keep the 16 dynamic IDs used by existing saves at their old values.
+        defines[0] = defines[0][:-1] + " = OBJ_EVENT_GFX_HORIZON_CYNTHIA + 18,"
+        replace_once(constants, "(NUM_OBJ_EVENT_GFX + 1)", "(OBJ_EVENT_GFX_HORIZON_CYNTHIA + 2)")
+        replace_once(tree / "src/event_object_movement.c", "if (graphicsId >= NUM_OBJ_EVENT_GFX)",
+                     "if (graphicsId >= NUM_OBJ_EVENT_GFX || graphicsId == OBJ_EVENT_GFX_HORIZON_CYNTHIA + 1)")
     replace_once(constants, "    NUM_OBJ_EVENT_GFX,", "\n".join(defines) + "\n    NUM_OBJ_EVENT_GFX,")
-    replace_once(constants, "(NUM_OBJ_EVENT_GFX + 1)", "(OBJ_EVENT_GFX_HORIZON_CYNTHIA + 2)")
-    replace_once(tree / "src/event_object_movement.c", "if (graphicsId >= NUM_OBJ_EVENT_GFX)",
-                 "if (graphicsId >= NUM_OBJ_EVENT_GFX || graphicsId == OBJ_EVENT_GFX_HORIZON_CYNTHIA + 1)")
     replace_once(constants, "#define OBJ_EVENT_PAL_TAG_NONE",
                  "\n".join(palette_tags) + "\n#define OBJ_EVENT_PAL_TAG_NONE")
     append(objects / "object_event_graphics.h", "\n".join(pixels))
@@ -2561,6 +2571,10 @@ def convert(tree, platinum, heartgold=None, *, lang="en"):
     report["m186"]["actors"]["CelebiCall"]["script"] = "HorizonM23_Shrine"
     report["partner_ids"]["PARTNER_SILVER"] = 5
     report["partner_portraits"] = {**PARTNER_PORTRAITS, "PARTNER_SILVER": "Horizon Silver"}
+    from . import sinnoh_postgame_m24
+    report["m24"] = sinnoh_postgame_m24.install(tree, overworld_palette_budget)
+    report["partner_ids"].update(PARTNER_BARRY_POSTGAME=6, PARTNER_BUCK_STARK=7)
+    report["partner_portraits"].update(PARTNER_BARRY_POSTGAME="Horizon Barry", PARTNER_BUCK_STARK="Horizon Buck")
     # Assign music once, including all appended stores, cabins and mythical maps.
     report["regional_bgm"] = install_regional_bgm(tree)
     report["regional_maps"], report["native_charts"] = region_charts_m5.install(tree)

@@ -72,7 +72,7 @@
 
 _Static_assert(TRAINER_HORIZON_WORLD_FIRST == TRAINER_HORIZON_SINNOH_LAST + 1,
                "World trainers must follow the Sinnoh ID range");
-_Static_assert(TRAINERS_COUNT == TRAINER_GIOVANNI_TOHJO + 1 && TRAINERS_COUNT == MAX_TRAINERS_COUNT,
+_Static_assert(TRAINERS_COUNT == TRAINER_BUCK_BATTLEGROUND + 1 && TRAINERS_COUNT == MAX_TRAINERS_COUNT,
                "M5 trainers must fit before the partner IDs");
 _Static_assert(TRAINER_FLAGS_END == 0x85F, "native trainer and system flags must keep their IDs");
 _Static_assert(MAP_HORIZON_WORLD_STADIUM_LOBBY == HORIZON_M5_STADIUM_GROUP * 256,
@@ -461,12 +461,12 @@ u16 HorizonM5_MythicalEligible(void)
 
 u16 HorizonM5_GetMythicalFlag(void)
 {
-    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_SPIKY_EARED_PICHU && HorizonSave_GetMythicalFlag(gSpecialVar_0x8004);
+    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_STARK_EPILOGUE && HorizonSave_GetMythicalFlag(gSpecialVar_0x8004);
 }
 
 u16 HorizonM5_SetMythicalFlag(void)
 {
-    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_SPIKY_EARED_PICHU && HorizonSave_SetMythicalFlag(gSpecialVar_0x8004, TRUE);
+    return gSpecialVar_0x8004 <= HORIZON_MYTHICAL_STARK_EPILOGUE && HorizonSave_SetMythicalFlag(gSpecialVar_0x8004, TRUE);
 }
 
 u16 HorizonM5_DenReady(void)
@@ -760,13 +760,14 @@ u16 HorizonM5_RegionalMusic(u16 music)
 // Use opponent identity, even on a rematch outside the trainer's region.
 bool8 HorizonM5_IsBarry(u16 id)
 {
-    return id == TRAINER_HORIZON_BARRY
+    return id == TRAINER_HORIZON_BARRY || id == TRAINER_BARRY_SURVIVAL_REMATCH
         || (id >= TRAINER_HORIZON_SINNOH_BARRY_203 && id <= TRAINER_HORIZON_SINNOH_BARRY_LEAGUE);
 }
 
 u8 HorizonM5_TrainerRegion(u16 id)
 {
-    if (id == TRAINER_HORIZON_BARRY || (id >= TRAINER_HORIZON_SINNOH_FIRST && id <= TRAINER_HORIZON_SINNOH_LAST))
+    if ((id >= TRAINER_FLINT_FIGHT_AREA && id <= TRAINER_BUCK_BATTLEGROUND)
+     || id == TRAINER_HORIZON_BARRY || (id >= TRAINER_HORIZON_SINNOH_FIRST && id <= TRAINER_HORIZON_SINNOH_LAST))
         return HORIZON_REGION_SINNOH;
     if ((id >= TRAINER_SILVER && id <= TRAINER_LANCE)
      || (id >= TRAINER_HORIZON_JOHTO_M5_FIRST && id <= TRAINER_GIOVANNI_TOHJO))
@@ -3078,6 +3079,7 @@ static u32 RestoredFieldObjects(u16 map)
     switch (map)
     {
 #include "horizon_m123_objects.h"
+#include "horizon_m24_objects.h"
     }
     return 0;
 }

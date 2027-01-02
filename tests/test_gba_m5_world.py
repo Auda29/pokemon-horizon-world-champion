@@ -386,6 +386,7 @@ class M5RegionalGraphicsTests(unittest.TestCase):
 
     def test_postgame_trainer_banks_follow_the_last_released_johto_opponent(self):
         from tools.ds_to_gba.hgss_postgame_m23 import TEAMS
+        from tools.ds_to_gba.sinnoh_postgame_m24 import TEAMS as sinnoh
         sys.path.insert(0, str(ROOT / "tools"))
         try:
             from gba_m5_verify import linked_trainer_count, trainer_table_count
@@ -399,6 +400,9 @@ class M5RegionalGraphicsTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in trainers], list(range(3152, 3156)))
         world["m23"] = {"trainers": trainers}
         self.assertEqual(trainer_table_count(world), linked_trainer_count({"HorizonM23_Silver": 1}))
+        world["m24"] = {"trainers": [{"id": int(ids[symbol])} for symbol in sinnoh]}
+        self.assertEqual(trainer_table_count(world), 3166)
+        self.assertEqual(trainer_table_count(world), linked_trainer_count({"HorizonM23_Silver": 1, "HorizonM24_Barry": 1}))
 
     def test_partner_pic_and_optional_native_control_fixtures(self):
         with tempfile.TemporaryDirectory() as directory:

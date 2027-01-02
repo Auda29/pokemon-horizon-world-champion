@@ -3,7 +3,7 @@
   "lang": "de",
   "bucket": "campaign_inc",
   "group": "bucket3",
-  "count": 596,
+  "count": 641,
   "entries": {
     "inc:data/scripts/horizon_johto_alpha.inc:HorizonM2b_Text_Frontier": {
       "file": "data/scripts/horizon_johto_alpha.inc",
@@ -4772,6 +4772,366 @@
       "en": "Giratina$",
       "symbol": "HorizonM23_GiratinaText",
       "tr": "Giratina$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_LateText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BARRY: Thud! Hey, what took you so\\nlong? I found us two opponents while\\pyou were getting off the boat!$",
+      "symbol": "HorizonM24_LateText",
+      "tr": "BARRY: Bumm! Was hat denn da\\nso lange gedauert?\\pBis du vom Schiff warst, hatte ich\\nschon zwei Gegner für uns!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_FireText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "FLINT: Two Champions in the making?\\nVolkner, I think we just found a way to\\pheat up your day!$",
+      "symbol": "HorizonM24_FireText",
+      "tr": "IGNAZ: Zwei künftige Champs?\\pNa, Volkner, die beiden heizen dir\\nbestimmt ordentlich ein!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_SparkText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "VOLKNER: You did all the talking, Flint.\\nLet's see if you can keep up with me.$",
+      "symbol": "HorizonM24_SparkText",
+      "tr": "VOLKNER: Große Worte, Ignaz.\\nMal sehen, ob du mit mir mithältst.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_TagText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BARRY: You and me against those two!\\nPick three Pokémon. Ready?$",
+      "symbol": "HorizonM24_TagText",
+      "tr": "BARRY: Wir zwei gegen die beiden!\\nSuch dir drei Pokémon aus. Bereit?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_CheersText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "FLINT: Ha! You two had us beat the\\nmoment you started\\pcovering for each other!$",
+      "symbol": "HorizonM24_CheersText",
+      "tr": "IGNAZ: Ha! Ihr habt euch perfekt\\nden Rücken freigehalten!\\pDa hatten wir keine Chance mehr!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_GrinText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "VOLKNER: Now that was a battle! You\\neven got Flint to stand\\pstill for a second.$",
+      "symbol": "HorizonM24_GrinText",
+      "tr": "VOLKNER: Das war ein Kampf!\\nIhr habt es sogar geschafft, dass\\pIgnaz mal kurz stillsteht.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_ChallengeText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BARRY: Next time, it's you against me!\\nI'll be training in the Survival Area.\\pBring all six!$",
+      "symbol": "HorizonM24_ChallengeText",
+      "tr": "BARRY: Nächstes Mal bist du dran!\\nIch trainiere im Überlebensareal.\\pBring alle sechs Pokémon mit!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_FlintLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "FLINT: You burned right through us!$",
+      "symbol": "HorizonM24_FlintLossText",
+      "tr": "IGNAZ: Ihr habt uns ganz schön\\neingeheizt!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_VolknerLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "VOLKNER: What a pair!$",
+      "symbol": "HorizonM24_VolknerLossText",
+      "tr": "VOLKNER: Was für ein Duo!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_ThreeText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "You need three Pokémon fit to battle.$",
+      "symbol": "HorizonM24_ThreeText",
+      "tr": "Du brauchst drei kampffähige\\nPokémon.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_RetryText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "Your team is back on its feet. Give it\\nanother go when you're ready!$",
+      "symbol": "HorizonM24_RetryText",
+      "tr": "Dein Team ist wieder fit!\\nVersuch es doch noch mal!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_RematchText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BARRY: I did a hundred laps around town!\\nWell, ninety-nine. Want to battle before\\pmy last lap?$",
+      "symbol": "HorizonM24_RematchText",
+      "tr": "BARRY: Ich bin hundert Runden um\\nden Ort gelaufen! Na gut, 99.\\pLust auf einen Kampf vor der\\nletzten Runde?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_LapText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BARRY: I'll run that last lap with my\\nPokémon. Race you back here for\\panother battle!$",
+      "symbol": "HorizonM24_LapText",
+      "tr": "BARRY: Die letzte Runde laufe ich\\nmit meinen Pokémon!\\pWetten, ich bin zuerst wieder da?\\nDann kämpfen wir noch mal!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_BarryLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BARRY: Whoa! Even my last one?$",
+      "symbol": "HorizonM24_BarryLossText",
+      "tr": "BARRY: Waaas? Mein letztes auch?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_SchemeText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CHARON: The threat of an eruption\\nshould fetch a handsome price. Now,\\pfind me that Magma Stone!$",
+      "symbol": "HorizonM24_SchemeText",
+      "tr": "CHARON: Drohe ich mit einem\\nAusbruch, zahlen sie jeden Preis!\\pUnd jetzt holt mir den Magmastein!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_MarsText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "MARS: Cyrus wanted a new world. Now\\nwe're digging around\\pin a cave for money?$",
+      "symbol": "HorizonM24_MarsText",
+      "tr": "MARS: Zyrus wollte eine neue Welt.\\pUnd wir buddeln jetzt für Geld\\nin einer Höhle herum?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_JupiterText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "JUPITER: Hold it, Mars. We've got\\ncompany. I owe this kid a battle!$",
+      "symbol": "HorizonM24_JupiterText",
+      "tr": "JUPITER: Moment, Mars. Wir haben\\nBesuch. Mit diesem Kind hab ich\\pnoch eine Rechnung offen!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_StarkText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BUCK: I'll take the hits! Can you get\\npast those two with me?$",
+      "symbol": "HorizonM24_StarkText",
+      "tr": "AVENARO: Ich stecke die Treffer ein!\\nKnacken wir die beiden zusammen?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_QuitText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "MARS: That's it! I quit! I'm going to look\\nfor Cyrus myself.$",
+      "symbol": "HorizonM24_QuitText",
+      "tr": "MARS: Mir reicht's! Ich höre auf!\\nIch suche Zyrus auf eigene Faust.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_DisbandText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "JUPITER: I'm through, too. Team Galactic\\nis finished, Charon. Dig\\pup your own fortune!$",
+      "symbol": "HorizonM24_DisbandText",
+      "tr": "JUPITER: Ich höre auch auf.\\nTeam Galaktik ist am Ende, Charon.\\pGrab doch selbst nach Schätzen!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_AloneText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CHARON: Bah! Who needs them? The stone\\nmust be here somewhere...$",
+      "symbol": "HorizonM24_AloneText",
+      "tr": "CHARON: Pah! Wer braucht die schon?\\nDer Stein muss doch hier sein...$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_ArrestText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "LOOKER: In the name of the\\nInternational Police, Charon, you are\\punder arrest!$",
+      "symbol": "HorizonM24_ArrestText",
+      "tr": "LEBELLE: Im Namen der\\nInternationalen Polizei!\\pCharon, Sie sind verhaftet!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_CaughtText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CHARON: You! How long have you been\\nhiding back there?$",
+      "symbol": "HorizonM24_CaughtText",
+      "tr": "CHARON: Sie! Wie lange verstecken\\nSie sich schon da hinten?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_EscortText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "LOOKER: Long enough! And now, if you\\nplease, we take a little walk.$",
+      "symbol": "HorizonM24_EscortText",
+      "tr": "LEBELLE: Lange genug!\\pUnd jetzt begleiten Sie mich bitte\\nauf einen kleinen Spaziergang.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_SafeText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BUCK: Thanks! Charon won't get his\\nhands on the Magma Stone now.$",
+      "symbol": "HorizonM24_SafeText",
+      "tr": "AVENARO: Danke! Jetzt bekommt\\nCharon den Magmastein garantiert\\pnicht mehr in die Finger.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_AwakeText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BUCK: Hear that rumbling? Heatran's\\nstill here!$",
+      "symbol": "HorizonM24_AwakeText",
+      "tr": "AVENARO: Hörst du das Grollen?\\nHeatran ist noch da!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_QuietMountainText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BUCK: The mountain's quiet. I'm glad\\nHeatran went with you!$",
+      "symbol": "HorizonM24_QuietMountainText",
+      "tr": "AVENARO: Der Berg ist ganz ruhig.\\nGut, dass Heatran bei dir ist!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_GrandpaText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BUCK: I've got to get back to Grandpa.\\nMeet me at the Battleground in the\\pSurvival Area!$",
+      "symbol": "HorizonM24_GrandpaText",
+      "tr": "AVENARO: Ich muss zurück zu Opa!\\nWir treffen uns im Duellareal im\\pÜberlebensareal!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_MarsLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "MARS: I can't win, can I?$",
+      "symbol": "HorizonM24_MarsLossText",
+      "tr": "MARS: Ich kann wohl nie gewinnen!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_JupiterLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "JUPITER: Outdone again...$",
+      "symbol": "HorizonM24_JupiterLossText",
+      "tr": "JUPITER: Schon wieder verloren...$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_CherylText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CHERYL: In Eterna Forest, I felt safe\\nby your side. Could I try standing on\\pthe other side today?$",
+      "symbol": "HorizonM24_CherylText",
+      "tr": "RAISSA: Im Ewigwald fühlte ich\\nmich an deiner Seite sicher.\\pDarf ich heute mal gegen dich\\nantreten?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_RestText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CHERYL: Even Blissey needs a little rest\\nsometimes. Thank you!$",
+      "symbol": "HorizonM24_RestText",
+      "tr": "RAISSA: Selbst Heiteira braucht\\nab und zu eine Pause. Danke!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_CherylLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "CHERYL: You wore us out!$",
+      "symbol": "HorizonM24_CherylLossText",
+      "tr": "RAISSA: Wir sind völlig erschöpft!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_RileyText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "RILEY: Lucario felt your aura before\\nyou opened the door. Shall we see what\\pelse it can sense?$",
+      "symbol": "HorizonM24_RileyText",
+      "tr": "URS: Schon vor dem Öffnen der Tür\\nhat Lucario deine Aura gespürt.\\pWollen wir sehen, was es sonst\\nnoch spürt?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_AuraText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "RILEY: Your Pokémon knew what to do\\nbefore you spoke. So that's what\\pLucario sensed.$",
+      "symbol": "HorizonM24_AuraText",
+      "tr": "URS: Deine Pokémon wussten schon\\nvor deinem Befehl, was zu tun war.\\pDas hat Lucario also gespürt.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_RileyLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "RILEY: Such clear focus!$",
+      "symbol": "HorizonM24_RileyLossText",
+      "tr": "URS: Was für eine Konzentration!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_MiraText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "MIRA: Mira taught her Pokémon some\\nreally big moves! Want to see?$",
+      "symbol": "HorizonM24_MiraText",
+      "tr": "ORISA: Orisa hat ihren Pokémon ganz\\nstarke Attacken beigebracht!\\pWillst du sie sehen?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_LearnText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "MIRA: Mira wants to try that move you\\nused! Which TM is it?$",
+      "symbol": "HorizonM24_LearnText",
+      "tr": "ORISA: Orisa will deine Attacke\\nauch ausprobieren! Welche TM ist das?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_MiraLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "MIRA: Even bigger moves!$",
+      "symbol": "HorizonM24_MiraLossText",
+      "tr": "ORISA: Noch stärkere Attacken!$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_MarleyText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "MARLEY: ...Arcanine wants to race. I'd\\nlike to battle. Would you?$",
+      "symbol": "HorizonM24_MarleyText",
+      "tr": "CHARLIE: ...Arkani will um die Wette\\nlaufen. Ich möchte kämpfen. Du auch?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_SpeedText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "MARLEY: ...I think he liked that better\\nthan a race.$",
+      "symbol": "HorizonM24_SpeedText",
+      "tr": "CHARLIE: ...Ich glaube, das hat ihm\\nbesser gefallen als ein Wettrennen.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_MarleyLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "MARLEY: ...So fast.$",
+      "symbol": "HorizonM24_MarleyLossText",
+      "tr": "CHARLIE: ...So schnell.$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_ClubBuckText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BUCK: My brother says the best defense\\nis a good offense. Want to help me prove\\phim wrong?$",
+      "symbol": "HorizonM24_ClubBuckText",
+      "tr": "AVENARO: Mein Bruder sagt, Angriff\\nist die beste Verteidigung.\\pHilfst du mir, ihm das Gegenteil\\nzu beweisen?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_DefenseText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BUCK: Don't tell Flint how that went!\\nGive me another shot sometime.$",
+      "symbol": "HorizonM24_DefenseText",
+      "tr": "AVENARO: Verrat Ignaz bloß nicht,\\nwie das ausging!\\pGib mir mal eine Revanche, ja?$"
+    },
+    "inc:data/scripts/horizon_world_championship.inc:HorizonM24_BuckLossText": {
+      "file": "data/scripts/horizon_world_championship.inc",
+      "kind": "inc_string",
+      "container": "dialogue",
+      "en": "BUCK: You cracked my defense!$",
+      "symbol": "HorizonM24_BuckLossText",
+      "tr": "AVENARO: Du hast meine Verteidigung\\ndurchbrochen!$"
     }
   }
 }

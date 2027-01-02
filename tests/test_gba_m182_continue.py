@@ -153,8 +153,8 @@ class ContinueProbeTests(unittest.TestCase):
 
     def test_build_audit_rejects_new_compiler_lto_script_and_stub_diagnostics(self):
         p = self.probe
-        measured = {"rom_used_bytes": 23303992}
-        done = "Audited 23,303,992 ROM bytes and wrote artifacts to an isolated build\n"
+        measured = {"rom_used_bytes": 23334648}
+        done = "Audited 23,334,648 ROM bytes and wrote artifacts to an isolated build\n"
         png = "libpng warning: bKGD: invalid index"
         stub = "/build/newlib/libc/reent/closer.c:47:(.text+0xc): warning: _close is not implemented and will always fail"
         with tempfile.TemporaryDirectory() as work:
