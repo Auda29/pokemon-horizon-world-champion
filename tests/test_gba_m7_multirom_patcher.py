@@ -1017,8 +1017,8 @@ for (const length of [131072, 131088]) {
         assert.equal(result.counter, valid ? 8 : 7, length + "/" + offset + "/" + mask);
         if (valid && (offset === 406 || (offset >= 479 && offset < 483))) {
             assert.equal(result.extended, true);
-            assert.match(api.saveReport(result), /Compatible with beta-3\.5\.0 via Continue\nContains beta data/);
-            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.5\.0 über WEITER \(Continue\)\nEnthält Beta-Daten/);
+            assert.match(api.saveReport(result), /Compatible with beta-3\.6\.0 via Continue\nContains beta data/);
+            assert.match(api.saveReport(result, true), /Kompatibel mit beta-3\.6\.0 über WEITER \(Continue\)\nEnthält Beta-Daten/);
         }
         record[offset] = 0;
     }
@@ -1120,7 +1120,7 @@ for (const bytes of [original, Buffer.concat([original, Buffer.alloc(16, 0xa5)])
         }
     }
     assert.equal(link.hidden, false);
-    assert.equal(link.download, "pokemon-horizon-world-champion-beta-3.5.0-en.sav");
+    assert.equal(link.download, "pokemon-horizon-world-champion-beta-3.6.0-en.sav");
     assert.deepEqual(Buffer.from(await (await fetch(link.href)).arrayBuffer()), bytes);
     input.files = [{size: 923456, name: "emulator.state", arrayBuffer: () => assert.fail("read state")}];
     await change();
@@ -1269,8 +1269,8 @@ URL.revokeObjectURL(current);
         regions = ("Johto", "Kanto", "Hoenn", "Sinnoh")
         cases = []
         if folder := os.environ.get("HORIZON_RELEASE_SAVES"):
-            # Johto batteries from the nine release upgrade paths.
-            for version in ("alpha-2.2.0", "beta-3.0.0", "beta-3.1.0", "beta-3.1.1", "beta-3.2.0", "beta-3.3.0", "beta-3.4.0", "beta-3.4.1", "beta-3.4.2"):
+            # Johto batteries from the ten release upgrade paths.
+            for version in ("alpha-2.2.0", "beta-3.0.0", "beta-3.1.0", "beta-3.1.1", "beta-3.2.0", "beta-3.3.0", "beta-3.4.0", "beta-3.4.1", "beta-3.4.2", "beta-3.5.0"):
                 cases.append((Path(folder) / f"{version}-johto.sav", "Johto", 0, 0))
         for directory in (os.environ.get("HORIZON_LEGACY_SAVES", "m11_alpha/release/smoke/saves"), "m9_5/saves"):
             base = ROOT / ".local/artifacts" / directory
@@ -1293,8 +1293,8 @@ for (const [raw, region, badges, qualifications] of fixtures) {
     assert.equal(save.total, badges);
     assert.equal(save.qualifications, qualifications);
     assert.deepEqual(api.inspectSave(Buffer.concat([bytes, Buffer.alloc(16, 0x77)])), save);
-    assert.match(api.saveReport(save), /Compatible with beta-3.5.0 via Continue/);
-    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.5.0 über WEITER \(Continue\)/);
+    assert.match(api.saveReport(save), /Compatible with beta-3.6.0 via Continue/);
+    assert.match(api.saveReport(save, true), /Kompatibel mit beta-3.6.0 über WEITER \(Continue\)/);
 }
 """, [[path.read_bytes().hex(), *expected] for path, *expected in cases])
 
@@ -1534,17 +1534,17 @@ assert.equal(assemble.disabled, false);
         }
     }
     await checkFailure(radios[0], Buffer.from(fixtures.badStream, "hex"),
-        "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.5.0.",
-        "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.5.0.");
+        "The HZMP patch is invalid or damaged. Select an intact .hzmp file for beta-3.6.0.",
+        "Der HZMP-Patch ist ungültig oder beschädigt. Wähle eine intakte .hzmp-Datei für beta-3.6.0.");
     const broken = Buffer.from(fixtures.bps, "hex");
     broken[broken.length - 1] ^= 1;
     await checkFailure(radios[1], broken,
-        "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.5.0.",
-        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.5.0.");
+        "The BPS patch is invalid or damaged. Select an intact .bps file for beta-3.6.0.",
+        "Der BPS-Patch ist ungültig oder beschädigt. Wähle eine intakte .bps-Datei für beta-3.6.0.");
     pins.target_rom_sha256 = "0".repeat(64);
     await checkFailure(radios[1], Buffer.from(fixtures.bps, "hex"),
-        "The patch target does not match beta-3.5.0. Select the patch for this release.",
-        "Das Patch-Ziel stimmt nicht mit beta-3.5.0 überein. Wähle den Patch für diese Version.");
+        "The patch target does not match beta-3.6.0. Select the patch for this release.",
+        "Das Patch-Ziel stimmt nicht mit beta-3.6.0 überein. Wähle den Patch für diese Version.");
 """, {
             "size": len(TARGET),
             "sha256": hashlib.sha256(TARGET).hexdigest(),
@@ -1748,7 +1748,7 @@ const { applyHzmp, applyBps, applyCustom } = HorizonCodecs;
     await assert.rejects(applyCustom("hzmp", inputs, bytes(fixtures.retail_branch), testPins, "fixture.gba"),
         /target differs/);
     await assert.rejects(applyCustom("bps", [inputs[0]], bytes(fixtures.bps), testPins, "fixture.gba"),
-        /does not match the beta-3.5.0 SHA-256/);
+        /does not match the beta-3.6.0 SHA-256/);
 })().catch(error => {
     console.error(error);
     process.exitCode = 1;

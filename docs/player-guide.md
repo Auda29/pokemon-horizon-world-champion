@@ -1,13 +1,13 @@
 # Player guide
 
-Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.5.0 Public Beta** spans 1,360 maps and 32 Gyms in both **English and German** (with 100% shared `.sav` files built from the same four US Rev 0 cartridges). Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
+Choose Johto or Kanto, then visit the other regions with your original team. The **beta-3.6.0 Public Beta** spans 1,360 maps and 32 Gyms in both **English and German** (with 100% shared `.sav` files built from the same four US Rev 0 cartridges). Bring your [in-game save](save-compatibility.md) from any release since v1.0.0.
 
 Select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Platinum.
 
 - In the [Web Patcher](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html),
   select English or German ROM, choose **Build my GBA game**, then **Download verified .gba** (32 MiB).
-- In the [beta-3.5.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.5.0/horizon-patcher.html),
-  the English patch is included. For the German ROM, also download [pokemon-horizon-world-champion-beta-3.5.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.5.0-de.hzmp),
+- In the [beta-3.6.0 offline download](https://github.com/Auda29/pokemon-horizon-world-champion/releases/download/beta-3.6.0/horizon-patcher.html),
+  the English patch is included. For the German ROM, also download [pokemon-horizon-world-champion-beta-3.6.0-de.hzmp](patches/pokemon-horizon-world-champion-beta-3.6.0-de.hzmp),
   open **Use a separate patch → Choose patch**, leave **Custom HZMP** unchecked, then choose **Build my GBA game** and **Download verified .gba**.
 
 [File requirements and troubleshooting](multirom-patcher.md)
@@ -15,9 +15,9 @@ Select your four unzipped US Rev 0 dumps of Emerald, FireRed, HeartGold and Plat
 ### Known limitations
 
 - **Four exact US Rev 0 dumps required.** European or German retail dumps are not supported for either language.
-- **Offline standalone embeds English.** Building the German ROM offline requires also selecting the separate [DE `.hzmp` patch](patches/pokemon-horizon-world-champion-beta-3.5.0-de.hzmp).
+- **Offline standalone embeds English.** Building the German ROM offline requires also selecting the separate [DE `.hzmp` patch](patches/pokemon-horizon-world-champion-beta-3.6.0-de.hzmp).
 - **Mobile browser memory.** Mobile browsers read files one at a time to save RAM; a desktop browser is recommended for fastest patching.
-- **Backups, scope & open checks.** Back up your `.sav` before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed ([regional system inventory](regional-systems.md)). A full continuous human four-region playthrough and a subjective 168-track listening pass remain open external checks ([beta-3.5.0 verification report (gameplay spoilers)](gba-beta-3-5-0-release-evidence.md)).
+- **Backups, scope & open checks.** Back up your `.sav` before upgrading. Optional side minigames such as Pokéathlon and Sinnoh Underground are postponed ([regional system inventory](regional-systems.md)). A full continuous human four-region playthrough, real GBA hardware testing and a subjective 168-track listening pass remain open external checks ([beta-3.6.0 verification report (gameplay spoilers)](gba-beta-3-6-0-release-evidence.md)).
 
 Press A, B, START or SELECT during the opening flight to skip to the title screen. Wait there to watch it again.
 
@@ -27,11 +27,11 @@ Open the `.gba` in standalone mGBA (tested) and choose **New Game** for a fresh 
 
 In mGBA, let the emulator detect the save hardware and use the host's local clock for day and night. VBA-M is another option with GBA RTC and Flash size overrides. If your emulator or flashcart needs manual settings, choose **Flash 128 KiB (1 Mbit)** and enable RTC. Use the in-game Save command for portable progress.
 
-Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0, beta-3.1.1, beta-3.2.0, beta-3.3.0, beta-3.4.0, beta-3.4.1 or beta-3.4.2. Close the emulator and back up your .sav or .srm.
+Save through START → SAVE in v1.0.0, v1.1.0, alpha-1.1.0, alpha-1.2.0, alpha-1.3.0, alpha-1.4.0, alpha-1.5.0, alpha-2.0.0, alpha-2.1.0, alpha-2.2.0, beta-3.0.0, beta-3.1.0, beta-3.1.1, beta-3.2.0, beta-3.3.0, beta-3.4.0, beta-3.4.1, beta-3.4.2 or beta-3.5.0. Close the emulator and back up your .sav or .srm.
 
 Use the [Web Patcher’s save inspector](https://auda29.github.io/pokemon-horizon-world-champion/patcher.html#saves)
 or the offline inspector. It checks your 128 KiB save locally and accepts an optional 16-byte RTC footer.
-Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.5.0-en.sav` (or match your German ROM’s filename).
+Download the unchanged copy as `pokemon-horizon-world-champion-beta-3.6.0-en.sav` (or match your German ROM’s filename).
 Keep your backup separate. If the inspector warns about a damaged newer slot,
 compare the older progress with your backup before saving in-game. The download preserves both slots.
 
@@ -161,7 +161,7 @@ A dash means the action has no local authorization. On shared **Johto–Kanto bo
 
 ## Completing the Pokédex
 
-**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [Pokédex audit (spoilers)](gba-beta-3-5-0-release-evidence.md#dual-language-en-and-de-localization-checks) checks all 81 starter combinations with both Dojo choices.
+**The Public Beta** lets you obtain **493/493 Gen I–IV species** and **211/211 Hoenn entries** in one save. The [Pokédex audit (spoilers)](gba-beta-3-6-0-release-evidence.md#dual-language-en-and-de-localization-checks) checks all 81 starter combinations with both Dojo choices.
 
 - Talk to Bill and Bebe about Eevee, and leave room for the Riolu and Togepi Eggs. Revisit the labs later to adopt the other starters.
 - Take Root and Claw Fossils to Devon Corp. 2F in Rustboro City. Museum scientists in Pewter and Oreburgh revive the other five fossils. Check the six in-game trades, including Abra for Mr. Mime.
@@ -268,7 +268,7 @@ Only a catch retires a Legendary. After a KO, escape or Teleport, leave the enco
 - **Dialga · Palkia.** Report back to Rowan for the Adamant and Lustrous Orbs. Return to Spear Pillar for the west and east rifts respectively.
 - **Regigigas.** After Cynthia, enter Snowpoint Temple B5F. Keep all three Regis in your party or PC, or ask the keeper outside for Candice’s Ancient Key.
 - **Cresselia.** After Cynthia and Rowan’s debrief, talk to Eldritch at Canalave’s dock. Sail to Fullmoon Island and bring the Lunar Wing to his family just west of the pier.
-- **Heatran.** Take the Snowpoint ferry after Cynthia. Meet Buck at Stark Mountain’s Magma Stone, find him again at the Survival Area Battleground and return to the deepest chamber once he replaces it.
+- **Heatran.** Take the Snowpoint ferry after Cynthia. Help Buck in Stark Mountain’s deepest chamber. Meet him at the Survival Area Battleground and return to the chamber once he replaces the Magma Stone.
 
 </details>
 
@@ -280,6 +280,16 @@ Only a catch retires a Legendary. After a KO, escape or Teleport, leave the enco
 - **Ilex Forest Shrine.** Bring Celebi in your party and follow it back in time to face Giovanni at Tohjo Falls. If you lose, return to the shrine to try again.
 - **Sinjoh Ruins.** With Arceus in your party, talk to the researcher outside the Ruins of Alph. Meet Cynthia on the Mystri Stage in the temple. Choose just one of Dialga, Palkia or Giratina at Lv. 1 with its Orb. The guide outside takes you back.
 - **Spiky-eared Pichu.** Bring Pichu to the Ilex Forest Shrine without Celebi, or revisit after defeating Giovanni. This Pichu can follow you but cannot evolve. If your party and PC are both full, make space and retry either gift.
+
+</details>
+
+<details>
+<summary>Spoilers · Four Sinnoh postgame stories (Platinum)</summary>
+
+- **Fight Area.** After beating Cynthia, take the ferry from Snowpoint City. Talk to Barry and pick three battle-ready Pokémon for a 2v2 tag battle against Flint and Volkner. If you lose, your team heals and you can try again.
+- **Survival Area.** Win together in the Fight Area and Barry moves here. Challenge his team of six as often as you like.
+- **Stark Mountain.** In the deepest chamber, join Buck against Mars and Jupiter of Team Galactic. Pick three Pokémon again. After you win, Looker arrests Charon. Meet Buck at the Battleground to return the Magma Stone, then go back to the chamber for Heatran. If you already returned the stone on an older save, an uncaught Heatran reappears as soon as the arrest ends.
+- **Survival Area Battleground.** Challenge the five Stat Trainers to repeatable battles. Cheryl, Riley, Mira and Marley are ready when you arrive. For Buck, talk to him again after he returns the stone.
 
 </details>
 
@@ -308,7 +318,7 @@ Check the game code, US Rev 0, byte count and SHA-1 in the slot. Extract archive
 
 ### Why does the patch fail?
 
-Check that the patcher and HZMP1 both say beta-3.5.0. Use the paired files from the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.5.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
+Check that the patcher and HZMP1 both say beta-3.6.0. Use the paired files from the [Public Beta kit](https://github.com/Auda29/pokemon-horizon-world-champion/releases/tag/beta-3.6.0) if the site shows a different version. Extract ZIP files first and use full, untrimmed dumps. Both browser patchers read one ROM at a time during assembly. If your phone runs out of memory, use a desktop browser with Web Crypto and deflate support.
 
 ### Why is Continue missing?
 

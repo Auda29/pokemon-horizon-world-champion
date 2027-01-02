@@ -72,6 +72,7 @@ def check_markdown_files(root: Path, md_files: list[Path]) -> tuple[int, int]:
         "gba-beta-3-4-0-release-evidence.md": "beta-3.4.0",
         "gba-beta-3-4-1-release-evidence.md": "beta-3.4.1",
         "gba-beta-3-4-2-release-evidence.md": "beta-3.4.2",
+        "gba-beta-3-5-0-release-evidence.md": "beta-3.5.0",
     }
     for md in md_files:
         text = md.read_text(encoding="utf-8")

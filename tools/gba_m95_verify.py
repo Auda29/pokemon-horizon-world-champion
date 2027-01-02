@@ -38,6 +38,8 @@ M123_TOPOLOGY = "ae9d0d0ed9704bf7f669a01527a2b503360ce5dea01033e02c3e746a9a31f1c
 # M18.6 appends four maps and replaces five encounter visibility owners.
 M186_TOPOLOGY = "b146e00421da920f66479c34d0b06ae8398fbd7dd3feab331ee939a40d904a18"
 M23_TOPOLOGY = "9c667c0808371d6288cfa3d152f02a12a12abac2b93d057e331516e0d9df43be"
+# M24 adds eight temporary flag owners and moves chamber Buck from 0x3023 to FLAG_TEMP_2.
+M24_TOPOLOGY = "2547f405e134a459700601b3b370798b1060e24e186fd617afd29667feccd96a"
 # M15.3 adds 240 visible owners and 221 hidden events to M15.2.
 # M16.4 appends the Wayward Cave ball and a temporary rock at the Ruins of Alph.
 # M16.4 roster plus Ice Path B1F IDs 4..7, hide flags 0x11B0..0x11B3.
@@ -122,6 +124,8 @@ def world_totals(ids):
 
 
 def expected_topology(ids):
+    if "HorizonM24_Barry" in ids:
+        return M24_TOPOLOGY
     if "HorizonM23_Silver" in ids:
         return M23_TOPOLOGY
     if "HorizonM186_Kurt" in ids:

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        default: beta-3.5.0
+        default: beta-3.6.0
         description: Release tag in vX.Y.Z, alpha-X.Y.Z or beta-X.Y.Z format (an uncut tag uses the default branch for a dry run)
         required: true
         type: string

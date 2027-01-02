@@ -3,6 +3,10 @@
 Each image is a live **libmGBA 0.10.2** frame at **3×** native resolution.
 The full 240 × 160 image is scaled to 720 × 480 with nearest-neighbor filtering.
 
+## beta-3.6.0 showcase
+
+Both galleries keep the beta-3.4.0 captures. The [Sinnoh checks (spoilers)](../../gba-beta-3-6-0-release-evidence.md#sinnoh-postgame-stories) cover 35 new verification frames per language.
+
 ## beta-3.5.0 showcase
 
 Both galleries retain their original captures. The [story checks (spoilers)](../../gba-beta-3-5-0-release-evidence.md#johto-postgame-stories) cover the five new events in both languages.

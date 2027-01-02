@@ -1,5 +1,13 @@
 # Changelog
 
+## beta-3.6.0 (2027-01-02) · Public Beta
+
+- **Four Platinum stories in Sinnoh** · After the League, take the ferry from Snowpoint City. Pick three Pokémon to team up with a familiar rival in a 2v2 battle.
+- **A mountain mystery** · Join an old friend to stop a final scheme deep inside the volcano. If you already finished the earlier quest, you can still play the new ending.
+- **Six repeatable battles** · Face your rival and five former partners as often as you like. Bring your full team.
+- **Keep your team** · English and German battery saves remain 100% compatible. Back up your in-game save from any release from v1.0.0 through beta-3.5.0 before opening it in beta-3.6.0.
+- **German edition** · The German edition now has 33,906 translated strings. Both versions add 0 B of static RAM. [Technical verification (late-game spoilers)](docs/gba-beta-3-6-0-release-evidence.md)
+
 ## beta-3.5.0 (2027-01-01) · Public Beta
 
 - **Five HGSS stories in Johto** · Return after the League for a 2v2 battle alongside an old rival. Win together to unlock repeatable rematches against his full team.

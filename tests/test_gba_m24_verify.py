@@ -8,11 +8,20 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 try:
     import gba_m24_verify as probe
+    import gba_m95_verify as world
 finally:
     sys.path.pop(0)
 
 
 class PostgameVerifier(unittest.TestCase):
+    def test_battle_zone_flag_owners_have_their_own_topology_pin(self):
+        johto = {"HorizonM23_Silver": 1}
+        sinnoh = johto | {"HorizonM24_Barry": 1}
+        self.assertEqual(world.world_totals(sinnoh), world.world_totals(johto))
+        self.assertEqual(world.expected_topology(johto), world.M23_TOPOLOGY)
+        self.assertNotEqual(world.M23_TOPOLOGY, world.M24_TOPOLOGY)
+        self.assertEqual(world.expected_topology(sinnoh), world.M24_TOPOLOGY)
+
     def test_tag_requires_both_opponents_partner_flags_and_playing_song(self):
         for fault in (None, "opponent", "other", "team", "partner", "partner party", "multi", "music"):
             with self.subTest(fault=fault):

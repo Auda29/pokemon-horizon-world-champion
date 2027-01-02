@@ -1,6 +1,6 @@
 # Progression and Battle Rules, Version 1
 
-The beta-3.5.0 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
+The beta-3.6.0 Public Beta uses the M5 rules in `engine/gba/horizon_gba_rules.c`.
 The [trainer data](../content/rules/trainers.json) records the current values under
 `m5`. The top-level interpolation anchors and two-level step belong to the frozen
 M2a–M4 profiles.
@@ -132,6 +132,20 @@ Leaders can train a team for the Stadium through repeat battles.
 The Dragon’s Den tag battle requires the Rising Badge, a Victory Road win against Silver and an Indigo League victory. Choose three healthy Pokémon. A win unlocks unlimited Silver rematches at Indigo Plateau.
 
 At the Ilex Forest Shrine, Celebi in the party takes priority until Giovanni falls. Bring Pichu without Celebi or return after that victory to receive Spiky-eared Pichu. Take Arceus to the Ruins of Alph and then to Cynthia for a single Lv. 1 choice on the Mystri Stage. Both gifts can go to the PC. If storage is full, the choice remains open.
+
+</details>
+
+### Optional Sinnoh stories
+
+<details class="spoilers">
+<summary>Spoilers · Four Sinnoh postgame stories (Platinum)</summary>
+
+After Cynthia, the Snowpoint ferry opens the Battle Zone. These optional events grant no Stadium qualification. Both 2v2 battles require three fit Pokémon. Cancelling leaves the event open and a loss heals the team for another attempt.
+
+- **Fight Area.** Team up with Barry against Flint and Volkner. Only a victory records bit 19.
+- **Survival Area.** Bit 19 moves Barry here and unlocks repeatable six-Pokémon rematches.
+- **Stark Mountain.** Join Buck against Mars and Jupiter of Team Galactic. Looker arrests Charon after the win, setting bit 20. Return the Magma Stone via Buck at the Battleground to awaken Heatran. If the stone was already returned, an uncaught Heatran appears immediately after the arrest. A prior catch stays recorded.
+- **Survival Area Battleground.** The five Stat Trainers offer repeatable battles. Cheryl, Riley, Mira and Marley are available independently of Barry. Buck joins them once he has the stone and offers battles after returning it.
 
 </details>
 

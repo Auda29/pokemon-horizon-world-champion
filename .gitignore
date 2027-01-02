@@ -7,8 +7,8 @@
 *.bps
 *.xdelta
 *.hzmp
-!docs/patches/pokemon-horizon-world-champion-beta-3.5.0-en.hzmp
-!docs/patches/pokemon-horizon-world-champion-beta-3.5.0-de.hzmp
+!docs/patches/pokemon-horizon-world-champion-beta-3.6.0-en.hzmp
+!docs/patches/pokemon-horizon-world-champion-beta-3.6.0-de.hzmp
 
 # Save files and emulator save states
 *.sav

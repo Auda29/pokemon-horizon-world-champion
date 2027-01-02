@@ -74,8 +74,8 @@ class ReleasePatchTests(unittest.TestCase):
             (root / "docs/patches").mkdir(parents=True)
             old = "docs/patches/pokemon-horizon-world-champion-beta-3.1.1.hzmp"
             current = root / gba_check.gba_release.HOSTED_PATCH
-            manifest = root / "config/release-beta-3.5.0.json"
-            for version, path, data in (("3.1.1", root / old, b"old"), ("3.5.0", current, b"new")):
+            manifest = root / "config/release-beta-3.6.0.json"
+            for version, path, data in (("3.1.1", root / old, b"old"), ("3.6.0", current, b"new")):
                 pin = {"filename": path.name, "sha256": hashlib.sha256(data).hexdigest()}
                 (root / f"config/release-beta-{version}.json").write_text(json.dumps({"patch": pin}))
             with patch.object(gba_check.gba_release, "MANIFEST_PATH", manifest), \
@@ -97,7 +97,7 @@ class ReleasePatchTests(unittest.TestCase):
             root = Path(work)
             (root / "config").mkdir()
             (root / "docs/patches").mkdir(parents=True)
-            for tag in ("beta-3.4.2", "beta-3.5.0"):
+            for tag in ("beta-3.5.0", "beta-3.6.0"):
                 languages = {}
                 for lang in ("en", "de"):
                     filename = f"pokemon-horizon-world-champion-{tag}-{lang}.hzmp"
@@ -105,7 +105,7 @@ class ReleasePatchTests(unittest.TestCase):
                     languages[lang] = {"multirom_patch": {"filename": filename, "sha256": digest}}
                 manifest = root / f"config/release-{tag}.json"
                 manifest.write_text(json.dumps({"languages": languages}))
-            old = "docs/patches/pokemon-horizon-world-champion-beta-3.4.2-de.hzmp"
+            old = "docs/patches/pokemon-horizon-world-champion-beta-3.5.0-de.hzmp"
             with patch.object(gba_check.gba_release, "MANIFEST_PATH", manifest), \
                     patch.object(gba_check.subprocess, "check_output", return_value=Path(old).name.encode()):
                 for lang in ("en", "de"):

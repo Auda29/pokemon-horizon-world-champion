@@ -1,5 +1,7 @@
 # Development milestones
 
+> **[beta-3.6.0 Public Beta](gba-beta-3-6-0-release-evidence.md) · 2027-01-02.** M24 adds four optional Sinnoh postgame stories. Game source `f555d8f` passed 281 native ARM tests and 24 postgame checks per language. Ten new saves resumed in both languages with no increase in static RAM or HZSV size.
+
 > **[beta-3.5.0 Public Beta](gba-beta-3-5-0-release-evidence.md) · 2027-01-01.** M23 adds five Johto postgame stories and two maps. Game source `552927b` passed 278 native ARM tests and 17 story checks per language. HZSV v3 retains its size, and static RAM use is unchanged.
 
 > **[beta-3.4.2 Public Beta](gba-beta-3-4-2-release-evidence.md) · 2027-01-01.** M22 adds the A → SELECT journal prompt and checks for truncated patches in both patchers. Game source `0b799ca` passed 16 legacy and 12 advanced cold Continues, then 48 ferry departures across the advanced saves, including 24 after recovery.
