@@ -23467,7 +23467,7 @@
       "container": "dialogue",
       "en": "BUCK: I'm Buck, Flint's little brother.\\nTeam Galactic's after the Magma Stone!\\pMeet me in the chamber at the far north\\nend!$",
       "symbol": "HorizonM94_BuckText",
-      "tr": "AVENARO: Ich bin Avenaro, Ignaz'\\nkleiner Bruder. Team Galaktik hat es\\pauf den Magmastein ab! Wir treffen\\nuns in der Kammer ganz im Norden!$"
+      "tr": "AVENARO: Ich bin Avenaro, Ignaz'\\nkleiner Bruder.\\pTeam Galaktik hat es auf den\\nMagmastein abgesehen!\\pWir treffen uns in der Kammer ganz\\nim Norden!$"
     },
     "inc:data/scripts/horizon_m94b.inc:HorizonM94_StoneText": {
       "file": "data/scripts/horizon_m94b.inc",

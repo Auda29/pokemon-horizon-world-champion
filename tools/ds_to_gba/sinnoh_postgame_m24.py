@@ -197,10 +197,10 @@ def install(tree, budget):
     actor(CHAMBER, "Charon", 6, 5, "FLAG_TEMP_2")
     actor(CHAMBER, "Looker", 8, 5, "FLAG_TEMP_3", "LEFT")
     bind(CLUB, "ClubBuck", "HorizonM94_ClubBuck")
-    actor(CLUB, "Cheryl", 1, 3)
+    actor(CLUB, "Cheryl", 2, 4, facing="RIGHT")
     actor(CLUB, "Riley", 12, 3)
-    actor(CLUB, "Mira", 12, 6, facing="UP")
-    actor(CLUB, "Marley", 4, 6, facing="RIGHT")
+    actor(CLUB, "Mira", 11, 4, facing="LEFT")
+    actor(CLUB, "Marley", 5, 6, facing="RIGHT")
     for n, entry in ((FIGHT, "FightEntry"), (SURVIVAL, "SurvivalEntry")):
         add_transition(root / header(n) / "scripts.inc", header(n), [PREFIX+entry], milestone="M24")
     for n, room in rooms.items():
